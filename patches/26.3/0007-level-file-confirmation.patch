@@ -1,0 +1,42 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java
+@@ -625,12 +625,8 @@
+         private void saveLevelData(final CompoundTag root) {
+-            Path worldDir = this.levelDirectory.path();
+-
++            Path target = this.levelDirectory.dataFile();
+             try {
+-                Path dataFile = Files.createTempFile(worldDir, "level", ".dat");
+-                NbtIo.writeCompressed(root, dataFile);
+-                Path oldDataFile = this.levelDirectory.oldDataFile();
+-                Path currentFile = this.levelDirectory.dataFile();
+-                Util.safeReplaceFile(currentFile, dataFile, oldDataFile);
+-            } catch (Exception e) {
+-                LevelStorageSource.LOGGER.error("Failed to save level {}", worldDir, e);
++                cn.hotcoco.cocoheart.storage.SaveFile.replaceKeepingBackup(target,
++                        this.levelDirectory.oldDataFile(), tmp -> NbtIo.writeCompressed(root, tmp));
++            } catch (IOException failure) {
++                throw new UncheckedIOException("CocoHeart: could not replace " + target, failure);
+             }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java b/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
+@@ -986,3 +986,10 @@
+         GameProfile singleplayerProfile = this.getSingleplayerProfile();
+-        this.storageSource.saveDataTag(this.worldData, singleplayerProfile == null ? null : singleplayerProfile.id());
++        RuntimeException headerFailure = null;
++        try {
++            this.storageSource.saveDataTag(this.worldData, singleplayerProfile == null ? null : singleplayerProfile.id());
++        } catch (RuntimeException failure) {
++            // A failed level.dat must not skip the independent world data queue.
++            LOGGER.error("CocoHeart: level.dat was not saved; continuing with world data", failure);
++            headerFailure = failure;
++        }
+         this.mapDataCache.unloadUnused(); // Paper - Unload unused map data
+@@ -992,2 +999,5 @@
+             this.savedDataStorage.scheduleSave();
++        }
++        if (flush && headerFailure != null) {
++            throw headerFailure;
+         }

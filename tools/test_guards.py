@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 import reference
+import reliability
 from storage_trial import inventory, verify_log
 
 
@@ -57,6 +58,14 @@ class GuardTests(unittest.TestCase):
         self.log.write_bytes(b"wrong file")
         with self.assertRaises(ValueError):
             reference.check_file(self.log, reference.FOLIA["sha256"])
+
+    def test_suite_rejects_missing_ambiguous_and_unrelated_reports(self):
+        sample = str(reference.WORK / "regions-test")
+        self.assertEqual(reliability.trial_directory(sample, "regions-"), Path(sample))
+        for output in ("", sample + "\n" + sample, sample + "/other", str(reference.WORK / "player-test")):
+            with self.subTest(output=output):
+                with self.assertRaises(ValueError):
+                    reliability.trial_directory(output, "regions-")
 
 
 if __name__ == "__main__":

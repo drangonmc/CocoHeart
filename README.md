@@ -11,6 +11,7 @@
 | 我想了解 | 看哪里 |
 | --- | --- |
 | 为什么选 26.3，哪些能力自己做 | [开发基线与选版依据](docs/baseline.md) |
+| 这批修复一起运行时，能保住哪些数据 | [保存、卸载与跨区验收](docs/reliability.md) |
 | 第一项修复解决了什么，哪些还没测 | [地区交接与更新顺序](docs/region-tick-priority.md) |
 | 卸载后还要等多久 | [地区交接与区块保存](docs/chunk-save-clock.md) |
 | 磁盘写不进去时会怎样 | [世界数据保存与重试](docs/world-writes.md) |
