@@ -1,0 +1,17 @@
+# 下载的上游、构建缓存、临时测试服及其存档只留在本地
+/.work/
+/.gradle/
+**/build/
+**/out/
+**/__pycache__/
+*.class
+*.jar
+*.log
+*.jfr
+*.pyc
+*.zip
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

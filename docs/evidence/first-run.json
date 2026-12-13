@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-13",
+  "platform": "Windows x64",
+  "jdk": "Microsoft 25.0.4+7-LTS",
+  "server": "Folia 26.3 #31",
+  "legacy": "Lophine 26.2 Hotcoco Stability 1",
+  "download_service": {
+    "folia-26.2": {
+      "status": "UNSUPPORTED",
+      "end": "2026-11-15"
+    },
+    "folia-26.3": {
+      "status": "SUPPORTED"
+    },
+    "paper-26.2": {
+      "status": "UNSUPPORTED",
+      "end": "2026-11-03"
+    },
+    "paper-26.3": {
+      "status": "SUPPORTED"
+    }
+  },
+  "order": {
+    "exit": 2,
+    "scope": "LevelChunkTicks.offsetTicks only",
+    "runs": [
+      {
+        "shift": 0,
+        "entries": 7,
+        "changed_priorities": 0,
+        "misplaced_entries": 0
+      },
+      {
+        "shift": 7,
+        "entries": 7,
+        "changed_priorities": 6,
+        "misplaced_entries": 6
+      },
+      {
+        "shift": -7,
+        "entries": 7,
+        "changed_priorities": 6,
+        "misplaced_entries": 6
+      }
+    ]
+  },
+  "storage": {
+    "reference": "folia-26.3-31.jar",
+    "sha256": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "world": "7c3190fd-9d79-4e4d-a6eb-e8465c80f4ca",
+    "backup_files": 58,
+    "steps": [
+      "clean",
+      "write",
+      "restart-read",
+      "restore-read"
+    ],
+    "marker": "diamond block, barrel, 23 emeralds at index 13, all other slots empty",
+    "logs": {
+      "01-clean.log": "6a5eaf8abe2c2a2397a20e4590519f6f7977ad91ecb59608cedc37b20d053a31",
+      "02-write.log": "9bb99cec41afe213153cf83ccdefb5bdd46529119e71d827f0c0d8de26fc1522",
+      "03-restart.log": "9701dec5d69d4e77a18f9bd09e388906e797fd15a941f9a90f0f229758fc1031",
+      "04-recover.log": "d233933e34ece8ac3cab360c4a96e84843250fd6eb73e792e84f0373636937ce"
+    },
+    "warnings": {
+      "01-clean.log": 8,
+      "02-write.log": 8,
+      "03-restart.log": 8,
+      "04-recover.log": 8
+    },
+    "errors": 0
+  },
+  "migration": {
+    "from": "e99f7a5e524f36e121597a24adabc189179f62da02d2ba16b338ea2edec19a86",
+    "to": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "world": "c6fc3d5e-85ef-488d-8a32-b4d1dc25ea04",
+    "backup_files": 58,
+    "steps": [
+      "old-write",
+      "upgrade-read",
+      "restart-read",
+      "old-backup-read"
+    ],
+    "scope": "synthetic overworld only, no Hotcoco content or real players",
+    "logs": {
+      "01-old-write.log": "f9bc2c7a1f981db479dae690287a9bdf1f97920996eba7a5444afba31986ca68",
+      "02-upgrade.log": "b6d6c6b9d61177ae37a76276322d0bc743c501b9ac57531f8102e935f4a4e639",
+      "03-restart.log": "91730565fd3d6639abf19dcc67e1b4966fa28e1230353ae5afa496b11239df09",
+      "04-rollback.log": "0a113bfe3706e82350a1f03f599c2252a994cb21c38ca1b33034cf8d29a63803"
+    },
+    "warnings": {
+      "01-old-write.log": 12,
+      "02-upgrade.log": 8,
+      "03-restart.log": 8,
+      "04-rollback.log": 12
+    },
+    "errors": 0
+  },
+  "legacy_plugins": {
+    "batch": "0.4.2 R3 Linux x64",
+    "scope": "direct references only, no plugin startup",
+    "old_vs_old": 0,
+    "distinct_differences": 13,
+    "by_plugin": {
+      "AlekishipsBridge": 2,
+      "AutomobilityBridge": 1,
+      "HotcocoBase": 1,
+      "HotcocoChatBridge": 0,
+      "HotcocoDaily": 1,
+      "HotcocoDataBase": 0,
+      "HotcocoEconomy": 0,
+      "HotcocoGuild": 0,
+      "hotcocoMail": 0,
+      "HotcocoMcv": 0,
+      "HotcocoMusic": 0,
+      "HotcocoProtocol": 11,
+      "HotcocoSpark": 0,
+      "HotcocoTitle": 0,
+      "HotcocoWarp": 0,
+      "HuskHomesAddon": 0
+    }
+  },
+  "empty_world_control": {
+    "result": "missing markers detected, no success receipt, clean shutdown",
+    "log_sha256": "beb5484074b35f0701392a09b3ced24b1934fa34c48b4f99748f1f6dc966647e"
+  },
+  "local_build": {
+    "file": "folia-paperclip-26.3.local-SNAPSHOT.jar",
+    "sha256": "347feb331f425bda43a1004c21a633f672ae3319766b22da4dd3442380285745",
+    "inner_sha256": "ec495ce74c117c8978fbc64ee1d1e523dda2ce425edb291ab58fa87b39d4707d",
+    "official_libraries": 105,
+    "local_libraries": 105,
+    "identical_libraries": 104,
+    "order_exit": 2,
+    "startup": {
+      "plugins": 0,
+      "exit": 0,
+      "errors": 0,
+      "warnings": 8,
+      "log_sha256": "901a92712ace019dd0df42e8bda511d39c250e108c8eec33120304048f81eae5"
+    },
+    "scope": "unmodified Folia, no CocoHeart changes",
+    "different_library": "dev.folia:folia-api (local-SNAPSHOT vs build.31-stable)",
+    "same_order_results_as_official": true,
+    "gradle_log_sha256": "cc9afe6a4ae608da7be0a20a20bb89a115c46a75ae72b5431e156953c07b8488"
+  }
+}
