@@ -18,6 +18,7 @@
 | 位置 | 内容 |
 | --- | --- |
 | `baseline.json` | 固定版本、文件指纹和迁移来源 |
+| `core/src/main/java/cn/hotcoco/cocoheart` | 可脱离特定游戏版本维护的自研代码，与上游修改一同核对文件指纹 |
 | `patches/26.3` | 按应用顺序编号的最小改动，保留上游许可 |
 | `verification/folia-26.3` | 只在测试时使用的顺序检查和存档检查 |
 | `verification/compatibility` | 比较两个版本中旧插件实际引用的游戏功能 |
@@ -55,7 +56,7 @@ python tools/candidate.py --test "<候选目录>"
 python -m unittest discover -s tools -v
 ```
 
-构建在独立目录导出源码、应用修改并写入 CocoHeart 标识。每次生成独立的启动包和 `candidate.json`。构建工具可能联网核对 Minecraft 版本清单。原始 Folia 文件继续保留作对照。候选的两项顺序检查均应返回 0。
+构建在独立目录导出源码、应用修改并写入 CocoHeart 标识。每次生成独立的启动包和 `candidate.json`。构建工具可能联网核对 Minecraft 版本清单。原始 Folia 文件继续保留作对照。候选检查涵盖顺序、卸载时钟和世界存档。存档故障测试会故意让两次写入失败并中断专用子进程，应看到失败原因、恢复确认及最终返回值 0。正常开服出现同类错误不能算通过。
 
 ### 4. 在隔离服验证真实地区合并
 

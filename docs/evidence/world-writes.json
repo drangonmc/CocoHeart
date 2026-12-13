@@ -1,0 +1,55 @@
+{
+  "platform": "Windows x64, Java 25.0.4",
+  "date": "2026-12-14",
+  "build": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "da288299b4ea470926ab538a53512f136bf2b10b2a05f21ee5aae43cba06cc99",
+    "serverSha256": "78a94ab3f38fb82245c1d85c0941047cee1a8187100210c2bce00782d69292ad",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+      "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9",
+      "0003-world-write-completion.patch": "fb56effd8fff90a35ce2073da21d8da809ca677e5d1c59df4168f83fd11948c8",
+      "cn/hotcoco/cocoheart/storage/SaveFile.java": "dfbd488c443bb12cea58b01fbe5632bb18c4fd830b8507f9cb6a897b2cacc77c"
+    }
+  },
+  "storage": {
+    "reference": "CocoHeart-26.3-dev.jar",
+    "sha256": "da288299b4ea470926ab538a53512f136bf2b10b2a05f21ee5aae43cba06cc99",
+    "world": "1c760036-8af4-4fc3-992b-5e75816a13f2",
+    "backup_files": 58,
+    "steps": [
+      "clean",
+      "write",
+      "restart-read",
+      "restore-read"
+    ],
+    "marker": "diamond block, barrel, 23 emeralds at index 13, all other slots empty",
+    "logs": {
+      "01-clean.log": "4c1e4769aeb2b2c1b7596c742cd9937f80fa7a37106207b86fc1bb1b2d7b5344",
+      "02-write.log": "4600fbcf7156a9eef1b2a856255e5410758f3adb427ee3a10b70702d02a615fd",
+      "03-restart.log": "afe2e9ea5f1e029d5142e717d3981cbf42a65492faf84b99376e0de956f9885d",
+      "04-recover.log": "d0cbc61e2948363ad6e39ad42b092b5ab372525f714c7a3bab0e2887fa4695a5"
+    }
+  },
+  "before": {
+    "lines": [
+      "barrier maps=false waited=false final=13",
+      "fault maps=false rejected=false retained=false retried=-1",
+      "barrier maps=true waited=false final=13",
+      "fault maps=true rejected=false retained=false retried=-1"
+    ],
+    "sha256": "5294e392e006e329ba34500409e29d5e36b9306d0aa04a623e1fbf702bb9d049"
+  },
+  "after": {
+    "lines": [
+      "barrier maps=false waited=true joined=true final=13",
+      "fault maps=false rejected=true retained=true retried=28",
+      "barrier maps=true waited=true joined=true final=13",
+      "fault maps=true rejected=true retained=true retried=28",
+      "WORLD_SAVE_OK barriers=2 faults=2",
+      "INTERRUPTED_SAVE_OK old_preserved=true retry=true"
+    ],
+    "sha256": "d7b715e25aab5356c9fb1113ff0c52a3ce93de889f956dc30f2cf98daeecd420"
+  }
+}

@@ -51,7 +51,20 @@ def apply_fixes(target):
     for patch in patches:
         subprocess.run(["git", "apply", "--whitespace=error", patch], cwd=target, check=True)
         digests[patch.name] = hashlib.sha256(patch.read_bytes()).hexdigest()
+    for source in core_sources():
+        relative = source.relative_to(reference.ROOT / "core/src/main/java")
+        destination = target / MC / "java" / relative
+        if destination.exists():
+            raise ValueError(f"自研文件不能覆盖上游源码 {relative}")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+        digests[relative.as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
     return digests
+
+
+def core_sources():
+    package = Path(*reference.BASE["package"].split("."))
+    return sorted((reference.ROOT / "core/src/main/java" / package).rglob("*.java"))
 
 
 def verified_jar(folder):
@@ -59,6 +72,9 @@ def verified_jar(folder):
     if data["base"] != reference.FOLIA["commit"] or not data["patches"]:
         raise ValueError("候选来源与测试基线不符")
     patches = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in PATCHES.glob("*.patch")}
+    for source in core_sources():
+        relative = source.relative_to(reference.ROOT / "core/src/main/java")
+        patches[relative.as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
     if patches != data["patches"]:
         raise ValueError("修复内容有变化，请重新构建")
     jar = folder.resolve() / f"CocoHeart-{reference.VERSION}-dev.jar"
@@ -73,9 +89,13 @@ def test(folder):
     jars = reference.unpack_classpath(jar, home, data["serverSha256"], "CocoHeart")
     # 与官方对照共用同一份测试类。运行时只给候选包自身的库，避免混入官方实现。
     cp = os.pathsep.join([str(reference.CLASSES), jars])
-    for check in ("TickOrderCheck", "MergeQueueCheck", "ChunkSaveClockCheck"):
+    for check in ("TickOrderCheck", "MergeQueueCheck", "ChunkSaveClockCheck", "WorldSaveCheck"):
         subprocess.run(["java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, reference.BASE["package"] + ".verify." + check],
-                       cwd=home, check=True)
+                       cwd=home, check=True, timeout=60)
+    subprocess.run(["javac", "--release", "25", "-proc:none", "-cp", jars, "-d", home,
+                    reference.ROOT / "verification/files/InterruptedSave.java"], check=True)
+    subprocess.run(["java", "-cp", os.pathsep.join([str(home), jars]),
+                    reference.BASE["package"] + ".verify.InterruptedSave"], cwd=home, check=True, timeout=30)
 
 
 def identify_build(target, patches):
