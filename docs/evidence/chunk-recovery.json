@@ -1,0 +1,30 @@
+{
+  "test": "local server, two simulated records, no existing world",
+  "date": "2026-12-14",
+  "build": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "e5aff727f752efac749424ef285880de15b2a6dabfcf1557b0a4e3eb5a5e1178",
+    "serverSha256": "cc740417163423a0612c22a71fffa637f46d99180c9473a07ffafcfa7cc602e0",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+      "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9",
+      "0003-world-write-completion.patch": "fb56effd8fff90a35ce2073da21d8da809ca677e5d1c59df4168f83fd11948c8",
+      "0004-player-save-confirmation.patch": "d2a5e37a3a4f74626461b96b0a08580eba291e44f316d591c618ab90148de627",
+      "0005-keep-previous-chunk.patch": "6f3802d6380821efd8cf3dd04230658f3c04ec0a8de4282dab0d2f804366879f",
+      "0006-retry-retained-chunks.patch": "455133fee9001e759da6ac3f07ff12d435b1ef998caffd6407dca9c293910ecd",
+      "cn/hotcoco/cocoheart/storage/SaveFile.java": "51ab4280343c4369b4f556ebcd2b98163e86265f50bd280b06a0c9d340bd330f"
+    }
+  },
+  "official": {
+    "observed": "reported=false recovered=-1 latest=51",
+    "logSha256": "82fc3cef5c0ba3f2d81d0affd86485a0b3ac46aed877105f543a038d3d765903"
+  },
+  "fixed": {
+    "server": "CocoHeart-26.3-dev.jar",
+    "sha256": "e5aff727f752efac749424ef285880de15b2a6dabfcf1557b0a4e3eb5a5e1178",
+    "observed": "reported=true recovered=23 latest=51",
+    "expectedWriteErrors": 4,
+    "logSha256": "d1e628c476305266e5ed045dacda0edf64a198d2256dbb1169d51325ba5388f2"
+  }
+}

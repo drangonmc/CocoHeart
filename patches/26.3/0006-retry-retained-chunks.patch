@@ -1,0 +1,133 @@
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
+@@ -156,4 +156,16 @@
+     public static void flushRegionStorages(final ServerLevel world) throws IOException {
++        IOException failure = null;
+         for (final RegionFileType type : CACHED_REGIONFILE_TYPES) {
+-            flushRegionStorages(world, type);
++            try {
++                flushRegionStorages(world, type);
++            } catch (IOException ex) {
++                if (failure == null) {
++                    failure = ex;
++                } else {
++                    failure.addSuppressed(ex);
++                }
++            }
++        }
++        if (failure != null) {
++            throw failure;
+         }
+@@ -162,3 +174,41 @@
+     public static void flushRegionStorages(final ServerLevel world, final RegionFileType type) throws IOException {
+-        getControllerFor(world, type).getCache().flush();
++        final RegionDataController controller = getControllerFor(world, type);
++        // Snapshot once: a persistent outage must not cause an endless retry loop.
++        final java.util.List<ChunkIOTask> failed = new java.util.ArrayList<>();
++        for (var it = controller.chunkTasks.valueIterator(); it.hasNext();) {
++            final ChunkIOTask task = it.next();
++            if (task.failedWrite && !task.cocoheart$sizeRejected) {
++                failed.add(task);
++            }
++        }
++        for (final ChunkIOTask task : failed) {
++            final CompoundTag data = task.inProgressWrite.value;
++            scheduleSave(world, task.chunkX, task.chunkZ, callback -> callback.accept(data, null),
++                         null, type, Priority.NORMAL, task);
++        }
++        if (!failed.isEmpty()) {
++            flush(world, type);
++        }
++        controller.getCache().flush();
++        if (cocoheart$hasFailedWrites(controller)) {
++            throw new IOException("CocoHeart: unsaved " + type + " data in " + world.dimension());
++        }
++    }
++
++    public static boolean cocoheart$hasFailedWrites(final ServerLevel world) {
++        for (final RegionFileType type : CACHED_REGIONFILE_TYPES) {
++            if (cocoheart$hasFailedWrites(getControllerFor(world, type))) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    private static boolean cocoheart$hasFailedWrites(final RegionDataController controller) {
++        for (var it = controller.chunkTasks.valueIterator(); it.hasNext();) {
++            if (it.next().failedWrite) {
++                return true;
++            }
++        }
++        return false;
+     }
+@@ -493,2 +543,9 @@
+                                      final PrioritisedExecutor.PrioritisedTask writeTask, final RegionFileType type, final Priority priority) {
++        scheduleSave(world, chunkX, chunkZ, scheduler, writeTask, type, priority, null);
++    }
++
++    private static void scheduleSave(final ServerLevel world, final int chunkX, final int chunkZ,
++                                     final Consumer<BiConsumer<CompoundTag, Throwable>> scheduler,
++                                     final PrioritisedExecutor.PrioritisedTask writeTask, final RegionFileType type,
++                                     final Priority priority, final ChunkIOTask retryOf) {
+         final RegionDataController taskController = getControllerFor(world, type);
+@@ -499,2 +556,7 @@
+             (final long keyInMap, final ChunkIOTask taskRunning) -> {
++                // A newer save or a completed replacement owns the coordinate now.
++                // Check identity inside the existing per-key update, not before it.
++                if (retryOf != null && taskRunning != retryOf) {
++                    return taskRunning;
++                }
+                 if (taskRunning == null || taskRunning.failedWrite) {
+@@ -520,2 +582,5 @@
+
++        if (retryOf != null && !created[0]) {
++            return;
++        }
+         write.schedule(task, scheduler);
+@@ -967,3 +1032,4 @@
+         private RegionDataController.WriteData writeData;
+-        private boolean failedWrite;
++        private boolean cocoheart$sizeRejected;
++        private volatile boolean failedWrite;
+
+@@ -1260,2 +1326,3 @@
+
++            this.cocoheart$sizeRejected = false;
+             if (inProgressWrite.throwable != null) {
+@@ -1267,2 +1334,3 @@
+                     failedWrite = thr instanceof IOException;
++                    this.cocoheart$sizeRejected = thr.getCause() instanceof RegionFileStorage.RegionFileSizeException;
+                     LOGGER.error("Failed to write chunk data for task: " + this.toString(), thr);
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
+@@ -456,2 +456,3 @@
+                 LOGGER.error("Exception when flushing regions in world '" + WorldUtil.getWorldName(this.world) + "'", ex);
++                return; // Do not print a successful chunk count after an incomplete flush.
+             }
+diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
+--- a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
++++ b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
+@@ -207,4 +207,19 @@
+             }
+-            LOGGER.info("Saved chunks");
++            if (regions.isEmpty()) {
++                // A world can have no live regions but still have pending writes from unloaded chunks.
++                try {
++                    ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.flush(world);
++                    ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.flushRegionStorages(world);
++                } catch (java.io.IOException failure) {
++                    this.worldSaveFailed = true;
++                    LOGGER.error("CocoHeart: failed to flush unloaded chunks for " + world.dimension(), failure);
++                }
++            }
++            if (ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.cocoheart$hasFailedWrites(world)) {
++                this.worldSaveFailed = true;
++                LOGGER.error("CocoHeart: unsaved chunks remain in {}", world.dimension());
++            } else if (!this.worldSaveFailed) {
++                LOGGER.info("Saved chunks");
++            }
+
+             LOGGER.info("Saving level data...");
