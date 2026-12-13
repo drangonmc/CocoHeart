@@ -1,0 +1,28 @@
+{
+  "environment": "Windows x64, Java 25.0.4",
+  "date": "2026-12-14",
+  "build": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "9464f87ab53a574cf79c09294a05ed5143d612a1d11b7e38400c247260a03380",
+    "serverSha256": "823927d7f7eff4488d0750a5724d0374c58d69019fa1ca516d9bb694989b0d7e",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+      "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9",
+      "0003-world-write-completion.patch": "fb56effd8fff90a35ce2073da21d8da809ca677e5d1c59df4168f83fd11948c8",
+      "0004-player-save-confirmation.patch": "d2a5e37a3a4f74626461b96b0a08580eba291e44f316d591c618ab90148de627",
+      "0005-keep-previous-chunk.patch": "6f3802d6380821efd8cf3dd04230658f3c04ec0a8de4282dab0d2f804366879f",
+      "cn/hotcoco/cocoheart/storage/SaveFile.java": "51ab4280343c4369b4f556ebcd2b98163e86265f50bd280b06a0c9d340bd330f"
+    }
+  },
+  "before": {
+    "base": "31b02bafd62221de2e67c58d9bbeca754e885a4946941e3dc44fd4035371180d",
+    "direct": "refused=true rejected=false retained=false missing=true",
+    "staged": "refused=true rejected=false retained=false missing=true"
+  },
+  "after": [
+    "chunk staged=false refused=true rejected=true retained=true missing=false",
+    "chunk staged=true refused=true rejected=true retained=true missing=false"
+  ],
+  "logSha256": "71af26a2cdfcbcfaff06d9e746e781710ee8bc4f8a26f2884574bab02ae4cde9"
+}
