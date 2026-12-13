@@ -74,8 +74,12 @@ def gradle_launcher():
 
 
 def build():
+    run_gradle(FOLDER, ["applyAllPatches", ":folia-server:createPaperclipJar"])
+
+
+def run_gradle(folder, tasks, *, offline=False):
     # 构建工具仍会向 Mojang 确认文件版本。先放入校验过的同一文件可避免再次完整下载。
-    cached_jar = FOLDER / "folia-server/.gradle/caches/paperweight/taskCache/downloadServerJar.jar"
+    cached_jar = folder / "folia-server/.gradle/caches/paperweight/taskCache/downloadServerJar.jar"
     if VANILLA.is_file() and not cached_jar.exists():
         check_file(VANILLA, BASE["mojang"]["serverSha256"])
         cached_jar.parent.mkdir(parents=True, exist_ok=True)
@@ -93,10 +97,10 @@ def build():
         count += 1
     env["GIT_CONFIG_COUNT"] = str(count)
     gradle = gradle_launcher()
-    for task in ("applyAllPatches", ":folia-server:createPaperclipJar"):
+    for task in tasks:
         subprocess.run([gradle, "--no-daemon", "--console=plain", "--no-configuration-cache",
                         "--max-workers=3", "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8",
-                        task], cwd=FOLDER, env=env, check=True)
+                        *(["--offline"] if offline else []), task], cwd=folder, env=env, check=True)
 
 
 if __name__ == "__main__":

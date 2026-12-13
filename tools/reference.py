@@ -65,26 +65,32 @@ def check_inputs():
 
 def classpath():
     check_inputs()
-    # 只还原游戏文件，不开服。用官方清单逐一验证实际参与编译和运行的文件。
-    home = WORK / "official"
+    return unpack_classpath(SERVER, WORK / "official", FOLIA["serverSha256"], f"Folia {VERSION} #{FOLIA['build']}")
+
+
+def unpack_classpath(launcher, home, expected_server, label):
+    # 只还原游戏文件，不开服。逐一验证实际参与编译和运行的文件。
     cache = home / "cache" / VANILLA.name
     cache.parent.mkdir(parents=True, exist_ok=True)
     if not cache.exists():
         shutil.copyfile(VANILLA, cache)
     check_file(cache, BASE["mojang"]["serverSha256"])
-    subprocess.run(["java", "-Dpaperclip.patchonly=true", "-jar", SERVER],
+    subprocess.run(["java", "-Dpaperclip.patchonly=true", "-jar", launcher],
                    cwd=home, check=True, timeout=180)
-    server = home / "versions" / VERSION / f"folia-{VERSION}.jar"
-    check_file(server, FOLIA["serverSha256"])
-    paths = [server]
-    with ZipFile(SERVER) as archive:
+    with ZipFile(launcher) as archive:
+        checksum, version, name = archive.read("META-INF/versions.list").decode().strip().split("\t")
         entries = archive.read("META-INF/libraries.list").decode().splitlines()
+    if version != VERSION or checksum != expected_server:
+        raise ValueError("服务端版本或内部文件指纹不符")
+    server = home / "versions" / name
+    check_file(server, expected_server)
+    paths = [server]
     for row in entries:
         expected, _, name = row.split("\t")
         library = home / "libraries" / name
         check_file(library, expected)
         paths.append(library)
-    print(f"Folia {VERSION} #{FOLIA['build']} verified with {len(entries)} libraries", flush=True)
+    print(f"{label} verified with {len(entries)} libraries", flush=True)
     return os.pathsep.join(map(str, paths))
 
 
