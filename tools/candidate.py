@@ -1,0 +1,123 @@
+"""在独立目录组装开发版，保留干净的 Folia 源码及其构建产物。"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from zipfile import ZipFile
+
+import reference
+import upstream
+
+PATCHES = reference.ROOT / "patches" / reference.VERSION
+MC = Path("folia-server/src/minecraft")
+
+
+def stage_source(target):
+    upstream.verify()
+    origin = upstream.FOLDER
+    subprocess.run(["git", "clone", "-c", "core.autocrlf=false", "--local", "--no-hardlinks",
+                    "--quiet", "--no-checkout", origin, target], check=True)
+    subprocess.run(["git", "checkout", "--quiet", "--detach", reference.FOLIA["commit"]],
+                   cwd=target, check=True)
+    # 导出上游已准备好的六份源码，既不复制临时仓库，也不把本地改动夹带进来。
+    for name in ("paper-api", "paper-server", "paper-checkstyle", ".checkstyle",
+                 MC / "java", MC / "resources"):
+        source = origin / name
+        # 此处在已展开的各个仓库里执行，不能沿用 Windows 用户级换行设置。
+        git = ["git", "-C", source, "-c", "core.autocrlf=false"]
+        if (not (source / ".git").exists()
+                or subprocess.check_output([*git, "status", "--porcelain"])):
+            raise ValueError(f"缺少干净的生成目录 {name}，请先完整构建上游")
+        subprocess.run([*git, "checkout-index", "--all", "--prefix=" + (target / name).as_posix() + "/"],
+                       check=True)
+    for name in ("folia-api", "folia-server", "folia-checkstyle"):
+        script = Path(name) / "build.gradle.kts"
+        shutil.copyfile(origin / script, target / script)
+    cache = Path("folia-server/.gradle/caches/paperweight/data")
+    for filename in ("McManifest.json", "McVersion.json"):
+        (target / cache).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(origin / cache / filename, target / cache / filename)
+
+
+def apply_fixes(target):
+    patches = sorted(PATCHES.glob("*.patch"))
+    if not patches:
+        raise ValueError("没有找到当前版本的修复，不能把官方程序标成 CocoHeart")
+    digests = {}
+    for patch in patches:
+        subprocess.run(["git", "apply", "--whitespace=error", patch], cwd=target, check=True)
+        digests[patch.name] = hashlib.sha256(patch.read_bytes()).hexdigest()
+    return digests
+
+
+def verified_jar(folder):
+    data = json.loads((folder / "candidate.json").read_text(encoding="utf-8"))
+    if data["base"] != reference.FOLIA["commit"] or not data["patches"]:
+        raise ValueError("候选来源与测试基线不符")
+    patches = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in PATCHES.glob("*.patch")}
+    if patches != data["patches"]:
+        raise ValueError("修复内容有变化，请重新构建")
+    jar = folder.resolve() / f"CocoHeart-{reference.VERSION}-dev.jar"
+    reference.check_file(jar, data["sha256"])
+    return jar, data
+
+
+def test(folder):
+    jar, data = verified_jar(folder)
+    reference.compile_checks()
+    home = folder.resolve() / "verification"
+    jars = reference.unpack_classpath(jar, home, data["serverSha256"], "CocoHeart")
+    # 与官方对照共用同一份测试类。运行时只给候选包自身的库，避免混入官方实现。
+    cp = os.pathsep.join([str(reference.CLASSES), jars])
+    for check in ("TickOrderCheck", "MergeQueueCheck"):
+        subprocess.run(["java", "-cp", cp, reference.BASE["package"] + ".verify." + check],
+                       cwd=home, check=True)
+
+
+def identify_build(target, patches):
+    script = target / "folia-server/build.gradle.kts"
+    contents = script.read_text(encoding="utf-8")
+    name = '"Brand-Name" to "Folia"'
+    brand = '"Brand-Id" to "papermc:folia"'
+    if contents.count(name) != 1 or contents.count(brand) != 1:
+        raise ValueError("上游版本标记已变化，请核对名称")
+    stamp = hashlib.sha256(json.dumps(patches, sort_keys=True).encode()).hexdigest()
+    contents = contents.replace(brand, '"Brand-Id" to "hotcoco:cocoheart"')
+    contents = contents.replace(name, f'"Brand-Name" to "CocoHeart",\n            "CocoHeart-Patches" to "{stamp}"')
+    script.write_text(contents, encoding="utf-8", newline="\n")
+
+
+def build():
+    reference.check_inputs()
+    root = Path(tempfile.mkdtemp(prefix="candidate-", dir=reference.WORK))
+    target = root / "source"
+    print(root, flush=True)
+    stage_source(target)
+    patches = apply_fixes(target)
+    identify_build(target, patches)
+    upstream.run_gradle(target, [":folia-server:createPaperclipJar"], offline=True)
+    jar, = (target / "folia-server/build/libs").glob("folia-paperclip-*.jar")
+    output = root / f"CocoHeart-{reference.VERSION}-dev.jar"
+    shutil.copyfile(jar, output)
+    with ZipFile(output) as archive:
+        inner, version, _ = archive.read("META-INF/versions.list").decode().strip().split("\t")
+    if version != reference.VERSION or inner == reference.FOLIA["serverSha256"]:
+        raise ValueError("生成文件版本不符或混入官方原件")
+    manifest = {"file": output.name, "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+                "serverSha256": inner, "base": reference.FOLIA["commit"], "patches": patches}
+    (root / "candidate.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(output, flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--test", type=Path, help="复测已生成的候选目录")
+    args = parser.parse_args()
+    if args.test:
+        test(args.test)
+    else:
+        build()

@@ -1,0 +1,8 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java b/folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java
+@@ -55,3 +55,3 @@
+             final ScheduledTick<T> newEntry = new ScheduledTick<>(
+-                entry.type(), entry.pos(), entry.triggerTick() + offset, entry.subTickOrder()
++                entry.type(), entry.pos(), entry.triggerTick() + offset, entry.priority(), entry.subTickOrder()
+             );
