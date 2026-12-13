@@ -1,6 +1,6 @@
 # 接手 CocoHeart
 
-先读[选版依据](docs/baseline.md)和[当前实测](docs/findings.md)。核心的自有名称为 CocoHeart，Java 包从 `cn.hotcoco.cocoheart` 开始。当前代码用于核实基线，尚未向游戏加入玩法。
+先读[选版依据](docs/baseline.md)和[首项修复实测](docs/region-tick-priority.md)。核心的自有名称为 CocoHeart，Java 包从 `cn.hotcoco.cocoheart` 开始。游戏规则修改与测试工具分开存放。
 
 ## 让下一个人容易改
 
@@ -18,6 +18,7 @@
 | 位置 | 内容 |
 | --- | --- |
 | `baseline.json` | 固定版本、文件指纹和迁移来源 |
+| `patches/26.3` | 按应用顺序编号的最小改动，保留上游许可 |
 | `verification/folia-26.3` | 只在测试时使用的顺序检查和存档检查 |
 | `verification/compatibility` | 比较两个版本中旧插件实际引用的游戏功能 |
 | `tools` | 获取、核对、编译和隔离运行的工具 |
@@ -44,7 +45,31 @@ python tools/upstream.py build
 
 首次获取执行第一条。已有目录只核对，不自动覆盖。构建用固定的 Gradle 9.8.1 和对应 Paper 源码，缓存放在项目内。输出在 `.work/upstream/folia/folia-server/build/libs/`。由源码构建的本地文件与官方发行文件分开记录。
 
-### 3. 本机重启和恢复演练
+### 3. 生成并检查 CocoHeart 开发包
+
+先完成前两步，保留已展开的干净源码及构建缓存。以下命令以 Python 3.11 或更高版本执行。尖括号内容换成第一条命令打印的本次候选目录。
+
+```sh
+python tools/candidate.py
+python tools/candidate.py --test "<候选目录>"
+python -m unittest discover -s tools -v
+```
+
+构建在独立目录导出源码、应用修改并写入 CocoHeart 标识。每次生成独立的启动包和 `candidate.json`。构建工具可能联网核对 Minecraft 版本清单。原始 Folia 文件继续保留作对照。候选的两项顺序检查均应返回 0。
+
+### 4. 在隔离服验证真实地区合并
+
+只在本人已经同意 Minecraft 使用协议后传入确认选项。下列命令依次跑官方对照和候选。各自再加 `--reverse`、`--restart` 和两个选项一起跑，共八场。每次都会建立新地图，仅监听本机。
+
+```sh
+python tools/region_trial.py --official --accept-eula
+python tools/region_trial.py --candidate "<候选目录>" --accept-eula
+python tools/storage_trial.py --candidate "<候选目录>" --accept-eula
+```
+
+前两条用于地区测试，第三条单独检查候选的容器保存。地区测试返回 0 表示顺序正确，2 表示复现已知错误。其他非零返回值需要查日志。反向载入中间区块不保证哪边接手，实际方向看报告里的 `shift`。核对是否真的测到了正负两种时间差。两边一开始就连在一起、没有时间差或缺失事件的样本不能算通过。
+
+### 5. 本机重启和恢复演练
 
 仅在本人同意使用协议后传入下方确认选项。脚本只新建测试目录，白名单开启，只监听本机，端口由系统分配。两个脚本分别打印本次目录，成功时写入 `result.json`，保留每次开服的原始日志。不要把测试插件装到现有服。
 
@@ -56,7 +81,7 @@ python tools/migration_trial.py "<本机符合清单的旧版 Lophine 文件>" -
 
 第二条故意不给木桶，只有明确拒绝并正常停服才算达到目的。第三条只接受符合清单的旧程序，不能传入世界或正式服目录。旧版和新版各自写入临时目录。读回阶段禁止重新放置标记。
 
-### 4. 对照自己的旧插件
+### 6. 对照自己的旧插件
 
 把上一步迁移测试输出目录下的 `old` 作为第一个参数。最后一个参数指向仅包含待检查插件的文件夹。可先将新旧两个参数都指向同一旧环境，预期没有差异。
 

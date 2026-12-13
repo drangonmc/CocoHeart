@@ -1,0 +1,483 @@
+{
+  "date": "2026-12-14",
+  "platform": "Windows x64, Microsoft JDK 25.0.4",
+  "baseline": {
+    "build": 31,
+    "channel": "STABLE",
+    "commit": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "paperCommit": "017191b1a7876578c3f0ad31c424149a3937e3bb",
+    "sha256": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "serverSha256": "204f5e32a04b19aa7b78139ae6a6a736658cee223d7a338225a0db32a11c17b4"
+  },
+  "candidate": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "ccbb0443b773b5547aaeaa582ff7cbf55552a33f6b9fb8b0214615081e4459f0",
+    "serverSha256": "42355cf28a6cb2829bdcbfa5591704d767335117046742eb941923e77cbd7b2b",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb"
+    }
+  },
+  "entriesComparedToLocalFolia": 21989,
+  "changedEntries": [
+    "META-INF/MANIFEST.MF",
+    "io/papermc/paper/command/subcommands/EntityCommand.class",
+    "net/minecraft/world/ticks/LevelChunkTicks.class"
+  ],
+  "storage": {
+    "reference": "CocoHeart-26.3-dev.jar",
+    "sha256": "ccbb0443b773b5547aaeaa582ff7cbf55552a33f6b9fb8b0214615081e4459f0",
+    "world": "95bcc180-3067-4b59-97d2-b5cf1edf3220",
+    "backup_files": 58,
+    "steps": [
+      "clean",
+      "write",
+      "restart-read",
+      "restore-read"
+    ],
+    "marker": "diamond block, barrel, 23 emeralds at index 13, all other slots empty",
+    "logs": {
+      "01-clean.log": "d83d4a1f12a20675fdc503bd381638fcc45fee19658f8cd996cdd6015eb2fcb2",
+      "02-write.log": "9443bd6cfc4c2d85291d4953486c30e4707e35393ca694675995615e4515134a",
+      "03-restart.log": "cf78c0278caba2406840cb5a856f20a3ce171110116d58bb0c082490cd27b0d7",
+      "04-recover.log": "966b87e9446d34e224a17a87ba9e0768567ec8600dcd8e092de45afc4037c5c6"
+    }
+  },
+  "regionTrials": [
+    {
+      "id": "o1",
+      "implementation": "Folia",
+      "reverseLoad": false,
+      "restart": false,
+      "logHashes": {
+        "live": "3429c67d8ff382e6ff99d081ac4ced7596f3b13cd3d98078edea96ab0cc42565"
+      },
+      "correctOrder": false,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 3,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 3,
+          "shift": 45,
+          "originalDue": 228,
+          "mergedDue": 273,
+          "mergedLampPriorities": "3333333",
+          "mergedWaterPriorities": "3333333",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "0 1 2 3 4 5 6",
+          "water": "0 1 2 3 4 5 6"
+        }
+      }
+    },
+    {
+      "id": "c1",
+      "implementation": "CocoHeart",
+      "reverseLoad": false,
+      "restart": false,
+      "logHashes": {
+        "live": "5e39c1cfaeb2e142a645c63632adf5f9bb5458f46d6138d64eb01efd9b43f657"
+      },
+      "correctOrder": true,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 4,
+          "shift": -44,
+          "originalDue": 228,
+          "mergedDue": 184,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 4,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        }
+      }
+    },
+    {
+      "id": "o2",
+      "implementation": "Folia",
+      "reverseLoad": true,
+      "restart": false,
+      "logHashes": {
+        "live": "38a13cb1521d83d1f6a4dd5a8e3b1f2d27b2c50bbeba5ef31392b76dc85cfb9a"
+      },
+      "correctOrder": false,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 4,
+          "shift": -44,
+          "originalDue": 228,
+          "mergedDue": 184,
+          "mergedLampPriorities": "3333333",
+          "mergedWaterPriorities": "3333333",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "0 1 2 3 4 5 6",
+          "water": "0 1 2 3 4 5 6"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 4,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        }
+      }
+    },
+    {
+      "id": "c2",
+      "implementation": "CocoHeart",
+      "reverseLoad": true,
+      "restart": false,
+      "logHashes": {
+        "live": "6bf2708ee3fb9da30d092560771463d27592c1a1711ca3a0629c502d5ddcd6ac"
+      },
+      "correctOrder": true,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 4,
+          "shift": -45,
+          "originalDue": 228,
+          "mergedDue": 183,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 4,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        }
+      }
+    },
+    {
+      "id": "o3",
+      "implementation": "Folia",
+      "reverseLoad": false,
+      "restart": true,
+      "logHashes": {
+        "save": "70562cec1762b3aa3393846ade043cbb0176757231182a3cce76d327f57a581a",
+        "read": "a3c8228eb21d207454663aaf1be6014430ea4ea644d245f8cca1b4973ef925f6"
+      },
+      "correctOrder": false,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 3,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 1,
+            "time": 8,
+            "due": 155,
+            "lamps": "6543210",
+            "water": "6543210"
+          },
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 3,
+          "shift": 45,
+          "originalDue": 228,
+          "mergedDue": 273,
+          "mergedLampPriorities": "3333333",
+          "mergedWaterPriorities": "3333333",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 1,
+            "time": 8,
+            "due": 201,
+            "lamps": "3333333",
+            "water": "3333333"
+          },
+          "lamps": "0 1 2 3 4 5 6",
+          "water": "0 1 2 3 4 5 6"
+        }
+      }
+    },
+    {
+      "id": "c3",
+      "implementation": "CocoHeart",
+      "reverseLoad": false,
+      "restart": true,
+      "logHashes": {
+        "save": "0e1e1266eafd9558a37fc2e1eb2475699d5f81ba09034babf04a33a1705ff535",
+        "read": "789e24d04f28e1101836b4f945c1cbed012f7480308d2bff3e540cc1b9dc93df"
+      },
+      "correctOrder": true,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 3,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 1,
+            "time": 9,
+            "due": 154,
+            "lamps": "6543210",
+            "water": "6543210"
+          },
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 3,
+          "shift": 45,
+          "originalDue": 228,
+          "mergedDue": 273,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 1,
+            "time": 9,
+            "due": 200,
+            "lamps": "6543210",
+            "water": "6543210"
+          },
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        }
+      }
+    },
+    {
+      "id": "o4",
+      "implementation": "Folia",
+      "reverseLoad": true,
+      "restart": true,
+      "logHashes": {
+        "save": "7418bb9d48c8214661953bc38c7a9a9aca5896d3a2a29035a5fdd419a4f78359",
+        "read": "994196098956596eb4747bf4da8b870796b07f377c7d34f39b1a68a3fffde7c6"
+      },
+      "correctOrder": false,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 4,
+          "shift": -45,
+          "originalDue": 228,
+          "mergedDue": 183,
+          "mergedLampPriorities": "3333333",
+          "mergedWaterPriorities": "3333333",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 1,
+            "time": 10,
+            "due": 156,
+            "lamps": "3333333",
+            "water": "3333333"
+          },
+          "lamps": "0 1 2 3 4 5 6",
+          "water": "0 1 2 3 4 5 6"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 4,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 1,
+            "time": 10,
+            "due": 200,
+            "lamps": "6543210",
+            "water": "6543210"
+          },
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        }
+      }
+    },
+    {
+      "id": "c4",
+      "implementation": "CocoHeart",
+      "reverseLoad": true,
+      "restart": true,
+      "logHashes": {
+        "save": "fac82a7ddd821ef477ed99292eccfcb35be1b444260b606ea70e376b9baee3e0",
+        "read": "89a24f1489041bbd3a9fd4bd060a0d6d90062ddb42c08fb3829ec45329552c7a"
+      },
+      "correctOrder": true,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 3,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 1,
+            "time": 9,
+            "due": 158,
+            "lamps": "6543210",
+            "water": "6543210"
+          },
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 3,
+          "shift": 45,
+          "originalDue": 228,
+          "mergedDue": 273,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 1,
+            "time": 9,
+            "due": 202,
+            "lamps": "6543210",
+            "water": "6543210"
+          },
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        }
+      }
+    },
+    {
+      "id": "c5",
+      "implementation": "CocoHeart",
+      "reverseLoad": true,
+      "restart": false,
+      "logHashes": {
+        "live": "98279ae60bffad6ed5a892e1e1b565accae93db110208e3bf70b281492382de3"
+      },
+      "correctOrder": true,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 4,
+          "shift": -45,
+          "originalDue": 228,
+          "mergedDue": 183,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 4,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        }
+      }
+    },
+    {
+      "id": "c6",
+      "implementation": "CocoHeart",
+      "reverseLoad": false,
+      "restart": true,
+      "logHashes": {
+        "save": "6955e6c3568411d5ad1fb9c94d8bcc2c3191dd654341f42531ba1a9f5d0ede92",
+        "read": "4c3b97d510af856648bf4e19aa1de8fd3c50bd27923f7c36348c2db6b80109df"
+      },
+      "correctOrder": true,
+      "sites": {
+        "-40": {
+          "originalOwner": 3,
+          "mergedOwner": 3,
+          "shift": 0,
+          "originalDue": 228,
+          "mergedDue": 228,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 0,
+            "time": 9,
+            "due": 154,
+            "lamps": "6543210",
+            "water": "6543210"
+          },
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        },
+        "40": {
+          "originalOwner": 4,
+          "mergedOwner": 3,
+          "shift": 45,
+          "originalDue": 228,
+          "mergedDue": 273,
+          "mergedLampPriorities": "6543210",
+          "mergedWaterPriorities": "6543210",
+          "earlierTickDeliveredOnce": true,
+          "readback": {
+            "owner": 0,
+            "time": 9,
+            "due": 199,
+            "lamps": "6543210",
+            "water": "6543210"
+          },
+          "lamps": "6 5 4 3 2 1 0",
+          "water": "6 5 4 3 2 1 0"
+        }
+      }
+    }
+  ]
+}
