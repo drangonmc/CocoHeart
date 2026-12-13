@@ -1,0 +1,174 @@
+"""在真实的独立地区里排队、合并、执行和存盘。仅操作本次新建的世界。"""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from zipfile import ZipFile
+
+import candidate
+import reference
+import storage_trial
+
+
+def select_server(folder):
+    reference.check_inputs()
+    if folder is None:
+        return reference.SERVER, "Folia"
+    server, _ = candidate.verified_jar(folder)
+    return server, "CocoHeart"
+
+
+def prepare(home):
+    storage_trial.new_server(home, "cocoheart_trial_regions")
+    config = home / "config"
+    config.mkdir()
+    # 缩小测试所需的载入范围。仍由 Folia 决定哪些地区合并、何时合并。
+    (config / "paper-global.yml").write_text(
+        "_version: 31\nthreaded-regions:\n  grid-exponent: 2\n  threads: 3\n", encoding="utf-8")
+    plugins = home / "plugins"
+    plugins.mkdir()
+    with ZipFile(plugins / "region-check.jar", "w") as jar:
+        jar.writestr("plugin.yml", "name: CocoHeartRegionTrial\nversion: '1'\n"
+                     f"main: {reference.BASE['package']}.verify.RegionTrial\n"
+                     f"api-version: '{reference.VERSION}'\nfolia-supported: true\n")
+        for file in sorted(reference.CLASSES.rglob("RegionTrial*.class")):
+            jar.write(file, file.relative_to(reference.CLASSES).as_posix())
+
+
+def launch(home, server, brand, phase, reverse):
+    log = home.parent / (phase + ".log")
+    cmd = ["java", "-Xms512M", "-Xmx2500M", "-XX:ActiveProcessorCount=5",
+           "-Dterminal.jline=false", "-Dterminal.ansi=false",
+           f"-Dcocoheart.regionTrial={phase}", f"-Dcocoheart.reverse={str(reverse).lower()}"]
+    if sys.platform == "win32":
+        cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
+    with log.open("wb") as output:
+        process = subprocess.Popen([*cmd, "-jar", server, "--nogui"], cwd=home, stdin=subprocess.PIPE,
+                                   stdout=output, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic() + 120
+            while time.monotonic() < deadline and process.poll() is None:
+                lines = log.read_text(encoding="utf-8", errors="replace")
+                if "REGION_TRIAL_DONE " in lines or "generated an exception" in lines or storage_trial.has_errors(lines):
+                    break
+                time.sleep(0.2)
+            process.communicate(b"stop\n", timeout=90)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    lines = log.read_text(encoding="utf-8", errors="replace")
+    for line in lines.splitlines():
+        if "REGION_TRIAL" in line:
+            print(line, flush=True)
+    if (process.returncode or storage_trial.has_errors(lines) or "generated an exception" in lines
+            or f"Loading {brand} {reference.VERSION}-" not in lines or "Saved all worlds" not in lines
+            or "Starting Minecraft server on 127.0.0.1:" not in lines or "Done (" not in lines):
+        raise RuntimeError(f"测试服异常 {log}")
+    return lines
+
+
+def inspect(lines, phase):
+    ids = re.findall(rf"REGION_TRIAL_DONE {phase} ([a-f0-9-]{{36}})", lines)
+    if len(ids) != 1:
+        raise ValueError("两端没有完成或重复报告完成")
+    snapshots = {}
+    for x, owner, now, stage, due, lamps, water in re.findall(
+            r"REGION_TRIAL x=(-?\d+) owner=(\d+) time=(\d+) (\w+) due=(\d+) lamps=(\d+) water=(\d+)", lines):
+        side = snapshots.setdefault(x, {})
+        if stage in side:
+            raise ValueError("重复队列记录")
+        side[stage] = dict(owner=int(owner), time=int(now), due=int(due), lamps=lamps, water=water)
+    if set(snapshots) != {"-40", "40"}:
+        raise ValueError("缺少两端队列")
+    for side in snapshots.values():
+        if phase == "read":
+            if set(side) != {"RELOAD"}:
+                raise ValueError("没有读回队列")
+            continue
+        if set(side) != {"BEFORE", "MERGED", "EARLY_OK"}:
+            raise ValueError("交接或新插入的动作没有完成")
+        first, last = side["BEFORE"], side["MERGED"]
+        if first["lamps"] != "6543210" or first["water"] != "6543210" or first["due"] - first["time"] != 220:
+            raise ValueError("交接前的样本不完整")
+        early = side["EARLY_OK"]
+        if (last["time"] >= early["time"] or early["time"] >= early["due"]
+                or any(last[k] != early[k] for k in ("owner", "due", "lamps", "water"))):
+            raise ValueError("插入更早的任务后原定动作被改变")
+        side["shift"] = last["due"] - first["due"]
+    if phase != "read":
+        west, east = snapshots["-40"], snapshots["40"]
+        if west["BEFORE"]["owner"] == east["BEFORE"]["owner"] or west["MERGED"]["owner"] != east["MERGED"]["owner"]:
+            raise ValueError("未观察到两个独立地区合并")
+        if not any(s["shift"] and s["BEFORE"]["owner"] != s["MERGED"]["owner"] for s in snapshots.values()):
+            raise ValueError("未命中非零时间调整")
+    if phase != "save":
+        results = re.findall(r"REGION_TRIAL x=(-?\d+) owner=\d+ time=\d+ RESULT lamps=(\[.*?\]) water=(\[.*?\])", lines)
+        if len(results) != 2 or {item[0] for item in results} != set(snapshots):
+            raise ValueError("缺少实际执行记录")
+        for x, lamps, water in results:
+            orders = dict(lamps=json.loads(lamps), water=json.loads(water))
+            if any(sorted(order) != list(range(7)) for order in orders.values()):
+                raise ValueError("观察到重复、缺失或未知动作")
+            snapshots[x]["result"] = orders
+    return {"world": ids[0], "sites": snapshots}
+
+
+def ordered(report):
+    """区分已知的丢失优先级和其他错误。没有真实交接的样本不能佐证修复。"""
+    before, after = (report["save"], report["read"]) if "save" in report else (report["live"], report["live"])
+    if before["world"] != after["world"]:
+        raise ValueError("读回了另一个世界")
+    passed = True
+    for x, site in before["sites"].items():
+        final = after["sites"][x]
+        if "RELOAD" in final:
+            old, new = site["EARLY_OK"], final["RELOAD"]
+            if not 0 < new["due"] - new["time"] <= old["due"] - old["time"]:
+                raise ValueError("重启后的剩余时间超出原定范围")
+        for kind in ("lamps", "water"):
+            priorities = site["MERGED"][kind]
+            if "RELOAD" in final and final["RELOAD"][kind] != priorities:
+                raise ValueError("存盘前后优先级不同")
+            order = final["result"][kind]
+            if priorities == "6543210" and order == list(range(6, -1, -1)):
+                continue
+            if site["shift"] and priorities == "3333333" and order == list(range(7)):
+                passed = False
+                continue
+            raise ValueError(f"未预期的执行顺序 {x} {kind} {priorities} {order}")
+    return passed
+
+
+def run(args):
+    server, brand = select_server(args.candidate)
+    reference.compile_checks()
+    root = Path(tempfile.mkdtemp(prefix="regions-", dir=reference.WORK))
+    print(root, flush=True)
+    home = root / "test"
+    prepare(home)
+    phases = ("save", "read") if args.restart else ("live",)
+    report = {}
+    for phase in phases:
+        report[phase] = inspect(launch(home, server, brand, phase, args.reverse), phase)
+    passed = ordered(report)
+    (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return 0 if passed else 2
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--official", action="store_true")
+    source.add_argument("--candidate", type=Path)
+    parser.add_argument("--restart", action="store_true")
+    parser.add_argument("--reverse", action="store_true")
+    parser.add_argument("--accept-eula", action="store_true")
+    options = parser.parse_args()
+    if not options.accept_eula:
+        parser.error("需要先确认 Minecraft 使用协议")
+    raise SystemExit(run(options))
