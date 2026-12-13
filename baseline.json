@@ -1,0 +1,34 @@
+{
+  "project": "CocoHeart",
+  "package": "cn.hotcoco.cocoheart",
+  "minecraft": "26.3",
+  "java": 25,
+  "folia": {
+    "build": 31,
+    "channel": "STABLE",
+    "commit": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "paperCommit": "017191b1a7876578c3f0ad31c424149a3937e3bb",
+    "sha256": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "serverSha256": "204f5e32a04b19aa7b78139ae6a6a736658cee223d7a338225a0db32a11c17b4"
+  },
+  "mojang": {
+    "manifestSha1": "a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7",
+    "serverSha1": "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c",
+    "serverSha256": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "worldVersion": 5023,
+    "protocolVersion": 777
+  },
+  "migrationSource": {
+    "name": "Lophine 26.2 Hotcoco Stability 1",
+    "minecraft": "26.2",
+    "worldVersion": 4903,
+    "protocolVersion": 776,
+    "sha256": "e99f7a5e524f36e121597a24adabc189179f62da02d2ba16b338ea2edec19a86"
+  },
+  "gradle": {
+    "version": "9.8.1",
+    "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+    "wrapperJarSha256": "3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98",
+    "paperweight": "2.0.0-beta.24"
+  }
+}
