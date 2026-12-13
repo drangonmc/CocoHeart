@@ -1,0 +1,329 @@
+{
+  "build": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "82691fd2feb1f8ab8ef77c4f564194171137e1c67e5ddc4ec499bef79ee55e3d",
+    "serverSha256": "f600fb31c9fbe13b97958c1552dd93d0393a261adb4faf84861ff9e88e534e91",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+      "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9",
+      "0003-world-write-completion.patch": "fb56effd8fff90a35ce2073da21d8da809ca677e5d1c59df4168f83fd11948c8",
+      "0004-player-save-confirmation.patch": "d2a5e37a3a4f74626461b96b0a08580eba291e44f316d591c618ab90148de627",
+      "0005-keep-previous-chunk.patch": "6f3802d6380821efd8cf3dd04230658f3c04ec0a8de4282dab0d2f804366879f",
+      "0006-retry-retained-chunks.patch": "455133fee9001e759da6ac3f07ff12d435b1ef998caffd6407dca9c293910ecd",
+      "0007-level-file-confirmation.patch": "8ac2c43758a1012631f966348e66bf1ba035ba87a00f761854fcea0ad263c25a",
+      "cn/hotcoco/cocoheart/storage/SaveFile.java": "51ab4280343c4369b4f556ebcd2b98163e86265f50bd280b06a0c9d340bd330f"
+    }
+  },
+  "trials": {
+    "storage": {
+      "reference": "CocoHeart-26.3-dev.jar",
+      "sha256": "82691fd2feb1f8ab8ef77c4f564194171137e1c67e5ddc4ec499bef79ee55e3d",
+      "world": "21b832a8-b75a-46b4-a01b-1a067aad3e3e",
+      "backup_files": 58,
+      "steps": [
+        "clean",
+        "write",
+        "restart-read",
+        "restore-read"
+      ],
+      "marker": "diamond block, barrel, 23 emeralds at index 13, all other slots empty",
+      "logs": {
+        "01-clean.log": "d0c106f9e33f018395d1e1cdbfd3c9d286b134ed3f0e82c74378f4b769d482f5",
+        "02-write.log": "0b5a4934bf0fdc8227f274f4d2600fc7310a92028cacfe80a60166b2c6abf4b2",
+        "03-restart.log": "c3df3e2a10b1c636ad897206d9772fbf5937abe9263175a44ab71e5b0838f9b6",
+        "04-recover.log": "6998d5d544302bad9f10f5f2d2484378bbf66340cae117c7b8f0a01c96193d1d"
+      }
+    },
+    "unload": {
+      "unload": {
+        "world": "23c44ba4-00fc-4caa-ab47-e91aad1e9b67",
+        "sites": {
+          "-40": {
+            "BEFORE": {
+              "owner": 3,
+              "time": 8,
+              "due": 228,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "MERGED": {
+              "owner": 3,
+              "time": 63,
+              "due": 228,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "EARLY_OK": {
+              "owner": 3,
+              "time": 73,
+              "due": 228,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "RELOAD": {
+              "owner": 6,
+              "time": 106,
+              "due": 236,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "shift": 0,
+            "result": {
+              "lamps": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ],
+              "water": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            }
+          },
+          "40": {
+            "BEFORE": {
+              "owner": 4,
+              "time": 8,
+              "due": 228,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "MERGED": {
+              "owner": 3,
+              "time": 63,
+              "due": 271,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "EARLY_OK": {
+              "owner": 3,
+              "time": 73,
+              "due": 271,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "RELOAD": {
+              "owner": 5,
+              "time": 106,
+              "due": 281,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "shift": 43,
+            "result": {
+              "lamps": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ],
+              "water": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "restart": {
+      "save": {
+        "world": "eb241591-f7b5-4ba3-ae81-634fee01e764",
+        "sites": {
+          "-40": {
+            "BEFORE": {
+              "owner": 3,
+              "time": 8,
+              "due": 228,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "MERGED": {
+              "owner": 4,
+              "time": 20,
+              "due": 183,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "EARLY_OK": {
+              "owner": 4,
+              "time": 30,
+              "due": 183,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "shift": -45
+          },
+          "40": {
+            "BEFORE": {
+              "owner": 4,
+              "time": 8,
+              "due": 228,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "MERGED": {
+              "owner": 4,
+              "time": 20,
+              "due": 228,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "EARLY_OK": {
+              "owner": 4,
+              "time": 30,
+              "due": 228,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "shift": 0
+          }
+        }
+      },
+      "read": {
+        "world": "eb241591-f7b5-4ba3-ae81-634fee01e764",
+        "sites": {
+          "-40": {
+            "RELOAD": {
+              "owner": 2,
+              "time": 8,
+              "due": 157,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "result": {
+              "lamps": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ],
+              "water": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            }
+          },
+          "40": {
+            "RELOAD": {
+              "owner": 2,
+              "time": 8,
+              "due": 201,
+              "lamps": "6543210",
+              "water": "6543210"
+            },
+            "result": {
+              "lamps": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ],
+              "water": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "recovery": {
+      "server": "CocoHeart-26.3-dev.jar",
+      "sha256": "82691fd2feb1f8ab8ef77c4f564194171137e1c67e5ddc4ec499bef79ee55e3d",
+      "observed": "reported=true recovered=23 latest=51",
+      "expectedWriteErrors": 4,
+      "logSha256": "630d15aa06e6314ee83d3b62d76426b7f957665b572efc331ebb6a49603c37fe"
+    },
+    "player": {
+      "server": "CocoHeart-26.3-dev.jar",
+      "write": {
+        "positionConfirmations": 2,
+        "logSha256": "c8e3723117660e2cd77bb901bc4161f30492fcb22e4255f07f057ab00abd92ef",
+        "receipts": [
+          "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+          "RETRY_OK elapsedMs=2751"
+        ]
+      },
+      "read": {
+        "positionConfirmations": 1,
+        "logSha256": "4b4e93dee60e622133d95076436b951edcc1b5e388f44cb038211e6553da2960",
+        "receipts": [
+          "READ_OK"
+        ]
+      }
+    }
+  },
+  "logHashes": {
+    "player.log": "2b12bf3448671aa3c0895f8fdad0923e89610fe60e586e711e793ec12873da03",
+    "queue-and-files.log": "361755e6b4cfd48c2b3f491af10ce2b9001eeb3e8b62aff0be3d0cd4c9caf222",
+    "recovery.log": "69669cd980ecbf998bfe1294526b872feed1e0a96a30f449c98103820d536d39",
+    "restart.log": "5fa40e96cc624328cf26c50f260ed49ce59cc6b77315c17d0e9a151db2057b4d",
+    "storage.log": "a59fccbb652c4e199fe37399df9ed13c21273f5a0e79f2ab42dcc5d9e8785df5",
+    "unload.log": "bd506e609df83f0b95cf179967a12a2be760013a049d46d66286b70b2e99db8b"
+  },
+  "directChecks": [
+    "shift=0 entries=7 changed_priorities=0 misplaced_entries=0",
+    "shift=7 entries=7 changed_priorities=0 misplaced_entries=0",
+    "shift=-7 entries=7 changed_priorities=0 misplaced_entries=0",
+    "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+    "elapsed=0 now=100 write=false remaining=50 expected=50",
+    "elapsed=30 now=130 write=true remaining=20 expected=20",
+    "elapsed=30 now=155 write=true remaining=20 expected=20",
+    "elapsed=30 now=100 write=true remaining=20 expected=20",
+    "elapsed=30 now=100 write=true remaining=20 expected=20",
+    "elapsed=0 now=125 write=false remaining=50 expected=50",
+    "elapsed=0 now=75 write=false remaining=50 expected=50",
+    "CHUNK_CLOCK_OK cases=7",
+    "barrier maps=false waited=true joined=true final=13",
+    "fault maps=false rejected=true retained=true retried=28",
+    "barrier maps=true waited=true joined=true final=13",
+    "fault maps=true rejected=true retained=true retried=28",
+    "WORLD_SAVE_OK barriers=2 faults=2",
+    "chunk staged=false refused=true rejected=true retained=true missing=false",
+    "chunk staged=true refused=true rejected=true retained=true missing=false",
+    "level rejected=true previous=10 temporary=0",
+    "LEVEL_FILE_OK current=30 previous=10",
+    "INTERRUPTED_SAVE_OK old_preserved=true retry=true"
+  ],
+  "levelBefore": {
+    "result": "level rejected=false previous=10 temporary=1",
+    "logHash": "719de8877068fe2c9539ac18e362a2cc1839fcb86ca35fc1b4ebff8b3c2db3fa"
+  },
+  "platform": "Windows x64 Microsoft Java 25.0.4",
+  "date": "2026-12-14"
+}

@@ -95,6 +95,10 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 ## 额外的隔离故障测试
 
+### 同一个开发包的完整复测
+
+已同意使用协议后可执行 `python tools/reliability.py --candidate "<候选目录>" --accept-eula`。它会先跑文件和队列检查，再逐项运行保存恢复、地区交接后卸载、重启、区块故障和测试角色重登。测试会结束自己创建的测试进程。每场使用新建世界，运行前后核对同一个启动包。任一环节失败即停止，全部通过才生成本轮的 `summary.json`。不要在正式服目录执行。
+
 ### 区块文件恢复
 
 同意使用协议后，在本地执行 `python tools/chunk_recovery_trial.py --candidate "<候选目录>" --accept-eula`。测试服只在新建世界的两个未加载位置写标记。专门阻挡一次写入和一次补写，预期两处各报两次错误。解除故障后直接从区块文件读回，排除只是从内存看见最新值。用 `--official` 替换候选参数可跑旧版对照。
