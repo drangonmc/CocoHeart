@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-14",
+  "environment": "Windows x64 JDK 25.0.4",
+  "build": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "5300245516f681b69bedee92d781c7ac833c5e92522abb0a24ca759d301fa382",
+    "serverSha256": "e3c1c94970911f75de213ac406671ad39a224d8c1289d9f671e92f5ecd7e3ca1",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+      "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9"
+    }
+  },
+  "previous": {
+    "elapsed": 30,
+    "now": 100,
+    "wrote": false,
+    "remaining": 50,
+    "expected": 20
+  },
+  "queue": [
+    "elapsed=0 now=100 write=false remaining=50 expected=50",
+    "elapsed=30 now=130 write=true remaining=20 expected=20",
+    "elapsed=30 now=155 write=true remaining=20 expected=20",
+    "elapsed=30 now=100 write=true remaining=20 expected=20",
+    "elapsed=30 now=100 write=true remaining=20 expected=20",
+    "elapsed=0 now=125 write=false remaining=50 expected=50",
+    "elapsed=0 now=75 write=false remaining=50 expected=50"
+  ],
+  "trials": [
+    {
+      "run": "clock2f-unload",
+      "hashes": {
+        "unload": "e25f16d2ee4bd18865fbb4dba68a754f6f2c78a4e0324f7ce6691c7fba8e424f"
+      },
+      "observed": {
+        "unload": {
+          "world": "79e8061e-e2ed-4b59-b249-4e9f52a3a2ea",
+          "sites": {
+            "-40": {
+              "BEFORE": {
+                "owner": 3,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 4,
+                "time": 20,
+                "due": 185,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 4,
+                "time": 30,
+                "due": 185,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "RELOAD": {
+                "owner": 8,
+                "time": 63,
+                "due": 189,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": -43,
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            },
+            "40": {
+              "BEFORE": {
+                "owner": 4,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 4,
+                "time": 20,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 4,
+                "time": 30,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "RELOAD": {
+                "owner": 7,
+                "time": 63,
+                "due": 234,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": 0,
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "clock2f-back",
+      "hashes": {
+        "unload": "042ade144566eecdeb3d453dd1e43852f7253d1a870b968c9883b0788af47706"
+      },
+      "observed": {
+        "unload": {
+          "world": "51e1cb23-38f4-4a3f-8ba7-922ac546534a",
+          "sites": {
+            "-40": {
+              "BEFORE": {
+                "owner": 3,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 4,
+                "time": 20,
+                "due": 185,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 4,
+                "time": 30,
+                "due": 185,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "RELOAD": {
+                "owner": 6,
+                "time": 63,
+                "due": 189,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": -43,
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            },
+            "40": {
+              "BEFORE": {
+                "owner": 4,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 4,
+                "time": 20,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 4,
+                "time": 30,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "RELOAD": {
+                "owner": 7,
+                "time": 63,
+                "due": 234,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": 0,
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "clock2b-restart",
+      "hashes": {
+        "save": "c7e9e8e6e9b292224c248d6554d24cf0f98c667df72a8ac35fb4390c17b41788",
+        "read": "b2640b3ce08bd20494a118ae3fa07686cef80106ccc700c427153c457cfe1134"
+      },
+      "observed": {
+        "save": {
+          "world": "5b1b1573-7d2d-4d88-a06f-981dabd6c93e",
+          "sites": {
+            "-40": {
+              "BEFORE": {
+                "owner": 3,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 3,
+                "time": 65,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 3,
+                "time": 75,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": 0
+            },
+            "40": {
+              "BEFORE": {
+                "owner": 4,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 3,
+                "time": 65,
+                "due": 273,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 3,
+                "time": 75,
+                "due": 273,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": 45
+            }
+          }
+        },
+        "read": {
+          "world": "5b1b1573-7d2d-4d88-a06f-981dabd6c93e",
+          "sites": {
+            "-40": {
+              "RELOAD": {
+                "owner": 1,
+                "time": 10,
+                "due": 156,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            },
+            "40": {
+              "RELOAD": {
+                "owner": 1,
+                "time": 10,
+                "due": 201,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
