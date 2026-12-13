@@ -8,5 +8,6 @@
 - 2026-12-14，[世界保存修改](patches/26.3/0003-world-write-completion.patch)以 Folia 的地区关服流程和 Paper 的世界数据保存改动为基础，增加等待、失败重试和错误报告。原作者及许可见上述 Folia 和 Paper 来源。独立文件写入工具位于 `core/src/main/java/cn/hotcoco/cocoheart/storage`。
 - 2026-12-14，[玩家保存修改](patches/26.3/0004-player-save-confirmation.patch)以 Folia 的玩家分区保存与关服流程为基础，核对写入结果并安排重试，来源与许可同上。
 - 2026-12-14，[区块文件保护](patches/26.3/0005-keep-previous-chunk.patch)改动了上游 Paper 和 Moonrise 的区块写入流程。区块写入超出限制时，不再发出删除上次存档的指令。
+- 2026-12-14，[区块失败补写](patches/26.3/0006-retry-retained-chunks.patch)基于 Moonrise 的区块文件任务和 Folia 的关服流程。在完整写盘时重试仍然有效的失败任务，未解决的失败向上报告。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。
