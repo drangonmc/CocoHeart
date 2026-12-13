@@ -1,0 +1,5 @@
+name: CocoHeartStorageCheck
+version: '1'
+main: cn.hotcoco.cocoheart.verify.StorageCheck
+api-version: '26.3'
+folia-supported: true
