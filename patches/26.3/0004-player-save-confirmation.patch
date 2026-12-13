@@ -1,0 +1,77 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
+@@ -34,2 +34,16 @@
+         if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) return; // Spigot
++        boolean committed = this.cocoheart$writePlayer(player);
++        if (player instanceof net.minecraft.server.level.ServerPlayer online) {
++            final long now = System.nanoTime();
++            if (committed) {
++                online.lastSave = now;
++                online.cocoheart$retrySaveAt = 0L;
++            } else {
++                // Do not spend every tick's save budget retrying the same player.
++                online.cocoheart$retrySaveAt = now + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
++            }
++        }
++    }
++
++    private boolean cocoheart$writePlayer(final Player player) {
+         try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(player.problemPath(), LOGGER)) {
+@@ -38,10 +52,11 @@
+             Path playerDirPath = this.playerDir.toPath();
+-            Path tmpFile = Files.createTempFile(playerDirPath, player.getStringUUID() + "-", ".dat");
+             CompoundTag dataToStore = output.buildResult();
+-            NbtIo.writeCompressed(dataToStore, tmpFile);
+             Path realFile = playerDirPath.resolve(player.getStringUUID() + ".dat");
+             Path oldFile = playerDirPath.resolve(player.getStringUUID() + ".dat_old");
+-            Util.safeReplaceFile(realFile, tmpFile, oldFile);
+-        } catch (Exception ignored) {
+-            LOGGER.warn("Failed to save player data for {}", player.getPlainTextName(), ignored); // Paper - Print exception
++            cn.hotcoco.cocoheart.storage.SaveFile.replaceKeepingBackup(realFile, oldFile,
++                    tmp -> NbtIo.writeCompressed(dataToStore, tmp));
++            return true;
++        } catch (Exception failure) {
++            LOGGER.error("CocoHeart: failed to save player data for {}. Last confirmed file retained.", player.getStringUUID(), failure);
++            return false;
+         }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
+@@ -214,2 +214,3 @@
+     private static final Logger LOGGER = LogUtils.getLogger();
++    public long cocoheart$retrySaveAt; // Zero unless a write failed. Independent of region clocks.
+     public long lastSave = System.nanoTime(); // Paper // Folia - threaded regions - changed to nanoTime
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java b/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
+@@ -487,3 +487,7 @@
+         if (!player.getBukkitEntity().isPersistent()) return; // CraftBukkit
+-        player.lastSave = System.nanoTime(); // Folia - region threading - changed to nanoTime tracking
++        // When saving is disabled, keep the upstream cadence for statistics and advancements.
++        if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) {
++            player.lastSave = System.nanoTime();
++            player.cocoheart$retrySaveAt = 0L;
++        }
+         this.playerIo.save(player);
+@@ -1051,3 +1055,4 @@
+             // Folia end - region threading
+-            if (interval == -1 || now - player.lastSave >= timeInterval) { // Folia - region threading
++            final long retryAt = player.cocoheart$retrySaveAt;
++            if (interval == -1 || (retryAt == 0L ? now - player.lastSave >= timeInterval : now - retryAt >= 0L)) {
+                 profiler.startTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.PLAYER_SAVE); try { // Folia - profiler
+diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
+--- a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
++++ b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
+@@ -223,4 +223,10 @@
+         MinecraftServer.getServer().getPlayerList().saveAll();
+-        LOGGER.info("Saved all player data");
++        long failedSaves = MinecraftServer.getServer().getPlayerList().getPlayers().stream()
++                .filter(player -> player.cocoheart$retrySaveAt != 0L).count();
++        if (failedSaves == 0L) {
++            LOGGER.info("Saved all player data");
++        } else {
++            LOGGER.error("CocoHeart: failed to save {} players at shutdown; check earlier errors", failedSaves);
++        }
+
+         MinecraftServer.getServer().stopPart2(); // stop part 2: close other resources (io thread, etc)

@@ -6,5 +6,6 @@
 - 2026-12-14，CocoHeart 对 Spottedleaf 编写的 [Region Threading Base](https://github.com/PaperMC/Folia/blob/78a3f6279967dbc6dc26f7683e29ab7c35106861/folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch#L20325-L20338) 作[一处修改](patches/26.3/0001-preserve-tick-priority.patch)，在地区交接时保留原动作的优先级。构建工具另外为候选包写入 CocoHeart 名称和修改指纹。上游版权与原许可保留。
 - 2026-12-14，同一来源的[第二项修改](patches/26.3/0002-preserve-elapsed-time-on-handoff.patch)让上次保存的时间也跟随地区交接换算，供卸载时判断是否需要保存。
 - 2026-12-14，[世界保存修改](patches/26.3/0003-world-write-completion.patch)以 Folia 的地区关服流程和 Paper 的世界数据保存改动为基础，增加等待、失败重试和错误报告。原作者及许可见上述 Folia 和 Paper 来源。独立文件写入工具位于 `core/src/main/java/cn/hotcoco/cocoheart/storage`。
+- 2026-12-14，[玩家保存修改](patches/26.3/0004-player-save-confirmation.patch)以 Folia 的玩家分区保存与关服流程为基础，核对写入结果并安排重试，来源与许可同上。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。
