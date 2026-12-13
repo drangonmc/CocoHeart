@@ -123,5 +123,25 @@
   "empty_world_control": {
     "result": "missing markers detected, no success receipt, clean shutdown",
     "log_sha256": "beb5484074b35f0701392a09b3ced24b1934fa34c48b4f99748f1f6dc966647e"
+  },
+  "local_build": {
+    "file": "folia-paperclip-26.3.local-SNAPSHOT.jar",
+    "sha256": "347feb331f425bda43a1004c21a633f672ae3319766b22da4dd3442380285745",
+    "inner_sha256": "ec495ce74c117c8978fbc64ee1d1e523dda2ce425edb291ab58fa87b39d4707d",
+    "official_libraries": 105,
+    "local_libraries": 105,
+    "identical_libraries": 104,
+    "order_exit": 2,
+    "startup": {
+      "plugins": 0,
+      "exit": 0,
+      "errors": 0,
+      "warnings": 8,
+      "log_sha256": "901a92712ace019dd0df42e8bda511d39c250e108c8eec33120304048f81eae5"
+    },
+    "scope": "unmodified Folia, no CocoHeart changes",
+    "different_library": "dev.folia:folia-api (local-SNAPSHOT vs build.31-stable)",
+    "same_order_results_as_official": true,
+    "gradle_log_sha256": "cc9afe6a4ae608da7be0a20a20bb89a115c46a75ae72b5431e156953c07b8488"
   }
 }
