@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-14",
+  "environment": "Windows x64, Java 25.0.4, synthetic loopback player",
+  "build": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "31b02bafd62221de2e67c58d9bbeca754e885a4946941e3dc44fd4035371180d",
+    "serverSha256": "d8d1d7e40cd7af52519cc69d7248f47aa9cf06a500d72bc9f776e0c384243b25",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+      "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9",
+      "0003-world-write-completion.patch": "fb56effd8fff90a35ce2073da21d8da809ca677e5d1c59df4168f83fd11948c8",
+      "0004-player-save-confirmation.patch": "d2a5e37a3a4f74626461b96b0a08580eba291e44f316d591c618ab90148de627",
+      "cn/hotcoco/cocoheart/storage/SaveFile.java": "51ab4280343c4369b4f556ebcd2b98163e86265f50bd280b06a0c9d340bd330f"
+    }
+  },
+  "official": {
+    "fault": "PLAYER_TRIAL_FAULT origin=0 owner=3 advanced=true oldLevel=7 leftovers=1",
+    "logSha256": "321497bbdf563cbcdbabd69d69cadb191f7060d76dbe22188e692fe3fadff272"
+  },
+  "earlier_candidate": {
+    "fault": "PLAYER_TRIAL_FAULT origin=0 owner=3 advanced=true oldLevel=7 leftovers=1",
+    "logSha256": "daf07b04263c535c8d979e7c128cd5acdf6f45328704b65aee27eeb892acf05b"
+  },
+  "fixed": {
+    "server": "CocoHeart-26.3-dev.jar",
+    "write": {
+      "positionConfirmations": 2,
+      "logSha256": "653187af85c8868597ab2e99e5c21471e7e39bd271aa13515a197e8a54f325c6",
+      "receipts": [
+        "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+        "RETRY_OK elapsedMs=2465"
+      ]
+    },
+    "read": {
+      "positionConfirmations": 1,
+      "logSha256": "b9f852219da359655524650c0b59794f516ceb7cb777af6583342a882c6482ad",
+      "receipts": [
+        "READ_OK"
+      ]
+    }
+  },
+  "initial_build": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "f595326cbc0ce0c10e79134a1a1e68fb6631aaf6d1b894cfadb377f5ca7174b7",
+    "serverSha256": "5762bb437ad2e61b4e09e151859e5ad891f10c86d839aa24b3f4f5e6ad8bb888",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+      "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9",
+      "0003-world-write-completion.patch": "fb56effd8fff90a35ce2073da21d8da809ca677e5d1c59df4168f83fd11948c8",
+      "0004-player-save-confirmation.patch": "794beb82aac6a534b02bf31906971e2c8ae16ae9fe043a492b87eba9f3b91387",
+      "cn/hotcoco/cocoheart/storage/SaveFile.java": "51ab4280343c4369b4f556ebcd2b98163e86265f50bd280b06a0c9d340bd330f"
+    }
+  },
+  "initial_run": {
+    "server": "CocoHeart-26.3-dev.jar",
+    "write": {
+      "positionConfirmations": 2,
+      "logSha256": "ab2c4454c08a553a1590de75668614a75875c72e49ce42a5e1a6e45ec4c7cfa2",
+      "receipts": [
+        "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+        "RETRY_OK elapsedMs=2197"
+      ]
+    },
+    "read": {
+      "positionConfirmations": 1,
+      "logSha256": "982d12b87fd35cf5d44301b293baccd151ef64421f79467d10f0019a08184704",
+      "receipts": [
+        "READ_OK"
+      ]
+    }
+  }
+}
