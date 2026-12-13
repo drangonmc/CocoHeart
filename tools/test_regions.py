@@ -56,6 +56,16 @@ class RegionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ordered({"save": saved, "read": read})
 
+    def test_unload_requires_both_holders_to_disappear(self):
+        lines = log().replace("DONE live", "DONE unload")
+        for x in (-40, 40):
+            lines += (f"\nREGION_TRIAL x={x} owner=6 time=10 RELOAD "
+                      "due=100 lamps=6543210 water=6543210")
+        with self.assertRaises(ValueError):
+            inspect(lines, "unload")
+        valid = inspect(lines + "\nREGION_TRIAL_UNLOADED both", "unload")
+        self.assertTrue(ordered({"unload": valid}))
+
 
 if __name__ == "__main__":
     unittest.main()

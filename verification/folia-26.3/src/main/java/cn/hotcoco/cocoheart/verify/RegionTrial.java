@@ -15,13 +15,16 @@ import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Barrel;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockRedstoneEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** 隔离测试服专用。通过载入中间区块触发自然合并，不改地区时钟或调度器。 */
@@ -31,6 +34,7 @@ public final class RegionTrial extends JavaPlugin implements Listener {
     private static final int DELAY = 220;
     private final AtomicInteger ready = new AtomicInteger();
     private final AtomicInteger done = new AtomicInteger();
+    private final AtomicInteger beforeUnload = new AtomicInteger(2);
     private final Site west = new Site(-X);
     private final Site east = new Site(X);
     private World world;
@@ -41,7 +45,7 @@ public final class RegionTrial extends JavaPlugin implements Listener {
         world = Bukkit.getWorlds().getFirst();
         phase = System.getProperty("cocoheart.regionTrial", "");
         require(world.getName().startsWith("cocoheart_trial_")
-                && List.of("live", "save", "read").contains(phase), "expected isolated world");
+                && List.of("live", "save", "read", "unload").contains(phase), "expected isolated world");
         Bukkit.getPluginManager().registerEvents(this, this);
         // 两端错开启动，让它们各自运行一段时间。实际时差要从队列里读出来。
         start(west, 3);
@@ -58,10 +62,43 @@ public final class RegionTrial extends JavaPlugin implements Listener {
     private void connect() {
         int step = Boolean.getBoolean("cocoheart.reverse") ? -8 : 8;
         int first = step > 0 ? -X : X;
-        for (int i = 1; i < 2 * X / Math.abs(step); i++) {
+        int links = 2 * X / Math.abs(step) - 1;
+        // 两个地区可能在最后几次载入之前就已合并。等两端和中间所有任务都就绪再释放。
+        beforeUnload.addAndGet(links);
+        for (int i = 1; i <= links; i++) {
             int x = first + step * i;
-            Bukkit.getGlobalRegionScheduler().runDelayed(this, task -> world.setChunkForceLoaded(x, Z, true), i * 3L);
+            Bukkit.getGlobalRegionScheduler().runDelayed(this, task -> {
+                world.setChunkForceLoaded(x, Z, true);
+                if (phase.equals("unload")) {
+                    releaseWhenReady();
+                }
+            }, i * 3L);
         }
+    }
+
+    private void releaseWhenReady() {
+        if (beforeUnload.decrementAndGet() != 0) {
+            return;
+        }
+        Bukkit.getGlobalRegionScheduler().execute(this, () -> {
+            for (int x = -X; x <= X; x += 8) {
+                world.setChunkForceLoaded(x, Z, false);
+            }
+            // 等到两个区块都从管理器消失，再重新加载。只收到卸载事件还不算。
+            var holders = ((CraftWorld) world).getHandle().moonrise$getChunkTaskScheduler().chunkHolderManager;
+            var polls = new AtomicInteger();
+            Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> {
+                require(polls.incrementAndGet() <= 300, "unload not observed");
+                if (holders.getChunkHolder(-X, Z) == null && holders.getChunkHolder(X, Z) == null) {
+                    task.cancel();
+                    getLogger().info("REGION_TRIAL_UNLOADED both");
+                    for (var site : List.of(west, east)) {
+                        world.setChunkForceLoaded(site.x, Z, true);
+                        Bukkit.getRegionScheduler().runDelayed(this, world, site.x, Z, ignored -> site.reload(), 8);
+                    }
+                }
+            }, 2, 2);
+        });
     }
 
     @EventHandler
@@ -147,6 +184,12 @@ public final class RegionTrial extends JavaPlugin implements Listener {
         }
 
         private void prepare(ServerLevel level) {
+            if (phase.equals("unload")) {
+                var barrel = world.getBlockAt(x * 16 + 5, 90, Z * 16 + 5);
+                barrel.setType(Material.BARREL, false);
+                var inventory = ((Barrel) barrel.getState()).getInventory();
+                inventory.setItem(13, new ItemStack(Material.EMERALD, x < 0 ? 19 : 23));
+            }
             int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
             for (int index = 0; index < 7; index++) {
                 // 低优先级先加入，正确的执行顺序应当恰好相反。
@@ -218,9 +261,25 @@ public final class RegionTrial extends JavaPlugin implements Listener {
             inspect("EARLY_OK");
             if (phase.equals("save")) {
                 finish();
+            } else if (phase.equals("unload")) {
+                releaseWhenReady();
             } else {
                 checkLater();
             }
+        }
+
+        private void reload() {
+            level().getChunk(x, Z);
+            var barrel = (Barrel) world.getBlockAt(x * 16 + 5, 90, Z * 16 + 5).getState();
+            var inventory = barrel.getInventory();
+            var item = inventory.getItem(13);
+            require(item != null && item.getType() == Material.EMERALD
+                    && item.getAmount() == (x < 0 ? 19 : 23), "barrel contents changed");
+            for (int slot = 0; slot < inventory.getSize(); slot++) {
+                require(slot == 13 || inventory.getItem(slot) == null, "unexpected extra item");
+            }
+            inspect("RELOAD");
+            checkLater();
         }
 
         private void checkLater() {

@@ -73,8 +73,8 @@ def test(folder):
     jars = reference.unpack_classpath(jar, home, data["serverSha256"], "CocoHeart")
     # 与官方对照共用同一份测试类。运行时只给候选包自身的库，避免混入官方实现。
     cp = os.pathsep.join([str(reference.CLASSES), jars])
-    for check in ("TickOrderCheck", "MergeQueueCheck"):
-        subprocess.run(["java", "-cp", cp, reference.BASE["package"] + ".verify." + check],
+    for check in ("TickOrderCheck", "MergeQueueCheck", "ChunkSaveClockCheck"):
+        subprocess.run(["java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, reference.BASE["package"] + ".verify." + check],
                        cwd=home, check=True)
 
 

@@ -12,6 +12,7 @@
 | --- | --- |
 | 为什么选 26.3，哪些能力自己做 | [开发基线与选版依据](docs/baseline.md) |
 | 第一项修复解决了什么，哪些还没测 | [地区交接与更新顺序](docs/region-tick-priority.md) |
+| 卸载后还要等多久 | [地区交接与区块保存](docs/chunk-save-clock.md) |
 | 开发前测到了什么 | [未修改的官方基准](docs/findings.md) |
 | 玩家体验、旧服迁移和回退怎么验 | [迁服验收清单](docs/acceptance.md) |
 | 以后加功能时怎样让别人容易接手 | [开发与复测说明](CONTRIBUTING.md) |

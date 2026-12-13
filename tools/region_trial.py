@@ -22,10 +22,13 @@ def select_server(folder):
     return server, "CocoHeart"
 
 
-def prepare(home):
+def prepare(home, unload=False):
     storage_trial.new_server(home, "cocoheart_trial_regions")
     config = home / "config"
     config.mkdir()
+    if unload:
+        (config / "paper-world-defaults.yml").write_text(
+            "_version: 31\nchunks:\n  delay-chunk-unloads-by: 0s\n", encoding="utf-8")
     # 缩小测试所需的载入范围。仍由 Folia 决定哪些地区合并、何时合并。
     (config / "paper-global.yml").write_text(
         "_version: 31\nthreaded-regions:\n  grid-exponent: 2\n  threads: 3\n", encoding="utf-8")
@@ -90,7 +93,12 @@ def inspect(lines, phase):
             if set(side) != {"RELOAD"}:
                 raise ValueError("没有读回队列")
             continue
-        if set(side) != {"BEFORE", "MERGED", "EARLY_OK"}:
+        expected = {"BEFORE", "MERGED", "EARLY_OK"}
+        if phase == "unload":
+            if lines.count("REGION_TRIAL_UNLOADED both") != 1:
+                raise ValueError("区块并未真正卸载")
+            expected.add("RELOAD")
+        if set(side) != expected:
             raise ValueError("交接或新插入的动作没有完成")
         first, last = side["BEFORE"], side["MERGED"]
         if first["lamps"] != "6543210" or first["water"] != "6543210" or first["due"] - first["time"] != 220:
@@ -120,7 +128,9 @@ def inspect(lines, phase):
 
 def ordered(report):
     """区分已知的丢失优先级和其他错误。没有真实交接的样本不能佐证修复。"""
-    before, after = (report["save"], report["read"]) if "save" in report else (report["live"], report["live"])
+    before = after = next(iter(report.values()))
+    if "save" in report:
+        before, after = report["save"], report["read"]
     if before["world"] != after["world"]:
         raise ValueError("读回了另一个世界")
     passed = True
@@ -150,8 +160,8 @@ def run(args):
     root = Path(tempfile.mkdtemp(prefix="regions-", dir=reference.WORK))
     print(root, flush=True)
     home = root / "test"
-    prepare(home)
-    phases = ("save", "read") if args.restart else ("live",)
+    prepare(home, args.unload)
+    phases = ("save", "read") if args.restart else ("unload" if args.unload else "live",)
     report = {}
     for phase in phases:
         report[phase] = inspect(launch(home, server, brand, phase, args.reverse), phase)
@@ -165,7 +175,9 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--restart", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--restart", action="store_true")
+    mode.add_argument("--unload", action="store_true")
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()

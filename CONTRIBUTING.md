@@ -64,10 +64,11 @@ python -m unittest discover -s tools -v
 ```sh
 python tools/region_trial.py --official --accept-eula
 python tools/region_trial.py --candidate "<候选目录>" --accept-eula
+python tools/region_trial.py --candidate "<候选目录>" --unload --accept-eula
 python tools/storage_trial.py --candidate "<候选目录>" --accept-eula
 ```
 
-前两条用于地区测试，第三条单独检查候选的容器保存。地区测试返回 0 表示顺序正确，2 表示复现已知错误。其他非零返回值需要查日志。反向载入中间区块不保证哪边接手，实际方向看报告里的 `shift`。核对是否真的测到了正负两种时间差。两边一开始就连在一起、没有时间差或缺失事件的样本不能算通过。
+第三条要求两个区块真正释放后重新载入，同时检查两处木桶和待执行动作。可加 `--reverse` 反向加载，不能和 `--restart` 混用。第四条单独检查候选的容器保存。地区测试返回 0 表示顺序正确，2 表示复现已知错误。其他非零返回值需要查日志。反向载入中间区块不保证哪边接手，实际方向看报告里的 `shift`。核对是否真的测到了正负两种时间差。两边一开始就连在一起、没有时间差或缺失事件的样本不能算通过。
 
 ### 5. 本机重启和恢复演练
 
