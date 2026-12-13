@@ -36,6 +36,7 @@ class GuardTests(unittest.TestCase):
             "无回执": self.valid.replace(self.receipt, ""),
             "其他插件回执": self.valid.replace("CocoHeartStorageCheck", "OtherPlugin"),
             "先成功再报错": self.valid + "\n[12:00:00 ERROR]: save failed",
+            "地区任务异常只记为警告": self.valid + "\n[WARN]: [CocoHeartStorageCheck] task generated an exception",
         }.items():
             with self.subTest(problem=problem):
                 self.log.write_text(changed, encoding="utf-8")

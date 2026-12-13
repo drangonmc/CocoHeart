@@ -15,6 +15,10 @@ from uuid import UUID
 import reference
 
 
+class TrialPluginFailure(RuntimeError):
+    """服务端已正常停服，但地区里的测试任务抛出异常。"""
+
+
 def new_server(folder, name):
     (folder / "cache").mkdir(parents=True)
     shutil.copyfile(reference.VANILLA, folder / "cache" / reference.VANILLA.name)
@@ -86,7 +90,8 @@ def run_server(folder, log, operation, *, legacy_jar=None):
 
 
 def has_errors(lines):
-    return bool(re.search(r"\b(ERROR|FATAL)\]", lines))
+    # Folia 会把地区任务抛出的异常记为警告。测试工具出错也要立即正常关服并判失败。
+    return bool(re.search(r"\b(ERROR|FATAL)\]|\[CocoHeartStorageCheck\].*generated an exception", lines))
 
 
 def verify_log(log, operation, exit_code, *, legacy=False):
@@ -98,8 +103,10 @@ def verify_log(log, operation, exit_code, *, legacy=False):
         build = "Loading Lophine " + reference.BASE["migrationSource"]["minecraft"]
     if build not in lines or "Starting Minecraft server on 127.0.0.1:" not in lines:
         raise RuntimeError(f"开服版本或监听地址未确认，请看 {log}")
-    if has_errors(lines):
+    if re.search(r"\b(ERROR|FATAL)\]", lines):
         raise RuntimeError(f"本轮出现服务端错误，不能算通过，请看 {log}")
+    if has_errors(lines):
+        raise TrialPluginFailure(f"地区内的测试任务失败，请看 {log}")
     matches = re.findall(r"\[CocoHeartStorageCheck\] COCOHEART_STORAGE_OK (read|write) ([0-9a-f-]{36})$",
                          lines, flags=re.MULTILINE)
     if operation == "clean":
@@ -120,6 +127,26 @@ def inventory(folder):
     if not files or not any(name.endswith(".mca") for name in files):
         raise ValueError("未找到已保存的区块")
     return files
+
+
+def run_empty_control():
+    """给只读检查一张未放标记的新地图，必须明确拒绝，不能靠超时冒充通过。"""
+    reference.compile_checks()
+    root = Path(tempfile.mkdtemp(prefix="empty-", dir=reference.WORK))
+    print(root, flush=True)
+    server = root / "empty"
+    new_server(server, "cocoheart_trial_empty")
+    install_test_plugin(server)
+    log = root / "empty-read.log"
+    try:
+        run_server(server, log, "read")
+    except TrialPluginFailure:
+        lines = log.read_text(encoding="utf-8", errors="replace")
+        if "StorageCheck.verifyMarkers" not in lines or "COCOHEART_STORAGE_OK" in lines:
+            raise
+        print("Expected refusal: missing world markers, no receipt, clean shutdown.")
+        return
+    raise RuntimeError("空世界被错误判为读回成功")
 
 
 def run_trial():
@@ -164,6 +191,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--accept-eula", action="store_true",
                         help="确认已同意 https://www.minecraft.net/eula 后开启本次测试")
-    if not parser.parse_args().accept_eula:
+    parser.add_argument("--empty-control", action="store_true", help="只验证空世界会被拒绝")
+    args = parser.parse_args()
+    if not args.accept_eula:
         parser.error("需要先确认 Minecraft 使用协议")
-    run_trial()
+    if args.empty_control:
+        run_empty_control()
+    else:
+        run_trial()
