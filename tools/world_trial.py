@@ -11,7 +11,7 @@ import region_trial
 import storage_trial
 
 
-def prepare(home, case):
+def prepare(home, case, *, cooldown=None):
     storage_trial.new_server(home, "cocoheart_trial_" + case)
     config = home / "config"
     config.mkdir()
@@ -24,17 +24,19 @@ def prepare(home, case):
         (home / "spigot.yml").write_text(
             "config-version: 13\nworld-settings:\n  default:\n    merge-radius:\n      exp: 0.5\n", encoding="utf-8")
     (config / "paper-global.yml").write_text(settings, encoding="utf-8")
-    (config / "paper-world-defaults.yml").write_text(
-        "_version: 31\nchunks:\n  delay-chunk-unloads-by: 0s\n", encoding="utf-8")
+    defaults = "_version: 31\nchunks:\n  delay-chunk-unloads-by: 0s\n"
+    if cooldown is not None:
+        defaults += f"hopper:\n  cooldown-when-full: {cooldown}\n"
+    (config / "paper-world-defaults.yml").write_text(defaults, encoding="utf-8")
     plugins = home / "plugins"
     plugins.mkdir()
-    probe = case.title() + ("HandoffTrial" if case == "piston" else "Trial")
+    probe = {"piston": "PistonHandoffTrial", "automation": "MachineTrial"}.get(case, case.title() + "Trial")
     files = sorted(reference.CLASSES.rglob(probe + "*.class"))
     if not files:
         raise ValueError("找不到测试插件")
     with ZipFile(plugins / "world-check.jar", "w") as jar:
-        if case == "machine":
-            machine_reference.add_plan(jar)
+        if probe == "MachineTrial":
+            machine_reference.add_plan(jar, automation=case == "automation", wait_when_blocked=cooldown == "true")
         jar.writestr("plugin.yml", f"name: CocoHeart{probe}\nversion: '1'\n"
                      f"main: {reference.BASE['package']}.verify.{probe}\n"
                      f"api-version: '{reference.VERSION}'\nfolia-supported: true\n")
@@ -48,7 +50,7 @@ def run(args):
     root = Path(tempfile.mkdtemp(prefix=args.case + "-", dir=reference.WORK))
     print(root, flush=True)
     home = root / "test"
-    prepare(home, args.case)
+    prepare(home, args.case, cooldown=args.cooldown)
     marker = "WORLD_TRIAL_DONE " + args.case + " "
     lines = region_trial.launch(home, server, brand, args.case, args.reverse, marker=marker)
     evidence = [line.split("WORLD_TRIAL", 1)[1] for line in lines.splitlines() if "WORLD_TRIAL" in line]
@@ -56,7 +58,7 @@ def run(args):
         print("WORLD_TRIAL" + line)
     if lines.count(marker) != 1:
         raise ValueError("没有唯一的测试完成记录")
-    report = dict(case=args.case, server=brand, reverse=args.reverse, evidence=evidence)
+    report = dict(case=args.case, server=brand, reverse=args.reverse, cooldown=args.cooldown, evidence=evidence)
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return 0 if marker + "PASS" in lines else 2
 
@@ -66,10 +68,13 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["torch", "machine", "merge", "piston", "retraction"], required=True)
+    parser.add_argument("--case", choices=["torch", "machine", "merge", "piston", "retraction", "automation"], required=True)
     parser.add_argument("--reverse", action="store_true")
+    parser.add_argument("--cooldown", choices=["true", "false"], help="仅自动化场景，明确指定漏斗堵塞等待")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
     if not options.accept_eula:
         parser.error("需要先确认 Minecraft 使用协议")
+    if options.cooldown and options.case != "automation":
+        parser.error("--cooldown 仅支持 automation")
     raise SystemExit(run(options))
