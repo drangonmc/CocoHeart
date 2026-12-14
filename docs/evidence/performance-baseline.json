@@ -1,0 +1,1436 @@
+{
+  "warehouse": {
+    "scenario": "warehouse",
+    "rounds": 2,
+    "startWorld": "15be995504312654797d14a8b8b14c179ec975a2f296bf6f6221c777182c6562",
+    "serverSHA256": {
+      "folia": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "stage5": "1baf9de18f198a2aa7a90836c3dd7e607aa2eb2b6734da62472e3fe119f0586f"
+    },
+    "runs": [
+      {
+        "name": "01-folia-1",
+        "label": "folia",
+        "result": {
+          "local": {
+            "batchMs": {
+              "n": 48,
+              "median": 0.193,
+              "p95": 0.6746,
+              "p99": 0.9453,
+              "maximum": 0.9453
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 77760.0,
+              "p95": 80832,
+              "p99": 80832,
+              "maximum": 80832
+            },
+            "sampledCpuTotalMs": 15.625
+          },
+          "cross": {
+            "batchMs": {
+              "n": 48,
+              "median": 0.20775,
+              "p95": 0.9098,
+              "p99": 5.203,
+              "maximum": 5.203
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 77760.0,
+              "p95": 80832,
+              "p99": 80832,
+              "maximum": 80832
+            },
+            "sampledCpuTotalMs": 0.0
+          }
+        },
+        "logSha256": "63e652d409bfb91b1a4f54237481acdaae62686fda1ab607fd067119a7db0264",
+        "movementWarnings": 0
+      },
+      {
+        "name": "02-stage5-1",
+        "label": "stage5",
+        "result": {
+          "local": {
+            "batchMs": {
+              "n": 48,
+              "median": 0.13805,
+              "p95": 0.2372,
+              "p99": 0.284,
+              "maximum": 0.284
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 83136.0,
+              "p95": 86208,
+              "p99": 86208,
+              "maximum": 86208
+            },
+            "sampledCpuTotalMs": 0.0
+          },
+          "cross": {
+            "batchMs": {
+              "n": 48,
+              "median": 11.32475,
+              "p95": 16.3215,
+              "p99": 16.6928,
+              "maximum": 16.6928
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 23863488.0,
+              "p95": 23866560,
+              "p99": 23866864,
+              "maximum": 23866864
+            },
+            "sampledCpuTotalMs": 562.5
+          }
+        },
+        "logSha256": "b5ef758679e9c15565fe09076fa272ad15b2d866081e24e5b31723dac59f1c01",
+        "movementWarnings": 0
+      },
+      {
+        "name": "03-stage5-1",
+        "label": "stage5",
+        "result": {
+          "local": {
+            "batchMs": {
+              "n": 48,
+              "median": 0.13015,
+              "p95": 0.2683,
+              "p99": 0.6748,
+              "maximum": 0.6748
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 80064.0,
+              "p95": 83136,
+              "p99": 83136,
+              "maximum": 83136
+            },
+            "sampledCpuTotalMs": 0.0
+          },
+          "cross": {
+            "batchMs": {
+              "n": 48,
+              "median": 14.01945,
+              "p95": 38.047,
+              "p99": 70.6272,
+              "maximum": 70.6272
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 23777472.0,
+              "p95": 23809728,
+              "p99": 23810568,
+              "maximum": 23810568
+            },
+            "sampledCpuTotalMs": 593.75
+          }
+        },
+        "logSha256": "41df508771658e550be118bb54cbf37e8f92fe1d4c259ab71d7192cbab256c1a",
+        "movementWarnings": 0
+      },
+      {
+        "name": "04-folia-1",
+        "label": "folia",
+        "result": {
+          "local": {
+            "batchMs": {
+              "n": 48,
+              "median": 0.15065,
+              "p95": 0.3974,
+              "p99": 0.6016,
+              "maximum": 0.6016
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 74688.0,
+              "p95": 77760,
+              "p99": 77760,
+              "maximum": 77760
+            },
+            "sampledCpuTotalMs": 0.0
+          },
+          "cross": {
+            "batchMs": {
+              "n": 48,
+              "median": 0.16385,
+              "p95": 0.3374,
+              "p99": 0.3475,
+              "maximum": 0.3475
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 74688.0,
+              "p95": 77760,
+              "p99": 77760,
+              "maximum": 77760
+            },
+            "sampledCpuTotalMs": 0.0
+          }
+        },
+        "logSha256": "6bf204bda689add38c402f69088516d6461b703effa9371734d38895dc5f41e5",
+        "movementWarnings": 0
+      }
+    ],
+    "rejected": [],
+    "complete": true
+  },
+  "regions": {
+    "scenario": "regions",
+    "rounds": 1,
+    "cycles": 1,
+    "startWorld": "eb1ca6f0fac3725c60629b420c2031f2d765410f3a0e480aabf3e43f5caf0777",
+    "serverSHA256": {
+      "folia": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "stage5": "1baf9de18f198a2aa7a90836c3dd7e607aa2eb2b6734da62472e3fe119f0586f"
+    },
+    "runs": [
+      {
+        "name": "01-folia-1",
+        "label": "folia",
+        "result": [
+          {
+            "SOLO": {
+              "players": 1,
+              "regions": 1,
+              "transitionChunks": 30,
+              "readyMs": 734.2085,
+              "overlapMs": 6000.3736,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.800021568627451,
+                  "tps5s": 19.996554319228284,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.980850000000004,
+                    "p95": 51.2424,
+                    "p99": 51.7468,
+                    "maximum": 51.7776
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 414.9773254394531,
+              "gcCount": 25,
+              "gcMs": 182,
+              "processCpuMs": 29234.375,
+              "timeNs": 17044267156100
+            },
+            "CROWD": {
+              "players": 4,
+              "regions": 1,
+              "transitionChunks": 0,
+              "readyMs": 633.9958,
+              "overlapMs": 5999.0784,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.7493039215686275,
+                  "tps5s": 19.99735799611416,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.99485,
+                    "p95": 51.5091,
+                    "p99": 51.5692,
+                    "maximum": 51.8639
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.7566892156862746,
+                  "tps5s": 19.99735799611416,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.98765,
+                    "p95": 51.4955,
+                    "p99": 51.5722,
+                    "maximum": 51.8637
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.7601343137254901,
+                  "tps5s": 19.99735799611416,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.98765,
+                    "p95": 51.4954,
+                    "p99": 51.5721,
+                    "maximum": 51.8182
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.7627205882352943,
+                  "tps5s": 19.99735799611416,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.9876,
+                    "p95": 51.5238,
+                    "p99": 51.6463,
+                    "maximum": 51.818
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 714.9773254394531,
+              "gcCount": 25,
+              "gcMs": 182,
+              "processCpuMs": 33140.625,
+              "timeNs": 17052897975100
+            },
+            "SPREAD": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 97,
+              "readyMs": 841.2249,
+              "overlapMs": 5993.0287,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.5877058823529413,
+                  "tps5s": 20.00005529427052,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0139,
+                    "p95": 51.3201,
+                    "p99": 51.6755,
+                    "maximum": 51.765
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    49.5756
+                  ]
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "20",
+                  "mspt5s": 0.771507843137255,
+                  "tps5s": 19.999895686818576,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.004599999999996,
+                    "p95": 51.2876,
+                    "p99": 51.6658,
+                    "maximum": 51.7907
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 0.5607931372549019,
+                  "tps5s": 19.995698572371815,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.001599999999996,
+                    "p95": 51.089,
+                    "p99": 51.6741,
+                    "maximum": 51.7191
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.6613019607843137,
+                  "tps5s": 19.995662117535915,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.99745,
+                    "p95": 51.381,
+                    "p99": 51.8338,
+                    "maximum": 51.865
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 602.0,
+              "gcCount": 26,
+              "gcMs": 207,
+              "processCpuMs": 36937.5,
+              "timeNs": 17060997907000
+            },
+            "LOCAL": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 141.2075,
+              "overlapMs": 5991.8418,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 96,
+                  "owner": "3",
+                  "mspt5s": 1.2442235294117647,
+                  "tps5s": 19.999188660365917,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0105,
+                    "p95": 51.0641,
+                    "p99": 51.5477,
+                    "maximum": 51.7949
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    49.4256
+                  ]
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "20",
+                  "mspt5s": 1.1879772277227723,
+                  "tps5s": 19.995446581471548,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0136,
+                    "p95": 51.249,
+                    "p99": 51.7065,
+                    "maximum": 51.7592
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    50.5206
+                  ]
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 0.5701950980392156,
+                  "tps5s": 19.999416879747056,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.98845,
+                    "p95": 51.1961,
+                    "p99": 51.9217,
+                    "maximum": 78.4571
+                  },
+                  "over75ms": 1,
+                  "autoSaveScanIntervalsMs": [
+                    49.5714
+                  ]
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.7246931372549019,
+                  "tps5s": 20.00334997278662,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0149,
+                    "p95": 51.2677,
+                    "p99": 51.7255,
+                    "maximum": 77.3322
+                  },
+                  "over75ms": 1,
+                  "autoSaveScanIntervalsMs": [
+                    49.5227
+                  ]
+                }
+              ],
+              "heapMiB": 369.0,
+              "gcCount": 27,
+              "gcMs": 237,
+              "processCpuMs": 38734.375,
+              "timeNs": 17068398345700
+            },
+            "CROSS": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 140.5292,
+              "overlapMs": 5992.0315,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 96,
+                  "owner": "3",
+                  "mspt5s": 1.1870833333333333,
+                  "tps5s": 19.998737334623186,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.015550000000005,
+                    "p95": 51.1971,
+                    "p99": 51.4922,
+                    "maximum": 51.7299
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "20",
+                  "mspt5s": 1.0416441176470588,
+                  "tps5s": 20.002068841434088,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.03545,
+                    "p95": 51.1714,
+                    "p99": 51.592,
+                    "maximum": 51.9173
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    49.9725
+                  ]
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 0.7099009803921569,
+                  "tps5s": 19.998375033997238,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.990700000000004,
+                    "p95": 51.3464,
+                    "p99": 51.7272,
+                    "maximum": 51.799
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    48.8844
+                  ]
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.8600803921568627,
+                  "tps5s": 20.00035137872226,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.988249999999994,
+                    "p95": 51.2056,
+                    "p99": 51.6459,
+                    "maximum": 51.6586
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    48.9577
+                  ]
+                }
+              ],
+              "heapMiB": 485.0,
+              "gcCount": 27,
+              "gcMs": 237,
+              "processCpuMs": 39796.875,
+              "timeNs": 17075799613000
+            },
+            "PARALLEL": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 140.1435,
+              "overlapMs": 5993.7475,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 24,
+                  "owner": "3",
+                  "mspt5s": 1.1043009803921569,
+                  "tps5s": 19.993965350810882,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.02295,
+                    "p95": 51.0421,
+                    "p99": 51.7549,
+                    "maximum": 51.7607
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 1,
+                  "lanes": 24,
+                  "owner": "20",
+                  "mspt5s": 1.0859264705882352,
+                  "tps5s": 20.006644559716715,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.012950000000004,
+                    "p95": 51.2033,
+                    "p99": 51.6322,
+                    "maximum": 51.9695
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 2,
+                  "lanes": 24,
+                  "owner": "21",
+                  "mspt5s": 1.9097099009900989,
+                  "tps5s": 19.808018721362583,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.99835,
+                    "p95": 51.2714,
+                    "p99": 51.9393,
+                    "maximum": 115.745
+                  },
+                  "over75ms": 1,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 3,
+                  "lanes": 24,
+                  "owner": "22",
+                  "mspt5s": 0.9247147058823529,
+                  "tps5s": 19.994536786860294,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.006,
+                    "p95": 51.0346,
+                    "p99": 51.7958,
+                    "maximum": 52.0153
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 699.0,
+              "gcCount": 27,
+              "gcMs": 237,
+              "processCpuMs": 41500.0,
+              "timeNs": 17083249251400
+            },
+            "BLOCKED": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 139.8165,
+              "overlapMs": 5979.8954,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 96,
+                  "owner": "3",
+                  "mspt5s": 1.1493382352941175,
+                  "tps5s": 19.99298677385521,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.01535,
+                    "p95": 51.5006,
+                    "p99": 51.6256,
+                    "maximum": 51.847
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    48.6854
+                  ]
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "20",
+                  "mspt5s": 0.9941392156862745,
+                  "tps5s": 20.005614909251197,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.99785,
+                    "p95": 51.4146,
+                    "p99": 51.8345,
+                    "maximum": 52.1565
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 1.1460117647058825,
+                  "tps5s": 20.004164788661296,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.9825,
+                    "p95": 51.2896,
+                    "p99": 51.9488,
+                    "maximum": 51.9578
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.9636568627450981,
+                  "tps5s": 20.00243127591136,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.002300000000005,
+                    "p95": 51.2023,
+                    "p99": 51.5195,
+                    "maximum": 51.5797
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 509.0,
+              "gcCount": 30,
+              "gcMs": 264,
+              "processCpuMs": 42921.875,
+              "timeNs": 17090648936100
+            },
+            "QUIET": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 140.6843,
+              "overlapMs": 5992.7504,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.0105336633663367,
+                  "tps5s": 19.996640564385185,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.053,
+                    "p95": 51.1475,
+                    "p99": 51.5391,
+                    "maximum": 51.5611
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    49.8168
+                  ]
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "20",
+                  "mspt5s": 0.9269705882352941,
+                  "tps5s": 19.997917471770734,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.01115,
+                    "p95": 51.2719,
+                    "p99": 51.7797,
+                    "maximum": 51.8857
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    50.008
+                  ]
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 0.8554578431372549,
+                  "tps5s": 19.99736975771893,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0107,
+                    "p95": 51.2056,
+                    "p99": 51.6084,
+                    "maximum": 51.6112
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    50.0626
+                  ]
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.8688411764705882,
+                  "tps5s": 20.000982793389806,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.022000000000006,
+                    "p95": 51.0242,
+                    "p99": 51.2661,
+                    "maximum": 51.4002
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    49.8658
+                  ]
+                }
+              ],
+              "heapMiB": 655.0,
+              "gcCount": 30,
+              "gcMs": 264,
+              "processCpuMs": 43484.375,
+              "timeNs": 17098048190400
+            }
+          }
+        ],
+        "logSha256": "bd71dc3dd9088e1c365780d45e9282df6efa33bd934b052e837ca24e01e382ba",
+        "movementWarnings": 3
+      },
+      {
+        "name": "02-stage5-1",
+        "label": "stage5",
+        "result": [
+          {
+            "SOLO": {
+              "players": 1,
+              "regions": 1,
+              "transitionChunks": 29,
+              "readyMs": 750.3151,
+              "overlapMs": 6000.8062,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.938242156862745,
+                  "tps5s": 20.001374604274275,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.07015,
+                    "p95": 51.1413,
+                    "p99": 51.3783,
+                    "maximum": 51.5679
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 433.7629623413086,
+              "gcCount": 25,
+              "gcMs": 175,
+              "processCpuMs": 28578.125,
+              "timeNs": 17121386706700
+            },
+            "CROWD": {
+              "players": 4,
+              "regions": 1,
+              "transitionChunks": 0,
+              "readyMs": 634.461,
+              "overlapMs": 5999.6796,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.7048470588235294,
+                  "tps5s": 20.000125098821698,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.052949999999996,
+                    "p95": 51.0651,
+                    "p99": 51.4798,
+                    "maximum": 51.5605
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.7114941176470588,
+                  "tps5s": 20.000125098821698,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0607,
+                    "p95": 51.0696,
+                    "p99": 51.4813,
+                    "maximum": 51.5609
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.7147970588235295,
+                  "tps5s": 20.000125098821698,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.060900000000004,
+                    "p95": 51.0694,
+                    "p99": 51.4814,
+                    "maximum": 51.5608
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.7173764705882353,
+                  "tps5s": 20.000125098821698,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.061,
+                    "p95": 51.1021,
+                    "p99": 51.4816,
+                    "maximum": 51.5608
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 303.985107421875,
+              "gcCount": 26,
+              "gcMs": 192,
+              "processCpuMs": 32625.0,
+              "timeNs": 17129986542400
+            },
+            "SPREAD": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 97,
+              "readyMs": 838.9698,
+              "overlapMs": 5993.3493,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.6003,
+                  "tps5s": 20.00376070701292,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.042,
+                    "p95": 51.0943,
+                    "p99": 51.2681,
+                    "maximum": 51.3272
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    50.1861
+                  ]
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 0.705256862745098,
+                  "tps5s": 20.00265172408444,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.01375,
+                    "p95": 51.5596,
+                    "p99": 51.7236,
+                    "maximum": 51.7769
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.5505686274509803,
+                  "tps5s": 20.002388520511566,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.99965,
+                    "p95": 51.3359,
+                    "p99": 51.5117,
+                    "maximum": 51.5709
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "23",
+                  "mspt5s": 0.5103588235294118,
+                  "tps5s": 19.99830681002342,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.04585,
+                    "p95": 51.2488,
+                    "p99": 51.7219,
+                    "maximum": 51.9515
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 641.985107421875,
+              "gcCount": 26,
+              "gcMs": 192,
+              "processCpuMs": 36187.5,
+              "timeNs": 17138085008600
+            },
+            "LOCAL": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 140.0743,
+              "overlapMs": 5996.3787,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 96,
+                  "owner": "3",
+                  "mspt5s": 1.6689574257425743,
+                  "tps5s": 19.993911556991616,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0454,
+                    "p95": 51.1112,
+                    "p99": 51.8498,
+                    "maximum": 109.9057
+                  },
+                  "over75ms": 1,
+                  "autoSaveScanIntervalsMs": [
+                    49.9685
+                  ]
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 1.0822441176470587,
+                  "tps5s": 19.99788571373003,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.010549999999995,
+                    "p95": 51.3159,
+                    "p99": 51.8306,
+                    "maximum": 51.9619
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    51.0423
+                  ]
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.5885754901960785,
+                  "tps5s": 19.997751625336868,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.01755,
+                    "p95": 51.5277,
+                    "p99": 51.98,
+                    "maximum": 75.0897
+                  },
+                  "over75ms": 1,
+                  "autoSaveScanIntervalsMs": [
+                    50.0461
+                  ]
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "23",
+                  "mspt5s": 0.6567794117647059,
+                  "tps5s": 20.001688377813068,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.9962,
+                    "p95": 51.2118,
+                    "p99": 51.6574,
+                    "maximum": 74.0779
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    51.015
+                  ]
+                }
+              ],
+              "heapMiB": 500.0,
+              "gcCount": 27,
+              "gcMs": 218,
+              "processCpuMs": 37937.5,
+              "timeNs": 17145536587800
+            },
+            "CROSS": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 138.8926,
+              "overlapMs": 5993.7463,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 96,
+                  "owner": "3",
+                  "mspt5s": 2.544149504950495,
+                  "tps5s": 19.997780048416804,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.022,
+                    "p95": 51.2947,
+                    "p99": 51.568,
+                    "maximum": 51.6509
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 1.0576666666666668,
+                  "tps5s": 20.00647660644652,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.04925,
+                    "p95": 51.1171,
+                    "p99": 51.3969,
+                    "maximum": 51.7163
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    50.1057
+                  ]
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.8026366336633664,
+                  "tps5s": 19.999510903050194,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.036150000000006,
+                    "p95": 51.2033,
+                    "p99": 51.5846,
+                    "maximum": 51.8113
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    50.0055
+                  ]
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "23",
+                  "mspt5s": 0.795569306930693,
+                  "tps5s": 19.995208277018445,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.02035,
+                    "p95": 51.3089,
+                    "p99": 51.8599,
+                    "maximum": 51.8741
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    50.0824
+                  ]
+                }
+              ],
+              "heapMiB": 667.0,
+              "gcCount": 30,
+              "gcMs": 242,
+              "processCpuMs": 39781.25,
+              "timeNs": 17152937041100
+            },
+            "PARALLEL": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 138.4228,
+              "overlapMs": 5994.4474,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 24,
+                  "owner": "3",
+                  "mspt5s": 1.164449504950495,
+                  "tps5s": 19.995785838639986,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0168,
+                    "p95": 51.4246,
+                    "p99": 51.7184,
+                    "maximum": 51.8827
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 1,
+                  "lanes": 24,
+                  "owner": "21",
+                  "mspt5s": 1.546328431372549,
+                  "tps5s": 19.993738823475496,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0265,
+                    "p95": 51.0958,
+                    "p99": 51.6218,
+                    "maximum": 51.9108
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    51.5174
+                  ]
+                },
+                {
+                  "site": 2,
+                  "lanes": 24,
+                  "owner": "22",
+                  "mspt5s": 1.6671696078431373,
+                  "tps5s": 19.860347488322216,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.95035,
+                    "p95": 51.4234,
+                    "p99": 51.7678,
+                    "maximum": 85.7501
+                  },
+                  "over75ms": 1,
+                  "autoSaveScanIntervalsMs": [
+                    85.7501
+                  ]
+                },
+                {
+                  "site": 3,
+                  "lanes": 24,
+                  "owner": "23",
+                  "mspt5s": 1.4571594059405941,
+                  "tps5s": 19.995613239622145,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0245,
+                    "p95": 51.097,
+                    "p99": 51.5756,
+                    "maximum": 55.6855
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    55.6855
+                  ]
+                }
+              ],
+              "heapMiB": 565.1536865234375,
+              "gcCount": 31,
+              "gcMs": 244,
+              "processCpuMs": 40531.25,
+              "timeNs": 17160385745400
+            },
+            "BLOCKED": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 139.5694,
+              "overlapMs": 5992.7053,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 96,
+                  "owner": "3",
+                  "mspt5s": 1.8144,
+                  "tps5s": 19.998125273785607,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.02245,
+                    "p95": 51.2481,
+                    "p99": 51.7911,
+                    "maximum": 69.8871
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    69.8871
+                  ]
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 0.8341617647058824,
+                  "tps5s": 19.998924763692116,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.0544,
+                    "p95": 51.2093,
+                    "p99": 51.9484,
+                    "maximum": 51.9983
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.7685294117647059,
+                  "tps5s": 19.99508199395035,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.994249999999994,
+                    "p95": 51.3934,
+                    "p99": 51.7495,
+                    "maximum": 52.822
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "23",
+                  "mspt5s": 0.8511656862745097,
+                  "tps5s": 19.999709808132195,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.950500000000005,
+                    "p95": 51.1624,
+                    "p99": 51.6955,
+                    "maximum": 52.0024
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": []
+                }
+              ],
+              "heapMiB": 727.1536865234375,
+              "gcCount": 31,
+              "gcMs": 244,
+              "processCpuMs": 41218.75,
+              "timeNs": 17167785621500
+            },
+            "QUIET": {
+              "players": 4,
+              "regions": 4,
+              "transitionChunks": 0,
+              "readyMs": 139.8653,
+              "overlapMs": 5992.8772,
+              "sites": [
+                {
+                  "site": 0,
+                  "lanes": 0,
+                  "owner": "3",
+                  "mspt5s": 1.0651539215686274,
+                  "tps5s": 20.002656431215854,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.015550000000005,
+                    "p95": 51.1293,
+                    "p99": 51.628,
+                    "maximum": 51.74
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    49.9852
+                  ]
+                },
+                {
+                  "site": 1,
+                  "lanes": 0,
+                  "owner": "21",
+                  "mspt5s": 0.8881049019607843,
+                  "tps5s": 20.002733314675883,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 49.99605,
+                    "p95": 51.273,
+                    "p99": 51.4724,
+                    "maximum": 51.671
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    49.9536
+                  ]
+                },
+                {
+                  "site": 2,
+                  "lanes": 0,
+                  "owner": "22",
+                  "mspt5s": 0.8366078431372549,
+                  "tps5s": 19.99884398839063,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.008849999999995,
+                    "p95": 51.261,
+                    "p99": 51.4107,
+                    "maximum": 51.8189
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    50.0242
+                  ]
+                },
+                {
+                  "site": 3,
+                  "lanes": 0,
+                  "owner": "23",
+                  "mspt5s": 0.8377519607843137,
+                  "tps5s": 20.00269251929696,
+                  "intervalsMs": {
+                    "n": 120,
+                    "median": 50.011399999999995,
+                    "p95": 51.1643,
+                    "p99": 51.6308,
+                    "maximum": 51.7322
+                  },
+                  "over75ms": 0,
+                  "autoSaveScanIntervalsMs": [
+                    49.3993
+                  ]
+                }
+              ],
+              "heapMiB": 472.4573211669922,
+              "gcCount": 32,
+              "gcMs": 247,
+              "processCpuMs": 41515.625,
+              "timeNs": 17175185222800
+            }
+          }
+        ],
+        "logSha256": "9931b91491f361da57d112beadd6faa6860e564d574869d4e5dfd9e3caa14a68",
+        "movementWarnings": 2
+      }
+    ],
+    "rejected": [],
+    "complete": true
+  },
+  "profile": {
+    "server": "1baf9de18f198a2aa7a90836c3dd7e607aa2eb2b6734da62472e3fe119f0586f",
+    "recording": "9597fba1fef0dff2d79dd0abbc41a37fb565a1178b51dceecd2ff6750010827a",
+    "samples": {
+      "batches": 944,
+      "combine": 848,
+      "deepCopy": 848
+    }
+  }
+}

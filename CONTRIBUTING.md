@@ -156,6 +156,20 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 用 `python tools/machine_reference.py --order --accept-eula` 在原版复核红石分叉的占位顺序，再用 `python tools/world_trial.py --case order --candidate "<候选目录>" --accept-eula` 检查地区服。更换游戏版本或坐标后，先在原版确认每轮获胜一侧，再决定是否更新预期。
 
+### 性能复测
+
+确认使用协议后，从项目根目录运行下列命令。`--previous` 接受带有第五阶段程序的目录，按第五阶段已提交的校验值核对。`--candidate` 是按当前代码构建的候选目录，必须包含 `candidate.json`。官方程序、前一阶段和当前候选可以按需要组合。性能测试串行执行，期间不要同时构建或运行其他压测。
+
+```text
+python tools/performance.py --case warehouse --official --previous "<第五阶段目录>" --rounds 2 --accept-eula
+python tools/performance.py --case regions --official --previous "<第五阶段目录>" --rounds 1 --accept-eula
+python tools/performance.py --case warehouse --previous "<第五阶段目录>" --candidate "<当前目录>" --rounds 3 --accept-eula
+python tools/performance.py --case regions --candidate "<当前目录>" --cycles 3 --rounds 1 --accept-eula
+python tools/allocation_trial.py --previous "<第五阶段目录>" --candidate "<当前目录>" --accept-eula
+```
+
+`--rounds` 是每个包重开独立副本的次数，`--cycles` 是同一次开服里重复聚集、分散、搬运和退载的次数，单人场只做一次。每次输出一个新目录，只读该目录的 `report.json`，要求 `complete` 为真且运行数正确。原始日志和 Java 录制文件只留在本机。最后一条命令只定位内存分配来源，必须使用带 `jfr` 的 JDK，不能混入速度比较。见[测试条件与结果](docs/performance.md)。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。
