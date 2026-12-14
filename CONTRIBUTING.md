@@ -19,6 +19,7 @@
 | --- | --- |
 | `baseline.json` | 固定版本、文件指纹和迁移来源 |
 | `core/src/main/java/cn/hotcoco/cocoheart` | 可脱离特定游戏版本维护的自研代码，与上游修改一同核对文件指纹 |
+| `host/26.3/src/main/java/cn/hotcoco/cocoheart` | 需要认识这版游戏文件和操作的接入部分 |
 | `patches/26.3` | 按应用顺序编号的最小改动，保留上游许可 |
 | `verification/folia-26.3` | 只在测试时使用的顺序检查和存档检查 |
 | `verification/compatibility` | 比较两个版本中旧插件实际引用的游戏功能 |
@@ -108,6 +109,10 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 已同意协议时，执行 `python tools/player_trial.py --candidate "<候选目录>" --accept-eula`。工具只创建回环地址上的临时白名单世界，使用固定的本机测试身份，不接收真实账号、服务器地址或已有世界。这里的离线登录设置仅供这项隔离测试。
 
 脚本让测试角色跨地区传送，故意阻挡一次备份替换。首次写入阶段预期看到这一次错误，清除障碍后等自动重试成功，再中断这个测试进程，不给正常退服补存机会。第二次开服必须通过重新登录检查。对照官方包用 `--official` 代替 `--candidate "<候选目录>"`，预期在写入失败后的状态检查处停止。
+
+### 物品交接中断
+
+同意游戏使用协议后，在项目根目录运行 `python tools/item_trial.py --candidate "<候选目录>" --mode players --extra --repeat --accept-eula`。将模式换为 `chunks` 或 `leave` 分别检查反向单边保存和正常断开连接。前两种模式会终止刚建的本机测试进程，最后一种等到角色离线再关服。`--reverse` 调换两个本地客户端发送移物操作的顺序，判断以实际取得物品的角色为准。`--extra` 增加装备和副手，`--repeat` 额外重启一次。
 
 ## 提交和升级
 

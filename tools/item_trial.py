@@ -31,6 +31,7 @@ MATERIAL = {
     "cart": ("AMETHYST_SHARD", 9), "boat": ("QUARTZ", 15), "death": ("IRON_INGOT", 19),
     "boatStay": ("CLAY_BALL", 2), "cartStay": ("CLAY_BALL", 3),
 }
+EXTRA = {"boots": ("LEATHER_BOOTS", 1), "offhand": ("GLOWSTONE_DUST", 2)}
 
 
 def profile(name):
@@ -101,11 +102,11 @@ def play(process, phase, port, log, reverse):
     raise TimeoutError(f"未收到完成回执 {log}")
 
 
-def run_phase(home, launcher, brand, phase, reverse, *, log_name=None):
+def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False):
     port = local.configure_port(home)
     log = home.parent / ((log_name or phase) + ".log")
     cmd = ["java", "-Xmx2500M", "-XX:ActiveProcessorCount=5", "-Dterminal.jline=false",
-           "-Dterminal.ansi=false", "-Dcocoheart.items=" + phase]
+           "-Dterminal.ansi=false", "-Dcocoheart.items=" + phase, "-Dcocoheart.extraSlots=" + str(extra).lower()]
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     with log.open("wb") as out:
@@ -148,8 +149,8 @@ def run_phase(home, launcher, brand, phase, reverse, *, log_name=None):
     return {"items": items, "worlds": worlds, "sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
 
 
-def check_totals(items):
-    return [key for key, (material, total) in MATERIAL.items()
+def check_totals(items, materials):
+    return [key for key, (material, total) in materials.items()
             if sum(row[3] for row in items.get(key, [])) != total
             or any(row[2] != material for row in items.get(key, []))]
 
@@ -157,13 +158,19 @@ def check_totals(items):
 def compare(report, mode):
     seeded = report["seed"]["items"]
     before, after = report[mode]["items"], report["read"]["items"]
-    if check_totals(seeded) or check_totals(before) or report[mode]["worlds"]["CocoA"] != "THE_END":
+    materials = MATERIAL | EXTRA if report.get("extra") else MATERIAL
+    if (check_totals(seeded, materials) or check_totals(before, materials)
+            or report[mode]["worlds"]["CocoA"] != "THE_END"):
         raise ValueError("动作前后的样本不完整")
     initial = {"race": ("chest", 0), "swap": ("chest", 1), "cursor": ("chest", 2),
                "denied": ("chest", 3), "hopper": ("source", 0), "hotbar": ("CocoA", 4),
                "cart": ("cart", 0), "boat": ("boat", 0), "death": ("CocoC", 6),
                "cartStay": ("cart", 5), "boatStay": ("boat", 5)}
-    if set(seeded) != set(initial) or any(seeded[key] != [[*address, *MATERIAL[key]]]
+    if report.get("extra"):
+        initial.update({"boots": ("CocoC", 36), "offhand": ("CocoC", 40)})
+        if any(before[key][0][0] != "ground" for key in EXTRA):
+            raise ValueError("装备或副手没有掉落")
+    if set(seeded) != set(initial) or any(seeded[key] != [[*address, *materials[key]]]
                                           for key, address in initial.items()):
         raise ValueError("起始格位不符")
     winner = before["race"][0][0]
@@ -175,7 +182,7 @@ def compare(report, mode):
             or before["boatStay"] != seeded["boatStay"] or before["cartStay"] != seeded["cartStay"]
             or sorted(before["hopper"]) != [["source", 0, "COPPER_INGOT", 16], ["target", 0, "COPPER_INGOT", 1]]):
         raise ValueError("未命中预定的物品转移")
-    errors = set(check_totals(after))
+    errors = set(check_totals(after, materials)) | (set(after) - set(materials))
     for key, stacks in before.items():
         if key == "cursor":
             if len(after.get(key, [])) != 1 or after[key][0][0] not in ("CocoB", "CocoBCursor"):
@@ -192,9 +199,9 @@ def trial(args):
     print(root, flush=True)
     home = root / "test"
     prepare(home)
-    report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode}
+    report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra}
     for phase in ("seed", args.mode, "read"):
-        report[phase] = run_phase(home, server, brand, phase, args.reverse)
+        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra)
     report["errors"] = compare(report, args.mode)
     if args.repeat:
         report["again"] = run_phase(home, server, brand, "read", args.reverse, log_name="again")
@@ -213,6 +220,7 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=("leave", "players", "chunks"), required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--repeat", action="store_true", help="再重启一次，核对恢复不会重复执行")
+    parser.add_argument("--extra", action="store_true", help="加测死亡时的装备和副手")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:

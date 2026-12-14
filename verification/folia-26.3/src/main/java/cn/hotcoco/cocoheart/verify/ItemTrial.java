@@ -128,6 +128,10 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         }
         player("CocoA").getInventory().setItem(4, parcel(Material.GOLD_INGOT, 3, "hotbar"));
         player("CocoC").getInventory().setItem(6, parcel(Material.IRON_INGOT, 19, "death"));
+        if (Boolean.getBoolean("cocoheart.extraSlots")) {
+            player("CocoC").getInventory().setBoots(parcel(Material.LEATHER_BOOTS, 1, "boots"));
+            player("CocoC").getInventory().setItemInOffHand(parcel(Material.GLOWSTONE_DUST, 2, "offhand"));
+        }
     }
 
     private Player player(String name) {
