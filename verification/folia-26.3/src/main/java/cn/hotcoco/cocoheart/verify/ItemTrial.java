@@ -57,7 +57,8 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         world = Bukkit.getWorlds().getFirst();
         phase = System.getProperty("cocoheart.items", "");
         require(world.getName().equals("cocoheart_trial_items") && Bukkit.getIp().equals("127.0.0.1")
-                && Set.of("seed", "players", "chunks", "leave", "read").contains(phase), "wrong fixture");
+                && Set.of("seed", "players", "chunks", "leave", "read", "transit", "contest", "hopper").contains(phase),
+                "wrong fixture");
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getGlobalRegionScheduler().execute(this, () -> {
             for (int x = 0; x <= 2; x++) world.setChunkForceLoaded(x, 0, true);
@@ -170,6 +171,8 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             } else if (phase.equals("read")) {
                 inspectWorld();
                 done();
+            } else if (phase.equals("hopper")) {
+                moveCopper();
             } else {
                 var chest = container(12, 8);
                 for (String who : List.of("CocoA", "CocoB")) {
@@ -199,6 +202,15 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             require(event.isShiftClick() && event.getRawSlot() == 0, "not a shift click");
             race.add(p.getName());
             if (race.size() != 2) return;
+            if (phase.equals("contest")) {
+                // 第二人的操作还在事件中。只保存第一个角色，随即中断，不能执行第二次交付。
+                String winner = p.getName().equals("CocoA") ? "CocoB" : "CocoA";
+                player(winner).saveData();
+                inspectWorld();
+                for (String name : NAMES) inspectPlayer(player(name));
+                interruptHere("second_click");
+                return;
+            }
         } else if (step == 1) {
             require(event.getRawSlot() == 1 && event.getHotbarButton() == 4, "wrong number key");
         } else if (step == 2) {
@@ -237,14 +249,49 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         if (event.getPlayer().getName().equals("CocoC")) deathCount++;
     }
 
-    private void finishActions(Player a, Player b) {
-        a.closeInventory();
+    @EventHandler
+    public void leaving(com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent event) {
+        if (phase.equals("transit") && step == 6 && event.getWorld() == world
+                && event.getEntity() instanceof CraftPlayer p && p.getName().equals("CocoA")
+                && p.getHandle().getRemovalReason() == net.minecraft.world.entity.Entity.RemovalReason.CHANGED_DIMENSION) {
+            interruptHere("left_origin");
+        }
+    }
+
+    private void interruptHere(String point) {
+        // 专用测试进程会在这里被关闭。若控制器没有响应，明确报错，禁止算作中断通过。
+        getLogger().info("ITEM_BOUNDARY " + point);
+        done();
+        try {
+            Thread.sleep(2500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        throw new IllegalStateException("trial controller missed the interruption window");
+    }
+
+    @EventHandler
+    public void beforeHopper(org.bukkit.event.inventory.InventoryMoveItemEvent event) {
+        if (!phase.equals("hopper") || event.getItem().getType() != Material.COPPER_INGOT) return;
+        inspectWorld();
+        for (String name : NAMES) inspectPlayer(player(name));
+        level().moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(1, 0).save(false);
+        MoonriseRegionFileIO.flush(level());
+        interruptHere("hopper_offer");
+    }
+
+    private void moveCopper() {
         var pos = new BlockPos(31, -60, 8);
         var hopper = (HopperBlockEntity) level().getBlockEntity(pos);
         hopper.setCooldown(0);
         HopperBlockEntity.pushItemsTick(level(), pos,
                 level().getBlockState(pos).setValue(HopperBlock.ENABLED, true), hopper);
         hopper.setCooldown(99999);
+    }
+
+    private void finishActions(Player a, Player b) {
+        a.closeInventory();
+        moveCopper();
         player("CocoC").setHealth(0);
         require(deathCount == 1 && b.getItemOnCursor().getAmount() == 7, "missing death or cursor");
         inspectWorld();
@@ -267,6 +314,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
                 .findFirst().orElseThrow();
         a.setAllowFlight(true);
         a.setFlying(true);
+        if (phase.equals("transit")) inspectPlayer(a);
         a.teleportAsync(new Location(destination, 8.5, 96, 8.5)).thenAccept(success -> {
             if (success) a.getScheduler().runDelayed(this, task -> {
                 require(a.getWorld() == destination, "world transfer failed");

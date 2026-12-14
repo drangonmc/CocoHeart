@@ -116,4 +116,16 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 ## 提交和升级
 
+### 跨世界和操作中断
+
+沿用上一节的测试条件。`item_trial.py` 另外支持以下三种中断时机。
+
+- `--mode contest` 在第一个人拿走物品、第二个客户端的操作尚未返回时中断。
+- `--mode transit` 在角色离开主世界、末地尚未接手时中断。
+- `--mode hopper` 在漏斗询问搬运许可时先存来源区块再中断。
+
+用 `python tools/cargo_trial.py --candidate "<候选目录>" --mode source --accept-eula` 核对带货车船。模式 `source` 只存出发地，`target` 只存目的地，`flight` 在运输船离开原世界时中断。检查角色或船只离开原世界的场次会在专用测试插件里短暂停住回调，控制器未能按时中断时必须判失败。不要将任何测试插件放进已有服务器。
+
+### 分支交付
+
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。
