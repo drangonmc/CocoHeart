@@ -42,11 +42,14 @@ def prepare(home, unload=False):
             jar.write(file, file.relative_to(reference.CLASSES).as_posix())
 
 
-def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", session=None):
+def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", session=None, record_allocations=False):
     log = home.parent / (phase + ".log")
     cmd = ["java", "-Xms512M", "-Xmx2500M", "-XX:ActiveProcessorCount=5",
            "-Dterminal.jline=false", "-Dterminal.ansi=false",
            f"-Dcocoheart.regionTrial={phase}", f"-Dcocoheart.reverse={str(reverse).lower()}"]
+    if record_allocations:
+        cmd += ["-XX:FlightRecorderOptions=stackdepth=96",
+                "-XX:StartFlightRecording=filename=warehouse.jfr,settings=profile,dumponexit=true"]
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     with log.open("wb") as output:
