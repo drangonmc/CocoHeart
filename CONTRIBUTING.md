@@ -130,6 +130,8 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 先按前文准备基线和开发包。确认使用协议后，运行 `python tools/machine_reference.py --accept-eula` 取得原版对照。运行 `python tools/world_trial.py --case machine --candidate "<候选目录>" --accept-eula` 使用同一张操作表核对开发包。换成 `--case torch` 单独检查两个地区合并，再附加 `--reverse` 从另一侧接通。将 `--candidate "<候选目录>"` 换成 `--official` 则使用官方 Folia 第 31 版。
 
+使用 `--case merge` 跑掉落物和经验球合并。测试服把经验球分组改为 1，启用半径 0.5 的生成时合并。普通合并用不同份数避开生成时合并。以上配置仅出现在测试目录。脚本在一个地区内推进一次实体更新，每次核对事件次数和两端结果。
+
 这些命令每次创建新世界。测试未完成、启动异常和关服异常均须单独排查。地区服返回 2 表示已完成但行为不符，具体看本次目录的 `report.json`。切勿把测试插件装入正式服。
 
 ### 分支交付

@@ -15,8 +15,13 @@ def prepare(home, case):
     storage_trial.new_server(home, "cocoheart_trial_" + case)
     config = home / "config"
     config.mkdir()
-    (config / "paper-global.yml").write_text(
-        "_version: 31\nthreaded-regions:\n  grid-exponent: 2\n  threads: 3\n", encoding="utf-8")
+    settings = "_version: 31\nthreaded-regions:\n  grid-exponent: 2\n  threads: 3\n"
+    if case == "merge":
+        # 排除经验球编号的随机分组，并单独覆盖默认关闭的生成时合并。
+        settings += "misc:\n  xp-orb-groups-per-area: 1\n"
+        (home / "spigot.yml").write_text(
+            "config-version: 13\nworld-settings:\n  default:\n    merge-radius:\n      exp: 0.5\n", encoding="utf-8")
+    (config / "paper-global.yml").write_text(settings, encoding="utf-8")
     (config / "paper-world-defaults.yml").write_text(
         "_version: 31\nchunks:\n  delay-chunk-unloads-by: 0s\n", encoding="utf-8")
     plugins = home / "plugins"
@@ -59,7 +64,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["torch", "machine"], required=True)
+    parser.add_argument("--case", choices=["torch", "machine", "merge"], required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()

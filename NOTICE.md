@@ -14,5 +14,6 @@
 - 2026-12-14，[物品交接记录](patches/26.3/0009-restore-paired-inventories.patch)接入 Folia、Paper 与 Moonrise 的窗口、掉落物和存档流程。`host/26.3` 的游戏接入代码和对应补丁一同适用 [GNU GPL 第 3 版](patches/PATCHES-LICENSE)。独立的分组逻辑位于 `core`。
 - 2026-12-14，[车船与跨世界交接](patches/26.3/0010-cargo-and-arrival.patch)接入 Folia 与 Moonrise 的实体移动、移除和跨地区传送流程，标记货物的出发位置和抵达位置。许可与上项相同。
 - 2026-12-14，[火把记录交接](patches/26.3/0011-torch-history.patch)修改 Folia 的地区合并及 Paper 的红石火把记录，保留时间顺序。来源和许可同上。
+- 2026-12-14，[实体合并复查](patches/26.3/0012-recheck-entity-merges.patch)在 Paper 与 CraftBukkit 的物品、经验球合并事件后重新核对两端。上游来源和许可同上。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。
