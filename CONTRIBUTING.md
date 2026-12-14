@@ -136,6 +136,10 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 将上述角色测试换成 `--case remote`，检查两个相隔 1,280 格的独立地区。加 `--natural` 让狼自己跟随，逐刻观察抵达，并在第 180 刻再核对身份和所在地区。加 `--safety` 依次测试取消、坐下、在目的地堵住落点，清理后必须仍能跟随。后两种参数分开使用。
 
+使用 `python tools/living_trial.py --case ecology --candidate "<候选目录>" --accept-eula` 让两个本地角色同时进入同一个新世界。各自检查村民认领工作站、自主补货、自然刷怪、远近消失和正常合并。为了让两颗经验球稳定落在同一组，测试服单独使用一个分组。
+
+使用 `python tools/transit_trial.py --candidate "<候选目录>" --accept-eula` 检查羊跨地区往返、钻石滑过区块边界、村民和经验球读回。每轮都须四个区块彻底卸载。最后在同一世界再启动一次，对照两侧实体身份。两条命令都可以换用 `--official`。
+
 这些命令每次创建新世界。测试未完成、启动异常和关服异常均须单独排查。地区服返回 2 表示已完成但行为不符，具体看本次目录的 `report.json`。切勿把测试插件装入正式服。
 
 ### 分支交付

@@ -1,0 +1,341 @@
+{
+  "date": "2026-12-14",
+  "minecraft": "26.3",
+  "environment": "Windows x64 / Java 25 / isolated flat worlds",
+  "candidateSHA256": "4dee003cb53b9546dd4884898cf139702faaccab088c6fff6a28a9a0cdf45c3b",
+  "gameplayRevision": "4cf00a59f17a8afb545e750ef3c981cd0184d1cbb7e56b88d58ca6e5b22aa645",
+  "vanilla": {
+    "sha256": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "checks": 2326,
+    "logSHA256": "02da9269747fba283d99e419a5cb45249570722e35816751e5e79f6d9f17a0cc"
+  },
+  "folia": {
+    "build": 31,
+    "sha256": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "failures": {
+      "torch": {
+        "server": "Folia",
+        "phase": "torch",
+        "reverse": true,
+        "observations": [
+          "WORLD_TRIAL x=40 region=4 start=9 pulses=7/8/1",
+          "WORLD_TRIAL x=-40 region=3 start=53 pulses=7/8/1",
+          "WORLD_TRIAL x=-40 merged=3 time=147 spacedLit=true rapidLit=false",
+          "WORLD_TRIAL x=40 merged=3 time=147 spacedLit=false rapidLit=false",
+          "WORLD_TRIAL_DONE torch FAIL rapidRecovered=2"
+        ],
+        "logSHA256": "f5d2f7e8454e285b0cc9bef186a48106ef8db24cb8c92590bf1dcf3b7ccb5299"
+      },
+      "merge": {
+        "server": "Folia",
+        "phase": "merge",
+        "reverse": false,
+        "observations": [
+          "WORLD_TRIAL item NORMAL source=0 target=16 ok=true",
+          "WORLD_TRIAL item CANCEL source=5 target=11 ok=true",
+          "WORLD_TRIAL item REMOVE_SOURCE source=0 target=16 ok=false",
+          "WORLD_TRIAL item REMOVE_TARGET source=0 target=0 ok=false",
+          "WORLD_TRIAL item REPLACE source=0 target=16 ok=false",
+          "WORLD_TRIAL item CLAIM source=0 target=16 ok=false",
+          "WORLD_TRIAL item CAP source=5 target=60 ok=true",
+          "WORLD_TRIAL item PRIVATE source=5 target=11 ok=true",
+          "WORLD_TRIAL orb NORMAL source=0 target=9 ok=true",
+          "WORLD_TRIAL orb CANCEL source=6 target=3 ok=true",
+          "WORLD_TRIAL orb REMOVE_SOURCE source=0 target=9 ok=false",
+          "WORLD_TRIAL orb REMOVE_TARGET source=0 target=0 ok=false",
+          "WORLD_TRIAL orb VALUE source=0 target=9 ok=false",
+          "WORLD_TRIAL spawn NORMAL source=0 target=6 ok=true",
+          "WORLD_TRIAL spawn CANCEL source=3 target=3 ok=true",
+          "WORLD_TRIAL spawn REMOVE_SOURCE source=0 target=6 ok=false",
+          "WORLD_TRIAL_DONE merge FAIL checks=16 failures=8"
+        ],
+        "logSHA256": "bc66b0e33d65eff595befe4f8b78444790f8650c1c60ce9aff34048ff741eef2"
+      },
+      "localWolf": {
+        "server": "Folia",
+        "phase": "pet",
+        "reverse": false,
+        "observations": [
+          "WORLD_TRIAL NATURAL near=true stayed=false ok=true",
+          "WORLD_TRIAL FOLLOW near=true stayed=false ok=true",
+          "WORLD_TRIAL CANCEL near=false stayed=true ok=true",
+          "WORLD_TRIAL SIT near=true stayed=false ok=false",
+          "WORLD_TRIAL DETACH near=true stayed=false ok=false",
+          "WORLD_TRIAL BLOCK near=true stayed=false ok=false",
+          "WORLD_TRIAL_DONE pet FAIL checks=6 failures=3"
+        ],
+        "logSHA256": "f9cf23f54fe748f8e09a4e76150386ed83eecdf493cd9d52cb95723738430623"
+      },
+      "remoteAutonomous": {
+        "server": "Folia",
+        "phase": "natural",
+        "reverse": false,
+        "observations": [
+          "WORLD_TRIAL source=3 destination=4",
+          "WORLD_TRIAL region=3 arrived=false distance=-1.0",
+          "WORLD_TRIAL_DONE remote FAIL arrived=false events=0"
+        ],
+        "logSHA256": "3d2b9252b865a1a6e5ac2186c14222174464c1606d62fee1de9066a9ae3fb28e"
+      }
+    },
+    "machines": {
+      "server": "Folia",
+      "phase": "machine",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL_DONE machine PASS checked=2326 failures=0"
+      ],
+      "logSHA256": "f15d0e3e1d4bb3cf6d43c8e6b6c09344cb151021265cc8d1ef61df7067162b94"
+    },
+    "twoRegions": {
+      "server": "Folia",
+      "phase": "ecology",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL CocoWest farmer claimed composter and trade exhausted tick=8",
+        "WORLD_TRIAL CocoEast farmer claimed composter and trade exhausted tick=11",
+        "WORLD_TRIAL CocoEast tick=200 time=3244 claimed=true restocks=0 natural=0",
+        "WORLD_TRIAL CocoWest tick=200 time=3244 claimed=true restocks=0 natural=0",
+        "WORLD_TRIAL CocoEast restock tick=257 uses=0 restocks=1",
+        "WORLD_TRIAL CocoWest restock tick=259 uses=0 restocks=1",
+        "WORLD_TRIAL CocoEast region=6 natural=7 near=kept far=despawned persistent=kept restocks=1 diamonds=16 xp=6",
+        "WORLD_TRIAL CocoWest region=7 natural=11 near=kept far=despawned persistent=kept restocks=1 diamonds=16 xp=6",
+        "WORLD_TRIAL_DONE ecology PASS regions=2"
+      ],
+      "logSHA256": "f3e21d808b463ea70aaaab50ea130411f41a77ddb9b14d94384c3b8bc2760366"
+    },
+    "transit": {
+      "identities": 7,
+      "fullyUnloaded": 3,
+      "rounds": {
+        "0": {
+          "regions": [
+            3,
+            4
+          ],
+          "sheep": "west"
+        },
+        "1": {
+          "regions": [
+            3,
+            4
+          ],
+          "sheep": "east"
+        },
+        "2": {
+          "regions": [
+            3,
+            4
+          ],
+          "sheep": "west"
+        },
+        "3": {
+          "regions": [
+            3,
+            4
+          ],
+          "sheep": "east"
+        },
+        "restart": {
+          "regions": [
+            0,
+            1
+          ],
+          "sheep": "east"
+        }
+      },
+      "logSHA256": [
+        "6aa337432a48064d365b2ddeb547c8da32dcaaa3b2926884f2b5ef31c23076c8",
+        "a29dd744be1f4b5e6f336eb4d31031c8b00b21a15dcb325cb33ac09f184fc476"
+      ]
+    }
+  },
+  "verifiedScenarios": {
+    "torchWestToEast": {
+      "server": "CocoHeart",
+      "phase": "torch",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL x=-40 region=3 start=53 pulses=7/8/1",
+        "WORLD_TRIAL x=40 region=4 start=9 pulses=7/8/1",
+        "WORLD_TRIAL x=-40 merged=4 time=103 spacedLit=true rapidLit=false",
+        "WORLD_TRIAL x=40 merged=4 time=103 spacedLit=true rapidLit=false",
+        "WORLD_TRIAL_DONE torch PASS rapidRecovered=2"
+      ],
+      "logSHA256": "1dd3ee959f9548507f94a0401cac824336e5378727ae18d1226f1aeef9530219"
+    },
+    "torchEastToWest": {
+      "server": "CocoHeart",
+      "phase": "torch",
+      "reverse": true,
+      "observations": [
+        "WORLD_TRIAL x=40 region=4 start=9 pulses=7/8/1",
+        "WORLD_TRIAL x=-40 region=3 start=53 pulses=7/8/1",
+        "WORLD_TRIAL x=-40 merged=3 time=147 spacedLit=true rapidLit=false",
+        "WORLD_TRIAL x=40 merged=3 time=147 spacedLit=true rapidLit=false",
+        "WORLD_TRIAL_DONE torch PASS rapidRecovered=2"
+      ],
+      "logSHA256": "9f6e76d31827c49f547bd20df69bfdf2b8012eb405a08bc1fb283c1ab590b9b1"
+    },
+    "machines": {
+      "server": "CocoHeart",
+      "phase": "machine",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL_DONE machine PASS checked=2326 failures=0"
+      ],
+      "logSHA256": "2fdfb844b2d2e8dfeeb9cc15cbf729184181bc4d6528995dd137e0c7296ad257"
+    },
+    "merges": {
+      "server": "CocoHeart",
+      "phase": "merge",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL item NORMAL source=0 target=16 ok=true",
+        "WORLD_TRIAL item CANCEL source=5 target=11 ok=true",
+        "WORLD_TRIAL item REMOVE_SOURCE source=0 target=11 ok=true",
+        "WORLD_TRIAL item REMOVE_TARGET source=5 target=0 ok=true",
+        "WORLD_TRIAL item REPLACE source=5 target=3 ok=true",
+        "WORLD_TRIAL item CLAIM source=5 target=11 ok=true",
+        "WORLD_TRIAL item CAP source=5 target=60 ok=true",
+        "WORLD_TRIAL item PRIVATE source=5 target=11 ok=true",
+        "WORLD_TRIAL orb NORMAL source=0 target=9 ok=true",
+        "WORLD_TRIAL orb CANCEL source=6 target=3 ok=true",
+        "WORLD_TRIAL orb REMOVE_SOURCE source=0 target=3 ok=true",
+        "WORLD_TRIAL orb REMOVE_TARGET source=6 target=0 ok=true",
+        "WORLD_TRIAL orb VALUE source=14 target=3 ok=true",
+        "WORLD_TRIAL spawn NORMAL source=0 target=6 ok=true",
+        "WORLD_TRIAL spawn CANCEL source=3 target=3 ok=true",
+        "WORLD_TRIAL spawn REMOVE_SOURCE source=0 target=3 ok=true",
+        "WORLD_TRIAL_DONE merge PASS checks=16 failures=0"
+      ],
+      "logSHA256": "a7e4ae0c1d767cbae32053b16a258e272e71b65c7dc630077f0da11874d22640"
+    },
+    "localWolf": {
+      "server": "CocoHeart",
+      "phase": "pet",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL NATURAL near=true stayed=false ok=true",
+        "WORLD_TRIAL FOLLOW near=true stayed=false ok=true",
+        "WORLD_TRIAL CANCEL near=false stayed=true ok=true",
+        "WORLD_TRIAL SIT near=false stayed=true ok=true",
+        "WORLD_TRIAL DETACH near=false stayed=true ok=true",
+        "WORLD_TRIAL BLOCK near=false stayed=true ok=true",
+        "WORLD_TRIAL_DONE pet PASS checks=6 failures=0"
+      ],
+      "logSHA256": "2f3913baccb7c8e02f595a66936c4f182ff1582cd68bc3e15c55524d17b1f1e0"
+    },
+    "remoteWolf": {
+      "server": "CocoHeart",
+      "phase": "remote",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL source=3 destination=4",
+        "WORLD_TRIAL_DONE remote PASS arrived=true events=1"
+      ],
+      "logSHA256": "1e443fc2aa83d0e050b3ded2a03e65424f9d799b7d0b7d740d0ecd35f6aeabcd"
+    },
+    "remoteSafety": {
+      "server": "CocoHeart",
+      "phase": "safety",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL source=3 destination=4",
+        "WORLD_TRIAL CANCEL stayed=true events=1",
+        "WORLD_TRIAL SIT stayed=true events=1",
+        "WORLD_TRIAL BLOCK stayed=true events=1",
+        "WORLD_TRIAL_DONE remote PASS arrived=true events=1"
+      ],
+      "logSHA256": "ea746609d30c5cb01c652f7914d4098ac91621e78fa01bd0d9261ab3f90d1dc3"
+    },
+    "remoteAutonomous": {
+      "server": "CocoHeart",
+      "phase": "natural",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL source=3 destination=4",
+        "WORLD_TRIAL observed arrival distance=3.0",
+        "WORLD_TRIAL region=4 arrived=true distance=1.5149268802638818",
+        "WORLD_TRIAL_DONE remote PASS arrived=true events=1"
+      ],
+      "logSHA256": "9e63f4030c96062451dc76d24d22703458b0c744114ee06e218c63d3cf6b99e5"
+    },
+    "twoRegions": {
+      "server": "CocoHeart",
+      "phase": "ecology",
+      "reverse": false,
+      "observations": [
+        "WORLD_TRIAL CocoWest farmer claimed composter and trade exhausted tick=7",
+        "WORLD_TRIAL CocoEast farmer claimed composter and trade exhausted tick=87",
+        "WORLD_TRIAL CocoEast tick=200 time=3244 claimed=true restocks=0 natural=0",
+        "WORLD_TRIAL CocoWest tick=200 time=3245 claimed=true restocks=0 natural=0",
+        "WORLD_TRIAL CocoEast restock tick=254 uses=0 restocks=1",
+        "WORLD_TRIAL CocoWest restock tick=256 uses=0 restocks=1",
+        "WORLD_TRIAL CocoEast region=5 natural=15 near=kept far=despawned persistent=kept restocks=1 diamonds=16 xp=6",
+        "WORLD_TRIAL CocoWest region=4 natural=8 near=kept far=despawned persistent=kept restocks=1 diamonds=16 xp=6",
+        "WORLD_TRIAL_DONE ecology PASS regions=2"
+      ],
+      "logSHA256": "f1aafcfea80483aa35fe960fadf49276f4958864f96932763b86502db1a3885f"
+    },
+    "unloadAndRestart": {
+      "identities": 7,
+      "fullyUnloaded": 3,
+      "rounds": {
+        "0": {
+          "regions": [
+            3,
+            4
+          ],
+          "sheep": "west"
+        },
+        "1": {
+          "regions": [
+            3,
+            4
+          ],
+          "sheep": "east"
+        },
+        "2": {
+          "regions": [
+            3,
+            4
+          ],
+          "sheep": "west"
+        },
+        "3": {
+          "regions": [
+            3,
+            4
+          ],
+          "sheep": "east"
+        },
+        "restart": {
+          "regions": [
+            0,
+            1
+          ],
+          "sheep": "east"
+        }
+      },
+      "logSHA256": [
+        "56f8dc648d09a2d351a167de0d12feb05d400190061e2ad5d932995464960d7a",
+        "c91a5d15d3086c5fdb4de1f5ce5590a2c9684090583e572f8de68c6cf2a98dc1"
+      ]
+    }
+  },
+  "reliability": {
+    "launches": 10,
+    "player": [
+      "READ_OK"
+    ],
+    "logSHA256": {
+      "player.log": "8429033c22ccd4acf265c0aba4fa4792acbdde16df35cc661d3f585f261e553c",
+      "queue-and-files.log": "eaaf0452c98be39a44720495e28e6c54ee131329d477dc2451813344fa5c8dcf",
+      "recovery.log": "7846338d73cec98ab1ddf4f3dd2901ebb29c5734d6192c39be9e18c5b945c80e",
+      "restart.log": "4885c884e5f899c1bab73d317c847c47e77f0be4ed25b948f89e719217fc6889",
+      "storage.log": "4651ae6bc60a3bcf6e855a8d54f7678212ee46cc687c7f55a3d9abfd8bba9d9c",
+      "unload.log": "7befd42a5f73f51777bdba5636974d4669ff853c286b646204c500e45206e82a"
+    }
+  }
+}

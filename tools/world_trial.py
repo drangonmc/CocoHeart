@@ -16,9 +16,11 @@ def prepare(home, case):
     config = home / "config"
     config.mkdir()
     settings = "_version: 31\nthreaded-regions:\n  grid-exponent: 2\n  threads: 3\n"
-    if case == "merge":
-        # 排除经验球编号的随机分组，并单独覆盖默认关闭的生成时合并。
+    if case in ("merge", "ecology"):
+        # 排除经验球编号的随机分组。
         settings += "misc:\n  xp-orb-groups-per-area: 1\n"
+    if case == "merge":
+        # 单独覆盖默认关闭的生成时合并。
         (home / "spigot.yml").write_text(
             "config-version: 13\nworld-settings:\n  default:\n    merge-radius:\n      exp: 0.5\n", encoding="utf-8")
     (config / "paper-global.yml").write_text(settings, encoding="utf-8")
