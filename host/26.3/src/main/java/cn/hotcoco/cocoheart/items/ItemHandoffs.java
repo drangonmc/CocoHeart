@@ -46,23 +46,36 @@ public final class ItemHandoffs {
     }
 
     // 一个区块有多个容器，后一次搬运不能把另一只箱子尚未落盘的结果挤掉。
-    private static CompoundTag combine(CompoundTag earlier, CompoundTag later) {
+    static CompoundTag combine(CompoundTag earlier, CompoundTag later) {
         if (later.contains("Player")) return later;
-        var result = earlier.copy();
-        var edits = result.getCompound("Edits").orElseThrow();
+        // 两代记录可能同时等待写盘。保留各自独立的目录，未修改的内容只读共享。
+        var result = copyEntries(earlier);
+        var edits = copyEntries(earlier.getCompound("Edits").orElseThrow());
+        result.put("Edits", edits);
         var additions = later.getCompound("Edits").orElseThrow();
         for (String key : additions.keySet()) {
             var old = edits.getCompound(key).orElse(null);
             var next = additions.getCompound(key).orElseThrow();
             // 车船已换区又被打开，新货物不能抹掉重建这个实体所需的位置和身份。
             if (old != null && old.contains("CargoSnapshot") && !next.contains("CargoMove")) {
-                var snapshot = old.getCompound("CargoSnapshot").orElseThrow();
+                // 只有这个分支会写入旧记录的内部，必须先分离车船和它的快照。
+                var cargo = copyEntries(old);
+                var snapshot = copyEntries(old.getCompound("CargoSnapshot").orElseThrow());
                 if (next.contains("Items")) snapshot.put("Items", next.get("Items"));
                 else snapshot.remove("Items");
+                cargo.put("CargoSnapshot", snapshot);
+                edits.put(key, cargo);
             } else {
                 edits.put(key, next);
             }
         }
+        return result;
+    }
+
+    // 只适用于已脱离游戏对象、提交后不再改写的交接数据。不能拿来复制仍在使用的背包。
+    private static CompoundTag copyEntries(CompoundTag source) {
+        var result = new CompoundTag();
+        source.forEach(result::put);
         return result;
     }
 

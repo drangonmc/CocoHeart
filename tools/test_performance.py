@@ -46,6 +46,35 @@ class PerformanceChecks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 performance.warehouse(bad)
 
+    def test_local_control_is_distinct(self):
+        sample = sample_lines()
+        with self.assertRaises(ValueError):
+            performance.warehouse(sample, local_only=True)
+        local = "\n".join(sample.splitlines()[:3]) + "\nPERF_DONE local lanes=96 moves=24576"
+        self.assertEqual(set(performance.warehouse(local, local_only=True)), {"local"})
+        with self.assertRaises(ValueError):
+            performance.warehouse(local)
+
+    def test_wrong_program_is_not_a_baseline(self):
+        import tempfile
+        from pathlib import Path
+        import reference
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(reference, "check_inputs"):
+            folder = Path(directory)
+            (folder / f"CocoHeart-{reference.VERSION}-dev.jar").write_bytes(b"unrelated build")
+            with self.assertRaises(ValueError):
+                performance.programs(folder, None, False)
+
+    def test_fault_injection_requires_the_dedicated_phases(self):
+        import region_trial
+
+        for brand, phase in [("Folia", "recover-source"), ("CocoHeart", "recover-read"),
+                             ("CocoHeart", "recover-auto"), ("CocoHeart", "warehouse")]:
+            with self.assertRaises(ValueError):
+                region_trial.launch(None, None, brand, phase, False, interrupt=True)
+
     def test_windows(self):
         sample = region_lines()
         report = performance.regions(sample, 1)[0]
