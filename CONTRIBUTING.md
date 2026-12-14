@@ -126,6 +126,12 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 用 `python tools/cargo_trial.py --candidate "<候选目录>" --mode source --accept-eula` 核对带货车船。模式 `source` 只存出发地，`target` 只存目的地，`flight` 在运输船离开原世界时中断。检查角色或船只离开原世界的场次会在专用测试插件里短暂停住回调，控制器未能按时中断时必须判失败。不要将任何测试插件放进已有服务器。
 
+### 实体与世界运行
+
+先按前文准备基线和开发包。确认使用协议后，运行 `python tools/machine_reference.py --accept-eula` 取得原版对照。运行 `python tools/world_trial.py --case machine --candidate "<候选目录>" --accept-eula` 使用同一张操作表核对开发包。换成 `--case torch` 单独检查两个地区合并，再附加 `--reverse` 从另一侧接通。将 `--candidate "<候选目录>"` 换成 `--official` 则使用官方 Folia 第 31 版。
+
+这些命令每次创建新世界。测试未完成、启动异常和关服异常均须单独排查。地区服返回 2 表示已完成但行为不符，具体看本次目录的 `report.json`。切勿把测试插件装入正式服。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。

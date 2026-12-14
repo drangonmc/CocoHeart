@@ -1,0 +1,68 @@
+"""新建独立平坦世界，在真实的多个地区观察实体和机器。"""
+import argparse
+import json
+from pathlib import Path
+import tempfile
+from zipfile import ZipFile
+
+import machine_reference
+import reference
+import region_trial
+import storage_trial
+
+
+def prepare(home, case):
+    storage_trial.new_server(home, "cocoheart_trial_" + case)
+    config = home / "config"
+    config.mkdir()
+    (config / "paper-global.yml").write_text(
+        "_version: 31\nthreaded-regions:\n  grid-exponent: 2\n  threads: 3\n", encoding="utf-8")
+    (config / "paper-world-defaults.yml").write_text(
+        "_version: 31\nchunks:\n  delay-chunk-unloads-by: 0s\n", encoding="utf-8")
+    plugins = home / "plugins"
+    plugins.mkdir()
+    probe = case.title() + "Trial"
+    files = sorted(reference.CLASSES.rglob(probe + "*.class"))
+    if not files:
+        raise ValueError("找不到测试插件")
+    with ZipFile(plugins / "world-check.jar", "w") as jar:
+        if case == "machine":
+            machine_reference.add_plan(jar)
+        jar.writestr("plugin.yml", f"name: CocoHeart{probe}\nversion: '1'\n"
+                     f"main: {reference.BASE['package']}.verify.{probe}\n"
+                     f"api-version: '{reference.VERSION}'\nfolia-supported: true\n")
+        for file in files:
+            jar.write(file, file.relative_to(reference.CLASSES).as_posix())
+
+
+def run(args):
+    server, brand = region_trial.select_server(args.candidate)
+    reference.compile_checks()
+    root = Path(tempfile.mkdtemp(prefix=args.case + "-", dir=reference.WORK))
+    print(root, flush=True)
+    home = root / "test"
+    prepare(home, args.case)
+    marker = "WORLD_TRIAL_DONE " + args.case + " "
+    lines = region_trial.launch(home, server, brand, args.case, args.reverse, marker=marker)
+    evidence = [line.split("WORLD_TRIAL", 1)[1] for line in lines.splitlines() if "WORLD_TRIAL" in line]
+    for line in evidence:
+        print("WORLD_TRIAL" + line)
+    if lines.count(marker) != 1:
+        raise ValueError("没有唯一的测试完成记录")
+    report = dict(case=args.case, server=brand, reverse=args.reverse, evidence=evidence)
+    (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return 0 if marker + "PASS" in lines else 2
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--official", action="store_true")
+    source.add_argument("--candidate", type=Path)
+    parser.add_argument("--case", choices=["torch", "machine"], required=True)
+    parser.add_argument("--reverse", action="store_true")
+    parser.add_argument("--accept-eula", action="store_true")
+    options = parser.parse_args()
+    if not options.accept_eula:
+        parser.error("需要先确认 Minecraft 使用协议")
+    raise SystemExit(run(options))
