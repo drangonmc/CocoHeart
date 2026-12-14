@@ -1,0 +1,199 @@
+{
+  "server": "1baf9de18f198a2aa7a90836c3dd7e607aa2eb2b6734da62472e3fe119f0586f",
+  "vanilla": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+  "folia": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+  "vanillaRuns": {
+    "rs15-base-vanilla": {
+      "logSHA256": "83a5966250f951cc1767e45950530cbe629c8ca2576bb0416d1eae5ea7ae3e52",
+      "results": [
+        "VANILLA_MACHINE_OK checks=2350"
+      ]
+    },
+    "rs16before-vanilla": {
+      "logSHA256": "edeb4481edd1bce674028afa143edae5911d67c1e17ad66c946a133b9304beea",
+      "results": [
+        "VANILLA_MACHINE_OK checks=624"
+      ]
+    },
+    "farm-van2": {
+      "logSHA256": "4df0b8c1e01af075872ced9f24fdad72b686d04e8bb282bf3eeba3e63571b86c",
+      "results": [
+        "FARM_VANILLA beds=0",
+        "FARM_VANILLA scared=1",
+        "FARM_VANILLA golem=1",
+        "FARM_VANILLA mob=1",
+        "FARM_VANILLA iron=1",
+        "FARM_VANILLA loot=1",
+        "FARM_VANILLA_DONE PASS"
+      ]
+    }
+  },
+  "foliaRuns": {
+    "rs15extra-official": {
+      "logSHA256": "f3d28584f050466d6c6ebcab8e9e15d01c0bcf74c920c17980dd48fceeb12d65",
+      "results": [
+        "WORLD_TRIAL lane=NORMAL step=24 calls=1 intactAtEvent=false extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=EMPTY step=24 calls=1 intactAtEvent=false extended=false returned=true ok=false",
+        "WORLD_TRIAL lane=IRON step=24 calls=1 intactAtEvent=false extended=false returned=false ok=false",
+        "WORLD_TRIAL lane=SLIME step=24 calls=1 intactAtEvent=false extended=false returned=false ok=false",
+        "WORLD_TRIAL lane=PLAIN step=24 calls=1 intactAtEvent=true extended=true returned=false ok=true",
+        "WORLD_TRIAL lane=ADDED step=24 calls=1 intactAtEvent=false extended=false returned=true ok=false",
+        "WORLD_TRIAL lane=NORMAL step=52 calls=2 intactAtEvent=false extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=EMPTY step=52 calls=2 intactAtEvent=false extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=IRON step=52 calls=2 intactAtEvent=false extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=SLIME step=52 calls=2 intactAtEvent=false extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=PLAIN step=52 calls=2 intactAtEvent=true extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=ADDED step=52 calls=2 intactAtEvent=false extended=false returned=true ok=true",
+        "WORLD_TRIAL_DONE retraction FAIL lanes=6 failures=4"
+      ]
+    },
+    "rs16before-official": {
+      "logSHA256": "76f09dbf36ff4ad575657877b0cbd0fe0bc61cc3eed6ff3c42fe2b004f12fbff",
+      "results": [
+        "WORLD_TRIAL_FAILED_GROUP 23 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 24 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 25 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 26 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 27 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 28 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 31 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 32 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 33 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 34 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 35 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 36 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 39 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 40 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 41 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 42 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 43 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 44 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 47 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 48 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 49 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 50 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 51 slot count=4",
+        "WORLD_TRIAL_FAILED_GROUP 52 slot count=4",
+        "WORLD_TRIAL_DONE automation FAIL checked=624 failures=96"
+      ]
+    },
+    "rs17base-birth": {
+      "logSHA256": "7774dbefcf7d80fd750f7978fbde3b30bbbc8c135a8487c3e98672494cb06ea5",
+      "results": [
+        "WORLD_TRIAL adults=2 beds=3 free=1 bread=6",
+        "WORLD_TRIAL tick=200 free=1 fed=true",
+        "WORLD_TRIAL_DONE village FAIL mode=deny-birth free=0 live=2 waiting=true ready=false"
+      ]
+    },
+    "rs17base-normal": {
+      "logSHA256": "9f0f8f3470c06b1707b400bb42d4705048ef3088ea6cd33f88433c33c8880275",
+      "results": [
+        "WORLD_TRIAL adults=2 beds=3 free=1 bread=6",
+        "WORLD_TRIAL tick=200 free=1 fed=true",
+        "WORLD_TRIAL_DONE village PASS mode=village free=0 live=3 waiting=true ready=false"
+      ]
+    }
+  },
+  "candidateRuns": {
+    "rs17-birth": {
+      "logSHA256": "b8d10dc1a4aa6ffa5d843904131cd1a8bb252bf35c22e18c6570bfe87965d786",
+      "results": [
+        "WORLD_TRIAL adults=2 beds=3 free=1 bread=6",
+        "WORLD_TRIAL tick=200 free=1 fed=true",
+        "WORLD_TRIAL_DONE village PASS mode=deny-birth free=1 live=2 waiting=false ready=true"
+      ]
+    },
+    "rs17-breed": {
+      "logSHA256": "708a3672f19a43cca19173471c175e1138d1e4bfa7de02c24a256e7f4cef7ded",
+      "results": [
+        "WORLD_TRIAL adults=2 beds=3 free=1 bread=6",
+        "WORLD_TRIAL tick=200 free=1 fed=true",
+        "WORLD_TRIAL tick=400 free=1 fed=true",
+        "WORLD_TRIAL_DONE village PASS mode=deny-breed free=1 live=2 waiting=false ready=true"
+      ]
+    },
+    "finish-family": {
+      "logSHA256": "0b43aa81975cd307466f5e73fabc94e7087b9001cd39d74dfcfdd2b420fb5134",
+      "results": [
+        "WORLD_TRIAL adults=2 beds=3 free=1 bread=6",
+        "WORLD_TRIAL tick=200 free=1 fed=true",
+        "WORLD_TRIAL_DONE village PASS mode=village free=0 live=3 waiting=true ready=false"
+      ]
+    },
+    "finish-array": {
+      "logSHA256": "c4507b1a671f7ee62af0d01927e277618df1c773808365fae5c1e1c32d9be432",
+      "results": [
+        "WORLD_TRIAL_DONE machine PASS checked=2350 failures=0"
+      ]
+    },
+    "finish-piston": {
+      "logSHA256": "74a09bec7a0187e6868e4bc6a69b27cc908246c8be26c8f6aadf761811a7ef07",
+      "results": [
+        "WORLD_TRIAL bridge loaded",
+        "WORLD_TRIAL both pistons now share a region",
+        "WORLD_TRIAL west cycle=1 extended=1 retracted=1 boundaryPushes=1",
+        "WORLD_TRIAL east cycle=1 extended=1 retracted=1 boundaryPushes=1",
+        "WORLD_TRIAL west cycle=2 extended=2 retracted=2 boundaryPushes=2",
+        "WORLD_TRIAL east cycle=2 extended=2 retracted=2 boundaryPushes=2",
+        "WORLD_TRIAL east initial=4 merged=3 mergedAt=22 split=7",
+        "WORLD_TRIAL west initial=3 merged=3 mergedAt=22 split=8",
+        "WORLD_TRIAL east cycle=3 extended=3 retracted=3 boundaryPushes=3",
+        "WORLD_TRIAL west cycle=3 extended=3 retracted=3 boundaryPushes=3",
+        "WORLD_TRIAL_DONE piston PASS cycles=6 extensions=6 retractions=6"
+      ]
+    },
+    "finish-pull": {
+      "logSHA256": "3d0a900ee115c795b7a96d716c70b9348e14197e93678961f67f1ce3f2311151",
+      "results": [
+        "WORLD_TRIAL lane=NORMAL step=24 calls=1 intactAtEvent=true extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=EMPTY step=24 calls=1 intactAtEvent=true extended=true returned=false ok=true",
+        "WORLD_TRIAL lane=IRON step=24 calls=1 intactAtEvent=true extended=true returned=false ok=true",
+        "WORLD_TRIAL lane=SLIME step=24 calls=1 intactAtEvent=true extended=true returned=false ok=true",
+        "WORLD_TRIAL lane=PLAIN step=24 calls=1 intactAtEvent=true extended=true returned=false ok=true",
+        "WORLD_TRIAL lane=ADDED step=24 calls=1 intactAtEvent=true extended=true returned=false ok=true",
+        "WORLD_TRIAL lane=NORMAL step=52 calls=2 intactAtEvent=true extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=EMPTY step=52 calls=2 intactAtEvent=true extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=IRON step=52 calls=2 intactAtEvent=true extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=SLIME step=52 calls=2 intactAtEvent=true extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=PLAIN step=52 calls=2 intactAtEvent=true extended=false returned=true ok=true",
+        "WORLD_TRIAL lane=ADDED step=52 calls=2 intactAtEvent=true extended=false returned=true ok=true",
+        "WORLD_TRIAL_DONE retraction PASS lanes=6 failures=0"
+      ]
+    },
+    "finish-auto": {
+      "logSHA256": "8a3dd98feee148f48f53547b6148465f283127532d5c2bfa7e1121a375fb5d58",
+      "results": [
+        "WORLD_TRIAL hopperWait=false",
+        "WORLD_TRIAL_DONE automation PASS checked=624 failures=0"
+      ]
+    },
+    "finish-farm": {
+      "logSHA256": "bbcd9629604d194990c2d64ca174f55ef07b8cd12386466f86b070dd103b7a21",
+      "results": [
+        "WORLD_TRIAL slept=3 tick=92",
+        "WORLD_TRIAL tick=100 beds=3 golems=0 natural=3 water=false iron=0 loot=0",
+        "WORLD_TRIAL golem x=-1 y=4 z=3",
+        "WORLD_TRIAL tick=200 beds=0 golems=1 natural=3 water=true iron=0 loot=0",
+        "WORLD_TRIAL tick=300 beds=0 golems=1 natural=6 water=true iron=0 loot=0",
+        "WORLD_TRIAL tick=400 beds=0 golems=1 natural=6 water=true iron=0 loot=0",
+        "WORLD_TRIAL tick=500 beds=0 golems=1 natural=6 water=true iron=4 loot=4",
+        "WORLD_TRIAL_DONE farm PASS iron=4 loot=4"
+      ]
+    },
+    "finish-load2": {
+      "logSHA256": "3c41bc948b4cf5593e745a52008cab13c9514cfb94e5ab46d44f5d3e85c3b704",
+      "results": [
+        "WORLD_TRIAL tick=355 delivered=45 left=19",
+        "WORLD_TRIAL_DONE loading PASS released=475"
+      ]
+    },
+    "finish-relay": {
+      "logSHA256": "0816d989c529e129e51342d704f8490b5c28356d7da45400680c1ac3cd03eefd",
+      "results": [
+        "unload RELAY_OK",
+        "save RELAY_PENDING",
+        "read RELAY_OK"
+      ]
+    }
+  }
+}

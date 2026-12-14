@@ -148,6 +148,10 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 使用 `python tools/machine_reference.py --automation --accept-eula` 在原版执行逐刻对照。在地区服使用 `python tools/world_trial.py --case automation --candidate "<候选目录>" --accept-eula`，另分别加 `--cooldown true` 和 `--cooldown false` 测试显式配置。开启时按旧等待时间表验收。每次换新目录，不能把旧配置当作新默认值。
 
+确认使用协议后运行 `python tools/farm_reference.py --accept-eula` 取得原版农场对照。使用 `python tools/living_trial.py --case farm --candidate "<候选目录>" --accept-eula` 运行同一布局。用 `python tools/relay_trial.py --candidate "<候选目录>" --accept-eula` 验证信号传递途中卸载和正常重启。自然刷怪存在随机性，超时不能记为成功。
+
+使用 `python tools/world_trial.py --case loading --candidate "<候选目录>" --accept-eula` 检查传送门所用的临时加载请求。测试先移除强制加载，再验证续期和到期后卸载。直接发出游戏自带的请求，没有通过实体穿门触发。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。

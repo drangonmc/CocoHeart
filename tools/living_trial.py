@@ -80,7 +80,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["pet", "remote", "ecology", "village"], required=True)
+    parser.add_argument("--case", choices=["pet", "remote", "ecology", "village", "farm"], required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--safety", action="store_true")
     mode.add_argument("--natural", action="store_true")

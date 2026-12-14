@@ -2,7 +2,7 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
 
-**当前处于正式研发阶段。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。当前开发包只供隔离测试。[本轮验收](docs/world-simulation.md)关注实体、跨区运行和原版机器。
+**当前处于正式研发阶段。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。当前开发包只供隔离测试。[本轮验收](docs/automation.md)关注红石、自动化机械和农场运行。
 
 测试世界根目录下的 `cocoheart-items.dat` 需要和存档一起备份。进程中断后，先用对应的 CocoHeart 版本恢复并核对，再考虑切换程序。不要删除恢复记录来跳过异常。
 
