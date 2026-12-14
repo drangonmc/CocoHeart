@@ -17,6 +17,7 @@
 | 磁盘写不进去时会怎样 | [世界数据保存与重试](docs/world-writes.md) |
 | 玩家自动保存失败后怎么办 | [跨区、自动重试与重新登录](docs/player-save.md) |
 | 写入区块失败时如何保护建筑 | [区块文件保护](docs/chunk-file.md) |
+| 漏斗和插件同时改同一格会怎样 | [漏斗搬运检查](docs/hopper-integrity.md) |
 | 开发前测到了什么 | [未修改的官方基准](docs/findings.md) |
 | 玩家体验、旧服迁移和回退怎么验 | [迁服验收清单](docs/acceptance.md) |
 | 以后加功能时怎样让别人容易接手 | [开发与复测说明](CONTRIBUTING.md) |

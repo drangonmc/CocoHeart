@@ -10,5 +10,6 @@
 - 2026-12-14，[区块文件保护](patches/26.3/0005-keep-previous-chunk.patch)改动了上游 Paper 和 Moonrise 的区块写入流程。区块写入超出限制时，不再发出删除上次存档的指令。
 - 2026-12-14，[区块失败补写](patches/26.3/0006-retry-retained-chunks.patch)基于 Moonrise 的区块文件任务和 Folia 的关服流程。在完整写盘时重试仍然有效的失败任务，未解决的失败向上报告。
 - 2026-12-14，[世界主文件保护](patches/26.3/0007-level-file-confirmation.patch)在 Folia 对应的世界保存入口复用新旧两代文件写入方法，保留主文件的失败状态并继续处理独立数据。
+- 2026-12-14，[漏斗搬运检查](patches/26.3/0008-hopper-source-recheck.patch)沿用 Paper 与 Folia 的漏斗事件流程，分开搬运样本与实际格子，在提交前复查源格。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。
