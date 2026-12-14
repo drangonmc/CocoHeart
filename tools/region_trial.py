@@ -42,7 +42,7 @@ def prepare(home, unload=False):
             jar.write(file, file.relative_to(reference.CLASSES).as_posix())
 
 
-def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE "):
+def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", session=None):
     log = home.parent / (phase + ".log")
     cmd = ["java", "-Xms512M", "-Xmx2500M", "-XX:ActiveProcessorCount=5",
            "-Dterminal.jline=false", "-Dterminal.ansi=false",
@@ -53,6 +53,8 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE "):
         process = subprocess.Popen([*cmd, "-jar", server, "--nogui"], cwd=home, stdin=subprocess.PIPE,
                                    stdout=output, stderr=subprocess.STDOUT)
         try:
+            if session is not None:
+                session(log, process)
             deadline = time.monotonic() + 120
             while time.monotonic() < deadline and process.poll() is None:
                 lines = log.read_text(encoding="utf-8", errors="replace")

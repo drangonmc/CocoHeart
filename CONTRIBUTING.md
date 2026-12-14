@@ -132,6 +132,8 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 使用 `--case merge` 跑掉落物和经验球合并。测试服把经验球分组改为 1，启用半径 0.5 的生成时合并。普通合并用不同份数避开生成时合并。以上配置仅出现在测试目录。脚本在一个地区内推进一次实体更新，每次核对事件次数和两端结果。
 
+确认协议后运行 `python tools/living_trial.py --case pet --candidate "<候选目录>" --accept-eula`，可把候选参数换成 `--official`。专用测试角色只连接本机临时端口。首只狼自由跟随，其余样本各发起一次跟随，观察已经排定的传送是否仍然执行。
+
 这些命令每次创建新世界。测试未完成、启动异常和关服异常均须单独排查。地区服返回 2 表示已完成但行为不符，具体看本次目录的 `report.json`。切勿把测试插件装入正式服。
 
 ### 分支交付
