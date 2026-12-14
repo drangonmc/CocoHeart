@@ -1,0 +1,133 @@
+package cn.hotcoco.cocoheart.verify;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
+import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** 读取原版对照使用的同一张操作表，不从其他地区读写方块。 */
+public final class MachineTrial extends JavaPlugin {
+    private final Map<Integer, List<String>> plan = new HashMap<>();
+    private ServerLevel level;
+    private int last;
+    private int step;
+    private int checked;
+    private int expected;
+    private int failures;
+
+    @Override
+    public void onEnable() {
+        var world = Bukkit.getWorlds().getFirst();
+        if (!"127.0.0.1".equals(Bukkit.getIp()) || !world.getName().equals("cocoheart_trial_machine")) {
+            throw new IllegalStateException("expected isolated machine trial");
+        }
+        level = ((CraftWorld) world).getHandle();
+        try (var reader = new BufferedReader(new InputStreamReader(getResource("machine.txt"), StandardCharsets.UTF_8))) {
+            expected = Integer.parseInt(reader.readLine());
+            for (String line : reader.lines().toList()) {
+                int tick = Integer.parseInt(line.substring(0, line.indexOf(' ')));
+                plan.computeIfAbsent(tick, k -> new ArrayList<>()).add(line);
+                last = Math.max(last, tick);
+            }
+        } catch (IOException error) {
+            throw new IllegalStateException(error);
+        }
+        Bukkit.getGlobalRegionScheduler().runDelayed(this, ignored -> {
+            for (int x = 24; x <= 28; x++) {
+                for (int z = 96; z <= 99; z++) {
+                    world.setChunkForceLoaded(x, z, true);
+                }
+            }
+            Bukkit.getRegionScheduler().runAtFixedRate(this, world, 26, 98, task -> {
+                for (String action : plan.getOrDefault(step, List.of())) {
+                    if (!execute(action)) {
+                        if (++failures <= 8) {
+                            getLogger().info("WORLD_TRIAL unexpected result " + action);
+                        }
+                    }
+                }
+                if (step++ == last) {
+                    task.cancel();
+                    boolean passed = expected > 0 && checked == expected && failures == 0;
+                    getLogger().info("WORLD_TRIAL_DONE machine " + (passed ? "PASS" : "FAIL")
+                            + " checked=" + checked + " failures=" + failures);
+                }
+            }, 40, 1);
+        }, 3);
+    }
+
+    private boolean execute(String action) {
+        var fields = action.split(" ");
+        var pos = new BlockPos(Integer.parseInt(fields[2]), Integer.parseInt(fields[3]), Integer.parseInt(fields[4]));
+        if (!Bukkit.isOwnedByCurrentRegion(level.getWorld(), pos.getX() >> 4, pos.getZ() >> 4)) {
+            throw new IllegalStateException("machine spans unrelated regions");
+        }
+        if (!fields[1].equals("put") && !fields[1].equals("seed")) {
+            checked++;
+        }
+        if (fields[1].equals("put") || fields[1].equals("block")) {
+            try {
+                var parsed = BlockStateParser.parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK), fields[5], false);
+                if (fields[1].equals("put")) {
+                    level.setBlockAndUpdate(pos, parsed.blockState());
+                    return true;
+                }
+                BlockState actual = level.getBlockState(pos);
+                if (!actual.is(parsed.blockState().getBlock())) {
+                    return false;
+                }
+                for (Property<?> key : parsed.properties().keySet()) {
+                    if (!actual.getValue(key).equals(parsed.properties().get(key))) {
+                        return false;
+                    }
+                }
+                return true;
+            } catch (CommandSyntaxException error) {
+                throw new IllegalArgumentException(action, error);
+            }
+        }
+        var container = (Container) level.getBlockEntity(pos);
+        switch (fields[1]) {
+            case "seed" -> {
+                var item = switch (fields[6]) {
+                    case "cactus" -> Items.CACTUS;
+                    case "coal" -> Items.COAL;
+                    default -> throw new IllegalArgumentException(action);
+                };
+                container.setItem(Integer.parseInt(fields[5]), item.getDefaultInstance());
+                container.setChanged();
+                return true;
+            }
+            case "result" -> {
+                var result = container.getItem(0);
+                for (int slot = 1; slot < container.getContainerSize(); slot++) {
+                    if (!container.getItem(slot).isEmpty()) {
+                        return false;
+                    }
+                }
+                return fields[5].equals("green_dye") && result.is(Items.DYE.green())
+                        && result.getCount() == 1;
+            }
+            case "empty" -> {
+                return container.isEmpty();
+            }
+            default -> throw new IllegalArgumentException(action);
+        }
+    }
+}

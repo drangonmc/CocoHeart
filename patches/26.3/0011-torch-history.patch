@@ -1,0 +1,47 @@
+diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedWorldData.java b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedWorldData.java
+--- a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedWorldData.java
++++ b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedWorldData.java
+@@ -139,11 +139,6 @@
+             // redstone torches
+             if (from.redstoneUpdateInfos != null && !from.redstoneUpdateInfos.isEmpty()) {
+-                if (into.redstoneUpdateInfos == null) {
+-                    into.redstoneUpdateInfos = new ArrayDeque<>();
+-                }
+-                for (final net.minecraft.world.level.block.RedstoneTorchBlock.Toggle info : from.redstoneUpdateInfos) {
+-                    info.offsetTime(fromRedstoneTimeOffset);
+-                    into.redstoneUpdateInfos.add(info);
+-                }
++                into.redstoneUpdateInfos = net.minecraft.world.level.block.RedstoneTorchBlock.Toggle.cocoheart$mergeHistory(
++                    into.redstoneUpdateInfos, from.redstoneUpdateInfos, fromRedstoneTimeOffset);
+             }
+             // mob spawning
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/RedstoneTorchBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/RedstoneTorchBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/RedstoneTorchBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/RedstoneTorchBlock.java
+@@ -177,4 +177,26 @@
+
+         // Folia start - region ticking
++        // CocoHeart: 过期记录只从队首清理。两个地区各自有序，换算时钟后还要按时间交错合并。
++        public static java.util.ArrayDeque<Toggle> cocoheart$mergeHistory(
++            java.util.ArrayDeque<Toggle> local, java.util.ArrayDeque<Toggle> incoming, long offset
++        ) {
++            if (local == null || local.isEmpty()) {
++                for (Toggle next : incoming) {
++                    next.offsetTime(offset);
++                }
++                return incoming;
++            }
++            var merged = new java.util.ArrayDeque<Toggle>(local.size() + incoming.size());
++            for (Toggle next : incoming) {
++                next.offsetTime(offset);
++                while (!local.isEmpty() && local.getFirst().when <= next.when) {
++                    merged.addLast(local.removeFirst());
++                }
++                merged.addLast(next);
++            }
++            merged.addAll(local);
++            return merged;
++        }
++
+         public void offsetTime(long offset) {
+             this.when += offset;

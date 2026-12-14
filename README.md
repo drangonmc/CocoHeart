@@ -2,7 +2,7 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
 
-**当前处于正式研发阶段。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。当前开发包只供隔离测试。[本轮验收](docs/item-integrity.md)涵盖物品交接、多人争用容器、跨世界和车船载货。
+**当前处于正式研发阶段。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。当前开发包只供隔离测试。[本轮验收](docs/world-simulation.md)关注实体、跨区运行和原版机器。
 
 测试世界根目录下的 `cocoheart-items.dat` 需要和存档一起备份。进程中断后，先用对应的 CocoHeart 版本恢复并核对，再考虑切换程序。不要删除恢复记录来跳过异常。
 
@@ -15,6 +15,7 @@
 | 为什么选 26.3，哪些能力自己做 | [开发基线与选版依据](docs/baseline.md) |
 | 这批修复一起运行时，能保住哪些数据 | [保存、卸载与跨区验收](docs/reliability.md) |
 | 第一项修复解决了什么，哪些还没测 | [地区交接与更新顺序](docs/region-tick-priority.md) |
+| 玩家从两边靠近时，红石和农场会怎样 | [实体与世界运行](docs/world-simulation.md) |
 | 卸载后还要等多久 | [地区交接与区块保存](docs/chunk-save-clock.md) |
 | 磁盘写不进去时会怎样 | [世界数据保存与重试](docs/world-writes.md) |
 | 玩家自动保存失败后怎么办 | [跨区、自动重试与重新登录](docs/player-save.md) |
