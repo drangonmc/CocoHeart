@@ -1,0 +1,165 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonStructureResolver.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonStructureResolver.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonStructureResolver.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonStructureResolver.java
+@@ -35,8 +35,24 @@
+     }
+
++    // CocoHeart: 在询问保护插件前，按活塞头已经让出的空间计算拉回清单，世界暂不改变。
++    private BlockPos cocoheart$vacatingHead;
++
++    boolean cocoheart$previewRetraction() {
++        this.cocoheart$vacatingHead = this.pistonPos.relative(this.pistonDirection);
++        try {
++            return this.resolve();
++        } finally {
++            this.cocoheart$vacatingHead = null;
++        }
++    }
++
++    private BlockState cocoheart$stateAt(BlockPos pos) {
++        return this.cocoheart$vacatingHead != null && pos.equals(this.cocoheart$vacatingHead) ? Blocks.AIR.defaultBlockState() : this.level.getBlockState(pos);
++    }
++
+     public boolean resolve() {
+         this.toPush.clear();
+         this.toDestroy.clear();
+-        BlockState nextState = this.level.getBlockState(this.startPos);
++        BlockState nextState = this.cocoheart$stateAt(this.startPos);
+         if (!PistonBaseBlock.isPushable(nextState, this.level, this.startPos, this.pushDirection, false, this.pistonDirection)) {
+             if (this.extending && nextState.getPistonPushReaction() == PushReaction.POPPED) {
+@@ -53,5 +69,5 @@
+             for (int i = 0; i < this.toPush.size(); i++) {
+                 BlockPos pos = this.toPush.get(i);
+-                if (isSticky(this.level.getBlockState(pos)) && !this.addBranchingBlocks(pos)) {
++                if (isSticky(this.cocoheart$stateAt(pos)) && !this.addBranchingBlocks(pos)) {
+                     return false;
+                 }
+@@ -73,5 +89,5 @@
+
+     private boolean addBlockLine(final BlockPos start, final Direction direction) {
+-        BlockState nextState = this.level.getBlockState(start);
++        BlockState nextState = this.cocoheart$stateAt(start);
+         if (nextState.isAir()) {
+             return true;
+@@ -98,5 +114,5 @@
+             BlockPos pos = start.relative(this.pushDirection.getOpposite(), blockCount);
+             BlockState previousState = nextState;
+-            nextState = this.level.getBlockState(pos);
++            nextState = this.cocoheart$stateAt(pos);
+             if (nextState.isAir()
+                 || !canStickToEachOther(previousState, nextState)
+@@ -128,5 +144,5 @@
+                 for (int j = 0; j <= collisionPos + blocksAdded; j++) {
+                     BlockPos blockPos = this.toPush.get(j);
+-                    if (isSticky(this.level.getBlockState(blockPos)) && !this.addBranchingBlocks(blockPos)) {
++                    if (isSticky(this.cocoheart$stateAt(blockPos)) && !this.addBranchingBlocks(blockPos)) {
+                         return false;
+                     }
+@@ -136,5 +152,5 @@
+             }
+
+-            nextState = this.level.getBlockState(pos);
++            nextState = this.cocoheart$stateAt(pos);
+             if (nextState.isAir()) {
+                 return true;
+@@ -174,10 +190,10 @@
+
+     private boolean addBranchingBlocks(final BlockPos fromPos) {
+-        BlockState fromState = this.level.getBlockState(fromPos);
++        BlockState fromState = this.cocoheart$stateAt(fromPos);
+
+         for (Direction direction : Direction.values()) {
+             if (direction.getAxis() != this.pushDirection.getAxis()) {
+                 BlockPos neighbourPos = fromPos.relative(direction);
+-                BlockState neighbourState = this.level.getBlockState(neighbourPos);
++                BlockState neighbourState = this.cocoheart$stateAt(neighbourPos);
+                 if (canStickToEachOther(neighbourState, fromState) && !this.addBlockLine(neighbourPos, direction)) {
+                     return false;
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java
+@@ -161,5 +161,5 @@
+         RandomSource random = level.getRandom();
+         if (b0 == 0) {
+-            if (!this.moveBlocks(level, pos, direction, true)) {
++            if (!this.moveBlocks(level, pos, direction, true, null)) {
+                 return false;
+             }
+@@ -171,4 +171,18 @@
+             if (level.getBlockEntity(pos.relative(direction)) instanceof PistonMovingBlockEntity pistonMovingBlockEntity) {
+                 pistonMovingBlockEntity.finalTick();
++            }
++
++            // CocoHeart: 取消正常回拉时，底座、活塞头和货物都应保持原状。
++            PistonStructureResolver approved = null;
++            if (this.isSticky && b0 == TRIGGER_CONTRACT && state.getValue(EXTENDED)
++                && org.bukkit.event.block.BlockPistonRetractEvent.getHandlerList().getRegisteredListeners().length > 0
++                && level.getBlockState(pos.relative(direction)).is(Blocks.PISTON_HEAD)) {
++                var plan = new PistonStructureResolver(level, pos, direction, false);
++                if (plan.cocoheart$previewRetraction()) {
++                    if (!this.cocoheart$allowRetraction(level, pos, direction, plan)) {
++                        return false;
++                    }
++                    approved = plan;
++                }
+             }
+
+@@ -212,5 +226,5 @@
+                             && !movingState.is(Blocks.STICKY_PISTON)) {
+                         // Paper start - Fix sticky pistons and BlockPistonRetractEvent; fire BlockPistonRetractEvent for sticky pistons retracting nothing (air)
+-                        if (b0 == TRIGGER_CONTRACT && movingState.isAir()) {
++                        if (approved == null && b0 == TRIGGER_CONTRACT && movingState.isAir()) {
+                             if (!new org.bukkit.event.block.BlockPistonRetractEvent(org.bukkit.craftbukkit.block.CraftBlock.at(level, pos), java.util.Collections.emptyList(), org.bukkit.craftbukkit.block.CraftBlock.notchToBlockFace(direction)).callEvent()) {
+                                 return false;
+@@ -220,5 +234,5 @@
+                         level.removeBlock(pos.relative(direction), false);
+                     } else {
+-                        this.moveBlocks(level, pos, direction, false);
++                        this.moveBlocks(level, pos, direction, false, approved);
+                     }
+                 }
+@@ -285,5 +299,34 @@
+     }
+
+-    private boolean moveBlocks(final Level level, final BlockPos pistonPos, final Direction direction, final boolean extending) {
++    private boolean cocoheart$allowRetraction(Level level, BlockPos base, Direction facing, PistonStructureResolver plan) {
++        var positions = new java.util.ArrayList<>(plan.getToPush());
++        positions.addAll(plan.getToDestroy());
++        var blocks = positions.stream().<org.bukkit.block.Block>map(pos -> org.bukkit.craftbukkit.block.CraftBlock.at(level, pos)).toList();
++        // 保留上游对空载和带货事件各自使用的方向。
++        Direction movement = positions.isEmpty() ? facing : facing.getOpposite();
++        var event = new org.bukkit.event.block.BlockPistonRetractEvent(
++            org.bukkit.craftbukkit.block.CraftBlock.at(level, base), blocks,
++            org.bukkit.craftbukkit.block.CraftBlock.notchToBlockFace(movement));
++        var tracked = new java.util.ArrayList<>(positions);
++        tracked.add(base);
++        tracked.add(base.relative(facing));
++        tracked.add(base.relative(facing, 2));
++        var before = tracked.stream().map(level::getBlockState).toList();
++        if (!event.callEvent() || this.getNeighborSignal(level, base, facing)) {
++            return false;
++        }
++        for (int i = 0; i < tracked.size(); i++) {
++            if (level.getBlockState(tracked.get(i)) != before.get(i)) {
++                return false;
++            }
++        }
++        // 黏液块侧面也可能在事件里接上了新方块，不能顺带拖动未获许可的部分。
++        var check = new PistonStructureResolver(level, base, facing, false);
++        return check.cocoheart$previewRetraction() && check.getToPush().equals(plan.getToPush())
++            && check.getToDestroy().equals(plan.getToDestroy());
++    }
++
++    private boolean moveBlocks(final Level level, final BlockPos pistonPos, final Direction direction, final boolean extending,
++                               final PistonStructureResolver approved) {
+         BlockPos armPos = pistonPos.relative(direction);
+         if (!extending && level.getBlockState(armPos).is(Blocks.PISTON_HEAD)) {
+@@ -344,5 +387,7 @@
+             );
+         }
+-        if (!event.callEvent()) {
++        boolean allowed = approved == null ? event.callEvent()
++            : approved.getToPush().equals(moved) && approved.getToDestroy().equals(broken);
++        if (!allowed) {
+             for (BlockPos brokenPos : broken) {
+                 level.sendBlockUpdated(brokenPos, Blocks.AIR.defaultBlockState(), level.getBlockState(brokenPos), Block.UPDATE_ALL);

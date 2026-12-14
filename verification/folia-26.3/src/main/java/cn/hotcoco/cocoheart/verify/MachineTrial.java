@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
@@ -24,6 +25,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** 读取原版对照使用的同一张操作表，不从其他地区读写方块。 */
 public final class MachineTrial extends JavaPlugin {
     private final Map<Integer, List<String>> plan = new HashMap<>();
+    private final Map<String, Integer> failedChecks = new LinkedHashMap<>();
+    private final List<String> failedSamples = new ArrayList<>();
     private ServerLevel level;
     private int last;
     private int step;
@@ -57,14 +60,25 @@ public final class MachineTrial extends JavaPlugin {
             Bukkit.getRegionScheduler().runAtFixedRate(this, world, 26, 98, task -> {
                 for (String action : plan.getOrDefault(step, List.of())) {
                     if (!execute(action)) {
-                        if (++failures <= 8) {
-                            getLogger().info("WORLD_TRIAL unexpected result " + action);
+                        failures++;
+                        var fields = action.split(" ");
+                        String key = step + " " + fields[1];
+                        failedChecks.merge(key, 1, Integer::sum);
+                        if (failedSamples.size() < 12) {
+                            var pos = new BlockPos(Integer.parseInt(fields[2]), Integer.parseInt(fields[3]), Integer.parseInt(fields[4]));
+                            failedSamples.add(action + " actual=" + level.getBlockState(pos));
                         }
                     }
                 }
                 if (step++ == last) {
                     task.cancel();
                     boolean passed = expected > 0 && checked == expected && failures == 0;
+                    for (var entry : failedChecks.entrySet()) {
+                        getLogger().info("WORLD_TRIAL_FAILED_GROUP " + entry.getKey() + " count=" + entry.getValue());
+                    }
+                    for (String sample : failedSamples) {
+                        getLogger().info("WORLD_TRIAL_FAILED_SAMPLE " + sample);
+                    }
                     getLogger().info("WORLD_TRIAL_DONE machine " + (passed ? "PASS" : "FAIL")
                             + " checked=" + checked + " failures=" + failures);
                 }

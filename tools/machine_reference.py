@@ -63,6 +63,24 @@ def fixture():
         for height in (76, 77, 78, 79):
             add(245, "empty", x, height, 56, "air")
 
+    # 两台真实黏性活塞在区块边界搬运方块，分别在推动和拉回后检查。
+    for x in (14, 46):
+        z = 57
+        add(0, "put", x, 74, z, "stone")
+        add(0, "put", x - 1, 75, z, "stone")
+        add(0, "put", x, 75, z, "sticky_piston[facing=east]")
+        add(0, "put", x + 1, 75, z, "iron_block")
+        for t, extended in ((20, True), (48, False), (80, True), (108, False)):
+            add(t, "put", x - 1, 75, z, "redstone_block" if extended else "stone")
+            if extended:
+                add(t + 10, "block", x, 75, z, "sticky_piston[facing=east,extended=true]")
+                add(t + 10, "block", x + 1, 75, z, "piston_head[facing=east,type=sticky]")
+                add(t + 10, "block", x + 2, 75, z, "iron_block")
+            else:
+                add(t + 14, "block", x, 75, z, "sticky_piston[facing=east,extended=false]")
+                add(t + 14, "block", x + 1, 75, z, "iron_block")
+                add(t + 14, "block", x + 2, 75, z, "air")
+
     # 与跨区火把的脉冲表相同。原版不分地区。
     for x, pulses in ((3, [*range(0, 37, 6), 84]), (7, [48]), (11, range(0, 43, 6))):
         add(0, "put", x, 74, 61, "stone")

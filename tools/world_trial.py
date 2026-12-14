@@ -28,7 +28,7 @@ def prepare(home, case):
         "_version: 31\nchunks:\n  delay-chunk-unloads-by: 0s\n", encoding="utf-8")
     plugins = home / "plugins"
     plugins.mkdir()
-    probe = case.title() + "Trial"
+    probe = case.title() + ("HandoffTrial" if case == "piston" else "Trial")
     files = sorted(reference.CLASSES.rglob(probe + "*.class"))
     if not files:
         raise ValueError("找不到测试插件")
@@ -66,7 +66,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["torch", "machine", "merge"], required=True)
+    parser.add_argument("--case", choices=["torch", "machine", "merge", "piston", "retraction"], required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
