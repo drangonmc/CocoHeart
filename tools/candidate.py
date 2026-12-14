@@ -51,8 +51,7 @@ def apply_fixes(target):
     for patch in patches:
         subprocess.run(["git", "apply", "--whitespace=error", patch], cwd=target, check=True)
         digests[patch.name] = hashlib.sha256(patch.read_bytes()).hexdigest()
-    for source in core_sources():
-        relative = source.relative_to(reference.ROOT / "core/src/main/java")
+    for source, relative in core_sources():
         destination = target / MC / "java" / relative
         if destination.exists():
             raise ValueError(f"自研文件不能覆盖上游源码 {relative}")
@@ -64,7 +63,10 @@ def apply_fixes(target):
 
 def core_sources():
     package = Path(*reference.BASE["package"].split("."))
-    return sorted((reference.ROOT / "core/src/main/java" / package).rglob("*.java"))
+    for project in ("core", f"host/{reference.VERSION}"):
+        base = reference.ROOT / project / "src/main/java"
+        for source in sorted((base / package).rglob("*.java")):
+            yield source, source.relative_to(base)
 
 
 def verified_jar(folder):
@@ -72,8 +74,7 @@ def verified_jar(folder):
     if data["base"] != reference.FOLIA["commit"] or not data["patches"]:
         raise ValueError("候选来源与测试基线不符")
     patches = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in PATCHES.glob("*.patch")}
-    for source in core_sources():
-        relative = source.relative_to(reference.ROOT / "core/src/main/java")
+    for source, relative in core_sources():
         patches[relative.as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
     if patches != data["patches"]:
         raise ValueError("修复内容有变化，请重新构建")
@@ -94,10 +95,13 @@ def test(folder):
     for check in checks:
         subprocess.run(["java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, reference.BASE["package"] + ".verify." + check],
                        cwd=home, check=True, timeout=60)
-    subprocess.run(["javac", "--release", "25", "-proc:none", "-cp", jars, "-d", home,
-                    reference.ROOT / "verification/files/InterruptedSave.java"], check=True)
-    subprocess.run(["java", "-cp", os.pathsep.join([str(home), jars]),
-                    reference.BASE["package"] + ".verify.InterruptedSave"], cwd=home, check=True, timeout=30)
+    tests = reference.ROOT / "verification/files"
+    for source in sorted(tests.rglob("*.java")):
+        package = "verify" if source.parent == tests else source.parent.name
+        subprocess.run(["javac", "--release", "25", "-encoding", "UTF-8", "-proc:none", "-cp", jars,
+                        "-d", home, source], check=True)
+        subprocess.run(["java", "-cp", os.pathsep.join([str(home), jars]),
+                        reference.BASE["package"] + "." + package + "." + source.stem], cwd=home, check=True, timeout=30)
 
 
 def identify_build(target, patches):

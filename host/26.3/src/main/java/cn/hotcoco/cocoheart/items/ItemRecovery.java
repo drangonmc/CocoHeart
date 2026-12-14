@@ -1,0 +1,181 @@
+package cn.hotcoco.cocoheart.items;
+
+import cn.hotcoco.cocoheart.storage.SaveFile;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.storage.RegionFileStorage;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.LevelStorageSource;
+
+/** 只在打开世界前修复未写完的一侧。逐项核对身份，绝不按昵称或相邻格猜测。 */
+final class ItemRecovery {
+    private static final int FORMAT = 1;
+    private final LevelStorageSource.LevelStorageAccess storage;
+    private final Path file;
+
+    ItemRecovery(LevelStorageSource.LevelStorageAccess storage) {
+        this.storage = storage;
+        this.file = storage.getLevelPath(LevelResource.ROOT).resolve("cocoheart-items.dat");
+    }
+
+    void publish(Map<String, SaveGroups.Image<CompoundTag>> images) throws IOException {
+        var root = new CompoundTag();
+        root.putInt("Format", FORMAT);
+        var records = new ListTag();
+        for (var image : images.values()) {
+            var record = new CompoundTag();
+            record.putString("Version", image.version());
+            record.put("Snapshot", image.value());
+            records.add(record);
+        }
+        root.put("Records", records);
+        SaveFile.replace(file, tmp -> NbtIo.writeCompressed(root, tmp));
+    }
+
+    void recover() {
+        if (Files.notExists(file)) return;
+        try {
+            var root = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+            if (root.getIntOr("Format", 0) != FORMAT) throw new IOException("Unknown inventory recovery format");
+            var records = root.getList("Records").orElseThrow();
+            if (records.isEmpty()) return;
+            // 先确认所有落点存在。若中途停止，已落盘的版本标记能令下一次恢复跳过对应记录。
+            for (boolean write : List.of(false, true)) {
+                for (var tag : records) {
+                    var entry = (CompoundTag) tag;
+                    String version = entry.getString("Version").orElseThrow();
+                    var data = entry.getCompound("Snapshot").orElseThrow();
+                    if (data.contains("Player")) player(data, version, write);
+                    else chunk(data, version, write);
+                }
+            }
+            publish(Map.of());
+        } catch (IOException | RuntimeException failure) {
+            throw new IllegalStateException("CocoHeart: item recovery incomplete. Preserve the world and " + file, failure);
+        }
+    }
+
+    private void player(CompoundTag data, String version, boolean write) throws IOException {
+        UUID id = UUID.fromString(data.getString("Player").orElseThrow());
+        Path path = storage.getLevelPath(LevelResource.PLAYER_DATA_DIR).resolve(id + ".dat");
+        Path backup = path.resolveSibling(id + ".dat_old");
+        var target = Files.notExists(path) && Files.notExists(backup)
+                ? data.getCompound("Initial").orElseThrow(() -> new IOException("Missing player " + id)).copy()
+                : NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap());
+        if (!target.read("UUID", UUIDUtil.CODEC).orElseThrow().equals(id)) {
+            throw new IOException("Player identity mismatch " + id);
+        }
+        if (version.equals(target.getStringOr(ItemHandoffs.STAMP, ""))) return;
+        for (String name : List.of("Inventory", "EnderItems", "equipment", ItemHandoffs.CURSOR)) {
+            replaceField(target, data, name);
+        }
+        target.putString(ItemHandoffs.STAMP, version);
+        if (write) {
+            SaveFile.replaceKeepingBackup(path, backup, tmp -> NbtIo.writeCompressed(target, tmp));
+        }
+    }
+
+    private void chunk(CompoundTag data, String version, boolean write) throws IOException {
+        ResourceKey<Level> world = ResourceKey.create(Registries.DIMENSION,
+                Identifier.parse(data.getString("Dimension").orElseThrow()));
+        var pos = new ChunkPos(data.getInt("X").orElseThrow(), data.getInt("Z").orElseThrow());
+        boolean entity = data.getBoolean("Entities").orElseThrow();
+        String folder = entity ? "entities" : "region";
+        var info = new RegionStorageInfo(storage.getLevelId(), world, entity ? "entities" : "chunk");
+        try (var region = new RegionFileStorage(info, storage.getDimensionPath(world).resolve(folder), true)) {
+            var state = region.read(pos);
+            if (state == null) {
+                if (!entity) throw new IOException("Missing container chunk " + world + " " + pos);
+                state = NbtUtils.addCurrentDataVersion(new CompoundTag());
+                state.store("Position", ChunkPos.CODEC, pos);
+                state.put("Entities", new ListTag());
+            }
+            if (version.equals(state.getStringOr(ItemHandoffs.STAMP, ""))) return;
+            String listName = entity ? "Entities" : "block_entities";
+            ListTag targets = state.getList(listName).orElseThrow();
+            var changes = data.getCompound("Edits").orElseThrow();
+            for (String id : changes.keySet()) {
+                var change = changes.getCompound(id).orElseThrow();
+                if (entity) restoreEntity(targets, UUID.fromString(id), change);
+                else restoreBlock(targets, BlockPos.of(Long.parseLong(id)), change);
+            }
+            state.putString(ItemHandoffs.STAMP, version);
+            if (write) {
+                region.write(pos, state);
+                region.flush();
+            }
+        }
+    }
+
+    private static void restoreBlock(ListTag targets, BlockPos pos, CompoundTag data) throws IOException {
+        CompoundTag match = null;
+        for (var tag : targets) {
+            var block = (CompoundTag) tag;
+            if (block.getInt("x").orElseThrow() != pos.getX() || block.getInt("y").orElseThrow() != pos.getY()
+                    || block.getInt("z").orElseThrow() != pos.getZ()) continue;
+            if (match != null) throw new IOException("Duplicate container " + pos);
+            match = block;
+        }
+        if (match == null) throw new IOException("Missing container " + pos);
+        restoreItems(match, data);
+    }
+
+    private static void restoreEntity(ListTag targets, UUID id, CompoundTag data) throws IOException {
+        int match = -1;
+        for (int i = 0; i < targets.size(); i++) {
+            var entity = targets.getCompound(i).orElseThrow();
+            if (!entity.read("UUID", UUIDUtil.CODEC).filter(id::equals).isPresent()) continue;
+            if (match >= 0) throw new IOException("Duplicate entity " + id);
+            match = i;
+        }
+        if (!data.contains("CocoHeartDrop")) {
+            if (match < 0) throw new IOException("Missing cargo vehicle " + id);
+            restoreItems(targets.getCompound(match).orElseThrow(), data);
+            return;
+        }
+        if (match >= 0) {
+            if (!"minecraft:item".equals(targets.getCompound(match).orElseThrow().getStringOr("id", ""))) {
+                throw new IOException("Unexpected entity " + id);
+            }
+            targets.remove(match);
+        }
+        if (data.getBoolean("CocoHeartDrop").orElseThrow()) {
+            if (!"minecraft:item".equals(data.getStringOr("id", ""))
+                    || !data.read("UUID", UUIDUtil.CODEC).orElseThrow().equals(id)) {
+                throw new IOException("Invalid item identity " + id);
+            }
+            var drop = data.copy();
+            drop.remove("CocoHeartDrop");
+            targets.add(drop);
+        }
+    }
+
+    private static void restoreItems(CompoundTag target, CompoundTag data) throws IOException {
+        if (!target.getString("id").orElseThrow().equals(data.getString("id").orElseThrow())) {
+            throw new IOException("Container type changed");
+        }
+        replaceField(target, data, "Items");
+    }
+
+    private static void replaceField(CompoundTag target, CompoundTag source, String key) {
+        if (source.contains(key)) target.put(key, source.get(key).copy());
+        else target.remove(key);
+    }
+}
