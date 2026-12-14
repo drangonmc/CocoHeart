@@ -1,6 +1,6 @@
 # 接手 CocoHeart
 
-先读[选版依据](docs/baseline.md)和[首项修复实测](docs/region-tick-priority.md)。核心的自有名称为 CocoHeart，Java 包从 `cn.hotcoco.cocoheart` 开始。游戏规则修改与测试工具分开存放。
+先读[接手卡](docs/handoff.md)和[路线图](ROADMAP.md)，按需要核对[选版依据](docs/baseline.md)和[首项修复实测](docs/region-tick-priority.md)。核心的自有名称为 CocoHeart，Java 包从 `cn.hotcoco.cocoheart` 开始。游戏规则修改与测试工具分开存放。
 
 ## 让下一个人容易改
 
