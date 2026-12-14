@@ -1,13 +1,46 @@
 """让本地测试角色进入新世界，观察宠物、村民和自然刷怪。"""
 import argparse
+from contextlib import ExitStack
 import json
 from pathlib import Path
+import select
+import socket
 import tempfile
+import time
 
+import item_trial
 import player_trial
 import reference
 import region_trial
+import storage_trial
 import world_trial
+
+
+def observe_pair(log, port, process, marker, names):
+    deadline = time.monotonic() + 115
+    with ExitStack() as stack:
+        clients = {}
+        while time.monotonic() < deadline and process.poll() is None:
+            text = log.read_text(encoding="utf-8", errors="replace")
+            if storage_trial.has_errors(text) or "generated an exception" in text:
+                raise RuntimeError(f"双地区测试异常 {log}")
+            if "Done (" not in text:
+                time.sleep(0.1)
+                continue
+            if not clients:
+                if f"Starting Minecraft server on {player_trial.ADDRESS}:{port}" not in text:
+                    raise RuntimeError("未确认测试服监听地址")
+                for name in names:
+                    conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
+                    stream = stack.enter_context(conn.makefile("rb", buffering=0))
+                    client = player_trial.LocalPlayer(conn, port, name=name, player_id=item_trial.profile(name))
+                    clients[conn] = (client, stream)
+            for conn in select.select(list(clients), [], [], 0.05)[0]:
+                client, stream = clients[conn]
+                client.receive(stream)
+            if marker in text and all(client.confirmations >= 2 for client, _ in clients.values()):
+                return
+    raise TimeoutError(f"两地角色未全部完成 {log}")
 
 
 def run(args):
@@ -18,11 +51,14 @@ def run(args):
     home = root / "test"
     world_trial.prepare(home, args.case)
     port = player_trial.configure_port(home)
-    profile = [{"name": player_trial.NAME, "uuid": str(player_trial.PLAYER)}]
+    names = ("CocoWest", "CocoEast") if args.case == "ecology" else (player_trial.NAME,)
+    profile = [{"name": name, "uuid": str(item_trial.profile(name))} for name in names]
     (home / "whitelist.json").write_text(json.dumps(profile), encoding="utf-8")
     marker = "WORLD_TRIAL_DONE " + args.case + " "
 
     def session(log, process):
+        if len(names) == 2:
+            return observe_pair(log, port, process, marker, names)
         confirmations = player_trial.connect(log, port, "observe", process, marker=marker, timeout=110)
         if confirmations < 2:
             raise ValueError("未收到玩家抵达测试点的确认")
@@ -44,7 +80,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["pet", "remote"], required=True)
+    parser.add_argument("--case", choices=["pet", "remote", "ecology"], required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--safety", action="store_true")
     mode.add_argument("--natural", action="store_true")
