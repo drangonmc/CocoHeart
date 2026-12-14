@@ -1,0 +1,70 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
+@@ -306,8 +306,20 @@
+     private static void merge(final ItemEntity toItem, final ItemStack toStack, final ItemEntity fromItem, final ItemStack fromStack) {
+         // CraftBukkit start
++        // CocoHeart: 插件可能已拾走、移走或换掉任一堆。不能把旧物品写回，也不能丢掉另一堆。
++        final Vec3 fromPos = fromItem.position();
++        final Vec3 toPos = toItem.position();
++        final int fromCount = fromStack.getCount();
++        final int toCount = toStack.getCount();
+         if (!org.bukkit.craftbukkit.event.CraftEventFactory.callItemMergeEvent(fromItem, toItem)) {
+             return;
+         }
+         // CraftBukkit end
++        if (!fromItem.isMergable() || !toItem.isMergable() || fromItem.level() != toItem.level()
++            || !fromPos.equals(fromItem.position()) || !toPos.equals(toItem.position())
++            || fromItem.getItem() != fromStack || toItem.getItem() != toStack
++            || fromStack.getCount() != fromCount || toStack.getCount() != toCount
++            || !Objects.equals(fromItem.target, toItem.target) || !areMergable(fromStack, toStack)) {
++            return;
++        }
+         merge(toItem, toStack, fromStack);
+         toItem.pickupDelay = Math.max(toItem.pickupDelay, fromItem.pickupDelay);
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java
+@@ -294,10 +294,28 @@
+     }
+
++    // CocoHeart: 生成时合并的是每份面值，平时合并的是份数。两条路径都要尊重事件里的更改。
++    public boolean cocoheart$confirmMerge(final ExperienceOrb source) {
++        if (this.isRemoved() || source.isRemoved() || this.level() != source.level()) {
++            return false;
++        }
++        final Vec3 here = this.position();
++        final Vec3 there = source.position();
++        final int targetCount = this.count;
++        final int sourceCount = source.count;
++        final int targetValue = this.getValue();
++        final int sourceValue = source.getValue();
++        var event = new com.destroystokyo.paper.event.entity.ExperienceOrbMergeEvent(
++            (org.bukkit.entity.ExperienceOrb) this.getBukkitEntity(), (org.bukkit.entity.ExperienceOrb) source.getBukkitEntity());
++        return event.callEvent() && !this.isRemoved() && !source.isRemoved() && this.level() == source.level()
++            && here.equals(this.position()) && there.equals(source.position())
++            && this.count == targetCount && source.count == sourceCount
++            && this.getValue() == targetValue && source.getValue() == sourceValue;
++    }
++
+     private void merge(final ExperienceOrb orb) {
+-        // Paper start - call orb merge event
+-        if (!new com.destroystokyo.paper.event.entity.ExperienceOrbMergeEvent((org.bukkit.entity.ExperienceOrb) this.getBukkitEntity(), (org.bukkit.entity.ExperienceOrb) orb.getBukkitEntity()).callEvent()) {
++        // CocoHeart: 同一轮扫描中，先前的回调也可能让后续候选失效。
++        if (!this.canMerge(orb) || !this.cocoheart$confirmMerge(orb)) {
+             return;
+         }
+-        // Paper end - call orb merge event
+         this.count = this.count + orb.count;
+         this.age = Math.min(this.age, orb.age);
+diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
+--- a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
++++ b/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
+@@ -785,5 +785,6 @@
+                     if (e instanceof net.minecraft.world.entity.ExperienceOrb loopItem) {
+                         // Paper start
+-                        if (!loopItem.isRemoved() && xp.count == loopItem.count && (mergeUnconditionally || loopItem.getValue() < maxValue) && new com.destroystokyo.paper.event.entity.ExperienceOrbMergeEvent((org.bukkit.entity.ExperienceOrb) entity.getBukkitEntity(), (org.bukkit.entity.ExperienceOrb) loopItem.getBukkitEntity()).callEvent()) { // Paper - ExperienceOrbMergeEvent
++                        if (xp.count == loopItem.count && (mergeUnconditionally || loopItem.getValue() < maxValue)
++                            && xp.cocoheart$confirmMerge(loopItem)) { // CocoHeart - 事件结束后再核对两颗经验球
+                             long newTotal = (long)xp.getValue() + (long)loopItem.getValue();
+                             if ((int) newTotal < 0) continue; // Overflow
