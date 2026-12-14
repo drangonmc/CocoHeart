@@ -130,9 +130,10 @@ def prepare(home):
         plugin.write(cls, cls.relative_to(reference.CLASSES).as_posix())
 
 
-def connect(log, port, phase, process):
-    marker = "PLAYER_TRIAL_RETRY_OK" if phase == "write" else "PLAYER_TRIAL_READ_OK"
-    deadline = time.monotonic() + 65
+def connect(log, port, phase, process, *, marker=None, timeout=65):
+    if marker is None:
+        marker = "PLAYER_TRIAL_RETRY_OK" if phase == "write" else "PLAYER_TRIAL_READ_OK"
+    deadline = time.monotonic() + timeout
     while "Done (" not in log.read_text(encoding="utf-8", errors="replace"):
         if process.poll() is not None or time.monotonic() > deadline:
             raise RuntimeError(f"未完成启动 {log}")
