@@ -1,0 +1,24 @@
+{
+  "hall": {
+    "scenario": "hall",
+    "sha256": "dff5db49fa87ef1d5c45bbc1209f3cc7d99d1414ed307c0e177ecf7f0f285438",
+    "samples": [
+      "HALL_SAMPLE stage=0 farmers=0 mspt=1.903585294117647 gap95Ns=51112500 maxNs=51698600",
+      "HALL_SAMPLE stage=1 farmers=16 mspt=2.226086274509804 gap95Ns=51166400 maxNs=51600000",
+      "HALL_SAMPLE stage=2 farmers=64 mspt=2.9538509803921564 gap95Ns=51129000 maxNs=52004000",
+      "HALL_SAMPLE stage=3 farmers=0 mspt=1.1008764705882352 gap95Ns=51067600 maxNs=51874600"
+    ],
+    "corrections": 0,
+    "logSha256": "1c0bf3bc7e57e269f6bfa9041e3919cfe871a2654c9d2146800d028924bb77cb"
+  },
+  "flight": {
+    "scenario": "flight",
+    "sha256": "dff5db49fa87ef1d5c45bbc1209f3cc7d99d1414ed307c0e177ecf7f0f285438",
+    "samples": [
+      "FLIGHT_LEG 1 gliding=160 generated=225 missing=0 aheadMissing=0 regions=1 p95Ns=100678300 maxNs=101714200 maxTickGapNs=55005600",
+      "FLIGHT_LEG 2 gliding=160 generated=0 missing=0 aheadMissing=0 regions=1 p95Ns=100610200 maxNs=101724500 maxTickGapNs=52196900"
+    ],
+    "corrections": 0,
+    "logSha256": "141351762e8e2ad4c167437e06024eb8a19e9eae49ac3e16f7b84804b6e5d116"
+  }
+}
