@@ -52,13 +52,13 @@ def string(text):
 class LocalPlayer:
     """只负责测试角色进服、载入确认和保活。物品操作由测试插件完成。"""
 
-    def __init__(self, connection, port):
+    def __init__(self, connection, port, *, name=NAME, player_id=PLAYER):
         self.connection = connection
         self.state = "login"
         self.confirmations = 0
         self.send(0, number(reference.BASE["mojang"]["protocolVersion"]) + string(ADDRESS)
                   + struct.pack(">H", port) + number(2))
-        self.send(0, string(NAME) + PLAYER.bytes)
+        self.send(0, string(name) + player_id.bytes)
 
     def send(self, kind, data=b""):
         body = number(kind) + data
@@ -76,6 +76,9 @@ class LocalPlayer:
             data.extend(part)
         packet = io.BytesIO(data)
         kind = read_number(packet)
+        if self.state == "play" and kind == 84:
+            self.send(44)
+            return
         if self.state == "login":
             if kind != 2:
                 raise RuntimeError(f"测试角色未完成登录 {kind}")

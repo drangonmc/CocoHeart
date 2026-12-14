@@ -1,0 +1,267 @@
+package cn.hotcoco.cocoheart.items;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.Container;
+import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEquipment;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.HopperMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+/** 将同一次物品转移涉及的存档关联。采集只在负责该操作的地区中执行。 */
+public final class ItemHandoffs {
+    static final String STAMP = "cocoheart:items_revision";
+    static final String CURSOR = "cocoheart:cursor";
+    private final SaveGroups<CompoundTag> groups;
+
+    public ItemHandoffs(LevelStorageSource.LevelStorageAccess storage) {
+        var recovery = new ItemRecovery(storage);
+        recovery.recover();
+        groups = new SaveGroups<>(recovery::publish, ItemHandoffs::combine);
+    }
+
+    // 一个区块有多个容器，后一次搬运不能把另一只箱子尚未落盘的结果挤掉。
+    private static CompoundTag combine(CompoundTag earlier, CompoundTag later) {
+        if (later.contains("Player")) return later;
+        var result = earlier.copy();
+        var edits = result.getCompound("Edits").orElseThrow();
+        var additions = later.getCompound("Edits").orElseThrow();
+        for (String key : additions.keySet()) edits.put(key, additions.get(key));
+        return result;
+    }
+
+    public static void menu(AbstractContainerMenu menu, Player player) {
+        if (!(player instanceof ServerPlayer user) || menu.slots.isEmpty()
+                || !(menu instanceof ChestMenu || menu instanceof HopperMenu)) return;
+        var change = new Change(user.level());
+        change.container(menu.slots.getFirst().container);
+        if (!change.updates.isEmpty()) {
+            change.player(user);
+            change.commit();
+        }
+    }
+
+    public static void hopper(Container source, Container target) {
+        if (source instanceof BlockEntity a && target instanceof BlockEntity b
+                && ChunkPos.pack(a.getBlockPos()) == ChunkPos.pack(b.getBlockPos())) return;
+        ServerLevel world = source instanceof Entity e ? (ServerLevel) e.level()
+                : target instanceof Entity e ? (ServerLevel) e.level()
+                : source instanceof BlockEntity block ? (ServerLevel) block.getLevel()
+                : target instanceof BlockEntity block ? (ServerLevel) block.getLevel() : null;
+        if (world == null) return;
+        var change = new Change(world);
+        change.container(source);
+        change.container(target);
+        if (change.updates.size() > 1) change.commit();
+    }
+
+    public static void death(ServerPlayer player, List<ItemEntity> drops) {
+        if (drops.isEmpty()) return;
+        var change = new Change(player.level());
+        change.player(player);
+        for (var item : drops) change.drop(item);
+        change.commit();
+    }
+
+    public static void pickup(ItemEntity item, Container receiver) {
+        if (!(item.level() instanceof ServerLevel level)) return;
+        var change = new Change(level);
+        if (receiver instanceof net.minecraft.world.entity.player.Inventory inventory
+                && inventory.player instanceof ServerPlayer player) {
+            change.player(player);
+        } else {
+            change.container(receiver);
+        }
+        if (!change.updates.isEmpty()) {
+            change.drop(item);
+            change.commit();
+        }
+    }
+
+    public static void saveCursor(Player player, ValueOutput out) {
+        if (player instanceof ServerPlayer && player.containerMenu != null) {
+            var cursor = player.containerMenu.getCarried();
+            if (!cursor.isEmpty()) out.store(CURSOR, ItemStack.CODEC, cursor);
+        }
+    }
+
+    public static void restoreCursor(Player player, ValueInput in) {
+        if (player instanceof ServerPlayer) {
+            in.read(CURSOR, ItemStack.CODEC).ifPresent(stack -> {
+                int slot = player.getInventory().getFreeSlot();
+                if (slot >= 0) player.getInventory().setItem(slot, stack);
+                else player.inventoryMenu.setCarried(stack);
+            });
+        }
+    }
+
+    private static String key(ServerLevel level, boolean entities, int x, int z) {
+        return (entities ? "e/" : "b/") + level.dimension().identifier() + "/" + x + "/" + z;
+    }
+
+    private String prepare(String key) {
+        try {
+            return groups.prepare(key);
+        } catch (IOException e) {
+            throw new UncheckedIOException("CocoHeart: cannot checkpoint item transfers for " + key, e);
+        }
+    }
+
+    public static String beforeChunk(ServerLevel level, int x, int z) {
+        return level.getServer().cocoheart$items.prepare(key(level, false, x, z));
+    }
+
+    public static CompoundTag beforeEntities(ServerLevel level, int x, int z, CompoundTag tag) {
+        String version = level.getServer().cocoheart$items.prepare(key(level, true, x, z));
+        if (version == null) return tag;
+        // 最后一份掉落物被捡走时，也需要能证明这次空存档确实已经写完。
+        if (tag == null) {
+            tag = NbtUtils.addCurrentDataVersion(new CompoundTag());
+            tag.store("Position", ChunkPos.CODEC, new ChunkPos(x, z));
+            tag.put("Entities", new ListTag());
+        }
+        tag.putString(STAMP, version);
+        return tag;
+    }
+
+    public static void completeChunk(ServerLevel level, int x, int z, boolean entities, CompoundTag tag) {
+        if (tag == null) return;
+        String version = tag.getStringOr(STAMP, "");
+        if (!version.isEmpty()) level.getServer().cocoheart$items.groups.acknowledge(key(level, entities, x, z), version);
+    }
+
+    public static void beforePlayer(Player player, CompoundTag data) {
+        if (!(player instanceof ServerPlayer user)) return;
+        String key = "p/" + user.getStringUUID();
+        String version = user.level().getServer().cocoheart$items.prepare(key);
+        if (version != null) data.putString(STAMP, version);
+    }
+
+    public static void completePlayer(Player player, CompoundTag data) {
+        if (!(player instanceof ServerPlayer user)) return;
+        user.cocoheart$hasPlayerFile = true;
+        String version = data.getStringOr(STAMP, "");
+        if (!version.isEmpty()) user.level().getServer().cocoheart$items.groups
+                .acknowledge("p/" + user.getStringUUID(), version);
+    }
+
+    public void finish() {
+        try {
+            groups.finish();
+        } catch (IOException ex) {
+            throw new UncheckedIOException("CocoHeart: item recovery file could not be finalized", ex);
+        }
+    }
+
+    private static final class Change {
+        private final ServerLevel level;
+        private final Map<String, CompoundTag> updates = new HashMap<>();
+        private final ProblemReporter.Collector problems = new ProblemReporter.Collector();
+
+        Change(ServerLevel level) {
+            this.level = level;
+        }
+
+        void player(ServerPlayer player) {
+            TagValueOutput out = TagValueOutput.createWithContext(problems, player.registryAccess());
+            player.getInventory().save(out.list("Inventory", ItemStackWithSlot.CODEC));
+            player.getEnderChestInventory().storeAsSlots(out.list("EnderItems", ItemStackWithSlot.CODEC));
+            out.store("equipment", EntityEquipment.CODEC, player.getInventory().equipment);
+            saveCursor(player, out);
+            CompoundTag data = out.buildResult();
+            data.putString("Player", player.getStringUUID());
+            if (!player.cocoheart$hasPlayerFile) {
+                var folder = level.getServer().getPlayerList().playerIo.getPlayerDir().toPath();
+                var path = folder.resolve(player.getStringUUID() + ".dat");
+                player.cocoheart$hasPlayerFile = Files.isRegularFile(path);
+                if (Files.notExists(path) && Files.notExists(folder.resolve(player.getStringUUID() + ".dat_old"))) {
+                    // 首次上线的玩家还没有档案。只在确实没有新旧两代文件时允许建立。
+                    var initial = TagValueOutput.createWithContext(problems, player.registryAccess());
+                    player.saveWithoutId(initial);
+                    data.put("Initial", initial.buildResult());
+                }
+            }
+            updates.put("p/" + player.getStringUUID(), data);
+        }
+
+        void container(Container container) {
+            if (container instanceof CompoundContainer both) {
+                container(both.container1);
+                container(both.container2);
+                return;
+            }
+            if (!(container instanceof BlockEntity || container instanceof Entity)) return;
+            var out = TagValueOutput.createWithContext(problems, level.registryAccess());
+            var items = out.list("Items", ItemStackWithSlot.CODEC);
+            for (int slot = 0; slot < container.getContainerSize(); ++slot) {
+                var stack = container.getItem(slot);
+                if (!stack.isEmpty()) items.add(new ItemStackWithSlot(slot, stack));
+            }
+            CompoundTag data = out.buildResult();
+            if (container instanceof BlockEntity block && block.getLevel() == level) {
+                BlockPos pos = block.getBlockPos();
+                data.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(block.getType()).toString());
+                data.putInt("x", pos.getX());
+                data.putInt("y", pos.getY());
+                data.putInt("z", pos.getZ());
+                edit(false, pos, Long.toString(pos.asLong()), data);
+            } else if (container instanceof Entity entity && entity.level() == level) {
+                data.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+                edit(true, entity.blockPosition(), entity.getStringUUID(), data);
+            }
+        }
+
+        void drop(ItemEntity entity) {
+            if (entity.level() != level) return;
+            var out = TagValueOutput.createWithContext(problems, level.registryAccess());
+            boolean present = !entity.isRemoved() && !entity.getItem().isEmpty() && entity.save(out);
+            var data = out.buildResult();
+            data.putBoolean("CocoHeartDrop", present);
+            edit(true, entity.blockPosition(), entity.getStringUUID(), data);
+        }
+
+        void edit(boolean entities, BlockPos position, String id, CompoundTag value) {
+            int x = position.getX() >> 4;
+            int z = position.getZ() >> 4;
+            var unit = updates.computeIfAbsent(key(level, entities, x, z), unused -> {
+                var address = new CompoundTag();
+                address.putString("Dimension", level.dimension().identifier().toString());
+                address.putInt("X", x);
+                address.putInt("Z", z);
+                address.putBoolean("Entities", entities);
+                address.put("Edits", new CompoundTag());
+                return address;
+            });
+            unit.getCompound("Edits").orElseThrow().put(id, value);
+        }
+
+        void commit() {
+            if (!problems.isEmpty()) throw new IllegalStateException(problems.getReport());
+            level.getServer().cocoheart$items.groups.record(updates);
+        }
+    }
+}

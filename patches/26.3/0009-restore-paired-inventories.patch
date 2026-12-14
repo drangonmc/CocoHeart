@@ -1,0 +1,166 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java b/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
+@@ -215,4 +215,5 @@
+     public static final String SERVER_THREAD_NAME = "Server thread";
+     public LevelStorageSource.LevelStorageAccess storageSource;
++    public final cn.hotcoco.cocoheart.items.ItemHandoffs cocoheart$items;
+     protected final PlayerDataStorage playerDataStorage;
+     private final SavedDataStorage savedDataStorage;
+@@ -572,4 +573,5 @@
+         // Paper - per-level load listener - move LevelLoadListener to ServerLevel
+         this.storageSource = storageSource;
++        this.cocoheart$items = new cn.hotcoco.cocoheart.items.ItemHandoffs(storageSource);
+         this.playerDataStorage = storageSource.createPlayerStorage();
+         this.randomSequences = this.savedDataStorage.computeIfAbsent(RandomSequences.TYPE);
+@@ -1160,4 +1162,9 @@
+         ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.flush((MinecraftServer)(Object)this);
+         LOGGER.info("All RegionFile I/O tasks to complete");
++        try {
++            this.cocoheart$items.finish();
++        } catch (java.io.UncheckedIOException error) {
++            LOGGER.error("CocoHeart: keep the item checkpoint for the next start", error);
++        }
+         if ((Object)this instanceof net.minecraft.server.dedicated.DedicatedServer) {
+             ca.spottedleaf.moonrise.common.util.MoonriseCommon.haltExecutors();
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java b/folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java
+@@ -387,4 +387,5 @@
+         try {
+             this.doClick(slotIndex, buttonNum, containerInput, player);
++            cn.hotcoco.cocoheart.items.ItemHandoffs.menu(this, player);
+         } catch (Exception e) {
+             CrashReport report = CrashReport.forThrowable(e, "Container click");
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java
+@@ -694,4 +694,5 @@
+         this.setUUID(this.gameProfile.id());
+         this.inventory.load(input.listOrEmpty("Inventory", ItemStackWithSlot.CODEC));
++        cn.hotcoco.cocoheart.items.ItemHandoffs.restoreCursor(this, input);
+         this.inventory.setSelectedSlot(input.getIntOr("SelectedItemSlot", 0));
+         this.sleepCounter = input.getShortOr("SleepTimer", (short)0);
+@@ -717,4 +718,5 @@
+         NbtUtils.addCurrentDataVersion(output);
+         this.inventory.save(output.list("Inventory", ItemStackWithSlot.CODEC));
++        cn.hotcoco.cocoheart.items.ItemHandoffs.saveCursor(this, output);
+         output.putInt("SelectedItemSlot", this.inventory.getSelectedSlot());
+         output.putShort("SleepTimer", (short)this.sleepCounter);
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
+@@ -52,8 +52,10 @@
+             Path playerDirPath = this.playerDir.toPath();
+             CompoundTag dataToStore = output.buildResult();
++            cn.hotcoco.cocoheart.items.ItemHandoffs.beforePlayer(player, dataToStore);
+             Path realFile = playerDirPath.resolve(player.getStringUUID() + ".dat");
+             Path oldFile = playerDirPath.resolve(player.getStringUUID() + ".dat_old");
+             cn.hotcoco.cocoheart.storage.SaveFile.replaceKeepingBackup(realFile, oldFile,
+                     tmp -> NbtIo.writeCompressed(dataToStore, tmp));
++            cn.hotcoco.cocoheart.items.ItemHandoffs.completePlayer(player, dataToStore);
+             return true;
+         } catch (Exception failure) {
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+@@ -255,4 +255,5 @@
+                     hopper.setItem(i, item.copyWithCount(item.getCount() - accepted));
+                     destination.setChanged();
++                    cn.hotcoco.cocoheart.items.ItemHandoffs.hopper(hopper, destination);
+                     return true;
+                 }
+@@ -280,4 +281,5 @@
+         if (accepted > 0) {
+             cocoheart$setSlot(container, i, origItemStack.copyWithCount(origItemStack.getCount() - accepted));
++            cn.hotcoco.cocoheart.items.ItemHandoffs.hopper(container, hopper);
+             container.setChanged();
+             return true;
+@@ -556,4 +558,5 @@
+         // CraftBukkit end
+         } // Paper - Perf: Optimize Hoppers
++        int initialCount = entity.getItem().getCount();
+         ItemStack copy = entity.getItem().copy();
+         ItemStack result = addItem(null, container, copy, null);
+@@ -564,4 +567,7 @@
+         } else {
+             entity.setItem(result);
++        }
++        if (result.getCount() != initialCount) {
++            cn.hotcoco.cocoheart.items.ItemHandoffs.pickup(entity, container);
+         }
+
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
+@@ -485,4 +485,5 @@
+                 player.awardStat(Stats.ITEM_PICKED_UP.get(item), orgCount);
+                 player.onItemPickup(this);
++                cn.hotcoco.cocoheart.items.ItemHandoffs.pickup(this, player.getInventory());
+             }
+         }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
+@@ -214,4 +214,5 @@
+     private static final Logger LOGGER = LogUtils.getLogger();
+     public long cocoheart$retrySaveAt; // Zero unless a write failed. Independent of region clocks.
++    public boolean cocoheart$hasPlayerFile;
+     public long lastSave = System.nanoTime(); // Paper // Folia - threaded regions - changed to nanoTime
+     private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
+@@ -1328,9 +1329,13 @@
+         }
+         List<DefaultDrop> loot = new java.util.ArrayList<>(this.getInventory().getContainerSize()); // Paper - Restore vanilla drops behavior
++        final List<ItemEntity> cocoheart$drops = new java.util.ArrayList<>();
+         boolean keepInventory = this.level().getGameRules().get(GameRules.KEEP_INVENTORY) || this.isSpectator();
+         if (!keepInventory) {
+             for (ItemStack item : this.getInventory().getContents()) {
+                 if (!item.isEmpty() && !EnchantmentHelper.has(item, net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+-                    loot.add(new DefaultDrop(item, stack -> this.drop(stack, false, net.minecraft.util.Prediction.PREDICTED, true, false, null))); // Paper - Restore vanilla drops behavior; drop function taken from Inventory#dropAll (don't fire drop event)
++                    loot.add(new DefaultDrop(item, stack -> {
++                        ItemEntity dropped = this.drop(stack, false, net.minecraft.util.Prediction.PREDICTED, true, false, null);
++                        if (dropped != null) cocoheart$drops.add(dropped);
++                    }));
+                 }
+             }
+@@ -1415,4 +1420,5 @@
+         }
+
++        cn.hotcoco.cocoheart.items.ItemHandoffs.death(this, cocoheart$drops);
+         this.setCamera(this); // Remove spectated target
+         // CraftBukkit end
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
+@@ -1723,4 +1723,5 @@
+         try {
+             final SerializableChunkData chunkData;
++            final String itemRevision = cn.hotcoco.cocoheart.items.ItemHandoffs.beforeChunk(this.world, this.chunkX, this.chunkZ);
+
+             DO_NOT_COPY_SAVED_DATA.set(Boolean.valueOf(unloading));
+@@ -1740,4 +1741,5 @@
+                 try {
+                     data = chunkData.write();
++                    if (itemRevision != null) data.putString("cocoheart:items_revision", itemRevision);
+                 } catch (final Throwable thr) {
+                     LOGGER.error("Failed to save chunk data (" + NewChunkHolder.this.chunkX + "," + NewChunkHolder.this.chunkZ + ") in world '" + WorldUtil.getWorldName(NewChunkHolder.this.world) + "'", thr);
+@@ -1812,5 +1814,6 @@
+             }
+
+-            final CompoundTag save = entities.save();
++            final CompoundTag save = cn.hotcoco.cocoheart.items.ItemHandoffs.beforeEntities(
++                    this.world, this.chunkX, this.chunkZ, entities.save());
+             if (save == null && this.lastEntitySaveNull) {
+                 return false;
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
+@@ -1386,4 +1386,8 @@
+                 }
+                 // Paper end - flush regionfiles on save
++                if (this.regionDataController.type != RegionFileType.POI_DATA) {
++                    cn.hotcoco.cocoheart.items.ItemHandoffs.completeChunk(this.world, this.chunkX, this.chunkZ,
++                            this.regionDataController.type == RegionFileType.ENTITY_DATA, inProgressWrite.value);
++                }
+             } catch (final Throwable thr) {
+                 failedWrite = thr instanceof IOException;

@@ -1,0 +1,301 @@
+package cn.hotcoco.cocoheart.verify;
+
+import ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Container;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.entity.CraftEntity;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.entity.ChestBoat;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.minecart.StorageMinecart;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** 只在临时平坦世界运行。三个角色实际登录，两个客户端点击同一个窗口。 */
+public final class ItemTrial extends JavaPlugin implements Listener {
+    private static final NamespacedKey KEY = new NamespacedKey("cocoheart_trial", "parcel");
+    private static final Set<String> NAMES = Set.of("CocoA", "CocoB", "CocoC");
+    private final Set<String> joined = ConcurrentHashMap.newKeySet();
+    private final Set<String> checked = ConcurrentHashMap.newKeySet();
+    private final Set<String> race = ConcurrentHashMap.newKeySet();
+    private final AtomicBoolean arenaChecked = new AtomicBoolean();
+    private String phase;
+    private World world;
+    private int step;
+    private int deathCount;
+
+    @Override
+    public void onEnable() {
+        world = Bukkit.getWorlds().getFirst();
+        phase = System.getProperty("cocoheart.items", "");
+        require(world.getName().equals("cocoheart_trial_items") && Bukkit.getIp().equals("127.0.0.1")
+                && Set.of("seed", "players", "chunks", "leave", "read").contains(phase), "wrong fixture");
+        Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getGlobalRegionScheduler().execute(this, () -> {
+            for (int x = 0; x <= 2; x++) world.setChunkForceLoaded(x, 0, true);
+        });
+    }
+
+    private static void require(boolean ok, String reason) {
+        if (!ok) throw new IllegalStateException(reason);
+    }
+
+    private static ItemStack parcel(Material material, int count, String id) {
+        var stack = new ItemStack(material, count);
+        stack.editMeta(meta -> meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, id));
+        return stack;
+    }
+
+    private void record(String owner, int slot, ItemStack stack) {
+        if (stack == null || stack.getType().isAir()) return;
+        String id = stack.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
+        if (id != null) {
+            getLogger().info("PARCEL " + id + " " + stack.getType().name() + " " + owner
+                    + " " + slot + " " + stack.getAmount());
+        }
+    }
+
+    private void inventory(String owner, Inventory inventory) {
+        for (int slot = 0; slot < inventory.getSize(); slot++) record(owner, slot, inventory.getItem(slot));
+    }
+
+    private Inventory container(int x, int z) {
+        return ((Container) world.getBlockAt(x, -60, z).getState()).getInventory();
+    }
+
+    private Entity vehicle(boolean boat) {
+        var matches = world.getNearbyEntities(new Location(world, 10, -59, 8), 5, 5, 5).stream()
+                .filter(e -> boat ? e instanceof ChestBoat : e instanceof StorageMinecart).toList();
+        require(matches.size() == 1, "vehicle count " + matches.size());
+        return matches.getFirst();
+    }
+
+    private ServerLevel level() {
+        return ((CraftWorld) world).getHandle();
+    }
+
+    private void setup() {
+        world.getBlockAt(12, -60, 8).setType(Material.CHEST, false);
+        var chest = container(12, 8);
+        chest.setItem(0, parcel(Material.EMERALD, 13, "race"));
+        chest.setItem(1, parcel(Material.DIAMOND, 5, "swap"));
+        chest.setItem(2, parcel(Material.LAPIS_LAZULI, 7, "cursor"));
+        chest.setItem(3, parcel(Material.REDSTONE, 11, "denied"));
+        world.getBlockAt(31, -59, 8).setType(Material.REDSTONE_BLOCK, false);
+        var hopper = Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.EAST)
+                .setValue(HopperBlock.ENABLED, false);
+        level().setBlock(new BlockPos(31, -60, 8), hopper, 2);
+        world.getBlockAt(32, -60, 8).setType(Material.BARREL, false);
+        container(31, 8).setItem(0, parcel(Material.COPPER_INGOT, 17, "hopper"));
+        ((HopperBlockEntity) level().getBlockEntity(new BlockPos(31, -60, 8))).setCooldown(99999);
+        for (boolean boat : new boolean[] {false, true}) {
+            var entity = world.spawnEntity(new Location(world, boat ? 9.5 : 11.5, -59.5, 9.5),
+                    boat ? EntityType.OAK_CHEST_BOAT : EntityType.CHEST_MINECART);
+            entity.setGravity(false);
+            entity.setInvulnerable(true);
+            var cargo = ((InventoryHolder) entity).getInventory();
+            cargo.setItem(0, parcel(boat ? Material.QUARTZ : Material.AMETHYST_SHARD, boat ? 15 : 9,
+                    boat ? "boat" : "cart"));
+            cargo.setItem(5, parcel(Material.CLAY_BALL, boat ? 2 : 3, boat ? "boatStay" : "cartStay"));
+        }
+        player("CocoA").getInventory().setItem(4, parcel(Material.GOLD_INGOT, 3, "hotbar"));
+        player("CocoC").getInventory().setItem(6, parcel(Material.IRON_INGOT, 19, "death"));
+        if (Boolean.getBoolean("cocoheart.extraSlots")) {
+            player("CocoC").getInventory().setBoots(parcel(Material.LEATHER_BOOTS, 1, "boots"));
+            player("CocoC").getInventory().setItemInOffHand(parcel(Material.GLOWSTONE_DUST, 2, "offhand"));
+        }
+    }
+
+    private Player player(String name) {
+        var player = Bukkit.getPlayerExact(name);
+        require(player != null && Bukkit.isOwnedByCurrentRegion(player), "player away from test site " + name);
+        return player;
+    }
+
+    @EventHandler
+    public void join(PlayerJoinEvent event) {
+        var p = event.getPlayer();
+        require(NAMES.contains(p.getName()), "unexpected player");
+        p.getScheduler().runDelayed(this, task -> {
+            if (phase.equals("read")) {
+                inspectPlayer(p);
+                ready(p.getName());
+            } else if (phase.equals("seed")) {
+                double x = p.getName().equals("CocoC") ? 5.5 : 12.5;
+                p.teleportAsync(new Location(world, x, -60, 6.5)).thenAccept(success -> {
+                    if (success) ready(p.getName());
+                });
+            } else {
+                ready(p.getName());
+            }
+        }, null, 8);
+    }
+
+    private void ready(String name) {
+        if (!joined.add(name) || joined.size() != NAMES.size() || !arenaChecked.compareAndSet(false, true)) return;
+        Bukkit.getRegionScheduler().runDelayed(this, world, 0, 0, task -> {
+            if (phase.equals("seed")) {
+                setup();
+                for (String who : NAMES) inspectPlayer(player(who));
+                inspectWorld();
+                done();
+            } else if (phase.equals("read")) {
+                inspectWorld();
+                done();
+            } else {
+                var chest = container(12, 8);
+                for (String who : List.of("CocoA", "CocoB")) {
+                    var p = player(who);
+                    p.openInventory(chest);
+                    window(p, "RACE");
+                }
+            }
+        }, 12);
+    }
+
+    private void window(Player player, String command) {
+        var menu = ((CraftPlayer) player).getHandle().containerMenu;
+        getLogger().info("ITEM_WINDOW " + command + " " + player.getName() + " " + menu.containerId + " " + menu.getStateId());
+    }
+
+    private void openVehicle(Player player, boolean boat) {
+        var entity = ((CraftEntity) vehicle(boat)).getHandle();
+        ((CraftPlayer) player).getHandle().openMenu((MenuProvider) entity);
+        window(player, boat ? "BOAT" : "CART");
+    }
+
+    @EventHandler
+    public void click(InventoryClickEvent event) {
+        Player p = (Player) event.getWhoClicked();
+        if (step == 0) {
+            require(event.isShiftClick() && event.getRawSlot() == 0, "not a shift click");
+            race.add(p.getName());
+            if (race.size() != 2) return;
+        } else if (step == 1) {
+            require(event.getRawSlot() == 1 && event.getHotbarButton() == 4, "wrong number key");
+        } else if (step == 2) {
+            require(event.getRawSlot() == 3, "wrong protected slot");
+            event.setCancelled(true);
+        } else if (step == 5) {
+            require(event.getRawSlot() == 2, "wrong cursor slot");
+        } else {
+            require(event.getRawSlot() == 0 && event.isShiftClick(), "wrong cargo slot");
+        }
+        step++;
+        Bukkit.getRegionScheduler().runDelayed(this, world, 0, 0, ignored -> next(), 2);
+    }
+
+    private void next() {
+        var a = player("CocoA");
+        var b = player("CocoB");
+        switch (step) {
+            case 1 -> window(a, "SWAP");
+            case 2 -> window(a, "CANCEL");
+            case 3 -> openVehicle(a, false);
+            case 4 -> openVehicle(a, true);
+            case 5 -> window(b, "CURSOR");
+            case 6 -> finishActions(a, b);
+            default -> throw new IllegalStateException("unknown step");
+        }
+    }
+
+    @EventHandler
+    public void holdDrop(EntityPickupItemEvent event) {
+        if (event.getItem().getItemStack().getPersistentDataContainer().has(KEY)) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void death(PlayerDeathEvent event) {
+        if (event.getPlayer().getName().equals("CocoC")) deathCount++;
+    }
+
+    private void finishActions(Player a, Player b) {
+        a.closeInventory();
+        var pos = new BlockPos(31, -60, 8);
+        var hopper = (HopperBlockEntity) level().getBlockEntity(pos);
+        hopper.setCooldown(0);
+        HopperBlockEntity.pushItemsTick(level(), pos,
+                level().getBlockState(pos).setValue(HopperBlock.ENABLED, true), hopper);
+        hopper.setCooldown(99999);
+        player("CocoC").setHealth(0);
+        require(deathCount == 1 && b.getItemOnCursor().getAmount() == 7, "missing death or cursor");
+        inspectWorld();
+        for (String who : List.of("CocoB", "CocoC")) inspectPlayer(player(who));
+
+        // 故意只让一侧先完成写盘。分开测试两种落盘顺序，保留未写的一侧作为对照。
+        if (!phase.equals("leave")) {
+            var manager = level().moonrise$getChunkTaskScheduler().chunkHolderManager;
+            if (phase.equals("players")) {
+                manager.getChunkHolder(2, 0).save(false);
+                b.saveData();
+                player("CocoC").saveData();
+            } else {
+                manager.getChunkHolder(0, 0).save(false);
+                manager.getChunkHolder(1, 0).save(false);
+            }
+            MoonriseRegionFileIO.flush(level());
+        }
+        var destination = Bukkit.getWorlds().stream().filter(w -> w.getEnvironment() == World.Environment.THE_END)
+                .findFirst().orElseThrow();
+        a.setAllowFlight(true);
+        a.setFlying(true);
+        a.teleportAsync(new Location(destination, 8.5, 96, 8.5)).thenAccept(success -> {
+            if (success) a.getScheduler().runDelayed(this, task -> {
+                require(a.getWorld() == destination, "world transfer failed");
+                if (phase.equals("players")) a.saveData();
+                inspectPlayer(a);
+                done();
+            }, null, 3);
+        });
+    }
+
+    private void inspectWorld() {
+        inventory("chest", container(12, 8));
+        inventory("source", container(31, 8));
+        inventory("target", container(32, 8));
+        inventory("cart", ((InventoryHolder) vehicle(false)).getInventory());
+        inventory("boat", ((InventoryHolder) vehicle(true)).getInventory());
+        for (var e : world.getNearbyEntities(new Location(world, 8, -60, 8), 15, 18, 15)) {
+            if (e instanceof Item drop) record("ground", 0, drop.getItemStack());
+        }
+    }
+
+    private void inspectPlayer(Player player) {
+        require(checked.add(player.getName()), "duplicate player result");
+        inventory(player.getName(), player.getInventory());
+        record(player.getName() + "Cursor", 0, player.getItemOnCursor());
+        getLogger().info("ITEM_PLAYER " + player.getName() + " " + player.getWorld().getEnvironment());
+    }
+
+    private void done() {
+        getLogger().info("ITEM_TRIAL_DONE " + phase);
+    }
+}
