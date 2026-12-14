@@ -63,7 +63,7 @@ def run(args):
         if confirmations < 2:
             raise ValueError("未收到玩家抵达测试点的确认")
 
-    phase = "safety" if args.safety else "natural" if args.natural else args.case
+    phase = args.deny or ("safety" if args.safety else "natural" if args.natural else args.case)
     lines = region_trial.launch(home, server, brand, phase, False, marker=marker, session=session)
     evidence = [line.split("WORLD_TRIAL", 1)[1] for line in lines.splitlines() if "WORLD_TRIAL" in line]
     for line in evidence:
@@ -80,14 +80,17 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["pet", "remote", "ecology"], required=True)
+    parser.add_argument("--case", choices=["pet", "remote", "ecology", "village"], required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--safety", action="store_true")
     mode.add_argument("--natural", action="store_true")
+    mode.add_argument("--deny", choices=["deny-breed", "deny-birth"])
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
     if not options.accept_eula:
         parser.error("需要先确认 Minecraft 使用协议")
     if (options.safety or options.natural) and options.case != "remote":
         parser.error("--safety 和 --natural 只用于远距离跟随")
+    if options.deny and options.case != "village":
+        parser.error("--deny 只用于村民繁殖")
     raise SystemExit(run(options))

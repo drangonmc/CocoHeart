@@ -1,0 +1,16 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/ai/behavior/VillagerMakeLove.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/ai/behavior/VillagerMakeLove.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/ai/behavior/VillagerMakeLove.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/ai/behavior/VillagerMakeLove.java
+@@ -120,7 +120,11 @@
+             return Optional.empty();
+         }
++        level.addFreshEntityWithPassengers(child, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.BREEDING);
++        // CocoHeart: 同意繁殖后，生成事件仍可能被取消。交回空结果，让原有失败分支归还床位。
++        if (child.isRemoved() || !child.valid) {
++            return Optional.empty();
++        }
+         source.setAge(6000);
+         target.setAge(6000);
+-        level.addFreshEntityWithPassengers(child, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.BREEDING);
+         // CraftBukkit end - call EntityBreedEvent
+         level.broadcastEntityEvent(child, EntityEvent.LOVE_HEARTS);
