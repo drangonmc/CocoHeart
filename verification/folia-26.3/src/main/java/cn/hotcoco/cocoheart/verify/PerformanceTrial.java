@@ -37,7 +37,7 @@ public final class PerformanceTrial extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(new PerformanceTrialRegions(this, world, cycles), this);
             return;
         }
-        require(phase.equals("warehouse"), "unknown scenario");
+        require(phase.equals("warehouse") || phase.equals("local") || phase.startsWith("recover-"), "unknown scenario");
         require(threads != null && threads.isThreadAllocatedMemoryEnabled() && threads.isThreadCpuTimeEnabled(),
                 "requires thread CPU and allocation counters");
         Bukkit.getGlobalRegionScheduler().runDelayed(this, task -> {
@@ -45,17 +45,46 @@ public final class PerformanceTrial extends JavaPlugin {
             world.setChunkForceLoaded(25, 96, true);
             Bukkit.getRegionScheduler().runDelayed(this, world, 24, 96, ignored -> {
                 ServerLevel level = ((CraftWorld) world).getHandle();
+                if (phase.startsWith("recover-")) {
+                    PerformanceTrialRecovery.run(this, level, phase);
+                    return;
+                }
                 var local = new Batch("local", warehouse(level, 24, 96, LANES, false, true));
+                if (phase.equals("local")) {
+                    localOnly(level, local);
+                    return;
+                }
                 var cross = new Batch("cross", warehouse(level, 24, 96, LANES, true, true));
                 measure(level, local, cross);
             }, 30);
         }, 5);
     }
 
-    private void measure(ServerLevel level, Batch local, Batch cross) {
-        var counter = new Object() { int round; };
+    // 只走同区块，先单独热身三整轮，排除同场跨区块工作对编译和内存回收的影响。
+    private int round;
+
+    private void localOnly(ServerLevel level, Batch local) {
         Bukkit.getRegionScheduler().runAtFixedRate(this, level.getWorld(), 24, 96, task -> {
-            int i = counter.round++;
+            if (round > 0 && round % ROUNDS == 0) {
+                check(local.rows, ROUNDS);
+                if (round == 4 * ROUNDS) {
+                    task.cancel();
+                    local.report();
+                    getLogger().info("PERF_DONE local lanes=" + LANES + " moves=" + round * LANES);
+                    return;
+                }
+                for (var lane : local.rows) {
+                    lane.barrel.setItem(0, ItemStack.EMPTY);
+                    lane.hopper.setItem(0, new ItemStack(Items.DIAMOND, 64));
+                }
+            }
+            local.move(level, round++ % ROUNDS);
+        }, 5, 1);
+    }
+
+    private void measure(ServerLevel level, Batch local, Batch cross) {
+        Bukkit.getRegionScheduler().runAtFixedRate(this, level.getWorld(), 24, 96, task -> {
+            int i = round++;
             if (i % 2 == 0) {
                 local.move(level, i);
                 cross.move(level, i);

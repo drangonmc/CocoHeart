@@ -240,6 +240,9 @@ public final class PerformanceTrialRegions implements Listener {
                 lane.hopper().setCooldown(1_000_000);
                 lane.hopper().clearContent();
                 lane.barrel().clearContent();
+                // clearContent 只清内存。下一轮的角色离开再返回，读回的也必须是空仓。
+                lane.hopper().setChanged();
+                lane.barrel().setChanged();
             }
         }
     }

@@ -170,6 +170,17 @@ python tools/allocation_trial.py --previous "<第五阶段目录>" --candidate "
 
 `--rounds` 是每个包重开独立副本的次数，`--cycles` 是同一次开服里重复聚集、分散、搬运和退载的次数，单人场只做一次。每次输出一个新目录，只读该目录的 `report.json`，要求 `complete` 为真且运行数正确。原始日志和 Java 录制文件只留在本机。最后一条命令只定位内存分配来源，必须使用带 `jfr` 的 JDK，不能混入速度比较。见[测试条件与结果](docs/performance.md)。
 
+跨区块优化另有两个对照。`--case local` 只测同区块，先热身三整轮，避免把同场跨区块负载的影响当成本地路径变慢。中断恢复用下面的命令，必须在计时对照结束后单独运行。
+
+```text
+python tools/performance.py --case local --previous "<第五阶段目录>" --candidate "<当前目录>" --rounds 2 --accept-eula
+python tools/warehouse_recovery.py --candidate "<当前目录>" --side source --accept-eula
+python tools/warehouse_recovery.py --candidate "<当前目录>" --side target --accept-eula
+python tools/warehouse_recovery.py --candidate "<当前目录>" --side auto --accept-eula
+```
+
+`source` 和 `target` 先建档，搬运 816 颗钻石，直接从两个区块文件确认仅指定侧保存，然后中断本次临时进程。`auto` 在测试目录把区块自动保存间隔改成 80 刻，分四次搬运，等待两边文件均能读回该轮进度，正常关服。三组都再重启两次。此探针的读文件操作也有耗时，不能拿它推算磁盘延迟或物理断电后的结果。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。

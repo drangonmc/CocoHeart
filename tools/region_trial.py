@@ -42,7 +42,10 @@ def prepare(home, unload=False):
             jar.write(file, file.relative_to(reference.CLASSES).as_posix())
 
 
-def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", session=None, record_allocations=False):
+def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", session=None,
+           record_allocations=False, interrupt=False):
+    if interrupt and (phase not in ("recover-source", "recover-target") or brand != "CocoHeart" or session):
+        raise ValueError("只允许中断仓库单边保存测试")
     log = home.parent / (phase + ".log")
     cmd = ["java", "-Xms512M", "-Xmx2500M", "-XX:ActiveProcessorCount=5",
            "-Dterminal.jline=false", "-Dterminal.ansi=false",
@@ -59,12 +62,17 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
             if session is not None:
                 session(log, process)
             deadline = time.monotonic() + 120
+            lines = ""
             while time.monotonic() < deadline and process.poll() is None:
                 lines = log.read_text(encoding="utf-8", errors="replace")
                 if marker in lines or "generated an exception" in lines or storage_trial.has_errors(lines):
                     break
                 time.sleep(0.2)
-            process.communicate(b"stop\n", timeout=90)
+            if interrupt and process.poll() is None and marker in lines and not storage_trial.has_errors(lines):
+                process.kill()
+                process.wait(timeout=15)
+            else:
+                process.communicate(b"stop\n", timeout=90)
         finally:
             if process.poll() is None:
                 process.kill()
@@ -73,8 +81,10 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
     for line in lines.splitlines():
         if "REGION_TRIAL" in line:
             print(line, flush=True)
-    if (process.returncode or storage_trial.has_errors(lines) or "generated an exception" in lines
-            or f"Loading {brand} {reference.VERSION}-" not in lines or "Saved all worlds" not in lines
+    if ((not interrupt and (process.returncode or "Saved all worlds" not in lines))
+            or (interrupt and (marker not in lines or "Stopping server" in lines or "Saved all worlds" in lines))
+            or storage_trial.has_errors(lines) or "generated an exception" in lines
+            or f"Loading {brand} {reference.VERSION}-" not in lines
             or "Starting Minecraft server on 127.0.0.1:" not in lines or "Done (" not in lines):
         raise RuntimeError(f"测试服异常 {log}")
     return lines

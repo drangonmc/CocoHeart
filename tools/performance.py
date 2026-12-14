@@ -39,11 +39,12 @@ def distribution(samples):
     return dict(n=len(values), median=statistics.median(values), p95=at(.95), p99=at(.99), maximum=values[-1])
 
 
-def warehouse(lines):
-    if lines.count("PERF_DONE warehouse lanes=96 moves=12288") != 1:
+def warehouse(lines, *, local_only=False):
+    marker = "PERF_DONE local lanes=96 moves=24576" if local_only else "PERF_DONE warehouse lanes=96 moves=12288"
+    if lines.count(marker) != 1:
         raise ValueError("实际搬运没有完成")
     result = {}
-    for name in ("local", "cross"):
+    for name in (("local",) if local_only else ("local", "cross")):
         ns, allocated, cpu = (read_array(lines, f"PERF_BATCH {name} {metric}", 48)
                               for metric in ("ns", "bytes", "cpu"))
         if min(ns) <= 0 or min(allocated) <= 0 or min(cpu) < 0:
@@ -219,7 +220,7 @@ def measure(folder, template, expected, server, brand, phase, cycles):
         result = regions(lines, cycles)
     else:
         lines = region_trial.launch(home, server, brand, phase, False, marker=marker)
-        result = warehouse(lines)
+        result = warehouse(lines, local_only=phase == "local")
     return dict(result=result, logSha256=digest(folder / (phase + ".log")))
 
 
@@ -249,7 +250,7 @@ def run(args):
                 entry = measure(folder, seed, report["startWorld"], server, brand, args.case, args.cycles)
             except RuntimeError:
                 # 只重跑能明确识别为公钥服务失败的场次。保留原日志，不让无效场次参与计算。
-                log = folder / (f"regions-{args.cycles}.log" if args.case == "regions" else "warehouse.log")
+                log = folder / (f"regions-{args.cycles}.log" if args.case == "regions" else args.case + ".log")
                 lines = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
                 errors = [s for s in lines.splitlines() if storage_trial.has_errors(s)]
                 if (not errors or any("Failed to request Minecraft Services public key" not in s for s in errors)
@@ -273,11 +274,11 @@ if __name__ == "__main__":
     parser.add_argument("--previous", type=Path, help="第五阶段包目录")
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--official", action="store_true")
-    parser.add_argument("--case", choices=["warehouse", "regions"], required=True)
+    parser.add_argument("--case", choices=["warehouse", "local", "regions"], required=True)
     parser.add_argument("--cycles", type=int, default=1, help="连续循环，单人场只在开始时跑一次")
     parser.add_argument("--rounds", type=int, default=2)
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
-    if not args.accept_eula or args.rounds < 1 or args.cycles < 1 or (args.case == "warehouse" and args.cycles != 1):
+    if not args.accept_eula or args.rounds < 1 or args.cycles < 1 or (args.case != "regions" and args.cycles != 1):
         parser.error("需要确认协议并指定至少一轮")
     run(args)
