@@ -152,3 +152,45 @@ def fixture(start_x, start_z, *, wait_when_blocked=False):
         for s in range(1, size):
             slot(54, *target, s, "stick", 1)
     return dict(sorted(actions.items()))
+
+
+def order_fixture(start_x, start_z):
+    """两台面对面的黏性活塞只留一个空位。两路一样长，靠最终占位记录先后。"""
+    actions = defaultdict(list)
+    for row, (dx, dz, forward, backward) in enumerate((
+            (1, 0, "east", "west"), (0, 1, "south", "north"),
+            (-1, 0, "west", "east"), (0, -1, "north", "south"))):
+        for column in range(4):
+            x = 12 + column * 15 + row
+            z = 9 + row * 14 + column
+
+            def add(t, kind, across, back, y, block):
+                pos = f"{start_x + x + dx * across - dz * back} {y} {start_z + z + dz * across + dx * back}"
+                actions[t].append((kind, pos, block))
+
+            for i in range(-3, 4):
+                add(0, "put", i, 3, 80, "stone")
+                add(0, "put", i, 3, 81, "redstone_wire")
+            for side, facing, block in ((-1, forward, "iron_block"), (1, backward, "gold_block")):
+                for length in range(3):
+                    add(0, "put", side * 3, length, 80, "obsidian")
+                    add(0, "put", side * 3, length, 81, "redstone_wire")
+                add(0, "put", side * 2, 0, 80, f"sticky_piston[facing={facing}]")
+                add(0, "put", side, 0, 80, block)
+
+            # 原版 26.3 在这 16 个具体位置的实测结果。换坐标或游戏版本都需重新对照。
+            winner = "gold_block" if row == 1 else "iron_block"
+            for tick in (10, 30, 50):
+                add(tick, "put", 0, 4, 81, "redstone_block")
+                for side in (-3, 3):
+                    add(tick + 6, "block", side, 0, 81, "redstone_wire[power=9]")
+                add(tick + 6, "block", 0, 0, 80, winner)
+                first = 1 if winner == "gold_block" else -1
+                add(tick + 6, "block", first, 0, 80, "piston_head[type=sticky]")
+                add(tick + 6, "block", -first, 0, 80, "iron_block" if first == 1 else "gold_block")
+                add(tick + 6, "block", -first * 2, 0, 80, "sticky_piston[extended=false]")
+                add(tick + 10, "put", 0, 4, 81, "air")
+                add(tick + 17, "block", 0, 0, 80, "air")
+                add(tick + 17, "block", -1, 0, 80, "iron_block")
+                add(tick + 17, "block", 1, 0, 80, "gold_block")
+    return dict(sorted(actions.items()))

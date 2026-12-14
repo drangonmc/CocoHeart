@@ -26,6 +26,12 @@
         "FARM_VANILLA loot=1",
         "FARM_VANILLA_DONE PASS"
       ]
+    },
+    "order-van": {
+      "logSHA256": "812bb34442919726b99e2e36e1b2863ddad03d868bf7fdd37f9dc6c6941acae0",
+      "results": [
+        "VANILLA_MACHINE_OK checks=432"
+      ]
     }
   },
   "foliaRuns": {
@@ -91,6 +97,30 @@
         "WORLD_TRIAL adults=2 beds=3 free=1 bread=6",
         "WORLD_TRIAL tick=200 free=1 fed=true",
         "WORLD_TRIAL_DONE village PASS mode=village free=0 live=3 waiting=true ready=false"
+      ]
+    },
+    "order-folia": {
+      "logSHA256": "1ebc9c3b2e169fee2bd795c68cbeb46d351e0f507e7cfa8e55c79e6513a0f1c0",
+      "results": [
+        "WORLD_TRIAL_DONE order PASS checked=432 failures=0"
+      ]
+    },
+    "portal-b-folia": {
+      "logSHA256": "8da3f77d7ec4d14e7a3adcf350db66c7b7a2d301e742cb54e59cb779b643b4bb",
+      "results": [
+        "WORLD_TRIAL arrived=DIAMOND count=1 released=false elapsed=0",
+        "WORLD_TRIAL arrived=EMERALD count=1 released=false elapsed=0",
+        "WORLD_TRIAL both force loads removed",
+        "WORLD_TRIAL arrived=EMERALD count=2 released=true elapsed=145",
+        "WORLD_TRIAL arrived=DIAMOND count=2 released=true elapsed=145",
+        "WORLD_TRIAL arrived=EMERALD count=3 released=true elapsed=285",
+        "WORLD_TRIAL arrived=DIAMOND count=3 released=true elapsed=290",
+        "WORLD_TRIAL arrived=EMERALD count=4 released=true elapsed=430",
+        "WORLD_TRIAL arrived=DIAMOND count=4 released=true elapsed=430",
+        "WORLD_TRIAL unloaded=2 elapsed=750",
+        "WORLD_TRIAL reloaded=EMERALD count=4 iron=64",
+        "WORLD_TRIAL reloaded=DIAMOND count=4 iron=64",
+        "WORLD_TRIAL_DONE portal PASS trips=8 unloaded=2 iron=128"
       ]
     }
   },
@@ -193,6 +223,30 @@
         "unload RELAY_OK",
         "save RELAY_PENDING",
         "read RELAY_OK"
+      ]
+    },
+    "order-core": {
+      "logSHA256": "6df9fbf03707eab9552e317e94a921c1520969d0fbd6398b33cf61f1aecc1afd",
+      "results": [
+        "WORLD_TRIAL_DONE order PASS checked=432 failures=0"
+      ]
+    },
+    "portal-b-final": {
+      "logSHA256": "5a206b2d88dc4896a0d88ca2ce5ef8384b7c50d0f38646acb12f0c247044ebca",
+      "results": [
+        "WORLD_TRIAL arrived=DIAMOND count=1 released=false elapsed=0",
+        "WORLD_TRIAL arrived=EMERALD count=1 released=false elapsed=0",
+        "WORLD_TRIAL both force loads removed",
+        "WORLD_TRIAL arrived=EMERALD count=2 released=true elapsed=140",
+        "WORLD_TRIAL arrived=DIAMOND count=2 released=true elapsed=140",
+        "WORLD_TRIAL arrived=EMERALD count=3 released=true elapsed=285",
+        "WORLD_TRIAL arrived=DIAMOND count=3 released=true elapsed=285",
+        "WORLD_TRIAL arrived=EMERALD count=4 released=true elapsed=430",
+        "WORLD_TRIAL arrived=DIAMOND count=4 released=true elapsed=430",
+        "WORLD_TRIAL unloaded=2 elapsed=750",
+        "WORLD_TRIAL reloaded=DIAMOND count=4 iron=64",
+        "WORLD_TRIAL reloaded=EMERALD count=4 iron=64",
+        "WORLD_TRIAL_DONE portal PASS trips=8 unloaded=2 iron=128"
       ]
     }
   }
