@@ -21,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.HopperMenu;
@@ -50,7 +51,18 @@ public final class ItemHandoffs {
         var result = earlier.copy();
         var edits = result.getCompound("Edits").orElseThrow();
         var additions = later.getCompound("Edits").orElseThrow();
-        for (String key : additions.keySet()) edits.put(key, additions.get(key));
+        for (String key : additions.keySet()) {
+            var old = edits.getCompound(key).orElse(null);
+            var next = additions.getCompound(key).orElseThrow();
+            // 车船已换区又被打开，新货物不能抹掉重建这个实体所需的位置和身份。
+            if (old != null && old.contains("CargoSnapshot") && !next.contains("CargoMove")) {
+                var snapshot = old.getCompound("CargoSnapshot").orElseThrow();
+                if (next.contains("Items")) snapshot.put("Items", next.get("Items"));
+                else snapshot.remove("Items");
+            } else {
+                edits.put(key, next);
+            }
+        }
         return result;
     }
 
@@ -125,10 +137,69 @@ public final class ItemHandoffs {
 
     private String prepare(String key) {
         try {
-            return groups.prepare(key);
+            return groups.prepare(key, ItemHandoffs::readyToConfirm);
         } catch (IOException e) {
             throw new UncheckedIOException("CocoHeart: cannot checkpoint item transfers for " + key, e);
         }
+    }
+
+    private static boolean readyToConfirm(CompoundTag record) {
+        if (!record.getBooleanOr("Entities", false)) return true;
+        var edits = record.getCompound("Edits").orElseThrow();
+        for (String id : edits.keySet()) {
+            if ("departing".equals(edits.getCompound(id).orElseThrow().getStringOr("CargoMove", ""))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static ChunkPos departing(Entity.EntityTreeNode node) {
+        var entity = node.root;
+        if (!(entity instanceof ContainerEntity) || node.parent != null
+                || (node.passengers != null && node.passengers.length != 0)) return null;
+        var origin = (ServerLevel) entity.level();
+        var change = new Change(origin);
+        var pos = entity.chunkPosition();
+        if (!change.cargo(entity, origin, pos, "departing")) return null;
+        change.commit();
+        return pos;
+    }
+
+    public static void arrived(Entity entity, ServerLevel origin, ChunkPos from, long flags) {
+        if (entity.isRemoved()) return;
+        if (entity instanceof ServerPlayer player && origin != player.level()
+                && (flags & ServerPlayer.TELEPORT_FLAGS_PLAYER_RESPAWN) == 0
+                && player.getBukkitEntity().isPersistent()) {
+            // 必须等目的地已接手、乘客关系恢复之后再存。取消或失败的传送不会到这里。
+            player.level().getServer().getPlayerList().playerIo.save(player);
+        } else if (from != null) {
+            moveCargo(entity, origin, from);
+        }
+    }
+
+    public static void crossedChunk(Entity entity, int oldX, int oldZ) {
+        if (entity instanceof ContainerEntity && !entity.isPassenger() && !entity.isVehicle()
+                && !entity.isRemoved() && entity.level() instanceof ServerLevel level) {
+            moveCargo(entity, level, new ChunkPos(oldX, oldZ));
+        }
+    }
+
+    private static void moveCargo(Entity entity, ServerLevel origin, ChunkPos from) {
+        var destination = (ServerLevel) entity.level();
+        var change = new Change(destination);
+        if (!change.cargo(entity, destination, entity.chunkPosition(), "arrived")) return;
+        if (origin != destination || !from.equals(entity.chunkPosition())) {
+            change.cargo(entity, origin, from, "removed");
+        }
+        change.commit();
+    }
+
+    public static void destroyed(Entity entity) {
+        if (!(entity instanceof ContainerEntity) || !(entity.level() instanceof ServerLevel level)) return;
+        var change = new Change(level);
+        change.cargo(entity, level, entity.chunkPosition(), "removed");
+        change.commit();
     }
 
     public static String beforeChunk(ServerLevel level, int x, int z) {
@@ -245,11 +316,26 @@ public final class ItemHandoffs {
         }
 
         void edit(boolean entities, BlockPos position, String id, CompoundTag value) {
-            int x = position.getX() >> 4;
-            int z = position.getZ() >> 4;
-            var unit = updates.computeIfAbsent(key(level, entities, x, z), unused -> {
+            edit(level, entities, position.getX() >> 4, position.getZ() >> 4, id, value);
+        }
+
+        boolean cargo(Entity entity, ServerLevel world, ChunkPos pos, String movement) {
+            var record = new CompoundTag();
+            record.putString("CargoMove", movement);
+            record.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+            if (!movement.equals("removed")) {
+                var out = TagValueOutput.createWithContext(problems, level.registryAccess());
+                if (!entity.save(out)) return false;
+                record.put("CargoSnapshot", out.buildResult());
+            }
+            edit(world, true, pos.x(), pos.z(), entity.getStringUUID(), record);
+            return true;
+        }
+
+        void edit(ServerLevel world, boolean entities, int x, int z, String id, CompoundTag value) {
+            var unit = updates.computeIfAbsent(key(world, entities, x, z), unused -> {
                 var address = new CompoundTag();
-                address.putString("Dimension", level.dimension().identifier().toString());
+                address.putString("Dimension", world.dimension().identifier().toString());
                 address.putInt("X", x);
                 address.putInt("Z", z);
                 address.putBoolean("Entities", entities);

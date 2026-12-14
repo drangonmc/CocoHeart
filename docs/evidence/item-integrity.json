@@ -1,0 +1,1758 @@
+{
+  "date": "2026-12-14",
+  "platform": "Windows x64, Microsoft JDK 25",
+  "build": {
+    "file": "CocoHeart-26.3-dev.jar",
+    "sha256": "b2a1217fc0cb0fd0b7e3e373432caccb37a06457d1c067f2de4c2201d6569458",
+    "serverSha256": "2d293ce892601eeb03ae3e5d0fdbbf109a49dbaaec1effb276db1204d566159a",
+    "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "patches": {
+      "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+      "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9",
+      "0003-world-write-completion.patch": "fb56effd8fff90a35ce2073da21d8da809ca677e5d1c59df4168f83fd11948c8",
+      "0004-player-save-confirmation.patch": "d2a5e37a3a4f74626461b96b0a08580eba291e44f316d591c618ab90148de627",
+      "0005-keep-previous-chunk.patch": "6f3802d6380821efd8cf3dd04230658f3c04ec0a8de4282dab0d2f804366879f",
+      "0006-retry-retained-chunks.patch": "455133fee9001e759da6ac3f07ff12d435b1ef998caffd6407dca9c293910ecd",
+      "0007-level-file-confirmation.patch": "8ac2c43758a1012631f966348e66bf1ba035ba87a00f761854fcea0ad263c25a",
+      "0008-hopper-source-recheck.patch": "0a982b8fad784ce7ff829dae20f5468b589690a7f8fb9ab9ebd014aaee80826a",
+      "0009-restore-paired-inventories.patch": "a295d4a3f7e338a2fef4d507369adb51e25e8f72559b03343e31b30a27c3b092",
+      "0010-cargo-and-arrival.patch": "cf5d2ef383ebbd07bdc4393949292332391d6c2b11b62bcea991ddf40453e000",
+      "cn/hotcoco/cocoheart/items/SaveGroups.java": "fd0a2ccade063d4bf46d590dbf12d2731986ea1b1d16e69a35e9f9957f4217ea",
+      "cn/hotcoco/cocoheart/storage/SaveFile.java": "51ab4280343c4369b4f556ebcd2b98163e86265f50bd280b06a0c9d340bd330f",
+      "cn/hotcoco/cocoheart/items/ItemHandoffs.java": "1c8ec638bc03110208440a0f4119df0f6965a44457a0b69224d10c7ab555d03a",
+      "cn/hotcoco/cocoheart/items/ItemRecovery.java": "57a0ba0b2a6d98085a3dc05969154755e425f85938fd4fc8ea6838bda954a2d5"
+    }
+  },
+  "items": {
+    "players": {
+      "mode": "players",
+      "hashes": {
+        "seed": "996246ec83af598bbe54ea0fe8c9375acd1e9da35a7e71246cfea829979f1827",
+        "players": "a922bc1c32b9f01229b7bbda8cd0c3d65b6d3d278d625293ca0166373ca749db",
+        "read": "a84f0a26aa737b21d792976088fbff4ac60e39ac91bd2874da09b690a317216b",
+        "again": "6a25e666857598f73e791127f93caa38ab4f8984aee8598c9d019847d6bd6aab"
+      },
+      "results": {
+        "seed": {
+          "worlds": {
+            "CocoA": "NORMAL",
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL"
+          },
+          "items": {
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "race": [
+              "chest 0 EMERALD 13"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ]
+          }
+        },
+        "players": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "THE_END"
+          },
+          "items": {
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ],
+            "cursor": [
+              "CocoBCursor 0 LAPIS_LAZULI 7"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 6 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 7 AMETHYST_SHARD 9"
+            ],
+            "race": [
+              "CocoA 8 EMERALD 13"
+            ]
+          }
+        },
+        "read": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "THE_END"
+          },
+          "items": {
+            "cursor": [
+              "CocoB 0 LAPIS_LAZULI 7"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 6 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 7 AMETHYST_SHARD 9"
+            ],
+            "race": [
+              "CocoA 8 EMERALD 13"
+            ],
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ]
+          }
+        },
+        "again": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "THE_END"
+          },
+          "items": {
+            "cursor": [
+              "CocoB 0 LAPIS_LAZULI 7"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 6 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 7 AMETHYST_SHARD 9"
+            ],
+            "race": [
+              "CocoA 8 EMERALD 13"
+            ],
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ]
+          }
+        }
+      }
+    },
+    "chunks": {
+      "mode": "chunks",
+      "hashes": {
+        "seed": "827dcc59ad820e72866dfa23352f8053de3c0d90aa3245b46c39483faf98b696",
+        "chunks": "f2a015165105c0c3769f1d5eaca87aaf39088475dec8e7aae8f1cfe6d4a70abb",
+        "read": "55325789a43bc34495d05c08c13bce1befba45779d635f740277016897a3e00b",
+        "again": "ea92cf4267cc8737c34338f87e3607d41c8e7b97cfaa59bd0fbb93378585524c"
+      },
+      "results": {
+        "seed": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "NORMAL"
+          },
+          "items": {
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "race": [
+              "chest 0 EMERALD 13"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ]
+          }
+        },
+        "chunks": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "THE_END"
+          },
+          "items": {
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ],
+            "race": [
+              "CocoB 8 EMERALD 13"
+            ],
+            "cursor": [
+              "CocoBCursor 0 LAPIS_LAZULI 7"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 7 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 8 AMETHYST_SHARD 9"
+            ]
+          }
+        },
+        "read": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "THE_END"
+          },
+          "items": {
+            "cursor": [
+              "CocoB 0 LAPIS_LAZULI 7"
+            ],
+            "race": [
+              "CocoB 8 EMERALD 13"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 7 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 8 AMETHYST_SHARD 9"
+            ],
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ]
+          }
+        },
+        "again": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "THE_END"
+          },
+          "items": {
+            "cursor": [
+              "CocoB 0 LAPIS_LAZULI 7"
+            ],
+            "race": [
+              "CocoB 8 EMERALD 13"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 7 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 8 AMETHYST_SHARD 9"
+            ],
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ]
+          }
+        }
+      }
+    },
+    "contest": {
+      "mode": "contest",
+      "hashes": {
+        "seed": "bcbf99b819a174a93a034fe3402995aa6a7dc5afbf1f29b0fad8005585fef892",
+        "contest": "9ac7c2a1fd42b52b232900f28e5fdd33b811290e5461b9cf303c91752cc8583d",
+        "read": "64fd7d734fc0245ed53ee5ad815086c50a786f4170387d9425b1c61e87fbbe94"
+      },
+      "results": {
+        "seed": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "NORMAL"
+          },
+          "items": {
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "race": [
+              "chest 0 EMERALD 13"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ]
+          }
+        },
+        "contest": {
+          "worlds": {
+            "CocoC": "NORMAL",
+            "CocoB": "NORMAL",
+            "CocoA": "NORMAL"
+          },
+          "items": {
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "race": [
+              "CocoA 8 EMERALD 13"
+            ]
+          }
+        },
+        "read": {
+          "worlds": {
+            "CocoA": "NORMAL",
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL"
+          },
+          "items": {
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "race": [
+              "CocoA 8 EMERALD 13"
+            ],
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ]
+          }
+        }
+      },
+      "interruption": "second_click"
+    },
+    "transit": {
+      "mode": "transit",
+      "hashes": {
+        "seed": "c07bc3fafe9a14bb22c9657f00fe9d865ff79fdedc2214465740b5155968ea5e",
+        "transit": "c83dd9884addec2f6b762d6a3cfd6909d4c570f526adb55396dfa32ad2b5cf76",
+        "read": "a0ff85d1446550922ceff3d66e6645928df44d9db3d3956de2788396717b8a06",
+        "again": "427d4dd52324c7de7fbd652a86920d901bca122d532ba1f084247e6a88435e1a"
+      },
+      "results": {
+        "seed": {
+          "worlds": {
+            "CocoA": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoB": "NORMAL"
+          },
+          "items": {
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "race": [
+              "chest 0 EMERALD 13"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ]
+          }
+        },
+        "transit": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "NORMAL"
+          },
+          "items": {
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ],
+            "race": [
+              "CocoB 8 EMERALD 13"
+            ],
+            "cursor": [
+              "CocoBCursor 0 LAPIS_LAZULI 7"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 7 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 8 AMETHYST_SHARD 9"
+            ]
+          }
+        },
+        "read": {
+          "worlds": {
+            "CocoA": "NORMAL",
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL"
+          },
+          "items": {
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 7 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 8 AMETHYST_SHARD 9"
+            ],
+            "cursor": [
+              "CocoB 0 LAPIS_LAZULI 7"
+            ],
+            "race": [
+              "CocoB 8 EMERALD 13"
+            ],
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ]
+          }
+        },
+        "again": {
+          "worlds": {
+            "CocoC": "NORMAL",
+            "CocoB": "NORMAL",
+            "CocoA": "NORMAL"
+          },
+          "items": {
+            "cursor": [
+              "CocoB 0 LAPIS_LAZULI 7"
+            ],
+            "race": [
+              "CocoB 8 EMERALD 13"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 7 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 8 AMETHYST_SHARD 9"
+            ],
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ]
+          }
+        }
+      },
+      "interruption": "left_origin"
+    },
+    "hopper": {
+      "mode": "hopper",
+      "hashes": {
+        "seed": "111bf206a5bccbfb4b94ba42d0154cb85fabbd7097469d27ac3e35e927107c05",
+        "hopper": "173cb6133d8694589e41867c2d05e1f3f4e9073fa7cd157aa8f4afd2062b6870",
+        "read": "31a45e5c05370b5e5e575354ada0d535c18361e0ab8ff28fd6880899d92453fb"
+      },
+      "results": {
+        "seed": {
+          "worlds": {
+            "CocoA": "NORMAL",
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL"
+          },
+          "items": {
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "race": [
+              "chest 0 EMERALD 13"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ]
+          }
+        },
+        "hopper": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "NORMAL"
+          },
+          "items": {
+            "race": [
+              "chest 0 EMERALD 13"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ]
+          }
+        },
+        "read": {
+          "worlds": {
+            "CocoA": "NORMAL",
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL"
+          },
+          "items": {
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "race": [
+              "chest 0 EMERALD 13"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ]
+          }
+        }
+      },
+      "interruption": "hopper_offer"
+    },
+    "leave": {
+      "mode": "leave",
+      "hashes": {
+        "seed": "b8873c159b3ee13e3a7178095245b76eb1b7f9d423e68a1ee73083ab14f8384b",
+        "leave": "e37b3319a3efaecec3328b7c273edadda29359ec8b09449da656d46f1bed39c9",
+        "read": "38255d50b48168d7d09a8ab1b76a9261dee1f58f9fb992b57c5c582f06e271af"
+      },
+      "results": {
+        "seed": {
+          "worlds": {
+            "CocoC": "NORMAL",
+            "CocoA": "NORMAL",
+            "CocoB": "NORMAL"
+          },
+          "items": {
+            "death": [
+              "CocoC 6 IRON_INGOT 19"
+            ],
+            "boots": [
+              "CocoC 36 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "CocoC 40 GLOWSTONE_DUST 2"
+            ],
+            "hotbar": [
+              "CocoA 4 GOLD_INGOT 3"
+            ],
+            "race": [
+              "chest 0 EMERALD 13"
+            ],
+            "swap": [
+              "chest 1 DIAMOND 5"
+            ],
+            "cursor": [
+              "chest 2 LAPIS_LAZULI 7"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 17"
+            ],
+            "cart": [
+              "cart 0 AMETHYST_SHARD 9"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boat": [
+              "boat 0 QUARTZ 15"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ]
+          }
+        },
+        "leave": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "THE_END"
+          },
+          "items": {
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ],
+            "race": [
+              "CocoB 8 EMERALD 13"
+            ],
+            "cursor": [
+              "CocoBCursor 0 LAPIS_LAZULI 7"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 7 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 8 AMETHYST_SHARD 9"
+            ]
+          }
+        },
+        "read": {
+          "worlds": {
+            "CocoB": "NORMAL",
+            "CocoC": "NORMAL",
+            "CocoA": "THE_END"
+          },
+          "items": {
+            "cursor": [
+              "CocoB 0 LAPIS_LAZULI 7"
+            ],
+            "race": [
+              "CocoB 8 EMERALD 13"
+            ],
+            "swap": [
+              "CocoA 4 DIAMOND 5"
+            ],
+            "boat": [
+              "CocoA 7 QUARTZ 15"
+            ],
+            "cart": [
+              "CocoA 8 AMETHYST_SHARD 9"
+            ],
+            "hotbar": [
+              "chest 1 GOLD_INGOT 3"
+            ],
+            "denied": [
+              "chest 3 REDSTONE 11"
+            ],
+            "hopper": [
+              "source 0 COPPER_INGOT 16",
+              "target 0 COPPER_INGOT 1"
+            ],
+            "cartStay": [
+              "cart 5 CLAY_BALL 3"
+            ],
+            "boatStay": [
+              "boat 5 CLAY_BALL 2"
+            ],
+            "boots": [
+              "ground 0 LEATHER_BOOTS 1"
+            ],
+            "death": [
+              "ground 0 IRON_INGOT 19"
+            ],
+            "offhand": [
+              "ground 0 GLOWSTONE_DUST 2"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "cargo": {
+    "cargo-before-source": {
+      "sha256": "53dc550ab8cd39d753e94e09a640b36d7a709373581ef3949e5223d1f4bab8e4",
+      "seed": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "99d550a5-1791-47f3-b81f-efa69293f6d0",
+            "NORMAL",
+            "0",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "fe174438-0f52-497d-b795-2f863f467de3",
+            "NORMAL",
+            "0",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "7794ef47b83a16a850779070afd887fe02ec476db37f2148a9495f754152f8aa"
+      },
+      "source": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "99d550a5-1791-47f3-b81f-efa69293f6d0",
+            "NORMAL",
+            "1",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "fe174438-0f52-497d-b795-2f863f467de3",
+            "THE_END",
+            "8",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "6f597f5faafe71e7b6fc2e1661dc844e0ed8d2f0da184a74cf0056ce6ce75cea"
+      },
+      "read": {
+        "vehicles": [],
+        "logSha256": "31aa188b87107f6d2ba8540b5d027f9d80459d07f09d31bf4eb4ebc76ba25130"
+      },
+      "passed": false
+    },
+    "cargo-before-target": {
+      "sha256": "53dc550ab8cd39d753e94e09a640b36d7a709373581ef3949e5223d1f4bab8e4",
+      "seed": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "5a6f1d22-3cd1-421d-aa84-4284a56df64e",
+            "NORMAL",
+            "0",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "eb92f124-ca99-41b4-a227-b7545d55af49",
+            "NORMAL",
+            "0",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "1cac79580f9c036fc9c4b04fc3486f3a017decb254520fab329dabd768d72574"
+      },
+      "target": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "5a6f1d22-3cd1-421d-aa84-4284a56df64e",
+            "NORMAL",
+            "1",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "eb92f124-ca99-41b4-a227-b7545d55af49",
+            "THE_END",
+            "8",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "30052e92c352667b0961e447893ac34ce0e7f87e5a7be3d1532422ca84781696"
+      },
+      "read": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "5a6f1d22-3cd1-421d-aa84-4284a56df64e",
+            "NORMAL",
+            "0",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "eb92f124-ca99-41b4-a227-b7545d55af49",
+            "NORMAL",
+            "0",
+            "DIAMOND",
+            "17"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "eb92f124-ca99-41b4-a227-b7545d55af49",
+            "THE_END",
+            "8",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "a2573ddb25d0fb92c089bed5b43498b7e767c5566cf9f98f4bd2064487722065"
+      },
+      "passed": false
+    },
+    "cargo10a-source": {
+      "sha256": "b2a1217fc0cb0fd0b7e3e373432caccb37a06457d1c067f2de4c2201d6569458",
+      "seed": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "cc569414-6c7c-4477-9172-58b1f12ea3d5",
+            "NORMAL",
+            "0",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "3d44465f-e50b-4193-ad0b-799e2dc29dcc",
+            "NORMAL",
+            "0",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "aa3ac7fdf7462a87be05502906e1842ef142a7542746864daecbde8c34cae03a"
+      },
+      "source": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "cc569414-6c7c-4477-9172-58b1f12ea3d5",
+            "NORMAL",
+            "1",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "3d44465f-e50b-4193-ad0b-799e2dc29dcc",
+            "THE_END",
+            "8",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "f82ec61c1630fc12ce09d78f4b139574909a6e4464e1869eb42ef9601f115bfd"
+      },
+      "read": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "cc569414-6c7c-4477-9172-58b1f12ea3d5",
+            "NORMAL",
+            "1",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "3d44465f-e50b-4193-ad0b-799e2dc29dcc",
+            "THE_END",
+            "8",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "695a10c84faa9a94f6a38f72b2b614f30f9d3c3032d78c24133bbac0d0beeb0e"
+      },
+      "passed": true
+    },
+    "cargo10a-target": {
+      "sha256": "b2a1217fc0cb0fd0b7e3e373432caccb37a06457d1c067f2de4c2201d6569458",
+      "seed": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "9f452a50-db70-4256-a8a9-03b724700a75",
+            "NORMAL",
+            "0",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "f2a7724b-1557-44b2-bc8a-74c7885d004b",
+            "NORMAL",
+            "0",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "d6858da8cebe26c1780e7a07c1ab4bebf5551de57b8efa0195f58ca740d09427"
+      },
+      "target": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "9f452a50-db70-4256-a8a9-03b724700a75",
+            "NORMAL",
+            "1",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "f2a7724b-1557-44b2-bc8a-74c7885d004b",
+            "THE_END",
+            "8",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "1b93edeaa6af129b3c72e4ac13229fa13f6c3b837df59f28cc7135474b265a5c"
+      },
+      "read": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "9f452a50-db70-4256-a8a9-03b724700a75",
+            "NORMAL",
+            "1",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "f2a7724b-1557-44b2-bc8a-74c7885d004b",
+            "THE_END",
+            "8",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "312d336a7f7dec0a879d8e3d2f65c4464745be2e77caa43e47a91333e83f9e3b"
+      },
+      "passed": true
+    },
+    "cargo10a-flight": {
+      "sha256": "b2a1217fc0cb0fd0b7e3e373432caccb37a06457d1c067f2de4c2201d6569458",
+      "seed": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "cc4f2670-70e9-4c68-8884-185a5d9d3d2a",
+            "NORMAL",
+            "0",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "cfbbd31a-36ea-41dd-ae84-ff3459844c73",
+            "NORMAL",
+            "0",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "cde0d6d22be8b8b1d0831952145443c0161ed41de1aaabde6a8fd1ebc71bff64"
+      },
+      "flight": {
+        "vehicles": [],
+        "logSha256": "51f2aa934ce7d09b5f14685211f76ee7be4801e0746ff0c7e9945e3bff212ed4"
+      },
+      "read": {
+        "vehicles": [
+          [
+            "CHEST_MINECART",
+            "cc4f2670-70e9-4c68-8884-185a5d9d3d2a",
+            "NORMAL",
+            "0",
+            "EMERALD",
+            "23"
+          ],
+          [
+            "OAK_CHEST_BOAT",
+            "cfbbd31a-36ea-41dd-ae84-ff3459844c73",
+            "NORMAL",
+            "0",
+            "DIAMOND",
+            "17"
+          ]
+        ],
+        "logSha256": "7d6a557a49ee1151559dc533bbdd857c42a1fbc4a21de87c30e1fbbe4b021474"
+      },
+      "passed": true
+    }
+  },
+  "hopper": {
+    "server": "CocoHeart",
+    "sha256": "b2a1217fc0cb0fd0b7e3e373432caccb37a06457d1c067f2de4c2201d6569458",
+    "cases": [
+      "push NORMAL calls=1 seen=17 from=16 to=1 type=true ok=true",
+      "push CANCEL calls=1 seen=17 from=17 to=0 type=true ok=true",
+      "push REPLACE calls=1 seen=17 from=3 to=0 type=true ok=true",
+      "push EDIT_IN_PLACE calls=1 seen=17 from=9 to=0 type=true ok=true",
+      "push PARTIAL calls=1 seen=17 from=16 to=64 type=true ok=true",
+      "push FULL calls=0 seen=0 from=17 to=64 type=true ok=true",
+      "pull NORMAL calls=1 seen=17 from=16 to=1 type=true ok=true",
+      "pull CANCEL calls=1 seen=17 from=17 to=0 type=true ok=true",
+      "pull REPLACE calls=1 seen=17 from=3 to=0 type=true ok=true",
+      "pull EDIT_IN_PLACE calls=1 seen=17 from=9 to=0 type=true ok=true",
+      "pull PARTIAL calls=1 seen=17 from=16 to=64 type=true ok=true",
+      "pull FULL calls=1 seen=17 from=17 to=64 type=true ok=true"
+    ]
+  },
+  "previousSuite": {
+    "build": {
+      "file": "CocoHeart-26.3-dev.jar",
+      "sha256": "b2a1217fc0cb0fd0b7e3e373432caccb37a06457d1c067f2de4c2201d6569458",
+      "serverSha256": "2d293ce892601eeb03ae3e5d0fdbbf109a49dbaaec1effb276db1204d566159a",
+      "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+      "patches": {
+        "0001-preserve-tick-priority.patch": "7040a2dcb10dcda3528ac4c9b57f2a89aeb9f8db42d6a18a44b5f13b997ba4fb",
+        "0002-preserve-elapsed-time-on-handoff.patch": "5e25efc24fac222df22de25dd62ffa5c0c2b43042a14fe6a9476b7b8be9005c9",
+        "0003-world-write-completion.patch": "fb56effd8fff90a35ce2073da21d8da809ca677e5d1c59df4168f83fd11948c8",
+        "0004-player-save-confirmation.patch": "d2a5e37a3a4f74626461b96b0a08580eba291e44f316d591c618ab90148de627",
+        "0005-keep-previous-chunk.patch": "6f3802d6380821efd8cf3dd04230658f3c04ec0a8de4282dab0d2f804366879f",
+        "0006-retry-retained-chunks.patch": "455133fee9001e759da6ac3f07ff12d435b1ef998caffd6407dca9c293910ecd",
+        "0007-level-file-confirmation.patch": "8ac2c43758a1012631f966348e66bf1ba035ba87a00f761854fcea0ad263c25a",
+        "0008-hopper-source-recheck.patch": "0a982b8fad784ce7ff829dae20f5468b589690a7f8fb9ab9ebd014aaee80826a",
+        "0009-restore-paired-inventories.patch": "a295d4a3f7e338a2fef4d507369adb51e25e8f72559b03343e31b30a27c3b092",
+        "0010-cargo-and-arrival.patch": "cf5d2ef383ebbd07bdc4393949292332391d6c2b11b62bcea991ddf40453e000",
+        "cn/hotcoco/cocoheart/items/SaveGroups.java": "fd0a2ccade063d4bf46d590dbf12d2731986ea1b1d16e69a35e9f9957f4217ea",
+        "cn/hotcoco/cocoheart/storage/SaveFile.java": "51ab4280343c4369b4f556ebcd2b98163e86265f50bd280b06a0c9d340bd330f",
+        "cn/hotcoco/cocoheart/items/ItemHandoffs.java": "1c8ec638bc03110208440a0f4119df0f6965a44457a0b69224d10c7ab555d03a",
+        "cn/hotcoco/cocoheart/items/ItemRecovery.java": "57a0ba0b2a6d98085a3dc05969154755e425f85938fd4fc8ea6838bda954a2d5"
+      }
+    },
+    "trials": {
+      "storage": {
+        "reference": "CocoHeart-26.3-dev.jar",
+        "sha256": "b2a1217fc0cb0fd0b7e3e373432caccb37a06457d1c067f2de4c2201d6569458",
+        "world": "ddd413c9-2773-4d9f-98d1-69aaa422570c",
+        "backup_files": 58,
+        "steps": [
+          "clean",
+          "write",
+          "restart-read",
+          "restore-read"
+        ],
+        "marker": "diamond block, barrel, 23 emeralds at index 13, all other slots empty",
+        "logs": {
+          "01-clean.log": "72f9b84e29fa20693fbcce560adb44b2dc10c6b9380c2e2f57611e256ddc2689",
+          "02-write.log": "7e70d7ee27fe46a07a4fb78977351478bf8d305108b6b16e75e4738abfac91ad",
+          "03-restart.log": "952f53088b7ffd4171f26ffb8a5a201f87dae8f974fbbb876018d2cf61d11ec3",
+          "04-recover.log": "4bff1ef17a668d6f98ac5c21794bff503d448fc04ceac2ee8ad4339ce1125eb3"
+        }
+      },
+      "unload": {
+        "unload": {
+          "world": "935c1a50-5ca2-41ee-b1a7-dc01581af1dc",
+          "sites": {
+            "-40": {
+              "BEFORE": {
+                "owner": 3,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 4,
+                "time": 21,
+                "due": 187,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 4,
+                "time": 31,
+                "due": 187,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "RELOAD": {
+                "owner": 6,
+                "time": 64,
+                "due": 191,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": -41,
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            },
+            "40": {
+              "BEFORE": {
+                "owner": 4,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 4,
+                "time": 21,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 4,
+                "time": 31,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "RELOAD": {
+                "owner": 5,
+                "time": 64,
+                "due": 234,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": 0,
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "restart": {
+        "save": {
+          "world": "f44e719c-1716-403d-a59b-8abdf0345151",
+          "sites": {
+            "-40": {
+              "BEFORE": {
+                "owner": 3,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 4,
+                "time": 20,
+                "due": 183,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 4,
+                "time": 30,
+                "due": 183,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": -45
+            },
+            "40": {
+              "BEFORE": {
+                "owner": 4,
+                "time": 8,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "MERGED": {
+                "owner": 4,
+                "time": 20,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "EARLY_OK": {
+                "owner": 4,
+                "time": 30,
+                "due": 228,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "shift": 0
+            }
+          }
+        },
+        "read": {
+          "world": "f44e719c-1716-403d-a59b-8abdf0345151",
+          "sites": {
+            "-40": {
+              "RELOAD": {
+                "owner": 2,
+                "time": 8,
+                "due": 157,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            },
+            "40": {
+              "RELOAD": {
+                "owner": 2,
+                "time": 8,
+                "due": 202,
+                "lamps": "6543210",
+                "water": "6543210"
+              },
+              "result": {
+                "lamps": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ],
+                "water": [
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "recovery": {
+        "server": "CocoHeart-26.3-dev.jar",
+        "sha256": "b2a1217fc0cb0fd0b7e3e373432caccb37a06457d1c067f2de4c2201d6569458",
+        "observed": "reported=true recovered=23 latest=51",
+        "expectedWriteErrors": 4,
+        "logSha256": "dfb366426d81bff6aa44d550a888c6256ca9d81977e920f3d7174459a45e8ab7"
+      },
+      "player": {
+        "server": "CocoHeart-26.3-dev.jar",
+        "write": {
+          "positionConfirmations": 2,
+          "logSha256": "ec41337bdaefb2e9e1dcb0ec72309ab5a9447cd3758b12685f80a2bc19ac9a2f",
+          "receipts": [
+            "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+            "RETRY_OK elapsedMs=2088"
+          ]
+        },
+        "read": {
+          "positionConfirmations": 1,
+          "logSha256": "230bd6acf2164d85ef79d7b72f4f02b5570135e2225f0c122ebb3c1e56dea9d6",
+          "receipts": [
+            "READ_OK"
+          ]
+        }
+      }
+    },
+    "logHashes": {
+      "player.log": "06751eeb830b09c479e8fd37bd6e637b26f8c898cf69ea6d54aad3edcb1f3377",
+      "queue-and-files.log": "36a7e623b1933402da192ddc0f38e27539cc888fadd009be75acb9cf08fe534e",
+      "recovery.log": "ae6aff39fd7f029999242f7482f867b86b220020db8f9e59f653ad196278911e",
+      "restart.log": "8c6f26c4970350fa675e2e63b48f5789ad6b11c6edd1d9975ba4243fbb159946",
+      "storage.log": "87d3857cf5df6255140f7246b8234b234242ea52a0f8d2b7e3c05b0c0ba54b2a",
+      "unload.log": "9499abfd1d33ec5a5b66f1a8ebd0f78c46bf14c561d482803e655d1178a6164e"
+    }
+  },
+  "regressions": [
+    "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+    "CHUNK_CLOCK_OK cases=7",
+    "WORLD_SAVE_OK barriers=2 faults=2",
+    "chunk staged=false refused=true rejected=true retained=true missing=false",
+    "chunk staged=true refused=true rejected=true retained=true missing=false",
+    "LEVEL_FILE_OK current=30 previous=10",
+    "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+    "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+    "ITEM_GROUPS_OK"
+  ]
+}

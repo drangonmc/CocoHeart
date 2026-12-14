@@ -12,5 +12,6 @@
 - 2026-12-14，[世界主文件保护](patches/26.3/0007-level-file-confirmation.patch)在 Folia 对应的世界保存入口复用新旧两代文件写入方法，保留主文件的失败状态并继续处理独立数据。
 - 2026-12-14，[漏斗搬运检查](patches/26.3/0008-hopper-source-recheck.patch)沿用 Paper 与 Folia 的漏斗事件流程，分开搬运样本与实际格子，在提交前复查源格。
 - 2026-12-14，[物品交接记录](patches/26.3/0009-restore-paired-inventories.patch)接入 Folia、Paper 与 Moonrise 的窗口、掉落物和存档流程。`host/26.3` 的游戏接入代码和对应补丁一同适用 [GNU GPL 第 3 版](patches/PATCHES-LICENSE)。独立的分组逻辑位于 `core`。
+- 2026-12-14，[车船与跨世界交接](patches/26.3/0010-cargo-and-arrival.patch)接入 Folia 与 Moonrise 的实体移动、移除和跨地区传送流程，标记货物的出发位置和抵达位置。许可与上项相同。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。

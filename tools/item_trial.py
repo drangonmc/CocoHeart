@@ -93,9 +93,15 @@ def play(process, phase, port, log, reverse):
                 client.receive(stream)
             send_clicks(clients, lines, sent, reverse)
             if f"ITEM_TRIAL_DONE {phase}" in lines and all(c.confirmations for c in clients.values()):
-                if phase in ("players", "chunks", "leave") and len(sent) != 7:
+                if phase in ("players", "chunks", "leave", "transit") and len(sent) != 7:
                     raise RuntimeError("操作未完成")
-                if phase in ("players", "chunks"):
+                if phase == "contest" and (len(sent) != 2 or "ITEM_BOUNDARY second_click" not in lines):
+                    raise RuntimeError("未停在第二次操作中")
+                if phase == "transit" and "ITEM_BOUNDARY left_origin" not in lines:
+                    raise RuntimeError("未停在跨世界交接中")
+                if phase == "hopper" and "ITEM_BOUNDARY hopper_offer" not in lines:
+                    raise RuntimeError("未停在漏斗交接前")
+                if phase in ("players", "chunks", "transit", "contest", "hopper"):
                     process.kill()
                     process.wait(timeout=20)
                 return
@@ -135,7 +141,7 @@ def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=Fal
     if (text.count("ITEM_TRIAL_DONE " + phase) != 1 or storage_trial.has_errors(text)
             or "generated an exception" in text or f"Loading {brand} {reference.VERSION}-" not in text):
         raise RuntimeError(f"未完成操作或服务端报错 {log}")
-    interrupted = phase in ("players", "chunks")
+    interrupted = phase in ("players", "chunks", "transit", "contest", "hopper")
     if interrupted == ("Stopping server" in text) or (not interrupted and (process.returncode or "Saved all worlds" not in text)):
         raise RuntimeError(f"实际停服方式不符 {log}")
     items = {}
@@ -159,8 +165,11 @@ def compare(report, mode):
     seeded = report["seed"]["items"]
     before, after = report[mode]["items"], report["read"]["items"]
     materials = MATERIAL | EXTRA if report.get("extra") else MATERIAL
-    if (check_totals(seeded, materials) or check_totals(before, materials)
-            or report[mode]["worlds"]["CocoA"] != "THE_END"):
+    expected_world = "NORMAL" if mode in ("transit", "contest", "hopper") else "THE_END"
+    worlds = {"CocoA": expected_world, "CocoB": "NORMAL", "CocoC": "NORMAL"}
+    errors = {"world"} if report["read"]["worlds"] != worlds else set()
+    if (check_totals(seeded, materials) or set(before) != set(materials)
+            or report[mode]["worlds"] != worlds):
         raise ValueError("动作前后的样本不完整")
     initial = {"race": ("chest", 0), "swap": ("chest", 1), "cursor": ("chest", 2),
                "denied": ("chest", 3), "hopper": ("source", 0), "hotbar": ("CocoA", 4),
@@ -168,12 +177,24 @@ def compare(report, mode):
                "cartStay": ("cart", 5), "boatStay": ("boat", 5)}
     if report.get("extra"):
         initial.update({"boots": ("CocoC", 36), "offhand": ("CocoC", 40)})
-        if any(before[key][0][0] != "ground" for key in EXTRA):
+        if mode not in ("contest", "hopper") and any(before[key][0][0] != "ground" for key in EXTRA):
             raise ValueError("装备或副手没有掉落")
     if set(seeded) != set(initial) or any(seeded[key] != [[*address, *materials[key]]]
                                           for key, address in initial.items()):
         raise ValueError("起始格位不符")
+    if mode == "hopper":
+        errors.update(k for k in set(seeded) | set(after)
+                      if seeded.get(k) != before.get(k) or seeded.get(k) != after.get(k))
+        return sorted(errors)
+    if check_totals(before, materials):
+        raise ValueError("中断之前数量或物品种类已经改变")
     winner = before["race"][0][0]
+    if mode == "contest":
+        if (winner not in NAMES[:2] or len(before["race"]) != 1
+                or any(before[k] != seeded[k] for k in materials if k != "race")):
+            raise ValueError("第一次取物未完成或已经进行了其他操作")
+        errors.update(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+        return sorted(errors)
     if (winner not in NAMES[:2] or len(before["race"]) != 1
             or before["swap"][0][:2] != ["CocoA", 4] or before["hotbar"][0][:2] != ["chest", 1]
             or before["cursor"][0][0] != "CocoBCursor" or before["denied"][0][:2] != ["chest", 3]
@@ -182,10 +203,12 @@ def compare(report, mode):
             or before["boatStay"] != seeded["boatStay"] or before["cartStay"] != seeded["cartStay"]
             or sorted(before["hopper"]) != [["source", 0, "COPPER_INGOT", 16], ["target", 0, "COPPER_INGOT", 1]]):
         raise ValueError("未命中预定的物品转移")
-    errors = set(check_totals(after, materials)) | (set(after) - set(materials))
+    errors.update(check_totals(after, materials))
+    errors.update(set(after) - set(materials))
     for key, stacks in before.items():
         if key == "cursor":
-            if len(after.get(key, [])) != 1 or after[key][0][0] not in ("CocoB", "CocoBCursor"):
+            # 本测试角色的第一个空格是 0，不能只验证物品仍在这个玩家名下。
+            if after.get(key) != [["CocoB", 0, *materials[key]]]:
                 errors.add(key)
         elif sorted(stacks) != sorted(after.get(key, [])):
             errors.add(key)
@@ -217,7 +240,7 @@ if __name__ == "__main__":
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--candidate", type=Path)
     target.add_argument("--official", action="store_true")
-    parser.add_argument("--mode", choices=("leave", "players", "chunks"), required=True)
+    parser.add_argument("--mode", choices=("leave", "players", "chunks", "transit", "contest", "hopper"), required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--repeat", action="store_true", help="再重启一次，核对恢复不会重复执行")
     parser.add_argument("--extra", action="store_true", help="加测死亡时的装备和副手")

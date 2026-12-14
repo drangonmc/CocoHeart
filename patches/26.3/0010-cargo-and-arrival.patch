@@ -1,0 +1,44 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
+@@ -4243,4 +4243,5 @@
+         @Nullable
+         public EntityTreeNode[] passengers;
++        private @Nullable ChunkPos cocoheart$origin;
+
+         public EntityTreeNode(EntityTreeNode parent, Entity root) {
+@@ -4464,4 +4465,5 @@
+                     for (EntityTreeNode node : fullTree) {
+                         node.root.postChangeDimension();
++                        cn.hotcoco.cocoheart.items.ItemHandoffs.arrived(node.root, originWorld, node.cocoheart$origin, teleportFlags);
+                     }
+
+@@ -4661,4 +4663,5 @@
+
+         for (EntityTreeNode node : fullPassengerTree) {
++            node.cocoheart$origin = cn.hotcoco.cocoheart.items.ItemHandoffs.departing(node);
+             node.root = node.root.transformForAsyncTeleport(destination, pos, yaw, pitch, velocity);
+         }
+@@ -4957,4 +4960,5 @@
+         for (EntityTreeNode node : fullPassengerTree) {
+             // we will update pos/rot/speed later
++            node.cocoheart$origin = cn.hotcoco.cocoheart.items.ItemHandoffs.departing(node);
+             node.root = node.root.transformForAsyncTeleport(destination, null, null, null, null);
+             // set portal cooldown
+@@ -6267,4 +6271,5 @@
+         org.bukkit.craftbukkit.event.CraftEventFactory.callEntityRemoveEvent(this, cause); // CraftBukkit
+         final boolean alreadyRemoved = this.removalReason != null; // Paper - Folia schedulers
++        if (!alreadyRemoved && reason.shouldDestroy()) cn.hotcoco.cocoheart.items.ItemHandoffs.destroyed(this);
+         // Folia start - region threading
+         this.preRemove(reason);
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
+@@ -568,4 +568,7 @@
+         ((ChunkSystemEntity)entity).moonrise$setSectionY(newSectionY);
+         ((ChunkSystemEntity)entity).moonrise$setSectionZ(newSectionZ);
++        if (sectionX != newSectionX || sectionZ != newSectionZ) {
++            cn.hotcoco.cocoheart.items.ItemHandoffs.crossedChunk(entity, sectionX, sectionZ);
++        }
+
+         if (old.isEmpty()) {

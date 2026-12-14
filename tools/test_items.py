@@ -19,8 +19,9 @@ def fixture():
     moved["hopper"] = [["source", 0, "COPPER_INGOT", 16], ["target", 0, "COPPER_INGOT", 1]]
     read = deepcopy(moved)
     read["cursor"][0][0] = "CocoB"
-    return {"seed": {"items": initial}, "players": {"worlds": {"CocoA": "THE_END"}, "items": moved},
-            "read": {"items": read}}
+    worlds = {"CocoA": "THE_END", "CocoB": "NORMAL", "CocoC": "NORMAL"}
+    return {"seed": {"items": initial}, "players": {"worlds": worlds, "items": moved},
+            "read": {"items": read, "worlds": worlds.copy()}}
 
 
 class ItemTrialTests(unittest.TestCase):
@@ -40,6 +41,12 @@ class ItemTrialTests(unittest.TestCase):
         del data["read"]["items"]["death"]
         data["read"]["items"]["race"].extend(data["seed"]["items"]["race"])
         self.assertEqual(compare(data, "players"), ["death", "race"])
+
+    def test_wrong_arrival_and_cursor(self):
+        data = fixture()
+        data["read"]["worlds"]["CocoA"] = "NORMAL"
+        data["read"]["items"]["cursor"][0][1] = 8
+        self.assertEqual(compare(data, "players"), ["cursor", "world"])
 
     def test_did_not_transfer(self):
         data = fixture()

@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BinaryOperator;
+import java.util.function.Predicate;
 
 /**
  * 一次交接把几个存档关联起来。直到它们中的一个准备写入，才把整组需要恢复的内容写到磁盘。
@@ -57,12 +58,17 @@ public final class SaveGroups<T> {
 
     /** 在普通存档可见之前完成整组登记，失败时维持原状态，允许重试。 */
     public String prepare(String key) throws IOException {
-        // 未参与交接的区块不应等待其他地区写恢复文件。
-        if (!participating.contains(key)) return null;
-        return prepareLinked(key);
+        return prepare(key, value -> true);
     }
 
-    private synchronized String prepareLinked(String key) throws IOException {
+    /** 交接途中可以持久化退路，但还不能确认出发地的空白记录就是最终状态。 */
+    public String prepare(String key, Predicate<T> ready) throws IOException {
+        // 未参与交接的区块不应等待其他地区写恢复文件。
+        if (!participating.contains(key)) return null;
+        return prepareLinked(key, ready);
+    }
+
+    private synchronized String prepareLinked(String key, Predicate<T> ready) throws IOException {
         var group = groups.get(key);
         if (group != null || completed.contains(key)) {
             var next = new HashMap<>(published);
@@ -80,7 +86,7 @@ public final class SaveGroups<T> {
             if (group != null) group.forEach(groups::remove);
         }
         var current = pending.get(key);
-        return current == null ? null : current.version();
+        return current == null || !ready.test(current.value()) ? null : current.version();
     }
 
     /** 老写入可能在下一次交接之后才返回。只允许它确认自己的那一版。 */
@@ -93,6 +99,6 @@ public final class SaveGroups<T> {
     }
 
     public synchronized void finish() throws IOException {
-        if (!completed.isEmpty()) prepareLinked(completed.iterator().next());
+        if (!completed.isEmpty()) prepareLinked(completed.iterator().next(), value -> true);
     }
 }

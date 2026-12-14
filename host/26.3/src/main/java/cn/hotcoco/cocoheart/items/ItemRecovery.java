@@ -145,6 +145,10 @@ final class ItemRecovery {
             if (match >= 0) throw new IOException("Duplicate entity " + id);
             match = i;
         }
+        if (data.contains("CargoMove")) {
+            restoreCargo(targets, match, id, data);
+            return;
+        }
         if (!data.contains("CocoHeartDrop")) {
             if (match < 0) throw new IOException("Missing cargo vehicle " + id);
             restoreItems(targets.getCompound(match).orElseThrow(), data);
@@ -165,6 +169,28 @@ final class ItemRecovery {
             drop.remove("CocoHeartDrop");
             targets.add(drop);
         }
+    }
+
+    private static void restoreCargo(ListTag targets, int match, UUID id, CompoundTag data) throws IOException {
+        String type = data.getString("id").orElseThrow();
+        if (match >= 0 && !type.equals(targets.getCompound(match).orElseThrow().getStringOr("id", ""))) {
+            throw new IOException("Cargo vehicle type changed " + id);
+        }
+        String stage = data.getString("CargoMove").orElseThrow();
+        if (stage.equals("removed")) {
+            if (match >= 0) targets.remove(match);
+            return;
+        }
+        if (!stage.equals("arrived") && !stage.equals("departing")) {
+            throw new IOException("Unknown cargo handoff " + stage);
+        }
+        var snapshot = data.getCompound("CargoSnapshot").orElseThrow();
+        if (!type.equals(snapshot.getStringOr("id", ""))
+                || !snapshot.read("UUID", UUIDUtil.CODEC).orElseThrow().equals(id)) {
+            throw new IOException("Cargo identity mismatch " + id);
+        }
+        if (match >= 0) targets.set(match, snapshot.copy());
+        else targets.add(snapshot.copy());
     }
 
     private static void restoreItems(CompoundTag target, CompoundTag data) throws IOException {
