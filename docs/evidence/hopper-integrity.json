@@ -1,0 +1,41 @@
+{
+  "environment": "Windows x64, Java 25, local temporary worlds",
+  "before": {
+    "server": "CocoHeart",
+    "sha256": "82691fd2feb1f8ab8ef77c4f564194171137e1c67e5ddc4ec499bef79ee55e3d",
+    "cases": [
+      "push NORMAL calls=1 seen=1 from=16 to=1 type=true ok=false",
+      "push CANCEL calls=1 seen=1 from=17 to=0 type=true ok=false",
+      "push REPLACE calls=1 seen=1 from=16 to=1 type=false ok=false",
+      "push EDIT_IN_PLACE calls=1 seen=1 from=16 to=9 type=true ok=false",
+      "push PARTIAL calls=1 seen=1 from=16 to=64 type=true ok=false",
+      "push FULL calls=0 seen=0 from=17 to=64 type=true ok=true",
+      "pull NORMAL calls=1 seen=1 from=16 to=1 type=true ok=false",
+      "pull CANCEL calls=1 seen=1 from=17 to=0 type=true ok=false",
+      "pull REPLACE calls=1 seen=1 from=16 to=1 type=false ok=false",
+      "pull EDIT_IN_PLACE calls=1 seen=1 from=16 to=9 type=true ok=false",
+      "pull PARTIAL calls=1 seen=1 from=16 to=64 type=true ok=false",
+      "pull FULL calls=1 seen=1 from=17 to=64 type=true ok=false"
+    ],
+    "logSha256": "ccb4acab30867112c9d2e781eca77eb53e649b897ddfb6be14f02c6c4ae81ec7"
+  },
+  "after": {
+    "server": "CocoHeart",
+    "sha256": "0a074317ccafe07686add7e23d810482cb13045bd81f2491004624535d85fab5",
+    "cases": [
+      "push NORMAL calls=1 seen=17 from=16 to=1 type=true ok=true",
+      "push CANCEL calls=1 seen=17 from=17 to=0 type=true ok=true",
+      "push REPLACE calls=1 seen=17 from=3 to=0 type=true ok=true",
+      "push EDIT_IN_PLACE calls=1 seen=17 from=9 to=0 type=true ok=true",
+      "push PARTIAL calls=1 seen=17 from=16 to=64 type=true ok=true",
+      "push FULL calls=0 seen=0 from=17 to=64 type=true ok=true",
+      "pull NORMAL calls=1 seen=17 from=16 to=1 type=true ok=true",
+      "pull CANCEL calls=1 seen=17 from=17 to=0 type=true ok=true",
+      "pull REPLACE calls=1 seen=17 from=3 to=0 type=true ok=true",
+      "pull EDIT_IN_PLACE calls=1 seen=17 from=9 to=0 type=true ok=true",
+      "pull PARTIAL calls=1 seen=17 from=16 to=64 type=true ok=true",
+      "pull FULL calls=1 seen=17 from=17 to=64 type=true ok=true"
+    ],
+    "logSha256": "08c438dbdfeb6269d50894999be5a225af384cc7073169f9cf366a354f57da9a"
+  }
+}

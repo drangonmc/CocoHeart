@@ -1,0 +1,136 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+@@ -241,34 +241,20 @@
+             if (!item.isEmpty()) {
+                 foundItem = true;
+-                ItemStack origItemStack = item;
+-                ItemStack movedItem = origItemStack;
+-
+-                final int originalItemCount = origItemStack.getCount();
+-                final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
+-                origItemStack.setCount(movedItemCount);
+-
+-                // We only need to fire the event once to give protection plugins a chance to cancel this event
+-                // Because nothing uses getItem, every event call should end up the same result.
+-                if (!worldData.skipPushModeEventFire) { // Folia - region threading
+-                    movedItem = callPushMoveEvent(destination, movedItem, hopper);
+-                    if (movedItem == null) { // cancelled
+-                        origItemStack.setCount(originalItemCount);
++                final int count = Math.min(level.spigotConfig.hopperAmount, item.getCount());
++                ItemStack offered = item.copyWithCount(count);
++                if (!worldData.skipPushModeEventFire) {
++                    final ItemStack before = item.copy();
++                    offered = callPushMoveEvent(destination, offered, hopper);
++                    if (offered == null || !ItemStack.matches(before, hopper.getItem(i))) {
+                         return false;
+                     }
+                 }
+
+-                final ItemStack remainingItem = addItem(hopper, destination, movedItem, direction);
+-                final int remainingItemCount = remainingItem.getCount();
+-                if (remainingItemCount != movedItemCount) {
+-                    origItemStack = origItemStack.copy(true);
+-                    origItemStack.setCount(originalItemCount);
+-                    if (!origItemStack.isEmpty()) {
+-                        origItemStack.setCount(originalItemCount - movedItemCount + remainingItemCount);
+-                    }
+-                    hopper.setItem(i, origItemStack);
++                final int accepted = cocoheart$insert(hopper, destination, offered, count, direction);
++                if (accepted > 0) {
++                    hopper.setItem(i, item.copyWithCount(item.getCount() - accepted));
+                     destination.setChanged();
+                     return true;
+                 }
+-                origItemStack.setCount(originalItemCount);
+             }
+         }
+@@ -281,36 +267,20 @@
+     private static boolean hopperPull(final Level level, final Hopper hopper, final Container container, ItemStack origItemStack, final int i) {
+         io.papermc.paper.threadedregions.RegionizedWorldData worldData = level.getCurrentWorldData(); // Folia - region threading
+-        ItemStack movedItem = origItemStack;
+-        final int originalItemCount = origItemStack.getCount();
+-        final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
+-        movedItem.setCount(movedItemCount);
+-
+-        if (!worldData.skipPullModeEventFire) { // Folia - region threading
+-            movedItem = callPullMoveEvent(hopper, container, movedItem);
+-            if (movedItem == null) { // cancelled
+-                origItemStack.setCount(originalItemCount);
+-                // Drastically improve performance by returning true.
+-                // No plugin could have relied on the behavior of false as the other call
+-                // site for IMIE did not exhibit the same behavior
+-                return true;
+-            }
+-        }
+-
+-        final ItemStack remainingItem = addItem(container, hopper, movedItem, null);
+-        final int remainingItemCount = remainingItem.getCount();
+-        if (remainingItemCount != movedItemCount) {
+-            origItemStack = origItemStack.copy(true);
+-            origItemStack.setCount(originalItemCount);
+-            if (!origItemStack.isEmpty()) {
+-                origItemStack.setCount(originalItemCount - movedItemCount + remainingItemCount);
+-            }
+-
+-            IGNORE_TILE_UPDATES.set(true); // Folia - region threading
+-            container.setItem(i, origItemStack);
+-            IGNORE_TILE_UPDATES.set(false); // Folia - region threading
++        final int count = Math.min(level.spigotConfig.hopperAmount, origItemStack.getCount());
++        ItemStack offered = origItemStack.copyWithCount(count);
++        if (!worldData.skipPullModeEventFire) {
++            final ItemStack before = origItemStack.copy();
++            offered = callPullMoveEvent(hopper, container, offered);
++            if (offered == null || !ItemStack.matches(before, container.getItem(i))) {
++                return true; // Keep Paper's stop-search behaviour for a cancelled pull.
++            }
++        }
++
++        final int accepted = cocoheart$insert(container, hopper, offered, count, null);
++        if (accepted > 0) {
++            cocoheart$setSlot(container, i, origItemStack.copyWithCount(origItemStack.getCount() - accepted));
+             container.setChanged();
+             return true;
+         }
+-        origItemStack.setCount(originalItemCount);
+
+         Container updatedContainer = container;
+@@ -325,4 +295,23 @@
+
+         return false;
++    }
++
++    // Never lend the source stack to a listener or to the destination inventory.
++    private static int cocoheart$insert(Container source, Container target, ItemStack offered, int limit, @Nullable Direction face) {
++        if (offered.isEmpty() || offered.getCount() > limit) {
++            return 0;
++        }
++        final int proposed = offered.getCount();
++        return proposed - addItem(source, target, offered, face).getCount();
++    }
++
++    private static void cocoheart$setSlot(Container container, int slot, ItemStack value) {
++        final Boolean previous = IGNORE_TILE_UPDATES.get();
++        IGNORE_TILE_UPDATES.set(Boolean.TRUE);
++        try {
++            container.setItem(slot, value);
++        } finally {
++            IGNORE_TILE_UPDATES.set(previous);
++        }
+     }
+
+@@ -625,12 +614,10 @@
+                 }
+                 // Spigot end
+-                IGNORE_TILE_UPDATES.set(Boolean.TRUE); // Paper - Perf: Optimize Hoppers // Folia - region threading
+-                container.setItem(slot, itemStack);
+-                IGNORE_TILE_UPDATES.set(Boolean.FALSE); // Paper - Perf: Optimize Hoppers // Folia - region threading
++                cocoheart$setSlot(container, slot, itemStack);
+                 itemStack = leftover; // Paper - Make hoppers respect inventory max stack size
+                 success = true;
+             } else if (canMergeItems(current, itemStack)) {
+                 int space = Math.min(itemStack.getMaxStackSize(), container.getMaxStackSize()) - current.getCount(); // Paper - Make hoppers respect inventory max stack size
+-                int count = Math.min(itemStack.getCount(), space);
++                int count = Math.min(itemStack.getCount(), Math.max(0, space));
+                 itemStack.shrink(count);
+                 current.grow(count);
