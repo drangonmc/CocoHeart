@@ -27,13 +27,14 @@ def run(args):
         if confirmations < 2:
             raise ValueError("未收到玩家抵达测试点的确认")
 
-    lines = region_trial.launch(home, server, brand, args.case, False, marker=marker, session=session)
+    phase = "safety" if args.safety else "natural" if args.natural else args.case
+    lines = region_trial.launch(home, server, brand, phase, False, marker=marker, session=session)
     evidence = [line.split("WORLD_TRIAL", 1)[1] for line in lines.splitlines() if "WORLD_TRIAL" in line]
     for line in evidence:
         print("WORLD_TRIAL" + line)
     if lines.count(marker) != 1:
         raise ValueError("没有唯一的完成记录")
-    (root / "report.json").write_text(json.dumps(dict(case=args.case, server=brand, evidence=evidence),
+    (root / "report.json").write_text(json.dumps(dict(case=args.case, phase=phase, server=brand, evidence=evidence),
                                                  indent=2) + "\n", encoding="utf-8")
     return 0 if marker + "PASS" in lines else 2
 
@@ -43,9 +44,14 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["pet"], required=True)
+    parser.add_argument("--case", choices=["pet", "remote"], required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--safety", action="store_true")
+    mode.add_argument("--natural", action="store_true")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
     if not options.accept_eula:
         parser.error("需要先确认 Minecraft 使用协议")
+    if (options.safety or options.natural) and options.case != "remote":
+        parser.error("--safety 和 --natural 只用于远距离跟随")
     raise SystemExit(run(options))

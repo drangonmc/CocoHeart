@@ -134,6 +134,8 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 确认协议后运行 `python tools/living_trial.py --case pet --candidate "<候选目录>" --accept-eula`，可把候选参数换成 `--official`。专用测试角色只连接本机临时端口。首只狼自由跟随，其余样本各发起一次跟随，观察已经排定的传送是否仍然执行。
 
+将上述角色测试换成 `--case remote`，检查两个相隔 1,280 格的独立地区。加 `--natural` 让狼自己跟随，逐刻观察抵达，并在第 180 刻再核对身份和所在地区。加 `--safety` 依次测试取消、坐下、在目的地堵住落点，清理后必须仍能跟随。后两种参数分开使用。
+
 这些命令每次创建新世界。测试未完成、启动异常和关服异常均须单独排查。地区服返回 2 表示已完成但行为不符，具体看本次目录的 `report.json`。切勿把测试插件装入正式服。
 
 ### 分支交付
