@@ -152,6 +152,10 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 使用 `python tools/world_trial.py --case loading --candidate "<候选目录>" --accept-eula` 检查传送门所用的临时加载请求。测试先移除强制加载，再验证续期和到期后卸载。直接发出游戏自带的请求，没有通过实体穿门触发。
 
+使用 `python tools/world_trial.py --case portal --candidate "<候选目录>" --accept-eula` 实测两扇真实下界门。确认双方首次收到物品后都移除强制加载，没有玩家进入。等待两端从管理器消失后，再重新加载核对铁锭和已过门的物品。
+
+用 `python tools/machine_reference.py --order --accept-eula` 在原版复核红石分叉的占位顺序，再用 `python tools/world_trial.py --case order --candidate "<候选目录>" --accept-eula` 检查地区服。更换游戏版本或坐标后，先在原版确认每轮获胜一侧，再决定是否更新预期。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。

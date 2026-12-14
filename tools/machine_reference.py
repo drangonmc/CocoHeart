@@ -98,9 +98,16 @@ def expected(actions):
     return sum(kind not in ("put", "seed") for step in actions.values() for kind, *_ in step)
 
 
-def add_plan(jar, automation=False, *, wait_when_blocked=False):
-    actions = (automation_plan.fixture(START_X, START_Z, wait_when_blocked=wait_when_blocked)
-               if automation else fixture())
+def select_plan(automation, order, wait_when_blocked=False):
+    if order:
+        return automation_plan.order_fixture(START_X, START_Z)
+    if automation:
+        return automation_plan.fixture(START_X, START_Z, wait_when_blocked=wait_when_blocked)
+    return fixture()
+
+
+def add_plan(jar, automation=False, *, order=False, wait_when_blocked=False):
+    actions = select_plan(automation, order, wait_when_blocked)
     plan = [f"{tick} {kind} {pos} {value}" for tick, batch in actions.items() for kind, pos, value in batch]
     jar.writestr("machine.txt", str(expected(actions)) + "\n" + "\n".join(plan) + "\n")
 
@@ -127,10 +134,11 @@ def vanilla_action(kind, pos, value):
     return f"execute {condition} run scoreboard players add #ok fixture 1"
 
 
-def install_pack(home, automation):
+def install_pack(home, automation, order=False):
     folder = home / WORLD / "datapacks"
     folder.mkdir(parents=True)
-    actions = automation_plan.fixture(START_X, START_Z) if automation else fixture()
+    actions = select_plan(automation, order)
+    automation = automation or order
     ticks = list(actions)
     with ZipFile(folder / "machines.zip", "w") as pack:
         pack.writestr("pack.mcmeta", json.dumps({"pack": {
@@ -167,13 +175,13 @@ def install_pack(home, automation):
     return expected(actions)
 
 
-def vanilla(automation=False):
+def vanilla(automation=False, order=False):
     reference.check_inputs()
     root = Path(tempfile.mkdtemp(prefix="vanilla-machines-", dir=reference.WORK))
     print(root, flush=True)
     home = root / "test"
     storage_trial.new_server(home, WORLD)
-    count = install_pack(home, automation)
+    count = install_pack(home, automation, order)
     log = root / "vanilla.log"
     with log.open("wb") as output:
         server = subprocess.Popen(["java", "-Xms512M", "-Xmx2G", "-XX:ActiveProcessorCount=5",
@@ -207,8 +215,10 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--accept-eula", action="store_true")
-    parser.add_argument("--automation", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--automation", action="store_true")
+    mode.add_argument("--order", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:
         parser.error("需要先确认 Minecraft 使用协议")
-    vanilla(args.automation)
+    vanilla(args.automation, args.order)

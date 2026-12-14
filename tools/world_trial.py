@@ -31,13 +31,15 @@ def prepare(home, case, *, cooldown=None):
     (config / "paper-world-defaults.yml").write_text(defaults, encoding="utf-8")
     plugins = home / "plugins"
     plugins.mkdir()
-    probe = {"piston": "PistonHandoffTrial", "automation": "MachineTrial"}.get(case, case.title() + "Trial")
+    probe = {"piston": "PistonHandoffTrial", "automation": "MachineTrial",
+             "order": "MachineTrial"}.get(case, case.title() + "Trial")
     files = sorted(reference.CLASSES.rglob(probe + "*.class"))
     if not files:
         raise ValueError("找不到测试插件")
     with ZipFile(plugins / "world-check.jar", "w") as jar:
         if probe == "MachineTrial":
-            machine_reference.add_plan(jar, automation=case == "automation", wait_when_blocked=cooldown == "true")
+            machine_reference.add_plan(jar, automation=case == "automation", order=case == "order",
+                                       wait_when_blocked=cooldown == "true")
         if case == "farm":
             farm_plan.attach(jar)
         jar.writestr("plugin.yml", f"name: CocoHeart{probe}\nversion: '1'\n"
@@ -71,7 +73,8 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["torch", "machine", "merge", "piston", "retraction", "automation", "loading"], required=True)
+    parser.add_argument("--case", choices=["torch", "machine", "merge", "piston", "retraction",
+                                          "automation", "loading", "portal", "order"], required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--cooldown", choices=["true", "false"], help="仅自动化场景，明确指定漏斗堵塞等待")
     parser.add_argument("--accept-eula", action="store_true")

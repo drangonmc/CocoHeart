@@ -39,7 +39,7 @@ public final class MachineTrial extends JavaPlugin {
     public void onEnable() {
         var world = Bukkit.getWorlds().getFirst();
         scenario = System.getProperty("cocoheart.regionTrial", "");
-        if (!"127.0.0.1".equals(Bukkit.getIp()) || !List.of("machine", "automation").contains(scenario)
+        if (!"127.0.0.1".equals(Bukkit.getIp()) || !List.of("machine", "automation", "order").contains(scenario)
                 || !world.getName().equals("cocoheart_trial_" + scenario)) {
             throw new IllegalStateException("expected isolated machine trial");
         }
