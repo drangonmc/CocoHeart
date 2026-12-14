@@ -28,6 +28,7 @@ public final class MachineTrial extends JavaPlugin {
     private final Map<String, Integer> failedChecks = new LinkedHashMap<>();
     private final List<String> failedSamples = new ArrayList<>();
     private ServerLevel level;
+    private String scenario;
     private int last;
     private int step;
     private int checked;
@@ -37,10 +38,15 @@ public final class MachineTrial extends JavaPlugin {
     @Override
     public void onEnable() {
         var world = Bukkit.getWorlds().getFirst();
-        if (!"127.0.0.1".equals(Bukkit.getIp()) || !world.getName().equals("cocoheart_trial_machine")) {
+        scenario = System.getProperty("cocoheart.regionTrial", "");
+        if (!"127.0.0.1".equals(Bukkit.getIp()) || !List.of("machine", "automation").contains(scenario)
+                || !world.getName().equals("cocoheart_trial_" + scenario)) {
             throw new IllegalStateException("expected isolated machine trial");
         }
         level = ((CraftWorld) world).getHandle();
+        if (scenario.equals("automation")) {
+            getLogger().info("WORLD_TRIAL hopperWait=" + level.paperConfig().hopper.cooldownWhenFull);
+        }
         try (var reader = new BufferedReader(new InputStreamReader(getResource("machine.txt"), StandardCharsets.UTF_8))) {
             expected = Integer.parseInt(reader.readLine());
             for (String line : reader.lines().toList()) {
@@ -64,9 +70,12 @@ public final class MachineTrial extends JavaPlugin {
                         var fields = action.split(" ");
                         String key = step + " " + fields[1];
                         failedChecks.merge(key, 1, Integer::sum);
-                        if (failedSamples.size() < 12) {
+                        if (failedSamples.size() < 32) {
                             var pos = new BlockPos(Integer.parseInt(fields[2]), Integer.parseInt(fields[3]), Integer.parseInt(fields[4]));
-                            failedSamples.add(action + " actual=" + level.getBlockState(pos));
+                            var actual = fields[1].equals("slot") || fields[1].equals("empty")
+                                    ? ((Container) level.getBlockEntity(pos)).getItem(fields[1].equals("empty") ? 0 : Integer.parseInt(fields[5])).toString()
+                                    : level.getBlockState(pos).toString();
+                            failedSamples.add(action + " actual=" + actual);
                         }
                     }
                 }
@@ -79,7 +88,7 @@ public final class MachineTrial extends JavaPlugin {
                     for (String sample : failedSamples) {
                         getLogger().info("WORLD_TRIAL_FAILED_SAMPLE " + sample);
                     }
-                    getLogger().info("WORLD_TRIAL_DONE machine " + (passed ? "PASS" : "FAIL")
+                    getLogger().info("WORLD_TRIAL_DONE " + scenario + " " + (passed ? "PASS" : "FAIL")
                             + " checked=" + checked + " failures=" + failures);
                 }
             }, 40, 1);
@@ -119,14 +128,16 @@ public final class MachineTrial extends JavaPlugin {
         var container = (Container) level.getBlockEntity(pos);
         switch (fields[1]) {
             case "seed" -> {
-                var item = switch (fields[6]) {
-                    case "cactus" -> Items.CACTUS;
-                    case "coal" -> Items.COAL;
-                    default -> throw new IllegalArgumentException(action);
-                };
-                container.setItem(Integer.parseInt(fields[5]), item.getDefaultInstance());
+                var stack = item(fields[6]).getDefaultInstance();
+                if (fields.length > 7) stack.setCount(Integer.parseInt(fields[7]));
+                container.setItem(Integer.parseInt(fields[5]), stack);
                 container.setChanged();
                 return true;
+            }
+            case "slot" -> {
+                var stack = container.getItem(Integer.parseInt(fields[5]));
+                int count = Integer.parseInt(fields[7]);
+                return count == 0 ? stack.isEmpty() : stack.is(item(fields[6])) && stack.getCount() == count;
             }
             case "result" -> {
                 var result = container.getItem(0);
@@ -143,5 +154,16 @@ public final class MachineTrial extends JavaPlugin {
             }
             default -> throw new IllegalArgumentException(action);
         }
+    }
+
+    private static net.minecraft.world.item.Item item(String name) {
+        return switch (name) {
+            case "cactus" -> Items.CACTUS;
+            case "coal" -> Items.COAL;
+            case "diamond" -> Items.DIAMOND;
+            case "stick" -> Items.STICK;
+            case "dirt" -> Items.DIRT;
+            default -> throw new IllegalArgumentException(name);
+        };
     }
 }

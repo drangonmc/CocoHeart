@@ -18,5 +18,6 @@
 - 2026-12-14，[宠物跟随复查](patches/26.3/0013-recheck-pet-follow.patch)修改 Folia 在下一刻传送宠物的逻辑。上游来源和许可同上。
 - 2026-12-14，[跨地区宠物跟随](patches/26.3/0014-remote-pet-follow.patch)接入 Folia 的实体任务、寻路和传送。对应的 [RemotePetFollow](host/26.3/src/main/java/cn/hotcoco/cocoheart/entities/RemotePetFollow.java) 与补丁适用同一许可。
 - 2026-12-14，[黏性活塞回拉](patches/26.3/0015-sticky-retraction.patch)在 Paper 与 CraftBukkit 的活塞事件前预先核对结构，复用原有方块移动规则。上游版权及许可同上。
+- 2026-12-14，[漏斗堵塞后再尝试](patches/26.3/0016-hopper-resume.patch)只调整 Paper 中既有配置的默认值，显式配置仍然有效。上游来源和许可同上。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。

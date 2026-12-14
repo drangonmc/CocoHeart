@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 import reference
 import storage_trial
+import automation_plan
 
 START_X = 384
 START_Z = 1536
@@ -97,8 +98,9 @@ def expected(actions):
     return sum(kind not in ("put", "seed") for step in actions.values() for kind, *_ in step)
 
 
-def add_plan(jar):
-    actions = fixture()
+def add_plan(jar, automation=False, *, wait_when_blocked=False):
+    actions = (automation_plan.fixture(START_X, START_Z, wait_when_blocked=wait_when_blocked)
+               if automation else fixture())
     plan = [f"{tick} {kind} {pos} {value}" for tick, batch in actions.items() for kind, pos, value in batch]
     jar.writestr("machine.txt", str(expected(actions)) + "\n" + "\n".join(plan) + "\n")
 
@@ -107,10 +109,14 @@ def vanilla_action(kind, pos, value):
     if kind == "put":
         return f"setblock {pos} {value}"
     if kind == "seed":
-        slot, item = value.split()
-        return f"item replace block {pos} container.{slot} with {item}"
+        slot, stack = value.split(" ", 1)
+        return f"item replace block {pos} container.{slot} with {stack}"
     if kind == "block":
         condition = f"if block {pos} {value}"
+    elif kind == "slot":
+        slot, item, count = value.split()
+        condition = (f"unless items block {pos} container.{slot} *" if count == "0" else
+                     f"if items block {pos} container.{slot} {item}[count={count}]")
     elif kind == "result":
         condition = (f"if items block {pos} container.0 {value}[count=1] "
                      f"unless data block {pos} Items[1]")
@@ -121,10 +127,10 @@ def vanilla_action(kind, pos, value):
     return f"execute {condition} run scoreboard players add #ok fixture 1"
 
 
-def install_pack(home):
+def install_pack(home, automation):
     folder = home / WORLD / "datapacks"
     folder.mkdir(parents=True)
-    actions = fixture()
+    actions = automation_plan.fixture(START_X, START_Z) if automation else fixture()
     ticks = list(actions)
     with ZipFile(folder / "machines.zip", "w") as pack:
         pack.writestr("pack.mcmeta", json.dumps({"pack": {
@@ -133,13 +139,27 @@ def install_pack(home):
         pack.writestr("data/trial/function/load.mcfunction",
                       "scoreboard objectives add fixture dummy\nscoreboard players set #ok fixture 0\n"
                       f"forceload add {START_X} {START_Z} {START_X + 79} {START_Z + 63}\n"
-                      "schedule function trial:t0 80t\n")
+                      + ("scoreboard players set #step fixture -81\n" if automation else "schedule function trial:t0 80t\n"))
+        if automation:
+            # 与地区任务一样，先放置和读取，再由世界向前走一刻。
+            pack.writestr("data/minecraft/tags/function/tick.json", json.dumps({"values": ["trial:step"]}))
+            pack.writestr("data/trial/function/step.mcfunction", "scoreboard players add #step fixture 1\n" +
+                          "".join(f"execute if score #step fixture matches {t} run function trial:t{t}\n" for t in ticks))
         for i, tick in enumerate(ticks):
-            lines = [vanilla_action(*action) for action in actions[tick]]
-            if i + 1 < len(ticks):
+            lines = []
+            for action in actions[tick]:
+                command = vanilla_action(*action)
+                lines.append(command)
+                if automation and action[0] in ("block", "slot"):
+                    _, test, condition = command.partition(" if ")
+                    if not test:
+                        _, _, condition = command.partition(" unless ")
+                    opposite = "unless" if test else "if"
+                    lines.append(f"execute {opposite} {condition.split(' run ')[0]} run say DIFF {tick} {' '.join(action)}")
+            if i + 1 < len(ticks) and not automation:
                 nxt = ticks[i + 1]
                 lines.append(f"schedule function trial:t{nxt} {nxt - tick}t")
-            else:
+            elif i + 1 == len(ticks):
                 lines.append("scoreboard players get #ok fixture")
                 lines.append(f"execute if score #ok fixture matches {expected(actions)} run say MACHINES_OK")
                 lines.append("say MACHINES_DONE")
@@ -147,13 +167,13 @@ def install_pack(home):
     return expected(actions)
 
 
-def vanilla():
+def vanilla(automation=False):
     reference.check_inputs()
     root = Path(tempfile.mkdtemp(prefix="vanilla-machines-", dir=reference.WORK))
     print(root, flush=True)
     home = root / "test"
     storage_trial.new_server(home, WORLD)
-    count = install_pack(home)
+    count = install_pack(home, automation)
     log = root / "vanilla.log"
     with log.open("wb") as output:
         server = subprocess.Popen(["java", "-Xms512M", "-Xmx2G", "-XX:ActiveProcessorCount=5",
@@ -174,11 +194,11 @@ def vanilla():
                 server.wait()
     text = log.read_text(encoding="utf-8", errors="replace")
     for line in text.splitlines():
-        if "MACHINES_" in line or "fixture" in line:
+        if "MACHINES_" in line or "fixture" in line or " DIFF " in line:
             print(line[:180])
     if (server.returncode or storage_trial.has_errors(text) or "Done (" not in text or "unexpected error" in text
             or "Starting Minecraft server on 127.0.0.1:" not in text or "Stopping server" not in text
-            or text.count("MACHINES_DONE") != 1 or text.count("MACHINES_OK") != 1):
+            or " DIFF " in text or text.count("MACHINES_DONE") != 1 or text.count("MACHINES_OK") != 1):
         raise RuntimeError(f"原版对照未通过，详见 {log}")
     print(f"VANILLA_MACHINE_OK checks={count}")
 
@@ -187,6 +207,8 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--accept-eula", action="store_true")
-    if not parser.parse_args().accept_eula:
+    parser.add_argument("--automation", action="store_true")
+    args = parser.parse_args()
+    if not args.accept_eula:
         parser.error("需要先确认 Minecraft 使用协议")
-    vanilla()
+    vanilla(args.automation)

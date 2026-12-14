@@ -146,6 +146,8 @@ java verification/compatibility/src/main/java/cn/hotcoco/cocoheart/verify/Plugin
 
 在同意使用协议后，用 `python tools/world_trial.py --case retraction --candidate "<候选目录>" --accept-eula` 核对活塞被拦截时的六组行为。改用 `--case piston` 验证地区合并、拆分，改用 `--case machine` 运行扩充后的机器场。以 `--official` 替换候选目录参数可跑官方 Folia。原版运行 `python tools/machine_reference.py --accept-eula`。见[验收说明](docs/automation.md)。
 
+使用 `python tools/machine_reference.py --automation --accept-eula` 在原版执行逐刻对照。在地区服使用 `python tools/world_trial.py --case automation --candidate "<候选目录>" --accept-eula`，另分别加 `--cooldown true` 和 `--cooldown false` 测试显式配置。开启时按旧等待时间表验收。每次换新目录，不能把旧配置当作新默认值。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。
