@@ -42,7 +42,7 @@ def prepare(home, unload=False):
             jar.write(file, file.relative_to(reference.CLASSES).as_posix())
 
 
-def launch(home, server, brand, phase, reverse):
+def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE "):
     log = home.parent / (phase + ".log")
     cmd = ["java", "-Xms512M", "-Xmx2500M", "-XX:ActiveProcessorCount=5",
            "-Dterminal.jline=false", "-Dterminal.ansi=false",
@@ -56,7 +56,7 @@ def launch(home, server, brand, phase, reverse):
             deadline = time.monotonic() + 120
             while time.monotonic() < deadline and process.poll() is None:
                 lines = log.read_text(encoding="utf-8", errors="replace")
-                if "REGION_TRIAL_DONE " in lines or "generated an exception" in lines or storage_trial.has_errors(lines):
+                if marker in lines or "generated an exception" in lines or storage_trial.has_errors(lines):
                     break
                 time.sleep(0.2)
             process.communicate(b"stop\n", timeout=90)
