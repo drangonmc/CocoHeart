@@ -35,13 +35,45 @@ public final class SaveGroups<T> {
     private long sequence;
     private final Set<String> warming = new HashSet<>();
     private Thread background;
+    private long resumeAfterFailure;
+
+    public boolean participates(String key) {
+        return participating.contains(key);
+    }
+
+    public record Ticket(String key, String required, String stamp) {}
+
+    /** 取票与复制游戏状态在同一地区的同一次保存里完成。票只保留版本号。 */
+    public synchronized Ticket ticket(String key, Predicate<T> ready) {
+        var image = pending.get(key);
+        if (image == null) return new Ticket(key, null, completed.get(key));
+        return new Ticket(key, image.version(), ready.test(image.value()) ? image.version() : null);
+    }
+
+    /** 覆盖票面版本或更晚的交接已经写入，才允许发布冻结的存档。永远只贴原票面的版本。 */
+    public synchronized boolean covered(Ticket ticket) {
+        if (ticket.required() == null) return true;
+        var saved = published.get(ticket.key());
+        String written = saved == null ? completed.get(ticket.key()) : saved.version();
+        if (written != null && (written.equals(ticket.required())
+                || ordinal(written) > ordinal(ticket.required()))) return true;
+        // 对应存档若已写完并清账，则该交接不再需要恢复。更新的手动保存会取消旧票。
+        if (!pending.containsKey(ticket.key())) return true;
+        warm(ticket.key());
+        return false;
+    }
+
+    private long ordinal(String version) {
+        if (!version.startsWith(session + "/")) throw new IllegalStateException("Foreign item checkpoint");
+        return Long.parseLong(version.substring(session.length() + 1));
+    }
 
     /** 定时保存可等下一轮再取票。登记不等磁盘，同一批请求共用原来的发布和确认规则。 */
     public boolean warm(String key) {
         if (!participating.contains(key)) return true;
         synchronized (this) {
-            if (!needsWrite(key)) return true;
-            if (warming.size() >= 4096) return true; // 队列已满，仍走原同步流程。
+            if (!groups.containsKey(key)) return true;
+            if (warming.size() >= 4096 || (resumeAfterFailure != 0 && System.nanoTime() - resumeAfterFailure < 0)) return false;
             if (warming.add(key)) waiting.merge(key, 1, Integer::sum);
             if (background == null) background = Thread.startVirtualThread(this::writeWaiting);
             return false;
@@ -68,6 +100,9 @@ public final class SaveGroups<T> {
                 if (batch != null) publish(batch);
             }
         } catch (IOException | RuntimeException failure) {
+            synchronized (this) {
+                resumeAfterFailure = System.nanoTime() + 2_000_000_000L;
+            }
             System.getLogger(SaveGroups.class.getName()).log(System.Logger.Level.ERROR,
                     "CocoHeart: inventory checkpoint not committed, retaining changes for retry", failure);
         } finally {

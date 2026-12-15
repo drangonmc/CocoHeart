@@ -299,11 +299,12 @@ public final class ItemHandoffs {
         change.commit();
     }
 
-    public boolean prepareAutomatic(ServerLevel level, int x, int z) {
-        // 两种存档同时登记，不能因为第一项尚未完成就漏掉第二项。
-        boolean blocks = groups.warm(key(level, false, x, z));
-        boolean entities = groups.warm(key(level, true, x, z));
-        return blocks && entities;
+    public AutomaticSave prepareAutomatic(ServerLevel level, int x, int z) {
+        var blocks = key(level, false, x, z);
+        var entities = key(level, true, x, z);
+        if (!groups.participates(blocks) && !groups.participates(entities)) return null;
+        return new AutomaticSave(groups, groups.ticket(blocks, ItemHandoffs::readyToConfirm),
+                groups.ticket(entities, ItemHandoffs::readyToConfirm));
     }
 
     private String chunkReceipt(String address) {
@@ -317,6 +318,10 @@ public final class ItemHandoffs {
 
     public static CompoundTag beforeEntities(ServerLevel level, int x, int z, CompoundTag tag) {
         String version = level.getServer().cocoheart$items.chunkReceipt(key(level, true, x, z));
+        return stampEntities(x, z, tag, version);
+    }
+
+    static CompoundTag stampEntities(int x, int z, CompoundTag tag, String version) {
         if (version == null) return tag;
         // 最后一份掉落物被捡走时，也需要能证明这次空存档确实已经写完。
         if (tag == null) {
