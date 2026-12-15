@@ -129,7 +129,7 @@ public final class SaveIsolationCheck {
             Thread t2 = Thread.ofPlatform().start(b);
             long stop = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
             try {
-                while (t1.getState() != Thread.State.BLOCKED || t2.getState() != Thread.State.BLOCKED) {
+                while (t1.getState() != Thread.State.WAITING || t2.getState() != Thread.State.WAITING) {
                     require(System.nanoTime() < stop, "saves not queued");
                     Thread.sleep(1);
                 }

@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 
 /**
  * 一次交接把几个存档关联起来。直到它们中的一个准备写入，才把整组需要恢复的内容写到磁盘。
- * 值必须是脱离游戏对象的不可变副本。登记锁内不访问世界、不做文件操作，不能在持有登记锁时等文件锁。
+ * 值必须是脱离游戏对象的不可变副本。登记锁内不访问世界、不做文件操作，各地区只等自己的交接确认。
  */
 public final class SaveGroups<T> {
     public record Image<T>(String version, T value) {}
@@ -24,7 +24,7 @@ public final class SaveGroups<T> {
 
     private final Writer<T> writer;
     private final BinaryOperator<T> combine;
-    private final Object publication = new Object();
+    private boolean publishing;
     private final Map<String, Integer> waiting = new HashMap<>();
     private final Map<String, Set<String>> groups = new HashMap<>();
     private final Map<String, Image<T>> pending = new HashMap<>();
@@ -52,27 +52,32 @@ public final class SaveGroups<T> {
         try {
             // 给已经到期的相邻区块一点合并机会，不预先写入尚未要求保存的组。
             java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
-            synchronized (publication) {
-                for (;;) {
-                    Batch<T> batch;
-                    synchronized (this) {
-                        if (warming.isEmpty()) return;
-                        batch = warming.stream().anyMatch(this::needsWrite) ? capture() : null;
-                        for (String key : warming) leaveQueue(key);
-                        warming.clear();
+            for (;;) {
+                Batch<T> batch;
+                synchronized (this) {
+                    while (publishing) awaitPublication();
+                    if (warming.isEmpty()) {
+                        background = null;
+                        return;
                     }
-                    if (batch != null) publish(batch);
+                    batch = warming.stream().anyMatch(this::needsWrite) ? capture() : null;
+                    for (String key : warming) leaveQueue(key);
+                    warming.clear();
+                    if (batch != null) publishing = true;
                 }
+                if (batch != null) publish(batch);
             }
         } catch (IOException | RuntimeException failure) {
             System.getLogger(SaveGroups.class.getName()).log(System.Logger.Level.ERROR,
                     "CocoHeart: inventory checkpoint not committed, retaining changes for retry", failure);
         } finally {
             synchronized (this) {
-                // 失败不确认任何记录。此时刚到的新请求仍会在所属地区重试。
-                for (String key : warming) leaveQueue(key);
-                warming.clear();
-                background = null;
+                // 失败不确认任何记录。正常退出后，不能误清刚接班的线程收到的新请求。
+                if (background == Thread.currentThread()) {
+                    for (String key : warming) leaveQueue(key);
+                    warming.clear();
+                    background = null;
+                }
             }
         }
     }
@@ -135,26 +140,35 @@ public final class SaveGroups<T> {
             if (!needsWrite(key)) return version(key, ready);
             waiting.merge(key, 1, Integer::sum);
         }
-        synchronized (publication) {
-            try {
-                // 同一键在写盘期间又被修改时，必须发布新组，不能用旧版本批准新存档。
-                for (;;) {
-                    Batch<T> batch;
-                    synchronized (this) {
-                        if (!needsWrite(key)) return version(key, ready);
-                        batch = capture();
-                    }
-                    publish(batch);
-                }
-            } finally {
+        try {
+            for (;;) {
+                Batch<T> batch;
                 synchronized (this) {
-                    leaveQueue(key);
+                    // 上一批若已带上本次保存，即使另一批正在写盘也可以取走回执。
+                    while (publishing && needsWrite(key)) awaitPublication();
+                    if (!needsWrite(key)) return version(key, ready);
+                    batch = capture();
+                    publishing = true;
                 }
+                publish(batch);
+            }
+        } finally {
+            synchronized (this) {
+                leaveQueue(key);
             }
         }
     }
 
-    // 以下状态操作只在持有 this 时进行。publication 串行替换同一份磁盘文件。
+    // 只在 synchronized (this) 中调用。等待时释放登记锁，唤醒后重新核对版本。
+    private void awaitPublication() throws IOException {
+        try {
+            wait();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted waiting for inventory checkpoint", interrupted);
+        }
+    }
+
     private boolean needsWrite(String key) {
         return groups.containsKey(key) || completed.contains(key);
     }
@@ -184,21 +198,32 @@ public final class SaveGroups<T> {
     }
 
     private void publish(Batch<T> batch) throws IOException {
-        // 失败不更改确认状态。写盘只持有文件锁，不挡住其他地区登记搬运或确认旧存档。
-        writer.publish(batch.file());
-        synchronized (this) {
-            for (String retired : batch.retired()) {
-                completed.remove(retired);
-                if (!pending.containsKey(retired)) participating.remove(retired);
+        // 同一时间只准一名写入者。失败也要交还写入权，不能发出错误的回执。
+        try {
+            writer.publish(batch.file());
+            synchronized (this) {
+                confirm(batch);
             }
-            // 不把整张旧表复制回来，写盘期间刚收到的回执要继续生效。
-            for (var entry : batch.added().entrySet()) {
-                String key = entry.getKey();
-                published.put(key, entry.getValue());
-                if (pending.get(key) == entry.getValue()) {
-                    var group = groups.remove(key);
-                    group.remove(key);
-                }
+        } finally {
+            synchronized (this) {
+                publishing = false;
+                notifyAll();
+            }
+        }
+    }
+
+    private void confirm(Batch<T> batch) {
+        for (String retired : batch.retired()) {
+            completed.remove(retired);
+            if (!pending.containsKey(retired)) participating.remove(retired);
+        }
+        // 不把整张旧表复制回来，写盘期间刚收到的回执要继续生效。
+        for (var entry : batch.added().entrySet()) {
+            String key = entry.getKey();
+            published.put(key, entry.getValue());
+            if (pending.get(key) == entry.getValue()) {
+                var group = groups.remove(key);
+                group.remove(key);
             }
         }
     }
@@ -225,13 +250,13 @@ public final class SaveGroups<T> {
                 throw new IOException("Interrupted before inventory checkpoint", stopped);
             }
         }
-        synchronized (publication) {
-            Batch<T> cleanup;
-            synchronized (this) {
-                if (completed.isEmpty()) return;
-                cleanup = new Batch<>(Map.copyOf(published), Map.of(), Set.copyOf(completed));
-            }
-            publish(cleanup);
+        Batch<T> cleanup;
+        synchronized (this) {
+            while (publishing) awaitPublication();
+            if (completed.isEmpty()) return;
+            cleanup = new Batch<>(Map.copyOf(published), Map.of(), Set.copyOf(completed));
+            publishing = true;
         }
+        publish(cleanup);
     }
 }
