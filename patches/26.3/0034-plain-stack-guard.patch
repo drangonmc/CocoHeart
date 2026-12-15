@@ -1,0 +1,50 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+@@ -238,5 +238,5 @@
+         for (int i = 0; i < hopper.getContainerSize(); ++i) {
+             if (isSlotDisallowed(disallowedSlots, i)) continue; // Paper - Add PrepareHopperTransferEvent
+-            final ItemStack item = hopper.getItem(i);
++            ItemStack item = hopper.getItem(i);
+             if (!item.isEmpty()) {
+                 foundItem = true;
+@@ -245,7 +245,11 @@
+                 ItemStack offered = item.copyWithCount(count);
+                 if (!worldData.skipPushModeEventFire) {
+-                    final ItemStack before = item.copy();
++                    final int amount = item.getCount();
++                    final var type = item.getItem();
++                    final ItemStack before = item.getComponentsPatch().isEmpty() ? null : item.copy();
+                     offered = callPushMoveEvent(destination, offered, hopper);
+-                    if (offered == null || !ItemStack.matches(before, hopper.getItem(i))) {
++                    if (offered == null) return false;
++                    item = hopper.getItem(i);
++                    if (!cocoheart$unchanged(item, type, amount, before)) {
+                         return false;
+                     }
+@@ -275,7 +279,11 @@
+         ItemStack offered = origItemStack.copyWithCount(count);
+         if (!worldData.skipPullModeEventFire) {
+-            final ItemStack before = origItemStack.copy();
++            final int amount = origItemStack.getCount();
++            final var type = origItemStack.getItem();
++            final ItemStack before = origItemStack.getComponentsPatch().isEmpty() ? null : origItemStack.copy();
+             offered = callPullMoveEvent(hopper, container, offered);
+-            if (offered == null || !ItemStack.matches(before, container.getItem(i))) {
++            if (offered == null) return true;
++            origItemStack = container.getItem(i);
++            if (!cocoheart$unchanged(origItemStack, type, amount, before)) {
+                 return true; // Keep Paper's stop-search behaviour for a cancelled pull.
+             }
+@@ -291,4 +299,10 @@
+
+         return cocoheart$blockedPull(level, hopper, container, i);
++    }
++
++    // A plain stack has only its item prototype and count. Never let a newly edited stack pass as plain.
++    private static boolean cocoheart$unchanged(ItemStack current, net.minecraft.world.item.Item type, int count, @Nullable ItemStack snapshot) {
++        if (snapshot != null) return ItemStack.matches(snapshot, current);
++        return current.getItem() == type && current.getCount() == count && current.getComponentsPatch().isEmpty();
+     }
+
+--
