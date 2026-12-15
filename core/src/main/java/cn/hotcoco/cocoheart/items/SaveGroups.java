@@ -29,7 +29,7 @@ public final class SaveGroups<T> {
     private final Map<String, Set<String>> groups = new HashMap<>();
     private final Map<String, Image<T>> pending = new HashMap<>();
     private final Map<String, Image<T>> published = new HashMap<>();
-    private final Set<String> completed = new HashSet<>();
+    private final Map<String, String> completed = new HashMap<>();
     private final Set<String> participating = ConcurrentHashMap.newKeySet();
     private final String session = UUID.randomUUID().toString();
     private long sequence;
@@ -94,6 +94,11 @@ public final class SaveGroups<T> {
     public synchronized String pendingVersion(String key) {
         var image = pending.get(key);
         return image == null ? null : image.version();
+    }
+
+    /** 仅用于能把已确认版本原样写入新文件的存档。新交接绝不沿用旧凭据。 */
+    public synchronized String confirmedVersion(String key) {
+        return pending.containsKey(key) ? null : completed.get(key);
     }
 
     public synchronized T publishedValue(String key, String version) {
@@ -170,7 +175,7 @@ public final class SaveGroups<T> {
     }
 
     private boolean needsWrite(String key) {
-        return groups.containsKey(key) || completed.contains(key);
+        return groups.containsKey(key) || completed.containsKey(key);
     }
 
     private String version(String key, Predicate<T> ready) {
@@ -194,7 +199,7 @@ public final class SaveGroups<T> {
         }
         var next = new HashMap<>(published);
         next.putAll(added);
-        return new Batch<>(Map.copyOf(next), added, Set.copyOf(completed));
+        return new Batch<>(Map.copyOf(next), added, Set.copyOf(completed.keySet()));
     }
 
     private void publish(Batch<T> batch) throws IOException {
@@ -233,10 +238,10 @@ public final class SaveGroups<T> {
         var image = pending.get(key);
         if (image != null && image.version().equals(version) && image == published.get(key)) {
             pending.remove(key);
-            // 磁盘上仍有该版本号，下一次普通保存前必须清理它。
+            // 磁盘上仍有该版本号。下次普通保存必须带上原回执或先清理旧记录。
             // 明细已经写入目标文件，无需让内存中的副本陪着这个标记等到下次保存。
             published.remove(key);
-            completed.add(key);
+            completed.put(key, version);
         }
     }
 
@@ -254,7 +259,7 @@ public final class SaveGroups<T> {
         synchronized (this) {
             while (publishing) awaitPublication();
             if (completed.isEmpty()) return;
-            cleanup = new Batch<>(Map.copyOf(published), Map.of(), Set.copyOf(completed));
+            cleanup = new Batch<>(Map.copyOf(published), Map.of(), Set.copyOf(completed.keySet()));
             publishing = true;
         }
         publish(cleanup);

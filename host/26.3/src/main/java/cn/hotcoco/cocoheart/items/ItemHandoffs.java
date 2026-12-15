@@ -370,6 +370,7 @@ public final class ItemHandoffs {
         }
 
         public boolean prepare(CompoundTag data) {
+            if (expected == null && carryReceipt(key, data)) return true;
             if (!java.util.Objects.equals(expected, groups.pendingVersion(key))) return false;
             var actual = ItemHandoffs.this.prepare(key);
             if (!java.util.Objects.equals(expected, actual)) return false;
@@ -382,10 +383,21 @@ public final class ItemHandoffs {
         }
     }
 
+    // 背包上次已确认且没有新交接时，不需要为了清空一条旧记录再等一次共享写盘。
+    // 新玩家档保留该标记。此时中断，恢复仍能识别已写完的一侧，不会覆盖玩家的新进度。
+    private boolean carryReceipt(String key, CompoundTag data) {
+        String version = groups.confirmedVersion(key);
+        if (version == null) return false;
+        data.putString(STAMP, version);
+        return true;
+    }
+
     public static void beforePlayer(Player player, CompoundTag data) {
         if (!(player instanceof ServerPlayer user)) return;
         String key = "p/" + user.getStringUUID();
-        String version = user.level().getServer().cocoheart$items.prepare(key);
+        var transfers = user.level().getServer().cocoheart$items;
+        if (transfers.carryReceipt(key, data)) return;
+        String version = transfers.prepare(key);
         if (version != null) data.putString(STAMP, version);
     }
 
