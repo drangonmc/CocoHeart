@@ -236,7 +236,7 @@ public final class ItemHandoffs {
                 && (flags & ServerPlayer.TELEPORT_FLAGS_PLAYER_RESPAWN) == 0
                 && player.getBukkitEntity().isPersistent()) {
             // 必须等目的地已接手、乘客关系恢复之后再存。取消或失败的传送不会到这里。
-            player.level().getServer().getPlayerList().playerIo.save(player);
+            player.level().getServer().getPlayerList().playerIo.cocoheart$arrived(player);
         } else if (from != null) {
             moveCargo(entity, origin, from);
         }

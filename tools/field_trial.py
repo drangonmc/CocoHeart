@@ -91,8 +91,8 @@ def run(args):
 
     lines = region_trial.launch(home, server, brand, args.case, False, marker=marker, session=session, timeout=300)
     samples = [line.split("Trial] ", 1)[-1] for line in lines.splitlines() if "Trial] " in line and
-               ("FLIGHT_LEG " in line or "HALL_SAMPLE " in line or "MARKET_" in line)]
-    if lines.count(marker) != 1 or len(samples) != dict(flight=2, hall=4, market=5)[args.case]:
+               ("FLIGHT_LEG " in line or "HALL_SAMPLE " in line or "MARKET_" in line or "SAVING_SAMPLE " in line)]
+    if lines.count(marker) != 1 or len(samples) != dict(flight=2, hall=4, market=5, saving=2)[args.case]:
         raise RuntimeError("场景样本不完整")
     if args.case == "flight" and not re.search(r"FLIGHT_LEG 1 gliding=160 generated=[1-9]", samples[0]):
         raise RuntimeError("未观察到新地形")
@@ -101,6 +101,8 @@ def run(args):
     report = dict(scenario=args.case, sha256=performance.digest(server), samples=samples,
                   corrections=lines.count("moved too quickly!"), logSha256=performance.digest(root / (args.case + ".log")))
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if args.case == "saving" and "retry=7 arrival=7" not in samples[0]:
+        raise AssertionError("后台工作线程被占用期间出现同步写入")
     print("FIELD_OK", args.case, flush=True)
 
 
@@ -109,7 +111,7 @@ if __name__ == "__main__":
     version = parser.add_mutually_exclusive_group(required=True)
     version.add_argument("--official", action="store_true")
     version.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["flight", "hall", "market"], required=True)
+    parser.add_argument("--case", choices=["flight", "hall", "market", "saving"], required=True)
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:
