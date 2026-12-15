@@ -229,8 +229,12 @@ def trial(args):
     print(root, flush=True)
     home = root / "test"
     prepare(home)
+    if args.settled:
+        (home / "settled.trial").touch()
+    if args.save_next:
+        (home / "save-next.trial").touch()
     report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra, "fresh": args.fresh, "drift": args.drift,
-              "stations": args.stations, "ride": args.ride, "portal_drop": args.portal_drop}
+              "stations": args.stations, "ride": args.ride, "portal_drop": args.portal_drop, "settled": args.settled, "save_next": args.save_next}
     for phase in ("seed", args.mode, "read"):
         report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh and (phase != "read" or args.mode == "players"), drift=args.drift, stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
     report["errors"] = compare(report, args.mode)
@@ -255,6 +259,8 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=("leave", "players", "chunks", "transit", "contest", "hopper"), required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--repeat", action="store_true", help="再重启一次，核对恢复不会重复执行")
+    parser.add_argument("--save-next", action="store_true", help="掉落物移到隔壁后在捡取前把新位置也写入磁盘")
+    parser.add_argument("--settled", action="store_true", help="掉落物先存入原区块，再让水道把它送到隔壁")
     parser.add_argument("--portal-drop", action="store_true", help="死亡掉落物跨世界后被另一人捡走")
     parser.add_argument("--drift", action="store_true", help="死亡掉落物跨区块被别人捡走后，只保存玩家")
     parser.add_argument("--stations", action="store_true", help="七类容器实际移物并检查一万次空点击")
@@ -263,6 +269,10 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="加测死亡时的装备和副手")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
+    if args.save_next:
+        args.settled = True
+    if args.settled and (not args.drift or args.mode != "players" or args.ride):
+        parser.error("先保存再跨线需要 --mode players --drift")
     if args.portal_drop and (args.mode != "players" or args.ride or args.drift):
         parser.error("跨世界掉落试验需要 --mode players，不能叠加驾驶或水道试验")
     if not args.accept_eula:

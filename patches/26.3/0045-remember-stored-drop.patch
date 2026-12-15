@@ -1,0 +1,58 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
+@@ -276,4 +276,6 @@
+
+     public boolean cocoheart$tracked;
++    // A position, not an entity or world reference. Moving across a waterway need not enqueue a save per crossing.
++    public net.minecraft.world.level.ChunkPos cocoheart$storedAt;
+
+     private void tryToMerge(final ItemEntity other) {
+@@ -403,4 +405,5 @@
+     protected void readAdditionalSaveData(final ValueInput input) {
+         this.cocoheart$tracked = false; // Pending handoffs are session-local, never inherited from old NBT.
++        this.cocoheart$storedAt = this.chunkPosition();
+         this.health = input.getShortOr("Health", (short)5);
+         this.age = input.getShortOr("Age", (short)0);
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
+@@ -151,4 +151,14 @@
+     }
+
++    public void cocoheart$prepareMovedDrops() {
++        final Entity[] raw = this.entities.getRawData();
++        for (int i = 0, size = this.entities.size(); i < size; ++i) {
++            if (raw[i] instanceof net.minecraft.world.entity.item.ItemEntity item && !item.isRemoved()
++                    && item.shouldBeSaved()) {
++                cn.hotcoco.cocoheart.items.ItemHandoffs.savingDrop(item);
++            }
++        }
++    }
++
+     public CompoundTag save() {
+         final int len = this.entities.size();
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
+@@ -900,4 +900,5 @@
+             boolean retain = false;
+             try {
++                entityChunk.cocoheart$prepareMovedDrops();
+                 this.saveEntities(entityChunk, true, entityWrite, null);
+             } catch (RuntimeException failure) {
+@@ -1668,4 +1669,7 @@
+             return true;
+         }
++        // Register moved drops before freezing the revision that covers their destination.
++        var entities = this.getEntityChunk();
++        if (entities != null && !entities.isTransient()) entities.cocoheart$prepareMovedDrops();
+         var plan = this.world.getServer().cocoheart$items.prepareAutomatic(this.world, this.chunkX, this.chunkZ);
+         boolean captured = this.cocoheart$save(false, plan) != null;
+@@ -1680,4 +1684,6 @@
+     public SaveStat save(final boolean shutdown) {
+         this.cocoheart$pendingSave = null;
++        var entities = this.getEntityChunk();
++        if (entities != null && (!entities.isTransient() || shutdown)) entities.cocoheart$prepareMovedDrops();
+         return this.cocoheart$save(shutdown, null);
+     }
