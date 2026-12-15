@@ -42,7 +42,7 @@ public final class ItemHandoffs {
     public ItemHandoffs(LevelStorageSource.LevelStorageAccess storage) {
         var recovery = new ItemRecovery(storage);
         recovery.recover();
-        groups = new SaveGroups<>(recovery::publish, ItemHandoffs::combine);
+        groups = new SaveGroups<>(recovery.journal(), ItemHandoffs::combine);
     }
 
     // 一个区块有多个容器，后一次搬运不能把另一只箱子尚未落盘的结果挤掉。

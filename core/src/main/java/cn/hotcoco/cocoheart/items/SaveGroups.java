@@ -20,6 +20,11 @@ public final class SaveGroups<T> {
     @FunctionalInterface
     public interface Writer<T> {
         void publish(Map<String, Image<T>> images) throws IOException;
+
+        default void publishChanges(Map<String, Image<T>> images, Map<String, Image<T>> added,
+                                    Set<String> retired) throws IOException {
+            publish(images);
+        }
     }
 
     private final Writer<T> writer;
@@ -242,7 +247,7 @@ public final class SaveGroups<T> {
     private void publish(Batch<T> batch) throws IOException {
         // 同一时间只准一名写入者。失败也要交还写入权，不能发出错误的回执。
         try {
-            writer.publish(batch.file());
+            writer.publishChanges(batch.file(), batch.added(), batch.retired());
             synchronized (this) {
                 confirm(batch);
             }
