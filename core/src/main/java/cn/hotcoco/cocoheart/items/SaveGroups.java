@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 
 /**
  * 一次交接把几个存档关联起来。直到它们中的一个准备写入，才把整组需要恢复的内容写到磁盘。
- * 值必须是脱离游戏对象的不可变副本。锁内不访问世界，不等待游戏线程。
+ * 值必须是脱离游戏对象的不可变副本。登记锁内不访问世界、不做文件操作，不能在持有登记锁时等文件锁。
  */
 public final class SaveGroups<T> {
     public record Image<T>(String version, T value) {}
@@ -24,6 +24,8 @@ public final class SaveGroups<T> {
 
     private final Writer<T> writer;
     private final BinaryOperator<T> combine;
+    private final Object publication = new Object();
+    private final Map<String, Integer> waiting = new HashMap<>();
     private final Map<String, Set<String>> groups = new HashMap<>();
     private final Map<String, Image<T>> pending = new HashMap<>();
     private final Map<String, Image<T>> published = new HashMap<>();
@@ -63,30 +65,78 @@ public final class SaveGroups<T> {
 
     /** 交接途中可以持久化退路，但还不能确认出发地的空白记录就是最终状态。 */
     public String prepare(String key, Predicate<T> ready) throws IOException {
-        // 未参与交接的区块不应等待其他地区写恢复文件。
         if (!participating.contains(key)) return null;
-        return prepareLinked(key, ready);
+        synchronized (this) {
+            // 同组的第一份已经发布，其余成员不需要排在另一区域的文件写入之后。
+            if (!needsWrite(key)) return version(key, ready);
+            waiting.merge(key, 1, Integer::sum);
+        }
+        synchronized (publication) {
+            try {
+                // 同一键在写盘期间又被修改时，必须发布新组，不能用旧版本批准新存档。
+                for (;;) {
+                    Batch<T> batch;
+                    synchronized (this) {
+                        if (!needsWrite(key)) return version(key, ready);
+                        batch = capture();
+                    }
+                    publish(batch);
+                }
+            } finally {
+                synchronized (this) {
+                    waiting.compute(key, (unused, count) -> count == 1 ? null : count - 1);
+                }
+            }
+        }
     }
 
-    private synchronized String prepareLinked(String key, Predicate<T> ready) throws IOException {
-        var group = groups.get(key);
-        if (group != null || completed.contains(key)) {
-            var next = new HashMap<>(published);
-            completed.forEach(next::remove);
-            if (group != null) {
-                for (String member : group) next.put(member, pending.get(member));
+    // 以下状态操作只在持有 this 时进行。publication 串行替换同一份磁盘文件。
+    private boolean needsWrite(String key) {
+        return groups.containsKey(key) || completed.contains(key);
+    }
+
+    private String version(String key, Predicate<T> ready) {
+        var image = pending.get(key);
+        if (image != null && image != published.get(key)) {
+            throw new IllegalStateException("CocoHeart: inventory changed before checkpoint completed");
+        }
+        return image != null && ready.test(image.value()) ? image.version() : null;
+    }
+
+    private record Batch<T>(Map<String, Image<T>> file, Map<String, Image<T>> added, Set<String> retired) {}
+
+    private Batch<T> capture() {
+        // 只合并已经有存档请求的组，不提前发布其他机器的中间状态。
+        var added = new HashMap<String, Image<T>>();
+        for (String key : waiting.keySet()) {
+            var group = groups.get(key);
+            if (group != null && !added.containsKey(key)) {
+                for (String member : group) added.put(member, pending.get(member));
             }
-            writer.publish(Map.copyOf(next));
-            for (String retired : completed) {
+        }
+        var next = new HashMap<>(published);
+        next.putAll(added);
+        return new Batch<>(Map.copyOf(next), added, Set.copyOf(completed));
+    }
+
+    private void publish(Batch<T> batch) throws IOException {
+        // 失败不更改确认状态。写盘只持有文件锁，不挡住其他地区登记搬运或确认旧存档。
+        writer.publish(batch.file());
+        synchronized (this) {
+            for (String retired : batch.retired()) {
+                completed.remove(retired);
                 if (!pending.containsKey(retired)) participating.remove(retired);
             }
-            published.clear();
-            published.putAll(next);
-            completed.clear();
-            if (group != null) group.forEach(groups::remove);
+            // 不把整张旧表复制回来，写盘期间刚收到的回执要继续生效。
+            for (var entry : batch.added().entrySet()) {
+                String key = entry.getKey();
+                published.put(key, entry.getValue());
+                if (pending.get(key) == entry.getValue()) {
+                    var group = groups.remove(key);
+                    group.remove(key);
+                }
+            }
         }
-        var current = pending.get(key);
-        return current == null || !ready.test(current.value()) ? null : current.version();
     }
 
     /** 老写入可能在下一次交接之后才返回。只允许它确认自己的那一版。 */
@@ -101,7 +151,14 @@ public final class SaveGroups<T> {
         }
     }
 
-    public synchronized void finish() throws IOException {
-        if (!completed.isEmpty()) prepareLinked(completed.iterator().next(), value -> true);
+    public void finish() throws IOException {
+        synchronized (publication) {
+            Batch<T> cleanup;
+            synchronized (this) {
+                if (completed.isEmpty()) return;
+                cleanup = new Batch<>(Map.copyOf(published), Map.of(), Set.copyOf(completed));
+            }
+            publish(cleanup);
+        }
     }
 }
