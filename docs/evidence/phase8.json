@@ -1,0 +1,1049 @@
+{
+  "format": 1,
+  "environment": "Windows / Java 25 / Minecraft 26.3 / Folia build 31 / local isolated worlds",
+  "notes": [
+    "Per-scenario builds differ. Client tests use protocol 777 without rendering. Durations are wall time.",
+    "Missing terrain is sampled before each step. front3 counts steps with any missing terrain 1 to 3 chunks ahead. null means not measured.",
+    "Grouped game tests are functional checks, not a controlled performance comparison. The disk fallback and mixed cases require further validation."
+  ],
+  "originalStartupFailure": {
+    "log": "ac11eb4fd34b7f2bd1e8bd3175b2e932b8202bd125c96af4845041c834c5c425",
+    "status": "recovery rejected missing cargo"
+  },
+  "items": {
+    "s8fresh-clean": {
+      "program": "6c8bf8549d0f25bacccefba7690a23c25f222d8b575902914f47fe379a7a6bc3",
+      "parcels": 11,
+      "reads": 2,
+      "mismatch": [],
+      "report": "731ce85ebcbc3801930223b70ac1cf7bca9e88828d2bb48716d97918b7c9c277"
+    },
+    "s8olddrift": {
+      "program": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+      "parcels": 11,
+      "reads": 1,
+      "mismatch": [
+        "death"
+      ],
+      "report": "5789d63d8e20e8cf597df8bd3a04d91cfd6c942f7ac0d7f823c0f5b166ab55f5"
+    },
+    "s8move-drop": {
+      "program": "9160e1d5d51c162f0a3c520dfc4edd792fb5eb403ca70ca848b7006cfa02c624",
+      "parcels": 11,
+      "reads": 2,
+      "mismatch": [],
+      "report": "e2c74978c2b38cbf90a8019f704deb984aa58ec5505859e2c7dcb1f4d3173c9d"
+    },
+    "s8oldstations2": {
+      "program": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+      "parcels": 18,
+      "reads": 1,
+      "mismatch": [
+        "unit0",
+        "unit1",
+        "unit2",
+        "unit3",
+        "unit4",
+        "unit5",
+        "unit6",
+        "empty-clicks"
+      ],
+      "report": "3e372574e72c56eded439bcb7c75f48a17b9dcb870e3f8d638116bfdde31fd60"
+    },
+    "s8play-station": {
+      "program": "06783dc980eed9672ba0b707bdf81ea6f6d61f4aa0a1554cfc79f47b1544e339",
+      "parcels": 18,
+      "reads": 2,
+      "mismatch": [],
+      "report": "21db565ee009fd75225845ef950f140ebba7d2daa98be45809891eff17b438ca"
+    },
+    "s8disk-ride": {
+      "program": "c79179e0a1cfe2b0695f4d14ad0e70894f86a6b9eefc7c3a42daa118cbdd2833",
+      "parcels": 11,
+      "reads": 2,
+      "mismatch": [],
+      "report": "7273cdff663faebf6d2acb2ac408a5d9b63070d68b072951090152f31925ebea"
+    },
+    "s8release-ride": {
+      "program": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "parcels": 11,
+      "reads": 2,
+      "mismatch": [],
+      "report": "ed2fea847fd3967f2d75959e1df9959bc1a37465c9c605cc5e085190379a883a"
+    },
+    "s8release-all": {
+      "program": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "parcels": 13,
+      "reads": 2,
+      "mismatch": [],
+      "report": "9b4be0b1e5806ec8853318ad3896f7130d66c2731884e166feea8d9e55c2e90b"
+    }
+  },
+  "cargo": {
+    "s8oldboat2": {
+      "program": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+      "passed": false,
+      "postRestart": [
+        {
+          "type": "CHEST_MINECART",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "EMERALD",
+          "amount": 23
+        },
+        {
+          "type": "OAK_CHEST_BOAT",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "DIAMOND",
+          "amount": 17
+        },
+        {
+          "type": "OAK_CHEST_BOAT",
+          "dimension": "THE_END",
+          "chunkX": 8,
+          "material": "DIAMOND",
+          "amount": 17
+        }
+      ],
+      "report": "2b88f397f440627b1aab06b7fd54c0370a3e6adee68e3a6b71e9492f99cbbbcd"
+    },
+    "s8move-boat": {
+      "program": "9160e1d5d51c162f0a3c520dfc4edd792fb5eb403ca70ca848b7006cfa02c624",
+      "passed": true,
+      "postRestart": [
+        {
+          "type": "CHEST_MINECART",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "EMERALD",
+          "amount": 23
+        },
+        {
+          "type": "OAK_CHEST_BOAT",
+          "dimension": "THE_END",
+          "chunkX": 8,
+          "material": "DIAMOND",
+          "amount": 17
+        }
+      ],
+      "report": "b58c73b603232d3ce4d97efb4455ad684e539ea3801d344d7c961bff2221d9d7"
+    },
+    "s8move-mid2": {
+      "program": "9160e1d5d51c162f0a3c520dfc4edd792fb5eb403ca70ca848b7006cfa02c624",
+      "passed": true,
+      "postRestart": [
+        {
+          "type": "CHEST_MINECART",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "EMERALD",
+          "amount": 23
+        },
+        {
+          "type": "OAK_CHEST_BOAT",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "DIAMOND",
+          "amount": 17
+        }
+      ],
+      "report": "928e655390b705cf7a37bfe4ecb76f95b140042ca09a41019c3cf4f615496bb9"
+    },
+    "s8disk-cargo": {
+      "program": "c79179e0a1cfe2b0695f4d14ad0e70894f86a6b9eefc7c3a42daa118cbdd2833",
+      "passed": true,
+      "postRestart": [
+        {
+          "type": "CHEST_MINECART",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "EMERALD",
+          "amount": 23
+        },
+        {
+          "type": "OAK_CHEST_BOAT",
+          "dimension": "THE_END",
+          "chunkX": 8,
+          "material": "DIAMOND",
+          "amount": 17
+        }
+      ],
+      "report": "8b4a35f3675386669a78ca6ac08c51c39b5d223345e5ad21dc7679f10b68e1cf"
+    },
+    "s8release-shuttle": {
+      "program": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "passed": true,
+      "postRestart": [
+        {
+          "type": "CHEST_MINECART",
+          "dimension": "NORMAL",
+          "chunkX": 1,
+          "material": "EMERALD",
+          "amount": 21
+        },
+        {
+          "type": "OAK_CHEST_BOAT",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "DIAMOND",
+          "amount": 17
+        }
+      ],
+      "report": "ad4a4ba98093727be37ccf4e3d9229fecb93210a3bed15dcc66db94e6c37c835"
+    }
+  },
+  "doubleChest": [
+    {
+      "program": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+      "calls": 200,
+      "bytes": 140825136,
+      "nanos": 107585800,
+      "checks": 12,
+      "log": "9730d4f2f1f07d4354c502fecf2dc94dbbb043389014912da5fbd131ab81dfac"
+    },
+    {
+      "program": "06783dc980eed9672ba0b707bdf81ea6f6d61f4aa0a1554cfc79f47b1544e339",
+      "calls": 200,
+      "bytes": 31728,
+      "nanos": 283600,
+      "checks": 12,
+      "log": "d682faaa9b6fc7805d7b77cec4bc8566bec465512c3997df0f930c54b063c0a1"
+    },
+    {
+      "program": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "calls": 200,
+      "bytes": 31760,
+      "nanos": 305100,
+      "checks": 14,
+      "log": "5c8ffbfcb9e8af268667ea9965e9cb9c4ae4a7b07d2f53f212dc79731c201164"
+    }
+  ],
+  "retries": {
+    "server": "CocoHeart-26.3-dev.jar",
+    "write": {
+      "positionConfirmations": 2,
+      "logSha256": "9f44ed9a3a7c9c3d302ed236832a8abe4c612bf8d281e4aaf2c6c0d70b0a07c1",
+      "receipts": [
+        "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+        "RETRY_OK elapsedMs=2565"
+      ]
+    },
+    "read": {
+      "positionConfirmations": 1,
+      "logSha256": "4a2d97c5cda5cbf583a5262d9ca7679c3d7b88c666b2d0debab08eeb7dbb009d",
+      "receipts": [
+        "READ_OK"
+      ]
+    }
+  },
+  "machineAndPet": {
+    "s8play-auto": "_DONE automation PASS checked=624 failures=0",
+    "s8play-sticky": "_DONE retraction PASS lanes=6 failures=0",
+    "s8play-remote": "_DONE remote PASS arrived=true events=1",
+    "s8play-follow": "_DONE remote PASS arrived=true events=1"
+  },
+  "market": [
+    {
+      "scenario": "market",
+      "sha256": "c79179e0a1cfe2b0695f4d14ad0e70894f86a6b9eefc7c3a42daa118cbdd2833",
+      "samples": [
+        "MARKET_SAMPLE round=0 found=216 jobs=216 walked=216 restocked=215",
+        "MARKET_RELEASE round=0 chunks=0 weakLive=0 heap=293542824",
+        "MARKET_SAMPLE round=1 found=216 jobs=216 walked=216 restocked=216",
+        "MARKET_RELEASE round=1 chunks=0 weakLive=0 heap=277333816",
+        "MARKET_SAMPLE round=2 found=216 jobs=216 walked=216 restocked=216"
+      ],
+      "corrections": 0,
+      "logSha256": "2af9c61247c0817d2bfc9a78bfcb9cb5e3dbb8bad8996b1b46f6fa05bb8a1cef"
+    },
+    {
+      "scenario": "market",
+      "sha256": "e2e20c874947e9abcdb8263743ef75409ed786bd155ec0ef07c0c0bdcff3b7ca",
+      "samples": [
+        "MARKET_SAMPLE round=0 found=216 jobs=216 walked=216 restocked=212",
+        "MARKET_RELEASE round=0 chunks=0 weakLive=0 heap=293139736",
+        "MARKET_SAMPLE round=1 found=216 jobs=216 walked=216 restocked=215",
+        "MARKET_RELEASE round=1 chunks=0 weakLive=0 heap=277734552",
+        "MARKET_SAMPLE round=2 found=216 jobs=216 walked=216 restocked=216"
+      ],
+      "corrections": 0,
+      "logSha256": "c4fc0ed0af64be4b425cc924d26f0be5f7c55521803256ad623c7d5a5963ff80"
+    }
+  ],
+  "autosaves": [
+    {
+      "program": "c79179e0a1cfe2b0695f4d14ad0e70894f86a6b9eefc7c3a42daa118cbdd2833",
+      "rounds": 3,
+      "interval": 80,
+      "atCheck": {
+        "count": 24,
+        "over75": 1,
+        "over100": 0,
+        "medianMs": 50.176,
+        "p95Ms": 74.6093,
+        "maximumMs": 94.4394
+      },
+      "ordinary": {
+        "count": 1896,
+        "over75": 3,
+        "over100": 0,
+        "medianMs": 50.0069,
+        "p95Ms": 51.3266,
+        "maximumMs": 80.8627
+      },
+      "idle": [
+        "round=1 before=567279616 after=567279616 collections=0 weakLive=0 holders=0",
+        "round=2 before=378535936 after=378535936 collections=0 weakLive=8 holders=0",
+        "round=3 before=697303040 after=697303040 collections=0 weakLive=8 holders=0"
+      ],
+      "trace": "9149c1472b4b06b98dd05863dd4302589abb04b84e4510cbd3b62b2b85c8c20a"
+    },
+    {
+      "program": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "rounds": 4,
+      "interval": 80,
+      "atCheck": {
+        "count": 32,
+        "over75": 0,
+        "over100": 0,
+        "medianMs": 49.995,
+        "p95Ms": 51.0763,
+        "maximumMs": 51.6888
+      },
+      "ordinary": {
+        "count": 2528,
+        "over75": 1,
+        "over100": 0,
+        "medianMs": 49.9928,
+        "p95Ms": 51.3783,
+        "maximumMs": 75.4613
+      },
+      "idle": [
+        "round=1 before=706855672 after=706855672 collections=0 weakLive=8 holders=0",
+        "round=2 before=611315960 after=611315960 collections=0 weakLive=8 holders=0",
+        "round=3 before=518961360 after=518961360 collections=0 weakLive=8 holders=0",
+        "round=4 before=415988784 after=415988784 collections=0 weakLive=8 holders=0"
+      ],
+      "trace": "f38b1c5943e854dfa575b3ae7541abb2fe08ea8033068f9a89654eeac6435570"
+    }
+  ],
+  "warehouse": {
+    "sha256": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+    "side": "auto",
+    "runs": {
+      "seed": "0263c80ce1a77e788fe8ffefcb8dd8ca359e9cf1182c764695ecb2847154be2d",
+      "auto": "5c484e9b891fb56ab59e9860d0dd35b3b80ece426cdc9af118761a546015af71",
+      "read": "3c77bc22011f2441d0fc9df4bd704265904a8617bf9b0d4461c685af056daf61",
+      "repeat": "340def0b3ccfe7e77d98aa4a0a78f686a384957d9570d4a0ba7e14064b9e311b"
+    },
+    "automatic": [
+      {
+        "step": 4,
+        "elapsedTicks": 46,
+        "scanGapMs": 50.1412,
+        "observedAfterMs": 1.6478
+      },
+      {
+        "step": 8,
+        "elapsedTicks": 82,
+        "scanGapMs": 50.7233,
+        "observedAfterMs": 50.9748
+      },
+      {
+        "step": 12,
+        "elapsedTicks": 80,
+        "scanGapMs": 49.9329,
+        "observedAfterMs": 1.1516
+      },
+      {
+        "step": 16,
+        "elapsedTicks": 82,
+        "scanGapMs": 50.0694,
+        "observedAfterMs": 51.326
+      }
+    ]
+  },
+  "actions": [
+    {
+      "sha256": "c79179e0a1cfe2b0695f4d14ad0e70894f86a6b9eefc7c3a42daa118cbdd2833",
+      "weak": false,
+      "ackMs": {
+        "1": 32.0,
+        "2": 62.0,
+        "3": 47.0,
+        "4": 32.0,
+        "5": 47.0,
+        "6": 31.0,
+        "7": 78.0
+      },
+      "openMs": 46.0,
+      "steps": 24,
+      "vehicleCorrections": 0,
+      "teleports": 6,
+      "rejoined": true
+    },
+    {
+      "sha256": "c79179e0a1cfe2b0695f4d14ad0e70894f86a6b9eefc7c3a42daa118cbdd2833",
+      "weak": true,
+      "ackMs": {
+        "1": 172.0,
+        "2": 172.0,
+        "3": 187.0,
+        "4": 125.0,
+        "5": 109.0,
+        "6": 203.0,
+        "7": 157.0
+      },
+      "openMs": 157.0,
+      "steps": 24,
+      "vehicleCorrections": 0,
+      "teleports": 6,
+      "rejoined": true
+    },
+    {
+      "sha256": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "weak": false,
+      "stall": true,
+      "ackMs": {
+        "1": 31.0,
+        "2": 63.0,
+        "3": 16.0,
+        "4": 47.0,
+        "5": 47.0,
+        "6": 31.0,
+        "7": 219.0
+      },
+      "openMs": 16.0,
+      "steps": 24,
+      "vehicleCorrections": 0,
+      "teleports": 6,
+      "rejoined": true
+    },
+    {
+      "sha256": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "weak": true,
+      "stall": true,
+      "ackMs": {
+        "1": 161.62,
+        "2": 143.91,
+        "3": 146.19,
+        "4": 114.29,
+        "5": 219.73,
+        "6": 158.2,
+        "7": 97.14
+      },
+      "openMs": 94.07,
+      "steps": 24,
+      "vehicleCorrections": [],
+      "teleports": 6,
+      "rejoined": true
+    },
+    {
+      "sha256": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "weak": true,
+      "stall": true,
+      "ackMs": {
+        "1": 132.42,
+        "2": 116.15,
+        "3": 206.14,
+        "4": 142.99,
+        "5": 181.33,
+        "6": 143.64,
+        "7": 144.25
+      },
+      "openMs": 142.27,
+      "steps": 24,
+      "vehicleCorrections": [],
+      "teleports": 6,
+      "rejoined": true
+    }
+  ],
+  "flights": {
+    "s8bendbase": {
+      "program": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+      "log": "712e8d36fc00f213287829c05d990e2e2a01ed0b6aafcdb6f5d00995852b5c39",
+      "workers": 3,
+      "bend": true,
+      "weak": false,
+      "beforeTakeoffWarnings": 2,
+      "samples": 1280,
+      "missing": 0,
+      "ahead": 0,
+      "front3": null,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        9900.2,
+        9998.5,
+        9900.1,
+        9999.5,
+        9901.5,
+        9999.6,
+        9951.0,
+        9950.6
+      ]
+    },
+    "s8route-corner": {
+      "program": "e2e20c874947e9abcdb8263743ef75409ed786bd155ec0ef07c0c0bdcff3b7ca",
+      "log": "d525ae2900f7f045d721218a3c120eec3fafa8c3c7c45351e27ea21c38d416c6",
+      "workers": 3,
+      "bend": true,
+      "weak": false,
+      "beforeTakeoffWarnings": 2,
+      "samples": 1280,
+      "missing": 0,
+      "ahead": 0,
+      "front3": null,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        9901.6,
+        9949.7,
+        9951.4,
+        9899.1,
+        9951.0,
+        9900.1,
+        9952.2,
+        9898.9
+      ]
+    },
+    "s8jitter-pad2": {
+      "program": "e2e20c874947e9abcdb8263743ef75409ed786bd155ec0ef07c0c0bdcff3b7ca",
+      "log": "73b5bf865e2a449d650ca5119ca56b7230ef478891f292d45caed32597b964ae",
+      "workers": 3,
+      "bend": true,
+      "weak": true,
+      "beforeTakeoffWarnings": 0,
+      "samples": 1280,
+      "missing": 3,
+      "ahead": 16,
+      "front3": null,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        12098.3,
+        12350.1,
+        12099.2,
+        12400.4,
+        12050.3,
+        12348.2,
+        12047.8,
+        12401.1
+      ]
+    },
+    "s8release-bend": {
+      "program": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "log": "a5210eda012ae0b2ad093d6f129b5bfc6be3b178d6f0222369c0ee7c22ffdc5f",
+      "workers": 3,
+      "bend": true,
+      "weak": false,
+      "beforeTakeoffWarnings": 0,
+      "samples": 1280,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        9949.7,
+        10050.5,
+        9949.7,
+        10050.4,
+        9949.7,
+        10050.5,
+        9953.5,
+        10048.5
+      ]
+    },
+    "s8release-jitter": {
+      "program": "f43c1dd6ed393d1d355a0e1cca48be8418caf67ac3375c8ab7ff55de69a9c5e6",
+      "log": "5911a2b8cd87a9dd89d30e2e326df20b93f6424fde344acc4a4271763436cc17",
+      "workers": 3,
+      "bend": true,
+      "weak": true,
+      "beforeTakeoffWarnings": 0,
+      "samples": 1280,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        12249.4,
+        12300.3,
+        12250.0,
+        12399.2,
+        12301.1,
+        12349.1,
+        12199.5,
+        12349.1
+      ]
+    }
+  },
+  "observedFailures": [
+    {
+      "test": "s8route-single",
+      "workers": 1,
+      "step": 79,
+      "reason": "unloaded terrain",
+      "log": "39c9325d68c59ed5f7819c3b660d3a82c705224f629abb5f1d63a28f68234316"
+    },
+    {
+      "test": "s8release-weak",
+      "weak": true,
+      "stallMs": 350,
+      "corrections": 1,
+      "reason": "vehicle position mismatch 3.6 blocks",
+      "log": "04237e6dedb484d8480668595e03216d4d843e6ef1b20edd047f48e1f74869bb"
+    }
+  ],
+  "preFeedback": {
+    "actions": [
+      {
+        "sha256": "1972a03fc4f5386dacecf6e7f07c322d8bc9fdf7a6d4222bd81bace9260c6ef5",
+        "weak": false,
+        "stall": false,
+        "ackMs": {
+          "1": 46.25,
+          "2": 24.52,
+          "3": 22.13,
+          "4": 63.46,
+          "5": 64.4,
+          "6": 16.27,
+          "7": 220.15
+        },
+        "openMs": 17.47,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true
+      },
+      {
+        "sha256": "1972a03fc4f5386dacecf6e7f07c322d8bc9fdf7a6d4222bd81bace9260c6ef5",
+        "weak": true,
+        "stall": true,
+        "ackMs": {
+          "1": 147.19,
+          "2": 112.49,
+          "3": 172.76,
+          "4": 173.28,
+          "5": 159.22,
+          "6": 143.82,
+          "7": 159.13
+        },
+        "openMs": 157.02,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true
+      }
+    ],
+    "turn": {
+      "program": "1972a03fc4f5386dacecf6e7f07c322d8bc9fdf7a6d4222bd81bace9260c6ef5",
+      "log": "2c6f0d99eaa6e0cf23f5e853ece187b420b85bbb006d3623c11cdc5cee4c8743",
+      "workers": 3,
+      "bend": true,
+      "weak": true,
+      "beforeTakeoffWarnings": 0,
+      "samples": 1280,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 12,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        12099.3,
+        12151.5,
+        12099.6,
+        12199.5,
+        12098.6,
+        12200.9,
+        12103.0,
+        12200.8
+      ]
+    },
+    "inventory": {
+      "program": "1972a03fc4f5386dacecf6e7f07c322d8bc9fdf7a6d4222bd81bace9260c6ef5",
+      "parcels": 13,
+      "reads": 2,
+      "mismatch": [],
+      "report": "077db45dafe97bf4a7728d4d067bc76cb15ad1029d46fc5da446942212bfbfdc"
+    },
+    "cargo": {
+      "program": "1972a03fc4f5386dacecf6e7f07c322d8bc9fdf7a6d4222bd81bace9260c6ef5",
+      "passed": true,
+      "postRestart": [
+        {
+          "type": "CHEST_MINECART",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "EMERALD",
+          "amount": 23
+        },
+        {
+          "type": "OAK_CHEST_BOAT",
+          "dimension": "THE_END",
+          "chunkX": 8,
+          "material": "DIAMOND",
+          "amount": 17
+        }
+      ],
+      "report": "471e77c08fe377fab1439c20ea81790a42bcb5b74cc18d8d50e94d776f17ae25"
+    },
+    "warehouse": {
+      "sha256": "1972a03fc4f5386dacecf6e7f07c322d8bc9fdf7a6d4222bd81bace9260c6ef5",
+      "side": "auto",
+      "runs": {
+        "seed": "4d431c4b51c18a6ba466fdcee8461a5a361b523724582e4a113388cda07ac6b0",
+        "auto": "9ad65d32a0397a6ed6a9753eaaf6802ef8b55b27c56a0b4f7eceff8bff684c3e",
+        "read": "56009de427c3cdade39d0ac5866354072882827e68fa4f7db68b014657c24d3a",
+        "repeat": "8d09d2d0f3629c1d3ca429ea0edcfb2e3c02fb37c198a3831465dd0c203821d0"
+      },
+      "automatic": [
+        {
+          "step": 4,
+          "elapsedTicks": 46,
+          "scanGapMs": 49.5409,
+          "observedAfterMs": 2.2801
+        },
+        {
+          "step": 8,
+          "elapsedTicks": 82,
+          "scanGapMs": 49.4264,
+          "observedAfterMs": 51.6193
+        },
+        {
+          "step": 12,
+          "elapsedTicks": 80,
+          "scanGapMs": 49.0638,
+          "observedAfterMs": 1.1303
+        },
+        {
+          "step": 16,
+          "elapsedTicks": 82,
+          "scanGapMs": 49.5759,
+          "observedAfterMs": 51.9144
+        }
+      ]
+    }
+  },
+  "blocked": {
+    "s8blocked-prior": [
+      {
+        "listener": false,
+        "target": 64,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 962520,
+        "cpuNs": 31250000
+      },
+      {
+        "listener": false,
+        "target": 63,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 6560000,
+        "cpuNs": 62500000
+      },
+      {
+        "listener": true,
+        "target": 64,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 960000,
+        "cpuNs": 15625000
+      },
+      {
+        "listener": true,
+        "target": 63,
+        "ticks": 20000,
+        "events": 100000,
+        "bytes": 29760000,
+        "cpuNs": 62500000
+      }
+    ],
+    "s8blocked-new": [
+      {
+        "listener": false,
+        "target": 64,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 960192,
+        "cpuNs": 15625000
+      },
+      {
+        "listener": false,
+        "target": 63,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 960000,
+        "cpuNs": 31250000
+      },
+      {
+        "listener": true,
+        "target": 64,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 960000,
+        "cpuNs": 0
+      },
+      {
+        "listener": true,
+        "target": 63,
+        "ticks": 20000,
+        "events": 100000,
+        "bytes": 35360000,
+        "cpuNs": 46875000
+      }
+    ],
+    "s8ship-blocked": [
+      {
+        "listener": false,
+        "target": 64,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 960192,
+        "cpuNs": 31250000
+      },
+      {
+        "listener": false,
+        "target": 63,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 960000,
+        "cpuNs": 31250000
+      },
+      {
+        "listener": true,
+        "target": 64,
+        "ticks": 20000,
+        "events": 0,
+        "bytes": 960000,
+        "cpuNs": 0
+      },
+      {
+        "listener": true,
+        "target": 63,
+        "ticks": 20000,
+        "events": 100000,
+        "bytes": 29760000,
+        "cpuNs": 46875000
+      }
+    ]
+  },
+  "delivery": {
+    "turn": {
+      "program": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "log": "129e0627ce8431b41cfaa214fa104d13ec3f46dcbded620222c5a66558e6bcd2",
+      "workers": 3,
+      "bend": true,
+      "weak": true,
+      "beforeTakeoffWarnings": 0,
+      "samples": 1280,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        12400.1,
+        12249.0,
+        12451.4,
+        12298.4,
+        12400.6,
+        12299.9,
+        12399.9,
+        12250.0
+      ],
+      "receivedBatchesByPilot": [
+        368,
+        366,
+        375,
+        327
+      ]
+    },
+    "normal": {
+      "program": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "log": "1ef7470011be439ab83d680b2057ac88701daf264d941dc96fa9fda4df5b4ea0",
+      "workers": 3,
+      "bend": true,
+      "weak": false,
+      "beforeTakeoffWarnings": 0,
+      "samples": 1280,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        9949.9,
+        9999.8,
+        9948.4,
+        9949.7,
+        9948.4,
+        9949.7,
+        9948.4,
+        9950.6
+      ],
+      "receivedBatchesByPilot": [
+        366,
+        362,
+        381,
+        378
+      ]
+    },
+    "actions": [
+      {
+        "sha256": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+        "weak": false,
+        "stall": false,
+        "ackMs": {
+          "1": 44.17,
+          "2": 41.71,
+          "3": 53.34,
+          "4": 33.76,
+          "5": 21.72,
+          "6": 11.78,
+          "7": 285.75
+        },
+        "openMs": 35.55,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true
+      },
+      {
+        "sha256": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+        "weak": true,
+        "stall": true,
+        "ackMs": {
+          "1": 180.76,
+          "2": 177.38,
+          "3": 146.02,
+          "4": 176.56,
+          "5": 129.25,
+          "6": 126.77,
+          "7": 160.91
+        },
+        "openMs": 158.32,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true
+      }
+    ],
+    "inventory": {
+      "program": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "parcels": 13,
+      "reads": 2,
+      "mismatch": [],
+      "report": "82dd57f0ab5c798dba9e67821dcd398c87d9afc1c528943ffdad7786bcb3bb0f"
+    },
+    "warehouse": {
+      "sha256": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "side": "auto",
+      "runs": {
+        "seed": "68bdfce5ccbd6c974e486cffd1150255accc0acb440b78b0b6e32acf24573f8c",
+        "auto": "5c566b59ca13b6d94abb0ced9b574fc6a4a122ad60fd3a41080f17e658b5c42f",
+        "read": "7999bfe438eab12160f934613711f20afb98d1142a0c93764ec07f876f3992a4",
+        "repeat": "e3b754ee761c3cd83c74d7640c7b133a9096ea654b11e8ab5acbf1e5748fd0bd"
+      },
+      "automatic": [
+        {
+          "step": 4,
+          "elapsedTicks": 46,
+          "scanGapMs": 50.0392,
+          "observedAfterMs": 2.2501
+        },
+        {
+          "step": 8,
+          "elapsedTicks": 82,
+          "scanGapMs": 50.785,
+          "observedAfterMs": 50.7267
+        },
+        {
+          "step": 12,
+          "elapsedTicks": 80,
+          "scanGapMs": 49.9201,
+          "observedAfterMs": 0.9041
+        },
+        {
+          "step": 16,
+          "elapsedTicks": 82,
+          "scanGapMs": 50.6851,
+          "observedAfterMs": 50.2911
+        }
+      ]
+    },
+    "cargo": {
+      "program": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "passed": true,
+      "postRestart": [
+        {
+          "type": "CHEST_MINECART",
+          "dimension": "NORMAL",
+          "chunkX": 0,
+          "material": "EMERALD",
+          "amount": 23
+        },
+        {
+          "type": "OAK_CHEST_BOAT",
+          "dimension": "THE_END",
+          "chunkX": 8,
+          "material": "DIAMOND",
+          "amount": 17
+        }
+      ],
+      "report": "d0e050f30b46991a39219109bb54a235105c061fb05eb7e7c66403f145e139a0"
+    },
+    "stations": {
+      "program": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "parcels": 18,
+      "reads": 2,
+      "mismatch": [],
+      "report": "af57bb6492cb130c4d02b1a3e4f6438d8139a0c57e9da95100cda41e426a1efd"
+    },
+    "automation": "_DONE automation PASS checked=624 failures=0",
+    "oneWorker": {
+      "workers": 1,
+      "finished": false,
+      "events": [
+        "FLIGHTS_MOVE_CHECK site=3 leg=1 step=126 reason=MOVED_INTO_UNLOADED_CHUNK",
+        "FLIGHTS_MOVE_CHECK site=2 leg=1 step=126 reason=MOVED_INTO_UNLOADED_CHUNK",
+        "FLIGHTS_MOVE_CHECK site=1 leg=1 step=126 reason=MOVED_INTO_UNLOADED_CHUNK"
+      ],
+      "log": "662a5ed95f7667dadf86a4e0fa099f1b8fb1b834f62f7558a5124999d5347ec6"
+    }
+  },
+  "intermediateWarnings": [
+    "The first shutdown experiment had one tick thread and missed the handover window. Only confirmed handover runs are compared.",
+    "The first new-storage fixture dropped its initial stock before the test. Stock was cleared before changing materials. Results use a corrected control.",
+    "Initial flight staging allowed avatars to hover during terrain warm-up. A solid waiting platform was added for the delayed sessions.",
+    "Intermediate mid-flight and later shutdown trials encountered a Minecraft public-key timeout. Only fresh complete runs are included."
+  ],
+  "deliveryChecks": [
+    "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+    "CHUNK_CLOCK_OK cases=7",
+    "WORLD_SAVE_OK barriers=2 faults=2",
+    "LEVEL_FILE_OK current=30 previous=10",
+    "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+    "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+    "DEFERRED_OK regions=8 batches=2 registrationNs=636700",
+    "ARCHIVE_ACCESS_OK mode=0640",
+    "POSIX_ACCESS_SKIPPED",
+    "FILE_ACCESS_OK",
+    "FIRST_SAVE_OK cases=1453056",
+    "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+    "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+    "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+    "TRANSIENT_OK unchanged,departed,latest",
+    "ITEM_GROUPS_OK",
+    "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+    "TORCH_HISTORY_OK",
+    "TRAVEL_PRIORITY_OK positions=33800"
+  ],
+  "previousChecks": [
+    "DEFERRED_OK regions=8 batches=2 registrationNs=452000"
+  ]
+}

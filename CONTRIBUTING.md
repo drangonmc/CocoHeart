@@ -209,6 +209,24 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 
 显示 `FLIGHTS_COMPLETED` 表示八段航程全部完成。返回 0 要求服务器和四个接收端在每个采样点都有当前和前方的区块。返回 2 表示完成了航程但有缺口。中途位置纠正直接结束该场，并保留失败信息。第六阶段的单人滑翔没有测客户端的实际收包，不能直接对比。联机版本升级后应重新核对移动、地形、遗忘区块与位置确认消息。
 
+### 第七阶段反馈与第八阶段操作
+
+仅在已同意游戏使用协议后运行。以下用 `<构建目录>` 代表同一份包含候选清单和程序的目录。先执行 `python tools/candidate.py --test <构建目录>`。实际开服的每一行都须追加 `--candidate <构建目录> --accept-eula`。所有脚本都创建独立测试世界。不可将测试插件放入正式服。
+
+| 核对对象 | 用于本机的入口 |
+| --- | --- |
+| 首次放置、死亡跨区、装备与副手 | `python tools/item_trial.py --mode players --fresh --drift --extra --repeat` |
+| 真实空点击与七类容器 | `python tools/item_trial.py --mode players --stations --repeat` |
+| 驾驶归属 | `python tools/item_trial.py --mode players --ride --repeat` |
+| 关服时的运输船、矿车反复跨线 | `python tools/cargo_trial.py --mode shutdown`，另跑 `--mode shuttle` |
+| 漏斗监听、千漏斗堵塞 | `python tools/hopper_trial.py` 和 `python tools/world_trial.py --case blocked` |
+| 弱网驾驶与重连 | `python tools/actions_trial.py --weak --stall`，去掉两个选项可测普通连接 |
+| 四人转弯 | `python tools/flights_trial.py --bend --weak --workers 3`，另跑无延迟及单地形线程 |
+| 216 人大厅 | `python tools/field_trial.py --case market` |
+| 自动保存中断、缩短周期 | `python tools/warehouse_recovery.py --side auto` 和 `python tools/stability_trial.py --mode trace --interval 80 --rounds 4` |
+
+波动网络由回环转发模拟。客户端每批等待时间、游戏确认时间和画面帧率不是同一个指标。驾驶出现位置纠正时仍须核对重连后的乘客和货物。转弯场景完整跑完仍要看退出状态，前方 1 至 3 区块任何一步没收到都记为未通过。缺口步数只描述观测当时的收包情况，不代表屏幕空白的时间占比。真实客户端和 Linux 恢复副本的复查范围见[验收单](docs/acceptance-8.md)。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。
