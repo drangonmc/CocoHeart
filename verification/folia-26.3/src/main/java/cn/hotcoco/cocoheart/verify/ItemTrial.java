@@ -103,7 +103,53 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         return ((CraftWorld) world).getHandle();
     }
 
+    private static final List<Material> STATIONS = List.of(Material.SHULKER_BOX, Material.DROPPER,
+            Material.DISPENSER, Material.CRAFTER, Material.FURNACE, Material.BLAST_FURNACE, Material.SMOKER);
+
+    private void stations(Player p) {
+        var user = ((CraftPlayer) p).getHandle();
+        p.openInventory(container(12, 8));
+        for (int empty = 0; empty < 10000; ++empty) {
+            user.containerMenu.clicked(10, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, user);
+        }
+        checkEmptyClicks();
+        p.closeInventory();
+        for (int i = 0; i < STATIONS.size(); i++) {
+            var pos = new BlockPos(3 + i, -60, 12);
+            user.openMenu((MenuProvider) level().getBlockEntity(pos));
+            var menu = user.containerMenu;
+            require(menu != user.inventoryMenu && menu.slots.getFirst().hasItem(), "station not open " + i);
+            menu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, user);
+            require(!menu.slots.getFirst().hasItem(), "station not emptied " + i);
+            p.closeInventory();
+        }
+    }
+
+    private void checkEmptyClicks() {
+        try {
+            var server = level().getServer();
+            var transfers = server.getClass().getField("cocoheart$items").get(server);
+            var field = transfers.getClass().getDeclaredField("groups");
+            field.setAccessible(true);
+            var book = field.get(transfers);
+            var member = book.getClass().getDeclaredField("pending");
+            member.setAccessible(true);
+            synchronized (book) {
+                int count = ((java.util.Map<?, ?>) member.get(book)).size();
+                getLogger().info("EMPTY_CLICK rounds=10000 pending=" + count);
+            }
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
     private void setup() {
+        if (Boolean.getBoolean("cocoheart.stations")) {
+            for (int i = 0; i < STATIONS.size(); i++) {
+                world.getBlockAt(3 + i, -60, 12).setType(STATIONS.get(i), false);
+                container(3 + i, 12).setItem(0, parcel(Material.PAPER, i + 1, "unit" + i));
+            }
+        }
         world.getBlockAt(12, -60, 8).setType(Material.CHEST, false);
         var chest = container(12, 8);
         chest.setItem(0, parcel(Material.EMERALD, 13, "race"));
@@ -185,6 +231,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
                 moveCopper();
             } else {
                 if (Boolean.getBoolean("cocoheart.fresh")) setup();
+                if (Boolean.getBoolean("cocoheart.stations")) stations(player("CocoA"));
                 var chest = container(12, 8);
                 for (String who : List.of("CocoA", "CocoB")) {
                     var p = player(who);
@@ -353,6 +400,9 @@ public final class ItemTrial extends JavaPlugin implements Listener {
     }
 
     private void inspectWorld() {
+        if (Boolean.getBoolean("cocoheart.stations")) {
+            for (int i = 0; i < STATIONS.size(); i++) inventory("station" + i, container(3 + i, 12));
+        }
         inventory("chest", container(12, 8));
         inventory("source", container(31, 8));
         inventory("target", container(32, 8));
