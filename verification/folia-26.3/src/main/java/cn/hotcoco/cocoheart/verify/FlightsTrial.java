@@ -1,0 +1,169 @@
+package cn.hotcoco.cocoheart.verify;
+
+import io.papermc.paper.threadedregions.TickRegionScheduler;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** 四人分处四条航线，互不读取其他地区的世界或玩家数据。 */
+public final class FlightsTrial extends JavaPlugin implements Listener {
+    private static final int START = 4096;
+    private static final int STEPS = 160;
+    private final Route[] routes = {new Route(0), new Route(1), new Route(2), new Route(3)};
+    private final AtomicInteger arrivals = new AtomicInteger();
+    private final AtomicInteger done = new AtomicInteger();
+    private World world;
+
+    @Override
+    public void onEnable() {
+        world = Bukkit.getWorlds().getFirst();
+        require("127.0.0.1".equals(Bukkit.getIp()) && world.getName().equals("cocoheart_trial_flights"));
+        Bukkit.getPluginManager().registerEvents(this, this);
+    }
+
+    @EventHandler
+    public void join(PlayerJoinEvent event) {
+        Player pilot = event.getPlayer();
+        Route route = route(pilot);
+        require(route.pilot == null);
+        route.pilot = pilot;
+        pilot.getScheduler().runDelayed(this, task -> {
+            pilot.setInvulnerable(true);
+            pilot.getInventory().setChestplate(new ItemStack(Material.ELYTRA));
+            var start = new Location(world, START + .5, 310, route.z + .5, -90, 0);
+            pilot.teleportAsync(start).thenAccept(ok -> {
+                if (!ok) {
+                    getLogger().severe("Unable to reach starting point");
+                    return;
+                }
+                pilot.getScheduler().runDelayed(this, ignored -> {
+                    if (arrivals.incrementAndGet() == 4) begin(1);
+                }, null, 60);
+            });
+        }, null, 15);
+    }
+
+    private Route route(Player player) {
+        String name = player.getName();
+        require(name.startsWith("CocoPilot") && name.length() == 10);
+        return routes[name.charAt(9) - '0'];
+    }
+
+    private void begin(int leg) {
+        var ready = new AtomicInteger();
+        for (var route : routes) route.prepare(leg, ready);
+    }
+
+    @EventHandler
+    public void load(ChunkLoadEvent event) {
+        if (event.getWorld() != world || !event.isNewChunk()) return;
+        for (var r : routes) {
+            if (Math.abs(event.getChunk().getZ() - (r.z >> 4)) <= 8) r.created.incrementAndGet();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void move(PlayerMoveEvent event) {
+        if (event instanceof PlayerTeleportEvent || Math.abs(event.getTo().getX() - event.getFrom().getX()) < .01) return;
+        route(event.getPlayer()).sample(event.getTo());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void rejected(io.papermc.paper.event.player.PlayerFailMoveEvent event) {
+        var route = route(event.getPlayer());
+        getLogger().info("FLIGHTS_MOVE_CHECK site=" + route.index + " leg=" + route.leg
+                + " step=" + route.steps + " reason=" + event.getFailReason());
+    }
+
+    private final class Route {
+        final int index;
+        final int z;
+        final AtomicInteger created = new AtomicInteger();
+        final long[] times = new long[STEPS];
+        volatile Player pilot;
+        int leg;
+        int steps;
+        int missing;
+        int ahead;
+        int generated;
+        long owner;
+        long previous;
+        long longest;
+        int ticks;
+
+        Route(int index) {
+            this.index = index;
+            z = 8192 + 1280 * index;
+        }
+
+        void prepare(int number, AtomicInteger ready) {
+            pilot.getScheduler().runDelayed(FlightsTrial.this, ignored -> {
+                owner = TickRegionScheduler.getCurrentRegion().id;
+                generated = created.get();
+                leg = number;
+                steps = missing = ahead = ticks = 0;
+                previous = longest = 0;
+                pilot.setGliding(true);
+                if (ready.incrementAndGet() == routes.length) {
+                    var ids = new HashSet<Long>();
+                    for (var route : routes) require(ids.add(route.owner));
+                    getLogger().info("FLIGHTS_START " + number);
+                }
+                pilot.getScheduler().runAtFixedRate(FlightsTrial.this, task -> {
+                    long now = System.nanoTime();
+                    if (previous != 0) longest = Math.max(longest, now - previous);
+                    previous = now;
+                    require(++ticks <= 600 && pilot.isOnline() && pilot.getWorld() == world);
+                    if (steps != STEPS) return;
+                    task.cancel();
+                    report();
+                    if (done.incrementAndGet() == routes.length * number) {
+                        if (number == 1) begin(2);
+                        else getLogger().info("FIELD_DONE flights");
+                    }
+                }, null, 1, 1);
+            }, null, number == 1 ? 1 : 40);
+        }
+
+        void sample(Location to) {
+            if (leg == 0 || steps == STEPS) return;
+            int direction = leg == 1 ? 1 : -1;
+            double expected = START + .5 + (leg == 1 ? steps + 1 : STEPS - steps - 1) * 2;
+            require(Math.abs(to.getX() - expected) < .01 && Math.abs(to.getZ() - z - .5) < .01
+                    && pilot.isGliding() && owner == TickRegionScheduler.getCurrentRegion().id);
+            times[steps++] = System.nanoTime();
+            int x = to.getBlockX() >> 4;
+            if (!pilot.isChunkSent(Chunk.getChunkKey(x, z >> 4))) missing++;
+            if (!pilot.isChunkSent(Chunk.getChunkKey(x + direction, z >> 4))) ahead++;
+        }
+
+        void report() {
+            long[] gaps = new long[STEPS - 1];
+            for (int i = 1; i < STEPS; i++) gaps[i - 1] = times[i] - times[i - 1];
+            Arrays.sort(gaps);
+            require(Math.abs(pilot.getLocation().getX() - START - .5 - (leg == 1 ? 320 : 0)) < .01);
+            getLogger().info("FLIGHTS_LEG id=" + index + " leg=" + leg + " region=" + owner
+                    + " created=" + (created.get() - generated) + " missing=" + missing + " ahead=" + ahead
+                    + " first=" + times[0] + " last=" + times[STEPS - 1] + " gap95=" + gaps[151] + " tickMax=" + longest);
+        }
+    }
+
+    private static void require(boolean condition) {
+        if (!condition) throw new IllegalStateException("incomplete multi-user flight");
+    }
+}

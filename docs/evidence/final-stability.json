@@ -1,0 +1,160 @@
+{
+  "server": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+  "checks": {
+    "source": {
+      "sha256": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+      "side": "source",
+      "runs": {
+        "seed": "a332c2363860fa1339adb5d9443cc49d78db03bcc8b0d431421a1e9c5a85f59d",
+        "source": "ae336b6837e728ea4a6affd09a3c059cbcd98a568b4a5f3f80f2fc49600fc771",
+        "read": "acfe1f6f6cd789e43d230290acc04d41aa90a5228c8465d32393690d55625701",
+        "repeat": "f678ab710cc35f506f3554c4c2e09d3b1a4cc93fab2444772446ea1d2f0c59a9"
+      }
+    },
+    "target": {
+      "sha256": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+      "side": "target",
+      "runs": {
+        "seed": "560dde10687e1bc660af9b8fcff43b31cef44f1dcbe7edbda15209d4a998d422",
+        "target": "88eef8c4bf4881e955fab63148953b75c685c0481cb24ce345cd58f1fef179d8",
+        "read": "ffb18f6e503d723b0d5d02f65768a9755096b6aded363b946f88a51dd5c7ecdc",
+        "repeat": "3435c2393e9a7b22148b3b7c64bb0b4ad89fbfe6ce32c4fffa68c43072162564"
+      }
+    },
+    "auto": {
+      "sha256": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+      "side": "auto",
+      "runs": {
+        "seed": "26bf2e207f4f0f9f7a15abec5513ced8847daad7c4e5faed7c9691ee9786afa5",
+        "auto": "020ff5332fe00bd9f163836273b47f94d194d3fe05831b0e60e7cc619afc299a",
+        "read": "304112d2f62c665759e49a8facb3b54b461bcdaa316aecbdb2b88f48a86c4039",
+        "repeat": "2a63ddc1d98b513b17ac674f985c8fa12e06d92addf85fd623b9de6a5704d8bc"
+      },
+      "automatic": [
+        {
+          "step": 4,
+          "elapsedTicks": 52,
+          "scanGapMs": 49.7102,
+          "observedAfterMs": 103.0506
+        },
+        {
+          "step": 8,
+          "elapsedTicks": 78,
+          "scanGapMs": 49.1779,
+          "observedAfterMs": 1.2464
+        },
+        {
+          "step": 12,
+          "elapsedTicks": 82,
+          "scanGapMs": 124.2946,
+          "observedAfterMs": 76.1651
+        },
+        {
+          "step": 16,
+          "elapsedTicks": 80,
+          "scanGapMs": 72.9183,
+          "observedAfterMs": 77.4372
+        }
+      ]
+    },
+    "players": {
+      "passed": true,
+      "controller": "95ed61dbb6cc2b7458394caa786ec2128225ca2d76880b7d32a68088181911fd",
+      "report": "cbea91e1217e6af7a7c2adbbd5ec57d23392632ca6f6824ea0dfd0eeb978a921"
+    },
+    "chunks": {
+      "passed": true,
+      "controller": "89c36f59ae84e3da5e2d76bd2acd40c5e57357b4e99c83820f196569a861fb4d",
+      "report": "272cdb9972fa3e7b647d987cb80189361bc1abdcdb3b840ed3b536b57f363cd7"
+    },
+    "cart": {
+      "passed": true,
+      "controller": "8b635b2a242d395635c9400a2756f99c98f8163492790140ea772ff585b0530b",
+      "report": "47c6ea8b3987843c79461d0d457e53c9fc0638bbf02aca64a272d3c74f98285d"
+    },
+    "boat": {
+      "passed": true,
+      "controller": "ffc3c33f4161d020f982fd080556214c0e2629e19e517acfa7eec19783379218",
+      "report": "d996a679d27c2e2fe017938839c8524c36b549fe10d889e91a89ddbbf4bff709"
+    },
+    "machine": {
+      "step": "machine PASS checked=2350",
+      "controller": "ee4195a4030f175329e559783ce397e9859b0748ecc3d990de7bd5fe590d3d66",
+      "serverLogs": 1
+    },
+    "distribution": {
+      "step": "automation PASS checked=624",
+      "controller": "7ce7db455d1736cb607c7cb22d60c10962d860faf8985aa873f912556b10452b",
+      "serverLogs": 1
+    },
+    "order": {
+      "step": "order PASS checked=432",
+      "controller": "7dbed70dabf5a09a0f10a5cc5bf05c47565a60d8831697760683850b2828887e",
+      "serverLogs": 1
+    },
+    "portal": {
+      "step": "portal PASS trips=8",
+      "controller": "48daf8acbae27be1c1c6655dd08c8d73082f252cef04b8cd7b5816f66c4963c6",
+      "serverLogs": 1
+    },
+    "merge": {
+      "step": "merge PASS checks=16",
+      "controller": "3a19c80930e471b0d4d73f8ca3c4f1a795201660516a01f05adab83f74ce3a21",
+      "serverLogs": 1
+    },
+    "relay": {
+      "step": "read RELAY_OK",
+      "controller": "930fcaacf15495ed9b4fef75c1200de88c1c3266156ca65e139eca5d02672321",
+      "serverLogs": 3
+    },
+    "hopper": {
+      "step": "pull FULL",
+      "controller": "445110928f0e1c2cedb396c6c4cadd6ea3e64604b4070e38ba82250f2d9e0b2f",
+      "serverLogs": 1
+    },
+    "reliability": {
+      "launches": 10,
+      "checks": {
+        "player.log": "5490e2079fbdf7367f381607b1d648b669f503ad4b002483d1704627ae288a3e",
+        "queue-and-files.log": "4a6e04ad40144cf08ccd6b5ca4106fed32696fa7d1eacc8e3a3f9e815502f529",
+        "recovery.log": "3101c76508705e606f8379efae6cbf39121acd3f794c2183cccc6c88c2b7bf11",
+        "restart.log": "0825adab9c1b4cd1e3db6b46a03d7b29e22b4b7082c04c221488576a6af13ba1",
+        "storage.log": "7e1e95dfb849c8e46ef31fc83d970aa8681cbe5f25771570fd6ae04704d6beb2",
+        "unload.log": "cf1439a518fb04a518e3adeab823a2a5a5641464cc09726b387b872fdb9f6fcb"
+      },
+      "controller": "e7c3e8accdcac9e9737edc721ea06d99c85d9d914514bd4464456efebbc91dda"
+    }
+  },
+  "retention": {
+    "mode": "retain",
+    "interval": 80,
+    "rounds": 8,
+    "sha256": "c089ea10de5740b7922a145418828f1ccb297c05eb439d5024c1505100809af0",
+    "idle": [
+      "round=1 before=480833024 after=260745080 collections=1 weakLive=0 holders=0",
+      "round=2 before=610969464 after=248121248 collections=1 weakLive=0 holders=0",
+      "round=3 before=537528224 after=248146512 collections=1 weakLive=0 holders=0",
+      "round=4 before=533359184 after=248166912 collections=1 weakLive=0 holders=0",
+      "round=5 before=533379584 after=248193448 collections=1 weakLive=0 holders=0",
+      "round=6 before=533406120 after=248212008 collections=1 weakLive=0 holders=0",
+      "round=7 before=533424680 after=248235704 collections=1 weakLive=0 holders=0",
+      "round=8 before=533448376 after=248255744 collections=1 weakLive=0 holders=0"
+    ],
+    "log": "39a10a99a975b2909ebf078cf319240533be787f79da3665dca867b94cee680e",
+    "jfr": "b454a6f6def36109f5889903798854cf5c508bd9dd3b00392cfefd8bfbf49b03"
+  },
+  "excluded": {
+    "target": {
+      "reason": "Minecraft Services public key timeout",
+      "log": "eba5a1d9755a260d1d1137fe20e61b86d4a28e8143de65f6b04e5cf195796c9c"
+    },
+    "boat": {
+      "reason": "Minecraft Services public key timeout",
+      "log": "ee34336d0b620dc9725408f0d8826d3855bbe622ad4613b42f21a9f36faaff53"
+    },
+    "players": {
+      "reason": "Minecraft Services public key timeout",
+      "log": "06ca968670c14d3f0656280a157c6cddc089ca5fe9fd577b7775f018e24d8bf9"
+    }
+  }
+}

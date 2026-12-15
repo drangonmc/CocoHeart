@@ -64,6 +64,9 @@ class LocalPlayer:
         body = number(kind) + data
         self.connection.sendall(number(len(body)) + body)
 
+    def observe_play(self, kind, packet):
+        """普通测试不解读地形。跑图客户端在这里记录完整收到的区块。"""
+
     def receive(self, stream):
         size = read_number(stream)
         if not 0 < size <= 8 * 1024 * 1024:
@@ -76,6 +79,8 @@ class LocalPlayer:
             data.extend(part)
         packet = io.BytesIO(data)
         kind = read_number(packet)
+        if self.state == "play":
+            self.observe_play(kind, packet)
         if self.state == "play" and kind == 84:
             self.send(44)
             return

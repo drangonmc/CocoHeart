@@ -1,0 +1,54 @@
+"""逐人核对两端观测，不能把服务器已发出的数据算作角色已经收到。"""
+import io
+import struct
+import unittest
+
+from flights_trial import Pilot, inspect, verdict
+
+
+def scene():
+    lines, records = [], []
+    for i in range(4):
+        for leg in (1, 2):
+            lines.append(f"FLIGHTS_LEG id={i} leg={leg} region={i} created={200 if leg == 1 else 0} "
+                         "missing=0 ahead=0 first=0 last=8500000000 gap95=50000000 tickMax=53000000")
+            records.append(dict(id=i, leg=leg, missing=0, ahead=1, received=20))
+    return "\n".join([*lines, "FIELD_DONE flights"]), records
+
+
+class FlightsTests(unittest.TestCase):
+    def test_coordinates_and_forget(self):
+        p = object.__new__(Pilot)
+        p.arrivals = 0
+        p.chunks = set()
+        p.observe_play(46, io.BytesIO(struct.pack(">ii", -9, 15)))
+        self.assertEqual(p.chunks, {(-9, 15)})
+        p.observe_play(38, io.BytesIO(struct.pack(">ii", 15, -9)))
+        self.assertEqual((p.arrivals, p.chunks), (1, set()))
+
+    def test_missing_client_or_region(self):
+        lines, rows = scene()
+        self.assertEqual(inspect(lines, rows)[0]["ahead"], 1)
+        self.assertEqual(rows[0]["serverAhead"], 0)
+        self.assertEqual(verdict(rows), 2)
+        for row in rows:
+            row["ahead"] = 0
+        self.assertEqual(verdict(rows), 0)
+        rows[-1]["serverMissing"] = 1
+        self.assertEqual(verdict(rows), 2)
+        for change in (lines.replace("region=1", "region=0"), lines.replace("id=1", "id=0", 1),
+                       lines.replace("created=200", "created=0", 1),
+                       lines.replace("first=0", "first=4000000000", 1), lines.replace("FIELD_DONE", "")):
+            with self.assertRaises(ValueError):
+                inspect(change, rows)
+        rows[1]["received"] = 0
+        with self.assertRaises(ValueError):
+            inspect(lines, rows)
+
+    def test_correction_during_flight_is_not_success(self):
+        p = object.__new__(Pilot)
+        p.results = [dict(missing=0, ahead=0)]
+        p.ack = 2
+        p.confirmations = 3
+        with self.assertRaises(ValueError):
+            p.step(1, 1)
