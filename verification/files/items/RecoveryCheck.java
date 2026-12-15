@@ -54,8 +54,42 @@ public final class RecoveryCheck {
             book.publish(Map.of("new", initial));
             book.recover();
             require(count(players.resolve(firstLogin + ".dat")) == 13, "new player missing");
+            repeatPlayerSave(storage, alice, bob, a, b);
         }
         System.out.println("ITEM_RECOVERY_OK identity preflight idempotence first-login");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void repeatPlayerSave(LevelStorageSource.LevelStorageAccess storage, Path alice, Path bob,
+                                         UUID a, UUID b) throws Exception {
+        var transfers = new ItemHandoffs(storage);
+        var access = ItemHandoffs.class.getDeclaredField("groups");
+        access.setAccessible(true);
+        var groups = (SaveGroups<CompoundTag>) access.get(transfers);
+        groups.record(Map.of("p/" + a, image(a, "", 8).value(), "p/" + b, image(b, "", 11).value()));
+        var first = transfers.playerCheckpoint(a.toString());
+        var original = player(a, 8);
+        require(first.prepare(original), "first publication missing");
+        NbtIo.writeCompressed(original, alice);
+        first.written();
+        var file = storage.getLevelPath(LevelResource.ROOT).resolve("cocoheart-items.dat");
+        var saved = Files.readAllBytes(file);
+        var repeated = transfers.playerCheckpoint(a.toString());
+        var newer = player(a, 7);
+        require(repeated.prepare(newer), "repeated save missing");
+        NbtIo.writeCompressed(newer, alice);
+        repeated.written();
+        require(java.util.Arrays.equals(saved, Files.readAllBytes(file)), "unnecessary shared rewrite");
+        new ItemRecovery(storage).recover();
+        require(count(alice) == 7 && count(bob) == 11, "replayed confirmed side or missed other player");
+
+        // 新的一次交换必须使用新凭据，上一轮留下的确认不能用于新背包。
+        var stale = transfers.playerCheckpoint(a.toString());
+        groups.record(Map.of("p/" + a, image(a, "", 3).value()));
+        require(!stale.prepare(player(a, 7)), "old capture accepted for new edit");
+        var fresh = player(a, 3);
+        require(transfers.playerCheckpoint(a.toString()).prepare(fresh)
+                && !fresh.getString(ItemHandoffs.STAMP).equals(original.getString(ItemHandoffs.STAMP)), "old stamp reused");
     }
 
     private static SaveGroups.Image<CompoundTag> image(UUID player, String version, int count) {
