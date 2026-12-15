@@ -17,6 +17,8 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -298,24 +300,24 @@ public final class ItemHandoffs {
                 container(both.container2);
                 return;
             }
-            if (!(container instanceof BlockEntity || container instanceof Entity)) return;
-            var out = TagValueOutput.createWithContext(problems, level.registryAccess());
-            var items = out.list("Items", ItemStackWithSlot.CODEC);
-            for (int slot = 0; slot < container.getContainerSize(); ++slot) {
-                var stack = container.getItem(slot);
-                if (!stack.isEmpty()) items.add(new ItemStackWithSlot(slot, stack));
-            }
-            CompoundTag data = out.buildResult();
             if (container instanceof BlockEntity block && block.getLevel() == level) {
                 BlockPos pos = block.getBlockPos();
-                data.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(block.getType()).toString());
-                data.putInt("x", pos.getX());
-                data.putInt("y", pos.getY());
-                data.putInt("z", pos.getZ());
+                var out = TagValueOutput.createWithContext(problems, level.registryAccess());
+                block.saveWithFullMetadata(out);
+                var data = out.buildResult();
+                data.store("CocoHeartState", BlockState.CODEC, block.getBlockState());
                 edit(false, pos, Long.toString(pos.asLong()), data);
-            } else if (container instanceof Entity entity && entity.level() == level) {
-                data.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
-                edit(true, entity.blockPosition(), entity.getStringUUID(), data);
+                // 新地形在第一次落盘前甚至没有可供修补的区块。每组最多留一份底图。
+                var chunk = level.getChunkIfLoaded(pos);
+                if (chunk != null && chunk.cocoheart$generatedHere) {
+                    var address = key(level, false, pos.getX() >> 4, pos.getZ() >> 4);
+                    var unit = updates.get(address);
+                    if (!unit.contains("Initial") && !level.getServer().cocoheart$items.groups.hasPending(address)) {
+                        unit.put("Initial", SerializableChunkData.copyOf(level, chunk).write());
+                    }
+                }
+            } else if (container instanceof ContainerEntity && container instanceof Entity entity && entity.level() == level) {
+                cargo(entity, level, entity.chunkPosition(), "arrived");
             }
         }
 

@@ -101,6 +101,10 @@ final class ItemRecovery {
         var info = new RegionStorageInfo(storage.getLevelId(), world, entity ? "entities" : "chunk");
         try (var region = new RegionFileStorage(info, storage.getDimensionPath(world).resolve(folder), true)) {
             var state = region.read(pos);
+            if (!entity && (state == null || !"minecraft:full".equals(state.getStringOr("Status", "")))
+                    && data.contains("Initial")) {
+                state = data.getCompound("Initial").orElseThrow().copy();
+            }
             if (state == null) {
                 if (!entity) throw new IOException("Missing container chunk " + world + " " + pos);
                 state = NbtUtils.addCurrentDataVersion(new CompoundTag());
@@ -114,7 +118,7 @@ final class ItemRecovery {
             for (String id : changes.keySet()) {
                 var change = changes.getCompound(id).orElseThrow();
                 if (entity) restoreEntity(targets, UUID.fromString(id), change);
-                else restoreBlock(targets, BlockPos.of(Long.parseLong(id)), change);
+                else ContainerBlocks.restore(state, pos, BlockPos.of(Long.parseLong(id)), change);
             }
             state.putString(ItemHandoffs.STAMP, version);
             if (write) {
@@ -122,19 +126,6 @@ final class ItemRecovery {
                 region.flush();
             }
         }
-    }
-
-    private static void restoreBlock(ListTag targets, BlockPos pos, CompoundTag data) throws IOException {
-        CompoundTag match = null;
-        for (var tag : targets) {
-            var block = (CompoundTag) tag;
-            if (block.getInt("x").orElseThrow() != pos.getX() || block.getInt("y").orElseThrow() != pos.getY()
-                    || block.getInt("z").orElseThrow() != pos.getZ()) continue;
-            if (match != null) throw new IOException("Duplicate container " + pos);
-            match = block;
-        }
-        if (match == null) throw new IOException("Missing container " + pos);
-        restoreItems(match, data);
     }
 
     private static void restoreEntity(ListTag targets, UUID id, CompoundTag data) throws IOException {
@@ -193,7 +184,7 @@ final class ItemRecovery {
         else targets.add(snapshot.copy());
     }
 
-    private static void restoreItems(CompoundTag target, CompoundTag data) throws IOException {
+    static void restoreItems(CompoundTag target, CompoundTag data) throws IOException {
         if (!target.getString("id").orElseThrow().equals(data.getString("id").orElseThrow())) {
             throw new IOException("Container type changed");
         }

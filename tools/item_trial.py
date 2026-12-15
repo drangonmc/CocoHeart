@@ -108,11 +108,12 @@ def play(process, phase, port, log, reverse):
     raise TimeoutError(f"未收到完成回执 {log}")
 
 
-def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False):
+def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False, fresh=False):
     port = local.configure_port(home)
     log = home.parent / ((log_name or phase) + ".log")
     cmd = ["java", "-Xmx2500M", "-XX:ActiveProcessorCount=5", "-Dterminal.jline=false",
-           "-Dterminal.ansi=false", "-Dcocoheart.items=" + phase, "-Dcocoheart.extraSlots=" + str(extra).lower()]
+           "-Dterminal.ansi=false", "-Dcocoheart.items=" + phase, "-Dcocoheart.extraSlots=" + str(extra).lower(),
+           "-Dcocoheart.fresh=" + str(fresh).lower()]
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     with log.open("wb") as out:
@@ -222,9 +223,9 @@ def trial(args):
     print(root, flush=True)
     home = root / "test"
     prepare(home)
-    report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra}
+    report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra, "fresh": args.fresh}
     for phase in ("seed", args.mode, "read"):
-        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra)
+        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh)
     report["errors"] = compare(report, args.mode)
     if args.repeat:
         report["again"] = run_phase(home, server, brand, "read", args.reverse, log_name="again")
@@ -243,6 +244,7 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=("leave", "players", "chunks", "transit", "contest", "hopper"), required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--repeat", action="store_true", help="再重启一次，核对恢复不会重复执行")
+    parser.add_argument("--fresh", action="store_true", help="先留旧木桶和空地，再在中断前放箱子、漏斗和车船")
     parser.add_argument("--extra", action="store_true", help="加测死亡时的装备和副手")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
