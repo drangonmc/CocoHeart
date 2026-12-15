@@ -232,10 +232,10 @@ def trial(args):
     report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra, "fresh": args.fresh, "drift": args.drift,
               "stations": args.stations, "ride": args.ride, "portal_drop": args.portal_drop}
     for phase in ("seed", args.mode, "read"):
-        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh, drift=args.drift, stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
+        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh and (phase != "read" or args.mode == "players"), drift=args.drift, stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
     report["errors"] = compare(report, args.mode)
     if args.repeat:
-        report["again"] = run_phase(home, server, brand, "read", args.reverse, log_name="again", fresh=args.fresh, stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
+        report["again"] = run_phase(home, server, brand, "read", args.reverse, log_name="again", fresh=args.fresh and args.mode == "players", stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
         later = compare({**report, "read": report["again"]}, args.mode)
         report["errors"] = sorted(set(report["errors"] + later))
     if args.stations:
