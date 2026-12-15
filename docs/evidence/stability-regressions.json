@@ -1,0 +1,138 @@
+{
+  "server": "773f07634db9adb1d424be21c320df481b7800addd969c80bbae14486250bcca",
+  "checks": {
+    "source": {
+      "sha256": "773f07634db9adb1d424be21c320df481b7800addd969c80bbae14486250bcca",
+      "side": "source",
+      "runs": {
+        "seed": "77da3cf1fcb36c585536787d7c94240ad3fb75857ab03473406f9851e09f2317",
+        "source": "e6412f144370429565afe5494e07f0e24800d46f7e52fda99dc46c08031689aa",
+        "read": "a6522f831471f6cf2a307f8374f378a0f281605dd428a41c51246be5d88729f1",
+        "repeat": "73d9c325eb4780fd2aae918f48df662af897a73383aac6f01872bd7ae069d2d0"
+      }
+    },
+    "target": {
+      "sha256": "773f07634db9adb1d424be21c320df481b7800addd969c80bbae14486250bcca",
+      "side": "target",
+      "runs": {
+        "seed": "fd5c431b81491165e254a85d3a525ec90ff24c29ddd1e3679abb527fc202214e",
+        "target": "a87060e5545e00913c7e55a4e4055b57ad4fef0e073077b08c5d53b351ffeec8",
+        "read": "c39acd29cd7d95bdf98e553fec6a2f84bcb059afdc3eed77b4cf5c55e75b8109",
+        "repeat": "de65d4d3f54e6a91cfb8adb1cff3755469fed1908d86e76969da8bff84265478"
+      }
+    },
+    "auto": {
+      "sha256": "773f07634db9adb1d424be21c320df481b7800addd969c80bbae14486250bcca",
+      "side": "auto",
+      "runs": {
+        "seed": "d14b86aa2eb572e6d44e07bddfbd8963dd3f456a238ec800a886a61e639c102b",
+        "auto": "4729eacace0c5c5f18989af15b5e68d309d77419d157da4552239d1242ebf214",
+        "read": "77cd2e9919203b2617491c2a024ec5e51c17536beaf20aa86a65e1daae400b81",
+        "repeat": "8404b4242026a1d92844550bfae2758b60392304727a7ce4d0111fc269f7316e"
+      },
+      "automatic": [
+        {
+          "step": 4,
+          "elapsedTicks": 54,
+          "scanGapMs": 88.4117,
+          "observedAfterMs": 63.985
+        },
+        {
+          "step": 8,
+          "elapsedTicks": 80,
+          "scanGapMs": 114.497,
+          "observedAfterMs": 88.0038
+        },
+        {
+          "step": 12,
+          "elapsedTicks": 80,
+          "scanGapMs": 197.0284,
+          "observedAfterMs": 53.8804
+        },
+        {
+          "step": 16,
+          "elapsedTicks": 80,
+          "scanGapMs": 85.8224,
+          "observedAfterMs": 66.8479
+        }
+      ]
+    },
+    "players": {
+      "passed": true,
+      "controller": "3b70aef4bc9a70c9d3f9b861d2795b39bd1ff68db26dc3d02e789b19be756457",
+      "report": "529290b220a4049bb0963cb73279b68890400657fd9bdf5f45e9e2203857ed7b"
+    },
+    "chunks": {
+      "passed": true,
+      "controller": "60a5ba3da702528145738d935a47dd8388bbd66d2082944cc4e397d4a19f1d58",
+      "report": "135dcfc0e0d18e179c233cf74011c35910b5f09d89f1aa55d4c8b4b7b35c2c11"
+    },
+    "cart": {
+      "passed": true,
+      "controller": "dcf8b2ccc9e823e11da375fc70169b8fb58435a8808809d766b0d663b3b593b7",
+      "report": "3e0a3e28a42ad5c11d366f0b6cc8e8c4fb0c3c0c290470815fe4d979d72b6d2e"
+    },
+    "boat": {
+      "passed": true,
+      "controller": "3fe1db1565363e7e64fa95c33dd4034247351b90b01adbc2eec7c79e33ee2053",
+      "report": "20b4cff2a9e6bdc7d73868925d9808f3cc512bf90b0d8559e6acc93fb51151d0"
+    },
+    "machine": {
+      "step": "machine PASS checked=2350",
+      "controller": "0b7c6946a936ef113c3cb0cd5a66d6ccf1b2d2de3649cb37254ff0564ef6978b",
+      "serverLogs": 1
+    },
+    "distribution": {
+      "step": "automation PASS checked=624",
+      "controller": "7b0b4f4d8ec8646c5a069fa7a36dc4caf8e0b609e96565eb2ec46774a0c20bf5",
+      "serverLogs": 1
+    },
+    "order": {
+      "step": "order PASS checked=432",
+      "controller": "3f8bf2ce9aafe016f4a002383cc2e109b459561021491ead71a98bf5ccc81a4c",
+      "serverLogs": 1
+    },
+    "portal": {
+      "step": "portal PASS trips=8",
+      "controller": "9923362ca3ae04be2992f9d73d33eb5dc6fc60f4191651da6082db5393b2a86e",
+      "serverLogs": 1
+    },
+    "merge": {
+      "step": "merge PASS checks=16",
+      "controller": "2500c8a6ec1f93b07306168bca4b48f984bbbfc454f58dfcf4dbbb47507d1e13",
+      "serverLogs": 1
+    },
+    "relay": {
+      "step": "read RELAY_OK",
+      "controller": "c36f28c086702c543109dd93bb14f7ca743fd588b3f35512e474c18923d2940a",
+      "serverLogs": 3
+    },
+    "hopper": {
+      "step": "pull FULL",
+      "controller": "76255a8106c8368cc7e679bb71bbe94c99da24e2d06a15ecf325bb068d7e950e",
+      "serverLogs": 1
+    },
+    "reliability": {
+      "launches": 10,
+      "checks": {
+        "player.log": "7b7ed91cb04d43e1bf566a8d32d1fbdb63e3cd87509eeb0ee1b7eb8ba9fbf7c0",
+        "queue-and-files.log": "659b4be0f659a4c9b29630de03a15b6853f77886c590444faacdac43e43cbe2d",
+        "recovery.log": "a9cec28b80c3c9895bb64edba552ffe090234030482fedc75375620456fbeadd",
+        "restart.log": "93132d32197e2045468dbe30db8cc257a026ad3c96235e3da6960c2d70f27d96",
+        "storage.log": "abf61043ef5903a4909debbbd1e06c1639582c3269f98e29c6c561bd599e02c1",
+        "unload.log": "862452cdb6fdb940975628c3333fd44ef6593baa9c088f073ec4478f1a87fedb"
+      },
+      "controller": "876fd58cb4ddb9302bd8e40bde0df56580b5c7cd0950005c5dd131a0f9405b95"
+    },
+    "initialAutomation": {
+      "step": "automation FAIL checked=624 failures=172",
+      "controller": "6445f03c0175d6091d0890c21e05ecc01565572304c6062728f56b7f39155133",
+      "serverLogs": 1
+    },
+    "repeatAutomation": {
+      "step": "automation PASS checked=624",
+      "controller": "3b8c91b17f2ac3023d851bab66d8de0e6ecb1ecabc4b57e521bd6cee5bf76ddc",
+      "serverLogs": 1
+    }
+  }
+}

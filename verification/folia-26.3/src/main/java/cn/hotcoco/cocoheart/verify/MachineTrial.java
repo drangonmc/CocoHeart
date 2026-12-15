@@ -34,6 +34,7 @@ public final class MachineTrial extends JavaPlugin {
     private int checked;
     private int expected;
     private int failures;
+    private int elapsed;
 
     @Override
     public void onEnable() {
@@ -64,6 +65,20 @@ public final class MachineTrial extends JavaPlugin {
                 }
             }
             Bukkit.getRegionScheduler().runAtFixedRate(this, world, 26, 98, task -> {
+                // 区块归这个地区负责，并不表示该区块已开始处理方块更新。
+                int active = activeChunks(world);
+                if (step == 0) {
+                    elapsed++;
+                    if (elapsed == 1 || elapsed == 40) {
+                        getLogger().info("WORLD_TRIAL warmup=" + elapsed + " active=" + active);
+                    }
+                    if (elapsed > 400) throw new IllegalStateException("machine chunks not ticking");
+                    if (elapsed < 40 || active != 20) return;
+                    getLogger().info("WORLD_TRIAL start=" + elapsed + " active=" + active);
+                } else if (active != 20) {
+                    // 运行中途停止更新不能靠暂停计时跳过。
+                    throw new IllegalStateException("machine lost active chunks at step " + step);
+                }
                 for (String action : plan.getOrDefault(step, List.of())) {
                     if (!execute(action)) {
                         failures++;
@@ -91,8 +106,19 @@ public final class MachineTrial extends JavaPlugin {
                     getLogger().info("WORLD_TRIAL_DONE " + scenario + " " + (passed ? "PASS" : "FAIL")
                             + " checked=" + checked + " failures=" + failures);
                 }
-            }, 40, 1);
+            }, 1, 1);
         }, 3);
+    }
+
+    private int activeChunks(org.bukkit.World world) {
+        int count = 0;
+        for (int x = 24; x <= 28; x++) {
+            for (int z = 96; z <= 99; z++) {
+                if (Bukkit.isOwnedByCurrentRegion(world, x, z) && level.isPositionTickingWithEntitiesLoaded(
+                        net.minecraft.world.level.ChunkPos.pack(x, z))) count++;
+            }
+        }
+        return count;
     }
 
     private boolean execute(String action) {

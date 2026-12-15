@@ -1,0 +1,169 @@
+{
+  "server": "773f07634db9adb1d424be21c320df481b7800addd969c80bbae14486250bcca",
+  "samples": {
+    "idle-4.txt": "4ffffc284c3502c9852cae8de52c9fc54c7dde81e2183ea366f374ec0eca843c",
+    "idle-8.txt": "8b42ba499931f56855835f6e490726c21b9b0474f7f61be7073bee72713c4264",
+    "idle-12.txt": "ae00e36acc1d21532b881396ab197a78e56772ca605eab922f7d6fdd54b3d296",
+    "idle-16.txt": "c83f00392f19fbd01e688076ddf6041f96b304bca383c7195e53e6caa0fa90a9",
+    "idle-20.txt": "b0833363cc9fe76c949a0c442b26389436ad24d6b0b7c8ed3955852cef006ad9"
+  },
+  "afterMiB": [
+    235.53,
+    236.079,
+    236.152,
+    236.226,
+    236.334
+  ],
+  "columns": [
+    "objects",
+    "bytes"
+  ],
+  "samplesByType": {
+    "ca.spottedleaf.common.time.TickTime": [
+      [
+        807,
+        64560
+      ],
+      [
+        1627,
+        130160
+      ],
+      [
+        2435,
+        194800
+      ],
+      [
+        3245,
+        259600
+      ],
+      [
+        4037,
+        322960
+      ]
+    ],
+    "cn.hotcoco.cocoheart.items.SaveGroups": [
+      [
+        1,
+        64
+      ],
+      [
+        1,
+        64
+      ],
+      [
+        1,
+        64
+      ],
+      [
+        1,
+        64
+      ],
+      [
+        1,
+        64
+      ]
+    ],
+    "cn.hotcoco.cocoheart.items.SaveGroups$Image": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "net.minecraft.world.level.chunk.LevelChunk": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "net.minecraft.world.level.block.entity.HopperBlockEntity": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "ca.spottedleaf.moonrise.patches.chunk_system.scheduling.NewChunkHolder": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "simulatedTicks": [
+    "TICK_WINDOW minutes=5 entries=6000",
+    "TICK_WINDOW minutes=10 entries=12000",
+    "TICK_WINDOW minutes=15 entries=18000",
+    "TICK_WINDOW minutes=20 entries=18001",
+    "TICK_WINDOW minutes=25 entries=18001",
+    "TICK_WINDOW minutes=30 entries=18001",
+    "TICK_WINDOW minutes=35 entries=18001",
+    "TICK_WINDOW minutes=40 entries=18001",
+    "TICK_WINDOW minutes=45 entries=18001",
+    "TICK_WINDOW minutes=50 entries=18001",
+    "TICK_WINDOW minutes=55 entries=18001",
+    "TICK_WINDOW minutes=60 entries=18001"
+  ]
+}
