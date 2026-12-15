@@ -1,0 +1,74 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -296,4 +296,8 @@
+     private @Nullable Vec3 awaitingPositionFromClient;
+     private int awaitingTeleport;
++
++    public int cocoheart$teleportSequence() {
++        return this.awaitingTeleport;
++    }
+     private int awaitingTeleportTime;
+     private boolean clientIsFloating;
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
+@@ -499,4 +499,5 @@
+             protected void removeCallback(final PlayerChunkLoaderData parameter, final int chunkX, final int chunkZ) {
+                 final long chunk = CoordinateUtils.getChunkKey(chunkX, chunkZ);
++                parameter.cocoheart$boosted.remove(chunk);
+                 final byte ticketStage = parameter.chunkTicketStage.remove(chunk);
+                 final int level = TICKET_STAGE_TO_LEVEL[ticketStage];
+@@ -672,5 +673,6 @@
+         }
+
+-        private final LongOpenHashSet cocoheart$boosted = new LongOpenHashSet();
++        private int cocoheart$lastTeleport;
++        private final Long2ByteOpenHashMap cocoheart$boosted = new Long2ByteOpenHashMap();
+         private final long[] cocoheart$waiting = new long[48];
+
+@@ -684,6 +686,9 @@
+             boolean direct = this.cocoheart$onRoute(x, z);
+             if ((!direct && !this.cocoheart$direction.besideRoute(x - this.lastChunkX, z - this.lastChunkZ))
+-                    || !TickThread.isTickThreadFor(this.world, x, z)
+-                    || !this.cocoheart$boosted.add(key)) return;
++                    || !TickThread.isTickThreadFor(this.world, x, z)) return;
++            // Crossing a boundary does not start new work for an overlapping chunk.
++            byte tier = (byte)(direct ? 2 : 1);
++            if (this.cocoheart$boosted.get(key) >= tier) return;
++            this.cocoheart$boosted.put(key, tier);
+             ((ChunkSystemServerLevel)this.world).moonrise$getChunkTaskScheduler()
+                 .scheduleChunkLoad(x, z, ChunkStatus.FULL, false, direct ? Priority.HIGHER : Priority.HIGH, null);
+@@ -740,4 +745,5 @@
+                     // chunk has generated, so we can take it out of queue
+                     this.generatingQueue.dequeueLong();
++                    this.cocoheart$boosted.remove(pendingGenChunk);
+
+                     final byte prev = this.chunkTicketStage.put(pendingGenChunk, CHUNK_TICKET_STAGE_GENERATED);
+@@ -1019,5 +1025,12 @@
+             double sampleX = this.player.getX();
+             double sampleZ = this.player.getZ();
+-            if (sampleX != this.cocoheart$lastX || sampleZ != this.cocoheart$lastZ) {
++            int teleport = this.player.connection.cocoheart$teleportSequence();
++            boolean jumped = teleport != this.cocoheart$lastTeleport;
++            if (jumped) {
++                this.cocoheart$sample.sample(0, 0);
++                this.cocoheart$lastTeleport = teleport;
++                this.cocoheart$lastX = sampleX;
++                this.cocoheart$lastZ = sampleZ;
++            } else if (sampleX != this.cocoheart$lastX || sampleZ != this.cocoheart$lastZ) {
+                 this.cocoheart$sample.sample(sampleX - this.cocoheart$lastX, sampleZ - this.cocoheart$lastZ);
+                 this.cocoheart$lastX = sampleX;
+@@ -1036,5 +1049,5 @@
+                     && prevChunkX == currentChunkX
+                     && prevChunkZ == currentChunkZ
+-                    && !this.cocoheart$direction.turnedTo(this.cocoheart$sample)
++                    && !jumped && !this.cocoheart$direction.turnedTo(this.cocoheart$sample)
+
+                     // can we still generate chunks?
+@@ -1071,5 +1084,4 @@
+             ++this.cocoheart$queueRevision;
+             this.cocoheart$direction.freeze(this.cocoheart$sample);
+-            this.cocoheart$boosted.clear();
+             this.lastChunkX = currentChunkX;
+             this.lastChunkZ = currentChunkZ;
