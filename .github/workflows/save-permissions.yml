@@ -12,10 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          fetch-depth: 2
+      - name: Check out the exact SHA-256 merge commit
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256
+          git fetch --no-tags --depth=2 https://github.com/drangonmc/CocoHeart.git "refs/pull/$NUMBER/merge"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
       - name: Save as an unprivileged user after a restore
         shell: bash
         env:
