@@ -1,0 +1,48 @@
+name: Linux save permissions
+on:
+  pull_request:
+    paths:
+      - 'core/src/main/java/cn/hotcoco/cocoheart/storage/SaveFile.java'
+      - 'verification/linux/LinuxSaveCheck.java'
+      - '.github/workflows/save-permissions.yml'
+permissions:
+  contents: read
+jobs:
+  restored-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the exact SHA-256 merge commit
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256
+          git fetch --no-tags --depth=2 https://github.com/drangonmc/CocoHeart.git "refs/pull/$NUMBER/merge"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+      - name: Save as an unprivileged user after a restore
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          test "$(id -u)" != 0
+          run="$(mktemp -d "$RUNNER_TEMP/cocoheart.XXXXXXXX")"
+          javac -encoding UTF-8 -d "$run" core/src/main/java/cn/hotcoco/cocoheart/storage/SaveFile.java verification/linux/LinuxSaveCheck.java
+          printf isolated > "$run/.trial"
+          printf old > "$run/input"
+          for file in level.dat player.dat cocoheart-items.dat; do
+            sudo -n install -o root -g "$(id -g)" -m 0640 "$run/input" "$run/$file"
+          done
+          sudo -n install -o root -g 45123 -m 0644 "$run/input" "$run/other-group.dat"
+          if [ "$BASE_SHA" = "37fa6c74d50db17c7f46e2184a1af82c6eebc64faac4a059ed9490a7feaed7df" ]; then
+            git show "$BASE_SHA:core/src/main/java/cn/hotcoco/cocoheart/storage/SaveFile.java" > "$run/SaveFile.java"
+            javac -encoding UTF-8 -d "$run/original" "$run/SaveFile.java"
+            if java -cp "$run/original:$run" cn.hotcoco.cocoheart.verify.LinuxSaveCheck "$run" > "$run/control.log" 2>&1; then
+              echo "The control unexpectedly succeeded"
+              exit 1
+            fi
+            grep 'Operation not permitted' "$run/control.log"
+          fi
+          java -cp "$run" cn.hotcoco.cocoheart.verify.LinuxSaveCheck "$run"
