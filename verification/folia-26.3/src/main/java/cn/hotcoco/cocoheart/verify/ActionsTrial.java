@@ -28,6 +28,7 @@ public final class ActionsTrial extends JavaPlugin implements Listener {
     private boolean moved;
     private java.util.UUID cargoId;
     private int accepted;
+    private boolean wall;
 
     @Override
     public void onEnable() {
@@ -127,6 +128,8 @@ public final class ActionsTrial extends JavaPlugin implements Listener {
 
     private void ride() {
         for (int x = 508; x < 605; x++) for (int z = 6; z <= 10; z++) world.getBlockAt(x, -61, z).setType(Material.BLUE_ICE, false);
+        wall = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("wall.trial"));
+        if (wall) world.getBlockAt(519, -60, 8).setType(Material.STONE, false);
         boat = (ChestBoat) world.spawnEntity(at(512, 8), EntityType.OAK_CHEST_BOAT);
         cargoId = boat.getUniqueId();
         boat.getInventory().setItem(4, new ItemStack(Material.DIAMOND, 17));
@@ -152,6 +155,16 @@ public final class ActionsTrial extends JavaPlugin implements Listener {
             var nearby = world.getNearbyEntities(here, 5, 2, 2).stream()
                     .filter(entity -> entity != player && entity != boat).map(e -> e.getType().name()).toList();
             getLogger().info("RIDE_TICK " + steps + " x=" + here.getX() + " y=" + here.getY() + " nearby=" + nearby);
+        }
+        if (wall && accepted == 1) {
+            require(Math.abs(boat.getLocation().getX() - 516.1) < 0.01 && player.getVehicle() == boat,
+                    "collision lost rider or crossed wall");
+            if (steps >= 18) {
+                require(boat.getInventory().getItem(4).getAmount() == 17, "lost cargo on correction");
+                world.getBlockAt(519, -60, 8).setType(Material.AIR, false);
+                wall = false;
+                getLogger().info("ACTIONS_TRACK_CLEAR");
+            }
         }
         if (steps == 9 && java.nio.file.Files.isRegularFile(java.nio.file.Path.of("stall.trial"))) {
             // 只在隔离测试世界模拟该地区一次 350 毫秒的长停顿，客户端照常驾驶。
