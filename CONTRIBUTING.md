@@ -2,6 +2,8 @@
 
 先读[接手卡](docs/handoff.md)和[路线图](ROADMAP.md)，按需要核对[选版依据](docs/baseline.md)和[首项修复实测](docs/region-tick-priority.md)。核心的自有名称为 CocoHeart，Java 包从 `cn.hotcoco.cocoheart` 开始。游戏规则修改与测试工具分开存放。
 
+修改核心之前，先逐项核对[补丁检查清单](docs/patch-policy.md)。旧版性能测量留作回归对照，新增优化以清单中的目标环境要求为准。
+
 ## 让下一个人容易改
 
 1. 先用一两句话写清楚玩家做了什么、现在发生什么、应该发生什么。附同一输入下修改前后的结果。不要把几种互不相干的修复放到同一次提交里。
