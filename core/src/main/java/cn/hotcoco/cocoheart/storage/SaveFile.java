@@ -7,6 +7,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.LinkOption;
+import java.nio.file.FileSystemException;
+import java.nio.file.attribute.PosixFilePermission;
+import java.util.HashSet;
 import java.nio.file.attribute.PosixFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
 
@@ -48,9 +51,21 @@ public final class SaveFile {
         if (!existing.isRegularFile()) throw new IOException("Not a regular save file: " + from);
         var destination = Files.getFileAttributeView(to, PosixFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
         var current = destination.readAttributes();
-        if (!current.group().equals(existing.group())) destination.setGroup(existing.group());
-        if (!current.owner().equals(existing.owner())) destination.setOwner(existing.owner());
-        destination.setPermissions(existing.permissions());
+        // 原档可能由备份账号恢复。新文件始终属于运行服务器的账号，不要求转让属主的权限。
+        var mode = new HashSet<>(existing.permissions());
+        if (!current.group().equals(existing.group())) {
+            try {
+                destination.setGroup(existing.group());
+            } catch (FileSystemException | UnsupportedOperationException denied) {
+                // 新组可能完全无关。不能把原组的访问权限直接授给它。
+                mode.remove(PosixFilePermission.GROUP_READ);
+                mode.remove(PosixFilePermission.GROUP_WRITE);
+                mode.remove(PosixFilePermission.GROUP_EXECUTE);
+                System.getLogger(SaveFile.class.getName()).log(System.Logger.Level.WARNING,
+                        "CocoHeart: cannot retain group for " + from + ". Check backup access.", denied);
+            }
+        }
+        destination.setPermissions(mode);
     }
 
     public static void replace(Path target, Writer writer) throws IOException {
