@@ -51,7 +51,7 @@ class Pilot(local.LocalPlayer):
             raise ValueError("起点未收到")
         self.baseline = self.arrivals
         self.ack = self.confirmations
-        self.results.append(dict(id=self.index, leg=leg, missing=0, ahead=0))
+        self.results.append(dict(id=self.index, leg=leg, missing=0, ahead=0, front3=0, gaps=[]))
 
     def step(self, number, leg):
         current = self.results[-1]
@@ -68,6 +68,11 @@ class Pilot(local.LocalPlayer):
         y = 310 - ((leg - 1) * 160 + number) / 8
         current["missing"] += int((int(x) >> 4, int(z) >> 4) not in self.chunks)
         current["ahead"] += int(((int(x) >> 4) + dx, (int(z) >> 4) + dz) not in self.chunks)
+        # 只描述客户端完整收到的数据，不把它当成已经绘出的画面。
+        absent = [k for k in range(4) if ((int(x) >> 4) + k * dx, (int(z) >> 4) + k * dz) not in self.chunks]
+        current["front3"] += int(any(k > 0 for k in absent))
+        if absent:
+            current["gaps"].append([number, absent])
         current["received"] = self.arrivals - self.baseline
         self.send(31, struct.pack(">dddffB", x, y, z, -90 * dx if dx else (0 if dz > 0 else 180), 0, 0))
         self.send(13)
@@ -191,8 +196,10 @@ def run(args):
                   samples=inspect(lines, rows))
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     counts = {key: sum(v[key] for v in rows)
-              for key in ("generated", "received", "missing", "ahead", "serverMissing", "serverAhead")}
+              for key in ("generated", "received", "missing", "ahead", "front3", "serverMissing", "serverAhead")}
     print("FLIGHTS_COMPLETED", counts)
+    if args.bend and counts["front3"]:
+        return 2
     return verdict(rows)
 
 

@@ -1,0 +1,127 @@
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
+@@ -406,10 +406,22 @@
+             );
+         };
+-        private final LongHeapPriorityQueue sendQueue = new LongHeapPriorityQueue(this.queueComparator);
++        private final cn.hotcoco.cocoheart.network.TravelPriority cocoheart$direction = new cn.hotcoco.cocoheart.network.TravelPriority();
++        private final cn.hotcoco.cocoheart.network.TravelPriority cocoheart$sample = new cn.hotcoco.cocoheart.network.TravelPriority();
++        private double cocoheart$lastX = Double.NaN;
++        private double cocoheart$lastZ = Double.NaN;
++        private long cocoheart$queueRevision;
++
++        private long cocoheart$rank(long key) {
++            return this.cocoheart$direction.rank(CoordinateUtils.getChunkX(key) - this.lastChunkX,
++                CoordinateUtils.getChunkZ(key) - this.lastChunkZ);
++        }
++
++        private final LongComparator cocoheart$route = (a, b) -> Long.compare(this.cocoheart$rank(a), this.cocoheart$rank(b));
++        private final LongHeapPriorityQueue sendQueue = new LongHeapPriorityQueue(this.cocoheart$route);
+         private final LongHeapPriorityQueue tickingQueue = new LongHeapPriorityQueue(this.queueComparator);
+         private final LongHeapPriorityQueue generatingQueue = new LongHeapPriorityQueue(this.queueComparator);
+-        private final LongHeapPriorityQueue genQueue = new LongHeapPriorityQueue(this.queueComparator);
++        private final LongHeapPriorityQueue genQueue = new LongHeapPriorityQueue(this.cocoheart$route);
+         private final LongHeapPriorityQueue loadingQueue = new LongHeapPriorityQueue(this.queueComparator);
+-        private final LongHeapPriorityQueue loadQueue = new LongHeapPriorityQueue(this.queueComparator);
++        private final LongHeapPriorityQueue loadQueue = new LongHeapPriorityQueue(this.cocoheart$route);
+
+         private volatile boolean removed;
+@@ -835,37 +847,46 @@
+             }
+
+-            // try to pull sending chunks
+-            final long maxSends = Math.max(0L, Math.min(MAX_RATE, Math.min(this.sendQueue.size(), Integer.MAX_VALUE))); // note: no logic to track concurrent sends
+-            final long maxSendsThisTick = this.chunkSendLimiter.takeAllocation(maxSends);
+-            // we do not return sends that we took from the allocation back because we want to limit the max send rate, not target it
+-            for (long i = 0; i < maxSendsThisTick; ++i) {
+-                final long pendingSend = this.sendQueue.firstLong();
+-                final int pendingSendX = CoordinateUtils.getChunkX(pendingSend);
+-                final int pendingSendZ = CoordinateUtils.getChunkZ(pendingSend);
+-                final LevelChunk chunk = ((ChunkSystemLevel)this.world).moonrise$getFullChunkIfLoaded(pendingSendX, pendingSendZ);
+-                if (!this.areNeighboursGenerated(pendingSendX, pendingSendZ, 1) || !TickThread.isTickThreadFor(this.world, pendingSendX, pendingSendZ)) {
+-                    // nothing to do
+-                    // the target chunk may not be owned by this region, but this should be resolved in the future
+-                    break;
+-                }
+-                if (!((ChunkSystemLevelChunk)chunk).moonrise$isPostProcessingDone()) {
+-                    // not yet post-processed, need to do this so that tile entities can properly be sent to clients
+-                    chunk.postProcessGeneration(this.world);
+-                    // check if there was any recursive action
+-                    if (this.removed || this.sendQueue.isEmpty() || this.sendQueue.firstLong() != pendingSend) {
+-                        return;
+-                    } // else: good to dequeue and send, fall through
+-                }
+-                this.sendQueue.dequeueLong();
+-
+-                this.sendChunk(pendingSendX, pendingSendZ);
+-
+-                if (this.removed) {
+-                    // sendChunk may invoke plugin logic
+-                    return;
+-                }
+-            }
+-
++            this.cocoheart$sendReady();
++            if (this.removed) return;
+             this.flushDelayedTicketOps();
++        }
++
++        private void cocoheart$sendReady() {
++            var channel = this.player.connection.connection.channel;
++            if (channel == null || !channel.isWritable() || this.sendQueue.isEmpty()) return;
++            long budget = this.chunkSendLimiter.takeAllocation(Math.min(MAX_RATE, this.sendQueue.size()));
++            long revision = this.cocoheart$queueRevision;
++            long[] deferred = null;
++            int count = 0;
++            try {
++                while (budget > 0 && !this.sendQueue.isEmpty() && channel.isWritable()) {
++                    long key = this.sendQueue.firstLong();
++                    int x = CoordinateUtils.getChunkX(key);
++                    int z = CoordinateUtils.getChunkZ(key);
++                    LevelChunk chunk = TickThread.isTickThreadFor(this.world, x, z)
++                        ? ((ChunkSystemLevel)this.world).moonrise$getFullChunkIfLoaded(x, z) : null;
++                    if (chunk == null || !this.areNeighboursGenerated(x, z, 1)) {
++                        // Bounded look-ahead. Postpone this entry without charging it as a send.
++                        if (deferred == null) deferred = new long[16];
++                        if (count == deferred.length) break;
++                        deferred[count++] = this.sendQueue.dequeueLong();
++                        continue;
++                    }
++                    if (!((ChunkSystemLevelChunk)chunk).moonrise$isPostProcessingDone()) {
++                        chunk.postProcessGeneration(this.world);
++                        if (this.removed || this.cocoheart$queueRevision != revision
++                                || this.sendQueue.isEmpty() || this.sendQueue.firstLong() != key) return;
++                    }
++                    this.sendQueue.dequeueLong();
++                    this.sendChunk(x, z);
++                    if (this.removed || this.cocoheart$queueRevision != revision) return;
++                    --budget;
++                }
++            } finally {
++                // Callbacks may have rebuilt or removed this queue. Never restore an old view into a new one.
++                if (!this.removed && this.cocoheart$queueRevision == revision) {
++                    for (int i = 0; i < count; ++i) this.sendQueue.enqueue(deferred[i]);
++                }
++            }
+         }
+
+@@ -942,4 +963,11 @@
+             final int currentChunkZ = playerPos.z();
+
++            double sampleX = this.player.getX();
++            double sampleZ = this.player.getZ();
++            if (sampleX != this.cocoheart$lastX || sampleZ != this.cocoheart$lastZ) {
++                this.cocoheart$sample.sample(sampleX - this.cocoheart$lastX, sampleZ - this.cocoheart$lastZ);
++                this.cocoheart$lastX = sampleX;
++                this.cocoheart$lastZ = sampleZ;
++            }
+             final int prevChunkX = this.lastChunkX;
+             final int prevChunkZ = this.lastChunkZ;
+@@ -986,4 +1014,6 @@
+             this.loadQueue.clear();
+
++            ++this.cocoheart$queueRevision;
++            this.cocoheart$direction.freeze(this.cocoheart$sample);
+             this.lastChunkX = currentChunkX;
+             this.lastChunkZ = currentChunkZ;

@@ -48,15 +48,17 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
             pilot.setInvulnerable(true);
             pilot.getInventory().setChestplate(new ItemStack(Material.ELYTRA));
             var start = new Location(world, START + .5, 310, route.z + .5, -90, 0);
-            pilot.teleportAsync(start).thenAccept(ok -> {
-                if (!ok) {
-                    getLogger().severe("Unable to reach starting point");
-                    return;
-                }
-                pilot.getScheduler().runDelayed(this, ignored -> {
-                    if (arrivals.incrementAndGet() == 4) begin(1);
-                }, null, bend ? 320 : 60);
-            });
+            // 弱网时先站在一块真实的平台上等地形。不能让测试角色悬空等候十几秒。
+            world.getChunkAtAsync(START >> 4, route.z >> 4, true).thenRun(() ->
+                    Bukkit.getRegionScheduler().run(this, world, START >> 4, route.z >> 4, ready -> {
+                        world.getBlockAt(START, 309, route.z).setType(Material.STONE, false);
+                        pilot.getScheduler().run(this, origin -> pilot.teleportAsync(start).thenAccept(ok -> {
+                            require(ok);
+                            pilot.getScheduler().runDelayed(this, ignored -> {
+                                if (arrivals.incrementAndGet() == 4) begin(1);
+                            }, null, bend ? 320 : 60);
+                        }), null);
+                    }));
         }, null, 15);
     }
 
@@ -121,6 +123,10 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                 leg = number;
                 steps = missing = ahead = ticks = 0;
                 previous = longest = 0;
+                if (number == 1) {
+                    world.getBlockAt(START, 309, z).setType(Material.AIR, false);
+                    ((org.bukkit.craftbukkit.entity.CraftPlayer) pilot).getHandle().setOnGround(false);
+                }
                 pilot.setGliding(true);
                 if (ready.incrementAndGet() == routes.length) {
                     var ids = new HashSet<Long>();
@@ -150,8 +156,12 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
             int turn = bend ? Math.max(0, distance - 80) : 0;
             boolean alongZ = bend && (leg == 1 ? distance > 80 : distance >= 80);
             double expected = START + .5 + (distance - turn) * 2;
-            require(Math.abs(to.getX() - expected) < .01 && Math.abs(to.getZ() - z - .5 - 2 * turn) < .01
-                    && pilot.isGliding() && owner == TickRegionScheduler.getCurrentRegion().id);
+            if (Math.abs(to.getX() - expected) >= .01 || Math.abs(to.getZ() - z - .5 - 2 * turn) >= .01
+                    || !pilot.isGliding() || owner != TickRegionScheduler.getCurrentRegion().id) {
+                throw new IllegalStateException("flight step=" + steps + " x=" + to.getX() + " expected=" + expected
+                        + " z=" + to.getZ() + " gliding=" + pilot.isGliding() + " region=" + owner
+                        + " current=" + TickRegionScheduler.getCurrentRegion().id);
+            }
             times[steps++] = System.nanoTime();
             int x = to.getBlockX() >> 4;
             int row = to.getBlockZ() >> 4;
