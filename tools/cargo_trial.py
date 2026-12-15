@@ -21,7 +21,7 @@ def run_phase(home, launcher, brand, phase):
                "-Dterminal.ansi=false", "-Dcocoheart.cargo=" + phase]
     if sys.platform == "win32":
         command.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
-    interrupted = phase in ("source", "target", "flight")
+    interrupted = phase in ("source", "target", "flight", "shuttle")
     with path.open("wb") as output:
         proc = subprocess.Popen([*command, "-jar", launcher, "--nogui"], cwd=home,
                                 stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT)
@@ -93,6 +93,11 @@ def run(args):
                 for kind, number, _, _, item, count in initial]
     if args.mode == "flight":
         expected = initial
+    elif args.mode == "shuttle":
+        expected[0] = (*expected[0][:-1], "21")
+        expected[1] = initial[1]
+        if data[args.mode]["vehicles"] != expected[:1]:
+            raise ValueError("矿车中途改货没有完成")
     elif args.mode == "shutdown":
         expected[0] = initial[0]
     elif data[args.mode]["vehicles"] != expected:
@@ -105,7 +110,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
-    parser.add_argument("--mode", choices=("source", "target", "flight", "shutdown"), required=True)
+    parser.add_argument("--mode", choices=("source", "target", "flight", "shutdown", "shuttle"), required=True)
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:

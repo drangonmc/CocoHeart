@@ -516,8 +516,15 @@ public final class ItemHandoffs {
             record.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
             if (!movement.equals("removed")) {
                 var out = TagValueOutput.createWithContext(problems, level.registryAccess());
-                if (!entity.save(out)) return false;
-                record.put("CargoSnapshot", out.buildResult());
+                CompoundTag saved;
+                if (entity instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer cart) {
+                    saved = cart.cocoheart$contents.snapshot(cart, out);
+                    if (saved == null) return false;
+                } else {
+                    if (!entity.save(out)) return false;
+                    saved = out.buildResult();
+                }
+                record.put("CargoSnapshot", saved);
             }
             edit(world, true, pos.x(), pos.z(), entity.getStringUUID(), record);
             return true;

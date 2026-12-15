@@ -30,7 +30,7 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
                 .findFirst().orElseThrow();
         phase = System.getProperty("cocoheart.cargo", "");
         if (!overworld.getName().equals("cocoheart_trial_cargo") || !Bukkit.getIp().equals("127.0.0.1")
-                || !List.of("seed", "source", "target", "flight", "shutdown", "read").contains(phase)) {
+                || !List.of("seed", "source", "target", "flight", "shutdown", "shuttle", "read").contains(phase)) {
             throw new IllegalStateException("not an isolated test");
         }
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -46,6 +46,7 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
                 Bukkit.getRegionScheduler().runDelayed(this, overworld, 0, 0, ignored -> {
                     if (phase.equals("seed")) setup();
                     else if (phase.equals("shutdown")) holdDestination();
+                    else if (phase.equals("shuttle")) shuttle();
                     else transfer();
                 }, 25);
             }
@@ -83,6 +84,26 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
                 Thread.currentThread().interrupt();
             }
         });
+    }
+
+    private void shuttle() {
+        for (var entity : overworld.getChunkAt(0, 0).getEntities()) {
+            if (!(entity instanceof StorageMinecart)) continue;
+            var cart = (net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer)
+                    ((org.bukkit.craftbukkit.entity.CraftEntity) entity).getHandle();
+            // 在不通知菜单的情况下原地改变数量，最后一次改动后仍要读到最新货物。
+            for (int i = 0; i < 257; ++i) {
+                if (i == 100) cart.getItem(5).setCount(19);
+                if (i == 233) cart.getItem(5).setCount(21);
+                cart.setPos(i % 2 == 0 ? 24.5 : 10.5, -60, 8.5);
+            }
+            record(entity);
+            save(overworld, 0);
+            getLogger().info("CARGO_SHUTTLE changes=2 crossings=257");
+            finish();
+            return;
+        }
+        throw new IllegalStateException("missing cart");
     }
 
     private void transfer() {
