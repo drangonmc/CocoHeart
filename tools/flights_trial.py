@@ -10,6 +10,7 @@ import struct
 import tempfile
 import time
 
+import actions_trial
 import item_trial
 import performance
 import player_trial as local
@@ -20,7 +21,9 @@ import world_trial
 
 
 class Pilot(local.LocalPlayer):
-    def __init__(self, sock, port, index):
+    def __init__(self, sock, port, index, bend):
+        self.bend = bend
+        self.view_distance = 8 if bend else 3
         name = "CocoPilot" + str(index)
         super().__init__(sock, port, name=name, player_id=item_trial.profile(name))
         self.index = index
@@ -55,16 +58,22 @@ class Pilot(local.LocalPlayer):
         if self.ack != self.confirmations:
             raise ValueError("滑翔时被纠正位置")
         dx = 1 if leg == 1 else -1
-        x = 4096.5 + 2 * (number if leg == 1 else 160 - number)
+        distance = number if leg == 1 else 160 - number
+        turn = max(0, distance - 80) if self.bend else 0
+        x = 4096.5 + 2 * (distance - turn)
+        z = self.z + .5 + turn * 2
+        along_z = self.bend and (distance > 80 if leg == 1 else distance >= 80)
+        dz = dx if along_z else 0
+        dx = 0 if along_z else dx
         y = 310 - ((leg - 1) * 160 + number) / 8
-        current["missing"] += int((int(x) >> 4, self.z >> 4) not in self.chunks)
-        current["ahead"] += int(((int(x) >> 4) + dx, self.z >> 4) not in self.chunks)
+        current["missing"] += int((int(x) >> 4, int(z) >> 4) not in self.chunks)
+        current["ahead"] += int(((int(x) >> 4) + dx, (int(z) >> 4) + dz) not in self.chunks)
         current["received"] = self.arrivals - self.baseline
-        self.send(31, struct.pack(">dddffB", x, y, self.z + .5, -90 * dx, 0, 0))
+        self.send(31, struct.pack(">dddffB", x, y, z, -90 * dx if dx else (0 if dz > 0 else 180), 0, 0))
         self.send(13)
 
 
-def session(log, process, port):
+def session(log, process, port, args):
     deadline = time.monotonic() + 220
     with ExitStack() as stack:
         pilots = {}
@@ -81,9 +90,9 @@ def session(log, process, port):
                 if f"Starting Minecraft server on {local.ADDRESS}:{port}" not in lines:
                     raise RuntimeError("未确认本机监听")
                 for i in range(4):
-                    sock = stack.enter_context(socket.create_connection((local.ADDRESS, port), timeout=20))
+                    sock = actions_trial.connect(stack, port, args.weak)
                     reader = stack.enter_context(sock.makefile("rb", buffering=0))
-                    pilots[sock] = Pilot(sock, port, i), reader
+                    pilots[sock] = Pilot(sock, port, i, args.bend), reader
             wait = min(.02, max(0, outgoing - time.monotonic())) if leg and step < 160 else .02
             for sock in select.select(list(pilots), [], [], wait)[0]:
                 pilot, stream = pilots[sock]
@@ -159,11 +168,14 @@ def run(args):
     properties = home / "server.properties"
     settings = [s for s in properties.read_text(encoding="utf8").splitlines()
                 if not s.startswith(("level-type=", "generator-settings="))]
+    if args.bend:
+        (home / "corner.trial").touch()
+        settings = [s for s in settings if not s.startswith("view-distance=")] + ["view-distance=8"]
     properties.write_text("\n".join(settings + ["level-type=minecraft:normal"]) + "\n", encoding="utf8")
     rows = []
     try:
         lines = region_trial.launch(home, server, brand, "flights", False, marker="FIELD_DONE flights",
-                                    session=lambda log, proc: rows.extend(session(log, proc, port)))
+                                    session=lambda log, proc: rows.extend(session(log, proc, port, args)))
     except ValueError as error:
         # 位置纠正是有效的失败观测。保留纠正发生的位置和两端状态，绝不将其作为全程数据。
         lines = (root / "flights.log").read_text(encoding="utf8", errors="replace")
@@ -175,7 +187,7 @@ def run(args):
     if args.workers and int(workers) != args.workers:
         raise RuntimeError("实际区块工作线程数与指定值不一致")
     report = dict(server=performance.digest(server), log=performance.digest(root / "flights.log"), workers=int(workers),
-                  initialWarnings=lines.split("FLIGHTS_START 1")[0].count("moved too quickly!"),
+                  bend=args.bend, weak=args.weak, initialWarnings=lines.split("FLIGHTS_START 1")[0].count("moved too quickly!"),
                   samples=inspect(lines, rows))
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     counts = {key: sum(v[key] for v in rows)
@@ -190,6 +202,8 @@ if __name__ == "__main__":
     version.add_argument("--official", action="store_true")
     version.add_argument("--candidate", type=Path)
     parser.add_argument("--workers", type=int, choices=[1, 2, 3, 4], help="只改本次隔离服的区块工作线程数")
+    parser.add_argument("--bend", action="store_true", help="视距 8，去回程各转弯一次")
+    parser.add_argument("--weak", action="store_true", help="双向等待波动")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:
