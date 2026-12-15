@@ -75,7 +75,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["terrain", "blocked", "torch", "machine", "merge", "piston", "retraction",
+    parser.add_argument("--case", choices=["furnace", "terrain", "blocked", "torch", "machine", "merge", "piston", "retraction",
                                           "automation", "loading", "portal", "order"], required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--cooldown", choices=["true", "false"], help="仅自动化场景，明确指定漏斗堵塞等待")

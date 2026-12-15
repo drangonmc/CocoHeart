@@ -554,8 +554,13 @@ public final class ItemHandoffs {
                 var loaded = level.getChunkIfLoaded(pos);
                 if (loaded == null || loaded.getBlockEntity(pos) != block) return;
                 var out = TagValueOutput.createWithContext(problems, level.registryAccess());
-                block.saveWithFullMetadata(out);
-                var data = out.buildResult();
+                CompoundTag data;
+                if (block instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace) {
+                    data = furnace.cocoheart$history.capture(furnace, out);
+                } else {
+                    block.saveWithFullMetadata(out);
+                    data = out.buildResult();
+                }
                 data.store("CocoHeartState", BlockState.CODEC, block.getBlockState());
                 edit(false, pos, Long.toString(pos.asLong()), data);
                 // 新地形在第一次落盘前甚至没有可供修补的区块。每组最多留一份底图。
