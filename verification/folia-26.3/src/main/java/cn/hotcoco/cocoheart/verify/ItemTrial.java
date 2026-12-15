@@ -355,6 +355,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         if (Boolean.getBoolean("cocoheart.ride")) {
             var boat = vehicle(true);
             require(boat.addPassenger(a), "could not mount cargo boat");
+            require(!boat.addPassenger(b) && boat.getPassengers().equals(List.of(a)), "second cargo rider accepted");
             var handle = ((CraftEntity) boat).getHandle();
             handle.setPos(18.5, -59.5, 9.5);
             handle.positionRider(((CraftPlayer) a).getHandle());

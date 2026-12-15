@@ -253,11 +253,24 @@ public final class ItemHandoffs {
         change.player(rider);
         if (!mounted) {
             change.updates.get("p/" + rider.getStringUUID()).putBoolean("CargoRider", false);
-            if (!change.cargo(vehicle, level, vehicle.chunkPosition(), "arrived")) return;
+            ServerPlayer staying = soleRider(vehicle);
+            if (staying != null) {
+                change.player(staying);
+                change.cargo(vehicle, level, vehicle.chunkPosition(), "removed");
+            } else if (vehicle.moonrise$hasAnyPlayerPassengers()
+                    || !change.cargo(vehicle, level, vehicle.chunkPosition(), "arrived")) return;
         } else {
             change.cargo(vehicle, level, vehicle.chunkPosition(), "removed");
         }
         change.commit();
+    }
+
+    private static ServerPlayer soleRider(Entity vehicle) {
+        if (!vehicle.hasExactlyOnePlayerPassenger()) return null;
+        for (Entity passenger : vehicle.getIndirectPassengers()) {
+            if (passenger instanceof ServerPlayer user && user.getVehicle() == vehicle && storedPlayer(user)) return user;
+        }
+        return null;
     }
 
     public static void crossedChunk(Entity entity, int oldX, int oldZ) {
@@ -457,6 +470,7 @@ public final class ItemHandoffs {
                 }
             }
             if (player.getVehicle() instanceof ContainerEntity && player.getRootVehicle() == player.getVehicle()
+                    && player.getVehicle().hasExactlyOnePlayerPassenger()
                     && player.getVehicle().persist && !player.getVehicle().isRemoved()) {
                 var mounted = TagValueOutput.createWithContext(problems, player.registryAccess());
                 player.saveWithoutId(mounted);
@@ -505,10 +519,11 @@ public final class ItemHandoffs {
                     }
                 }
             } else if (container instanceof ContainerEntity && container instanceof Entity entity && entity.level() == level) {
-                if (entity.getFirstPassenger() instanceof ServerPlayer rider && storedPlayer(rider)) {
+                var rider = soleRider(entity);
+                if (rider != null) {
                     player(rider);
                     cargo(entity, level, entity.chunkPosition(), "removed");
-                } else {
+                } else if (!entity.moonrise$hasAnyPlayerPassengers()) {
                     cargo(entity, level, entity.chunkPosition(), "arrived");
                 }
             }
