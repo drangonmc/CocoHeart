@@ -103,6 +103,8 @@ public final class SaveGroups<T> {
 
     public synchronized T publishedValue(String key, String version) {
         var image = published.get(key);
+        // 已完成的实体档只沿用标记，不再有需要合并的实体快照。
+        if (image == null && !pending.containsKey(key)) return null;
         if (image == null || !image.version().equals(version)) {
             throw new IllegalStateException("CocoHeart: expired checkpoint " + key);
         }

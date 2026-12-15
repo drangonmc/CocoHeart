@@ -306,12 +306,17 @@ public final class ItemHandoffs {
         return blocks && entities;
     }
 
+    private String chunkReceipt(String address) {
+        String confirmed = groups.confirmedVersion(address);
+        return confirmed != null ? confirmed : prepare(address);
+    }
+
     public static String beforeChunk(ServerLevel level, int x, int z) {
-        return level.getServer().cocoheart$items.prepare(key(level, false, x, z));
+        return level.getServer().cocoheart$items.chunkReceipt(key(level, false, x, z));
     }
 
     public static CompoundTag beforeEntities(ServerLevel level, int x, int z, CompoundTag tag) {
-        String version = level.getServer().cocoheart$items.prepare(key(level, true, x, z));
+        String version = level.getServer().cocoheart$items.chunkReceipt(key(level, true, x, z));
         if (version == null) return tag;
         // 最后一份掉落物被捡走时，也需要能证明这次空存档确实已经写完。
         if (tag == null) {
@@ -328,6 +333,7 @@ public final class ItemHandoffs {
         String version = save.getStringOr(STAMP, "");
         if (version.isEmpty()) return null;
         var value = groups.publishedValue(key(level, true, x, z), version);
+        if (value == null) return null;
         return value.getCompound("Edits").orElseThrow();
     }
 
