@@ -26,6 +26,8 @@ public final class ActionsTrial extends JavaPlugin implements Listener {
     private Cow target;
     private ChestBoat boat;
     private boolean moved;
+    private java.util.UUID cargoId;
+    private int accepted;
 
     @Override
     public void onEnable() {
@@ -42,7 +44,18 @@ public final class ActionsTrial extends JavaPlugin implements Listener {
             later(20, () -> {
                 require(moved && player.getLocation().getBlockX() == 1200 && amount(Material.EMERALD) == 13
                         && amount(Material.STONE) == 3 && !player.isInsideVehicle(), "rejoin");
-                getLogger().info("ACTIONS_DONE reconnect=1 emeralds=13 stones=3");
+                player.teleportAsync(at(598, 8)).thenAccept(ok -> {
+                    require(ok, "return to cargo");
+                    later(25, () -> {
+                        var matches = world.getNearbyEntities(at(598, 8), 9, 7, 6).stream()
+                                .filter(ChestBoat.class::isInstance).map(ChestBoat.class::cast).toList();
+                        require(matches.size() == 1 && matches.getFirst().getUniqueId().equals(cargoId)
+                                && matches.getFirst().getPassengers().isEmpty(), "return to unique boat");
+                        var stack = matches.getFirst().getInventory().getItem(4);
+                        require(stack != null && stack.getType() == Material.DIAMOND && stack.getAmount() == 17, "reloaded cargo");
+                        getLogger().info("ACTIONS_DONE reconnect=1 emeralds=13 stones=3 boat=1 diamonds=17");
+                    });
+                });
             });
             return;
         }
@@ -115,6 +128,7 @@ public final class ActionsTrial extends JavaPlugin implements Listener {
     private void ride() {
         for (int x = 508; x < 605; x++) for (int z = 6; z <= 10; z++) world.getBlockAt(x, -61, z).setType(Material.BLUE_ICE, false);
         boat = (ChestBoat) world.spawnEntity(at(512, 8), EntityType.OAK_CHEST_BOAT);
+        cargoId = boat.getUniqueId();
         boat.getInventory().setItem(4, new ItemStack(Material.DIAMOND, 17));
         require(boat.addPassenger(player), "board");
         later(10, () -> {
@@ -123,7 +137,22 @@ public final class ActionsTrial extends JavaPlugin implements Listener {
         });
     }
 
+    @EventHandler(ignoreCancelled = true)
+    public void movement(org.bukkit.event.player.PlayerMoveEvent event) {
+        if (event.getPlayer() != player || boat == null || !player.isInsideVehicle()
+                || event instanceof org.bukkit.event.player.PlayerTeleportEvent) return;
+        accepted++;
+        getLogger().info("RIDE_POSITION index=" + accepted + " x=" + event.getTo().getX()
+                + " actual=" + boat.getLocation().getX() + " tick=" + boat.getTicksLived());
+    }
+
     private void watch(int steps) {
+        if (steps < 40) {
+            var here = boat.getLocation();
+            var nearby = world.getNearbyEntities(here, 5, 2, 2).stream()
+                    .filter(entity -> entity != player && entity != boat).map(e -> e.getType().name()).toList();
+            getLogger().info("RIDE_TICK " + steps + " x=" + here.getX() + " y=" + here.getY() + " nearby=" + nearby);
+        }
         if (steps == 9 && java.nio.file.Files.isRegularFile(java.nio.file.Path.of("stall.trial"))) {
             // 只在隔离测试世界模拟该地区一次 350 毫秒的长停顿，客户端照常驾驶。
             try {

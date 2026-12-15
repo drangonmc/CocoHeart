@@ -64,21 +64,21 @@ class Operator(local.LocalPlayer):
         self.times = {}
         self.replies = {}
         self.menu = None
-        self.corrections = 0
+        self.corrections = []
 
     def observe_play(self, kind, packet):
         if kind == 4:
             last = local.read_number(packet)
             for key, sent in self.times.items():
                 if key <= last:
-                    self.replies.setdefault(key, round((time.monotonic() - sent) * 1000, 2))
+                    self.replies.setdefault(key, round((time.perf_counter() - sent) * 1000, 2))
         elif kind == 60:
             self.menu = local.read_number(packet)
         elif kind == 58:
-            self.corrections += 1
+            self.corrections.append(struct.unpack(">ddd", packet.read(24)))
 
     def use(self, x, y, z, sequence):
-        self.times[sequence] = time.monotonic()
+        self.times[sequence] = time.perf_counter()
         hit = pos(x, y, z) + bytes([1]) + struct.pack(">fff??", .5, 1, .5, False, False)
         self.send(66, bytes([0]) + hit + local.number(sequence))
 
@@ -117,7 +117,7 @@ def operate(log, process, port, weak, rejoin):
             now = time.monotonic()
             if not started:
                 started = now
-                client.times[1] = now
+                client.times[1] = time.perf_counter()
                 client.send(41, b"\x00" + pos(40, -60, 9) + bytes([1, 1]))
             if step < 5 and now - started >= .13 + step * .055:
                 client.use(38 + step, -61, 10, 2 + step)
@@ -131,14 +131,14 @@ def operate(log, process, port, weak, rejoin):
                 client.send(19, menu)
                 client.send(1, local.number(int(start.group(1))))
                 attacked = True
-                opened = round((now - client.times[7]) * 1000, 2)
+                opened = round((time.perf_counter() - client.times[7]) * 1000, 2)
             if "ACTIONS_RIDE" in lines and ride < 24 and now >= next_step:
                 ride += 1
                 client.send(34, struct.pack(">dddff?", 512.5 + ride * 3.6, -60, 8.5, -90, 0, True))
                 client.send(13)
                 next_step = now + .05
             if "ACTIONS_REJOIN" in lines:
-                if not attacked or ride != 24 or len(client.replies) != 7 or client.corrections:
+                if not attacked or ride != 24 or len(client.replies) != 7:
                     raise ValueError(f"操作记录不完整 {ride=} {client.replies=} {client.corrections=}")
                 return dict(ackMs=client.replies, openMs=opened, steps=ride, vehicleCorrections=client.corrections,
                             teleports=client.confirmations)
@@ -170,6 +170,8 @@ def run(args):
     if "moved too quickly!" in lines or lines.count("ACTIONS_DONE") != 1:
         raise RuntimeError("移动异常或重连结果不完整")
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+    if report["vehicleCorrections"]:
+        raise ValueError(f"驾驶过程中发生纠正，保留输入、重连和货物结果 {report}")
     print("ACTIONS_OK", report)
 
 
