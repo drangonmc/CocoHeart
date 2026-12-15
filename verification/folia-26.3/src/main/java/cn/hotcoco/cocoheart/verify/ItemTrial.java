@@ -386,6 +386,19 @@ public final class ItemTrial extends JavaPlugin implements Listener {
     }
 
     private void completeActions(Player a, Player b) {
+        if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("settled.trial"))) {
+            player("CocoC").saveData();
+            level().moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(0, 0).save(false);
+            Bukkit.getAsyncScheduler().runNow(this, task -> {
+                MoonriseRegionFileIO.flush(level());
+                a.getScheduler().run(this, next -> afterInitialSave(a, b), null);
+            });
+        } else {
+            afterInitialSave(a, b);
+        }
+    }
+
+    private void afterInitialSave(Player a, Player b) {
         if (Boolean.getBoolean("cocoheart.drift")) {
             int picked = 0;
             for (var entity : world.getChunkAt(0, 0).getEntities()) {
@@ -393,6 +406,21 @@ public final class ItemTrial extends JavaPlugin implements Listener {
                 var drop = (net.minecraft.world.entity.item.ItemEntity) ((CraftEntity) item).getHandle();
                 drop.setPos(17.5, -60, 8.5);
                 require(drop.chunkPosition().x() == 1, "drop did not move");
+                if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("save-next.trial"))) {
+                    drop.setNoGravity(true);
+                    drop.setPickUpDelay(10000);
+                    level().moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(1, 0).save(false);
+                    Bukkit.getAsyncScheduler().runNow(this, waiting -> {
+                        MoonriseRegionFileIO.flush(level());
+                        a.getScheduler().run(this, next -> {
+                            drop.setNoPickUpDelay();
+                            drop.playerTouch(((CraftPlayer) a).getHandle());
+                            require(drop.isRemoved(), "pickup after two saves");
+                            afterPickup(a, b);
+                        }, null);
+                    });
+                    return;
+                }
                 drop.setNoPickUpDelay();
                 drop.playerTouch(((CraftPlayer) a).getHandle());
                 require(drop.isRemoved(), "pickup did not take place");
@@ -400,6 +428,10 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             }
             require(picked == 1, "expected one pickup");
         }
+        afterPickup(a, b);
+    }
+
+    private void afterPickup(Player a, Player b) {
         require(deathCount == 1 && b.getItemOnCursor().getAmount() == 7, "missing death or cursor");
         inspectWorld();
         for (String who : List.of("CocoB", "CocoC")) inspectPlayer(player(who));
