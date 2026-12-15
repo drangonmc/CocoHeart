@@ -38,6 +38,11 @@ public final class InterruptedSave {
                 throw new AssertionError("missing partial write");
             }
         }
+        Path unrelated = Files.writeString(dir.resolve(".cocoheart-note.tmp"), "keep");
+        SaveFile.clearInterrupted(dir);
+        try (var files = Files.list(dir)) {
+            if (!Files.exists(unrelated) || files.count() != 2) throw new AssertionError("cleanup scope");
+        }
         try {
             SaveFile.replace(target, tmp -> {
                 Files.writeString(tmp, "incomplete");

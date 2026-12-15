@@ -50,8 +50,10 @@ final class ItemRecovery {
     }
 
     void recover() {
-        if (Files.notExists(file)) return;
         try {
+            SaveFile.clearInterrupted(file.getParent());
+            SaveFile.clearInterrupted(storage.getLevelPath(LevelResource.PLAYER_DATA_DIR));
+            if (Files.notExists(file)) return;
             var root = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
             if (root.getIntOr("Format", 0) != FORMAT) throw new IOException("Unknown inventory recovery format");
             var records = root.getList("Records").orElseThrow();

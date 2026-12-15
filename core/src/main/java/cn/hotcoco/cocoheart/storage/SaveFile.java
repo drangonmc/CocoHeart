@@ -6,6 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.LinkOption;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
 
 /** 先在同一个目录写完整的新文件，最后一步才替换正式存档。 */
 public final class SaveFile {
@@ -16,23 +19,83 @@ public final class SaveFile {
         void write(Path temporary) throws IOException;
     }
 
+    /** 只在取得世界独占锁且还没有任何保存任务时调用。不递归，不跟随链接。 */
+    public static void clearInterrupted(Path directory) throws IOException {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) return;
+        try (var paths = Files.newDirectoryStream(directory, ".cocoheart-*.tmp")) {
+            for (Path file : paths) {
+                String name = file.getFileName().toString();
+                if (!name.matches("[.]cocoheart-(?:[0-9]{1,20}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})[.]tmp")) continue;
+                if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) Files.deleteIfExists(file);
+            }
+        }
+    }
+
+    private static Path temporary(Path target) throws IOException {
+        Path directory = target.getParent();
+        if (Files.getFileAttributeView(directory, PosixFileAttributeView.class) == null || !Files.notExists(target)) {
+            return Files.createTempFile(directory, ".cocoheart-", ".tmp");
+        }
+        // 新文件遵守所在目录的组继承及进程掩码。已有存档先私有写入，再恢复原有访问范围。
+        return Files.createTempFile(directory, ".cocoheart-", ".tmp",
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-rw----")));
+    }
+
+    private static void preserveAccess(Path from, Path to) throws IOException {
+        var source = Files.getFileAttributeView(from, PosixFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
+        if (source == null || Files.notExists(from, LinkOption.NOFOLLOW_LINKS)) return;
+        var existing = source.readAttributes();
+        if (!existing.isRegularFile()) throw new IOException("Not a regular save file: " + from);
+        var destination = Files.getFileAttributeView(to, PosixFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
+        var current = destination.readAttributes();
+        if (!current.group().equals(existing.group())) destination.setGroup(existing.group());
+        if (!current.owner().equals(existing.owner())) destination.setOwner(existing.owner());
+        destination.setPermissions(existing.permissions());
+    }
+
     public static void replace(Path target, Writer writer) throws IOException {
         replaceKeepingBackup(target, null, writer);
     }
 
+    // 本项目永远整体替换正式文件。给上一代文件增加一个名字即可，不再强制复制并刷盘。
+    private static void rotate(Path target, Path backup) throws IOException {
+        Path link = backup.resolveSibling(".cocoheart-" + java.util.UUID.randomUUID() + ".tmp");
+        try {
+            if (Files.isSymbolicLink(target) || !Files.notExists(backup) && !Files.isRegularFile(backup)) {
+                throw new IOException("Expected regular save files");
+            }
+            Files.createLink(link, target);
+        } catch (UnsupportedOperationException | IOException unsupported) {
+            try {
+                replace(backup, tmp -> Files.copy(target, tmp, StandardCopyOption.REPLACE_EXISTING));
+            } catch (IOException failure) {
+                failure.addSuppressed(unsupported);
+                throw failure;
+            }
+            return;
+        }
+        try {
+            Files.move(link, backup, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            // 两个名称原本就关联同一文件时，部分系统将 move 视为空操作。
+            Files.deleteIfExists(link);
+        }
+    }
+
     /** 正式档始终保留在原位。旧档轮换失败时仍能用原文件重试。 */
     public static void replaceKeepingBackup(Path target, Path backup, Writer writer) throws IOException {
-        Path temporary = Files.createTempFile(target.getParent(), ".cocoheart-", ".tmp");
+        Path temporary = temporary(target);
         try {
             writer.write(temporary);
             try (FileChannel file = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
+                preserveAccess(target, temporary);
                 file.force(true);
             }
             if (backup != null && !Files.notExists(target)) {
                 if (!Files.isRegularFile(target)) {
                     throw new IOException("Expected a regular save file: " + target);
                 }
-                replace(backup, tmp -> Files.copy(target, tmp, StandardCopyOption.REPLACE_EXISTING));
+                rotate(target, backup);
             }
             // 文件系统不支持原子替换时，把失败交还调用者，绝不先删掉旧档。
             Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
