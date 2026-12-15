@@ -177,6 +177,8 @@ final class ItemRecovery {
             }
             var drop = data.copy();
             drop.remove("CocoHeartDrop");
+            drop.remove("DropTransit");
+            drop.remove("cocoheart:tracked_drop");
             targets.add(drop);
         }
     }

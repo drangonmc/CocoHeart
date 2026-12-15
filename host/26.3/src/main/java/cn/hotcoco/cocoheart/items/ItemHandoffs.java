@@ -152,9 +152,19 @@ public final class ItemHandoffs {
         change.commit();
     }
 
+    // 只让尚未确认的交接延续到下一段水道。完成后不向普通物品堆传播追踪状态。
+    private static boolean tracked(ItemEntity item, ServerLevel level, int x, int z) {
+        if (!item.cocoheart$tracked) return false;
+        item.cocoheart$tracked = level.getServer().cocoheart$items.groups.outstanding(key(level, true, x, z),
+                image -> image.getCompound("Edits").orElseThrow().getCompound(item.getStringUUID())
+                        .map(tag -> tag.getBooleanOr("CocoHeartDrop", false)).orElse(false));
+        return item.cocoheart$tracked;
+    }
+
     public static void mergedDrops(ItemEntity from, ItemEntity to) {
-        if ((!from.cocoheart$tracked && !to.cocoheart$tracked)
-                || !(to.level() instanceof ServerLevel level) || from.level() != level) return;
+        if (!(to.level() instanceof ServerLevel level) || from.level() != level) return;
+        if (!tracked(from, level, from.chunkPosition().x(), from.chunkPosition().z())
+                && !tracked(to, level, to.chunkPosition().x(), to.chunkPosition().z())) return;
         to.cocoheart$tracked = true;
         var change = new Change(level);
         change.drop(from);
@@ -211,7 +221,8 @@ public final class ItemHandoffs {
         if (!record.getBooleanOr("Entities", false)) return true;
         var edits = record.getCompound("Edits").orElseThrow();
         for (String id : edits.keySet()) {
-            if ("departing".equals(edits.getCompound(id).orElseThrow().getStringOr("CargoMove", ""))) {
+            var edit = edits.getCompound(id).orElseThrow();
+            if (edit.getBooleanOr("DropTransit", false) || "departing".equals(edit.getStringOr("CargoMove", ""))) {
                 return false;
             }
         }
@@ -220,6 +231,13 @@ public final class ItemHandoffs {
 
     public static ChunkPos departing(Entity.EntityTreeNode node) {
         var entity = node.root;
+        if (entity instanceof ItemEntity item && !item.isRemoved() && !item.getItem().isEmpty()
+                && item.level() instanceof ServerLevel level && !level.noSave()) {
+            var change = new Change(level);
+            change.drop(item, true);
+            change.commit();
+            return item.chunkPosition();
+        }
         if (!(entity instanceof ContainerEntity) || node.parent != null
                 || (node.passengers != null && node.passengers.length != 0)) return null;
         var origin = (ServerLevel) entity.level();
@@ -237,6 +255,15 @@ public final class ItemHandoffs {
                 && player.getBukkitEntity().isPersistent()) {
             // 必须等目的地已接手、乘客关系恢复之后再存。取消或失败的传送不会到这里。
             player.level().getServer().getPlayerList().playerIo.cocoheart$arrived(player);
+        } else if (from != null && entity instanceof ItemEntity item) {
+            var destination = (ServerLevel) item.level();
+            var change = new Change(destination);
+            item.cocoheart$tracked = true;
+            if (origin != destination || !from.equals(item.chunkPosition())) {
+                change.removedDrop(item, origin, from.x(), from.z());
+            }
+            change.drop(item);
+            change.commit();
         } else if (from != null) {
             moveCargo(entity, origin, from);
         }
@@ -277,7 +304,8 @@ public final class ItemHandoffs {
         if (entity instanceof ItemEntity item && item.cocoheart$tracked
                 && !item.isRemoved() && item.level() instanceof ServerLevel level) {
             var change = new Change(level);
-            change.removedDrop(item, oldX, oldZ);
+            if (!tracked(item, level, oldX, oldZ)) return;
+            change.removedDrop(item, level, oldX, oldZ);
             change.drop(item);
             change.commit();
             return;
@@ -300,9 +328,9 @@ public final class ItemHandoffs {
 
     public static void destroyed(Entity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return;
-        if (entity instanceof ItemEntity item && item.cocoheart$tracked) {
+        if (entity instanceof ItemEntity item && tracked(item, level, item.chunkPosition().x(), item.chunkPosition().z())) {
             var gone = new Change(level);
-            gone.removedDrop(item, item.chunkPosition().x(), item.chunkPosition().z());
+            gone.removedDrop(item, level, item.chunkPosition().x(), item.chunkPosition().z());
             gone.commit();
             return;
         }
@@ -529,18 +557,23 @@ public final class ItemHandoffs {
             }
         }
 
-        void removedDrop(ItemEntity item, int x, int z) {
+        void removedDrop(ItemEntity item, ServerLevel source, int x, int z) {
             var removed = new CompoundTag();
             removed.putBoolean("CocoHeartDrop", false);
-            edit(level, true, x, z, item.getStringUUID(), removed);
+            edit(source, true, x, z, item.getStringUUID(), removed);
         }
 
         void drop(ItemEntity entity) {
+            drop(entity, false);
+        }
+
+        void drop(ItemEntity entity, boolean transit) {
             if (entity.level() != level) return;
             var out = TagValueOutput.createWithContext(problems, level.registryAccess());
             boolean present = !entity.isRemoved() && !entity.getItem().isEmpty() && entity.save(out);
             var data = out.buildResult();
             data.putBoolean("CocoHeartDrop", present);
+            if (transit) data.putBoolean("DropTransit", true);
             edit(true, entity.blockPosition(), entity.getStringUUID(), data);
         }
 

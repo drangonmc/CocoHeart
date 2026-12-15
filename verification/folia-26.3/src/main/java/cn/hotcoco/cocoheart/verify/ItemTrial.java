@@ -299,6 +299,8 @@ public final class ItemTrial extends JavaPlugin implements Listener {
 
     @EventHandler
     public void holdDrop(EntityPickupItemEvent event) {
+        if (Boolean.getBoolean("cocoheart.portalDrop") && phase.equals("players")
+                && event.getItem().getWorld() != world && event.getEntity().getName().equals("CocoA")) return;
         if (Boolean.getBoolean("cocoheart.drift") && phase.equals("players")
                 && event.getEntity().getName().equals("CocoA") && event.getItem().getLocation().getBlockX() == 17) return;
         if (event.getItem().getItemStack().getPersistentDataContainer().has(KEY)) event.setCancelled(true);
@@ -362,6 +364,25 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             require(a.isInsideVehicle() && handle.chunkPosition().x() == 1, "did not cross while riding");
         }
         player("CocoC").setHealth(0);
+        if (Boolean.getBoolean("cocoheart.portalDrop")) {
+            var end = Bukkit.getWorlds().stream().filter(w -> w.getEnvironment() == World.Environment.THE_END)
+                    .findFirst().orElseThrow();
+            for (var entity : world.getChunkAt(0, 0).getEntities()) {
+                if (!(entity instanceof Item item) || item.getItemStack().getType() != Material.IRON_INGOT) continue;
+                item.setGravity(false);
+                item.setPickupDelay(10000);
+                item.teleportAsync(new Location(end, 8.5, 96.0, 8.5)).thenAccept(ok -> {
+                    require(ok, "drop transfer failed");
+                    a.getScheduler().run(this, task -> completeActions(a, b), null);
+                });
+                return;
+            }
+            throw new IllegalStateException("no death item");
+        }
+        completeActions(a, b);
+    }
+
+    private void completeActions(Player a, Player b) {
         if (Boolean.getBoolean("cocoheart.drift")) {
             int picked = 0;
             for (var entity : world.getChunkAt(0, 0).getEntities()) {
@@ -407,6 +428,18 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         a.teleportAsync(new Location(destination, 8.5, 96, 8.5)).thenAccept(success -> {
             if (success) a.getScheduler().runDelayed(this, task -> {
                 require(a.getWorld() == destination, "world transfer failed");
+                if (Boolean.getBoolean("cocoheart.portalDrop")) {
+                    int picked = 0;
+                    for (var entity : destination.getNearbyEntities(a.getLocation(), 6, 6, 6)) {
+                        if (!(entity instanceof Item item) || item.getItemStack().getType() != Material.IRON_INGOT) continue;
+                        var drop = (net.minecraft.world.entity.item.ItemEntity) ((CraftEntity) item).getHandle();
+                        drop.setNoPickUpDelay();
+                        drop.playerTouch(((CraftPlayer) a).getHandle());
+                        require(drop.isRemoved(), "pickup in end");
+                        picked++;
+                    }
+                    require(picked == 1, "missing drop in end");
+                }
                 if (phase.equals("players")) a.saveData();
                 inspectPlayer(a);
                 done();
@@ -435,6 +468,11 @@ public final class ItemTrial extends JavaPlugin implements Listener {
 
     private void inspectPlayer(Player player) {
         require(checked.add(player.getName()), "duplicate player result");
+        if (Boolean.getBoolean("cocoheart.portalDrop") && phase.equals("read") && player.getName().equals("CocoA")) {
+            for (var entity : player.getWorld().getNearbyEntities(player.getLocation(), 8, 8, 8)) {
+                if (entity instanceof Item item) record("endGround", 0, item.getItemStack());
+            }
+        }
         inventory(player.getName(), player.getInventory());
         record(player.getName() + "Cursor", 0, player.getItemOnCursor());
         getLogger().info("ITEM_PLAYER " + player.getName() + " " + player.getWorld().getEnvironment());

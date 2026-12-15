@@ -151,6 +151,11 @@ public final class SaveGroups<T> {
         return image.value();
     }
 
+    public synchronized boolean outstanding(String key, Predicate<T> contains) {
+        var image = pending.get(key);
+        return image != null && contains.test(image.value());
+    }
+
     public synchronized boolean hasPending(String key) {
         return pending.containsKey(key);
     }
