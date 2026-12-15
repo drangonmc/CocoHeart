@@ -1,0 +1,189 @@
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
+@@ -420,7 +420,7 @@
+         private final LongHeapPriorityQueue sendQueue = new LongHeapPriorityQueue(this.cocoheart$route);
+         private final LongHeapPriorityQueue tickingQueue = new LongHeapPriorityQueue(this.queueComparator);
+-        private final LongHeapPriorityQueue generatingQueue = new LongHeapPriorityQueue(this.queueComparator);
++        private final LongHeapPriorityQueue generatingQueue = new LongHeapPriorityQueue(this.cocoheart$route);
+         private final LongHeapPriorityQueue genQueue = new LongHeapPriorityQueue(this.cocoheart$route);
+-        private final LongHeapPriorityQueue loadingQueue = new LongHeapPriorityQueue(this.queueComparator);
++        private final LongHeapPriorityQueue loadingQueue = new LongHeapPriorityQueue(this.cocoheart$route);
+         private final LongHeapPriorityQueue loadQueue = new LongHeapPriorityQueue(this.cocoheart$route);
+
+@@ -672,4 +672,92 @@
+         }
+
++        private final LongOpenHashSet cocoheart$boosted = new LongOpenHashSet();
++        private final long[] cocoheart$waiting = new long[48];
++
++        private boolean cocoheart$onRoute(int x, int z) {
++            return this.cocoheart$direction.onRoute(x - this.lastChunkX, z - this.lastChunkZ);
++        }
++
++        // Only change the priority of work already requested by this player's tickets.
++        // The scheduler takes the normal region and neighbour locks, and never creates a ticket here.
++        private void cocoheart$promote(long key, int x, int z) {
++            boolean direct = this.cocoheart$onRoute(x, z);
++            if ((!direct && !this.cocoheart$direction.besideRoute(x - this.lastChunkX, z - this.lastChunkZ))
++                    || !TickThread.isTickThreadFor(this.world, x, z)
++                    || !this.cocoheart$boosted.add(key)) return;
++            ((ChunkSystemServerLevel)this.world).moonrise$getChunkTaskScheduler()
++                .scheduleChunkLoad(x, z, ChunkStatus.FULL, false, direct ? Priority.HIGHER : Priority.HIGH, null);
++        }
++
++        private void cocoheart$completeLoads() {
++            int skipped = 0;
++            try {
++                // try to progress chunk loads
++                while (!this.loadingQueue.isEmpty()) {
++                    final long pendingLoadChunk = this.loadingQueue.firstLong();
++                    final int pendingChunkX = CoordinateUtils.getChunkX(pendingLoadChunk);
++                    final int pendingChunkZ = CoordinateUtils.getChunkZ(pendingLoadChunk);
++                    final ChunkAccess pending = ((ChunkSystemLevel)this.world).moonrise$getAnyChunkIfLoaded(pendingChunkX, pendingChunkZ);
++                    if (pending == null) {
++                        if (skipped == this.cocoheart$waiting.length) break;
++                        this.cocoheart$waiting[skipped++] = this.loadingQueue.dequeueLong();
++                        continue;
++                    }
++                    // chunk has loaded, so we can take it out of the queue
++                    this.loadingQueue.dequeueLong();
++
++                    // try to move to generate queue
++                    final byte prev = this.chunkTicketStage.put(pendingLoadChunk, CHUNK_TICKET_STAGE_LOADED);
++                    if (prev != CHUNK_TICKET_STAGE_LOADING) {
++                        throw new IllegalStateException("Previous state should be " + CHUNK_TICKET_STAGE_LOADING + ", not " + prev);
++                    }
++
++                    if (this.canGenerateChunks || this.isLoadedChunkGeneratable(pending)) {
++                        this.genQueue.enqueue(pendingLoadChunk);
++                    } // else: don't want to generate, so just leave it loaded
++                }
++            } finally {
++                while (skipped > 0) this.loadingQueue.enqueue(this.cocoheart$waiting[--skipped]);
++            }
++        }
++
++        private void cocoheart$completeGenerations() {
++            int skipped = 0;
++            try {
++                // try to progress chunk generations
++                while (!this.generatingQueue.isEmpty()) {
++                    final long pendingGenChunk = this.generatingQueue.firstLong();
++                    final int pendingChunkX = CoordinateUtils.getChunkX(pendingGenChunk);
++                    final int pendingChunkZ = CoordinateUtils.getChunkZ(pendingGenChunk);
++                    final LevelChunk pending = ((ChunkSystemLevel)this.world).moonrise$getFullChunkIfLoaded(pendingChunkX, pendingChunkZ);
++                    if (pending == null) {
++                        this.cocoheart$promote(pendingGenChunk, pendingChunkX, pendingChunkZ);
++                        if (skipped == this.cocoheart$waiting.length) break;
++                        this.cocoheart$waiting[skipped++] = this.generatingQueue.dequeueLong();
++                        continue;
++                    }
++
++                    // chunk has generated, so we can take it out of queue
++                    this.generatingQueue.dequeueLong();
++
++                    final byte prev = this.chunkTicketStage.put(pendingGenChunk, CHUNK_TICKET_STAGE_GENERATED);
++                    if (prev != CHUNK_TICKET_STAGE_GENERATING) {
++                        throw new IllegalStateException("Previous state should be " + CHUNK_TICKET_STAGE_GENERATING + ", not " + prev);
++                    }
++
++                    // try to move to send queue
++                    if (this.wantChunkSent(pendingChunkX, pendingChunkZ)) {
++                        this.sendQueue.enqueue(pendingGenChunk);
++                    }
++                    // try to move to tick queue
++                    if (this.wantChunkTicked(pendingChunkX, pendingChunkZ)) {
++                        this.tickingQueue.enqueue(pendingGenChunk);
++                    }
++                }
++            } finally {
++                while (skipped > 0) this.generatingQueue.enqueue(this.cocoheart$waiting[--skipped]);
++            }
++        }
++
+         void updateQueues(final long time) {
+             TickThread.ensureTickThread(this.player, "Cannot tick player chunk loader async");
+@@ -686,27 +774,5 @@
+             this.chunkSendLimiter.tick(time, sendRate, INITIAL_ALLOCATION_FACTOR);
+
+-            // try to progress chunk loads
+-            while (!this.loadingQueue.isEmpty()) {
+-                final long pendingLoadChunk = this.loadingQueue.firstLong();
+-                final int pendingChunkX = CoordinateUtils.getChunkX(pendingLoadChunk);
+-                final int pendingChunkZ = CoordinateUtils.getChunkZ(pendingLoadChunk);
+-                final ChunkAccess pending = ((ChunkSystemLevel)this.world).moonrise$getAnyChunkIfLoaded(pendingChunkX, pendingChunkZ);
+-                if (pending == null) {
+-                    // nothing to do here
+-                    break;
+-                }
+-                // chunk has loaded, so we can take it out of the queue
+-                this.loadingQueue.dequeueLong();
+-
+-                // try to move to generate queue
+-                final byte prev = this.chunkTicketStage.put(pendingLoadChunk, CHUNK_TICKET_STAGE_LOADED);
+-                if (prev != CHUNK_TICKET_STAGE_LOADING) {
+-                    throw new IllegalStateException("Previous state should be " + CHUNK_TICKET_STAGE_LOADING + ", not " + prev);
+-                }
+-
+-                if (this.canGenerateChunks || this.isLoadedChunkGeneratable(pending)) {
+-                    this.genQueue.enqueue(pendingLoadChunk);
+-                } // else: don't want to generate, so just leave it loaded
+-            }
++            this.cocoheart$completeLoads();
+
+             // try to push more chunk loads
+@@ -748,5 +814,6 @@
+                     final int queuedChunkZ = CoordinateUtils.getChunkZ(queuedLoadChunk);
+                     ((ChunkSystemServerLevel)this.world).moonrise$getChunkTaskScheduler().scheduleChunkLoad(
+-                        queuedChunkX, queuedChunkZ, ChunkStatus.EMPTY, false, Priority.NORMAL, null
++                        queuedChunkX, queuedChunkZ, ChunkStatus.EMPTY, false,
++                        this.cocoheart$onRoute(queuedChunkX, queuedChunkZ) ? Priority.HIGH : Priority.NORMAL, null
+                     );
+                     if (this.removed) {
+@@ -756,32 +823,5 @@
+             }
+
+-            // try to progress chunk generations
+-            while (!this.generatingQueue.isEmpty()) {
+-                final long pendingGenChunk = this.generatingQueue.firstLong();
+-                final int pendingChunkX = CoordinateUtils.getChunkX(pendingGenChunk);
+-                final int pendingChunkZ = CoordinateUtils.getChunkZ(pendingGenChunk);
+-                final LevelChunk pending = ((ChunkSystemLevel)this.world).moonrise$getFullChunkIfLoaded(pendingChunkX, pendingChunkZ);
+-                if (pending == null) {
+-                    // nothing to do here
+-                    break;
+-                }
+-
+-                // chunk has generated, so we can take it out of queue
+-                this.generatingQueue.dequeueLong();
+-
+-                final byte prev = this.chunkTicketStage.put(pendingGenChunk, CHUNK_TICKET_STAGE_GENERATED);
+-                if (prev != CHUNK_TICKET_STAGE_GENERATING) {
+-                    throw new IllegalStateException("Previous state should be " + CHUNK_TICKET_STAGE_GENERATING + ", not " + prev);
+-                }
+-
+-                // try to move to send queue
+-                if (this.wantChunkSent(pendingChunkX, pendingChunkZ)) {
+-                    this.sendQueue.enqueue(pendingGenChunk);
+-                }
+-                // try to move to tick queue
+-                if (this.wantChunkTicked(pendingChunkX, pendingChunkZ)) {
+-                    this.tickingQueue.enqueue(pendingGenChunk);
+-                }
+-            }
++            this.cocoheart$completeGenerations();
+
+             // try to push more chunk generations
+@@ -996,4 +1036,5 @@
+                     && prevChunkX == currentChunkX
+                     && prevChunkZ == currentChunkZ
++                    && !this.cocoheart$direction.turnedTo(this.cocoheart$sample)
+
+                     // can we still generate chunks?
+@@ -1030,4 +1071,5 @@
+             ++this.cocoheart$queueRevision;
+             this.cocoheart$direction.freeze(this.cocoheart$sample);
++            this.cocoheart$boosted.clear();
+             this.lastChunkX = currentChunkX;
+             this.lastChunkZ = currentChunkZ;
