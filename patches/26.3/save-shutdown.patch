@@ -1,0 +1,109 @@
+diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
+--- a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
++++ b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java
+@@ -52,10 +52,14 @@ public final class RegionShutdownThread extends ca.spottedleaf.moonrise.common.u
+     // the data required to do that is regionised, and we can only access it when we OWN the region, and we do not.
+     // Thus, the only operation that the shutdown thread will perform
+
++    private boolean worldSaveFailed;
++
+     private void saveLevelData(final ServerLevel world) {
+         try {
+             world.saveLevelData(true);
++            LOGGER.info("Saved level data for {}", world.getWorld().getName());
+         } catch (final Throwable thr) {
++            this.worldSaveFailed = true;
+             LOGGER.error("Failed to save level data for " + world.getWorld().getName(), thr);
+         }
+     }
+@@ -77,17 +81,22 @@ public final class RegionShutdownThread extends ca.spottedleaf.moonrise.common.u
+                 for (final Entity.EntityTreeNode node : pendingTeleport.rootVehicle().getFullTree()) {
+                     // assume that world and position are set to destination here
+                     node.root.setLevel(world); // in case the pending teleport is from a portal before it finds the exact destination
+-                    world.moonrise$getEntityLookup().addEntityForShutdownTeleportComplete(node.root);
++                    if (!world.moonrise$getEntityLookup().addEntityForShutdownTeleportComplete(node.root)) {
++                        throw new IllegalStateException("Could not place pending entity " + node.root.getUUID());
++                    }
+                 }
+
+                 // then, rebuild the passenger tree so that when saving only the root vehicle will be written - and if
+                 // there are any player passengers, that the later player saving will save the tree
+                 pendingTeleport.rootVehicle().restore();
++                // Both portal search fallback and normal arrivals have a definite location now.
++                pendingTeleport.rootVehicle().cocoheart$finishCargo();
+
+                 // now we are finished
+                 LOGGER.info("Completed teleportation to target position " + pendingTeleport.to());
+             }
+         } catch (final Throwable thr) {
++            this.worldSaveFailed = true;
+             LOGGER.error("Failed to complete pending teleports", thr);
+         } finally {
+             this.shuttingDown = null;
+@@ -103,6 +112,7 @@ public final class RegionShutdownThread extends ca.spottedleaf.moonrise.common.u
+             LOGGER.info("Saving chunks around region around chunk " + center + " in world '" + region.regioniser.world.getWorld().getName() + "'");
+             region.regioniser.world.moonrise$getChunkTaskScheduler().chunkHolderManager.close(true, true, false, last, false);
+         } catch (final Throwable thr) {
++            this.worldSaveFailed = true;
+             LOGGER.error("Failed to save chunks for region around chunk " + center + " in world '" + region.regioniser.world.getWorld().getName() + "'", thr);
+         } finally {
+             this.shuttingDown = null;
+@@ -205,23 +215,50 @@ public final class RegionShutdownThread extends ca.spottedleaf.moonrise.common.u
+             for (int i = 0, len = regions.size(); i < len; ++i) {
+                 this.saveRegionChunks(regions.get(i), (i + 1) == len);
+             }
+-            LOGGER.info("Saved chunks");
++            if (regions.isEmpty()) {
++                // A world can have no live regions but still have pending writes from unloaded chunks.
++                try {
++                    ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.flush(world);
++                    ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.flushRegionStorages(world);
++                } catch (java.io.IOException failure) {
++                    this.worldSaveFailed = true;
++                    LOGGER.error("CocoHeart: failed to flush unloaded chunks for " + world.dimension(), failure);
++                }
++            }
++            if (ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.cocoheart$hasFailedWrites(world)) {
++                this.worldSaveFailed = true;
++                LOGGER.error("CocoHeart: unsaved chunks remain in {}", world.dimension());
++            } else if (!this.worldSaveFailed) {
++                LOGGER.info("Saved chunks");
++            }
+
+             LOGGER.info("Saving level data...");
+             this.saveLevelData(world);
+-            LOGGER.info("Saved level data");
+-
+-            LOGGER.info("Saved world data for world '" + WorldUtil.getWorldName(world) + "'");
++            LOGGER.info("Finished save pass for world '{}'", WorldUtil.getWorldName(world));
++        }
++        if (this.worldSaveFailed) {
++            LOGGER.error("CocoHeart: one or more worlds failed to save");
++        } else {
++            LOGGER.info("Saved all worlds");
+         }
+-        LOGGER.info("Saved all worlds");
+
+         LOGGER.info("Saving global world data...");
+-        MinecraftServer.getServer().saveGlobalData(true);
+-        LOGGER.info("Saved global world data.");
++        try {
++            MinecraftServer.getServer().saveGlobalData(true);
++            LOGGER.info("Saved global world data.");
++        } catch (final Throwable failure) {
++            LOGGER.error("CocoHeart: global world data save failed; proceeding with player saves", failure);
++        }
+         // Note: only save after world data and pending teleportations
+         LOGGER.info("Saving all player data...");
+         MinecraftServer.getServer().getPlayerList().saveAll();
+-        LOGGER.info("Saved all player data");
++        long failedSaves = MinecraftServer.getServer().getPlayerList().getPlayers().stream()
++                .filter(player -> player.cocoheart$retrySaveAt != 0L).count();
++        if (failedSaves == 0L) {
++            LOGGER.info("Saved all player data");
++        } else {
++            LOGGER.error("CocoHeart: failed to save {} players at shutdown; check earlier errors", failedSaves);
++        }
+
+         MinecraftServer.getServer().stopPart2(); // stop part 2: close other resources (io thread, etc)
+         // done, part 2 should call exit()

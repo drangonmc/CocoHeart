@@ -1,0 +1,78 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java
+@@ -274,6 +274,10 @@ public class ItemEntity extends Entity implements TraceableEntity {
+         return this.isAlive() && this.pickupDelay != 32767 && this.age != -32768 && this.age < this.despawnRate && item.getCount() < item.getMaxStackSize(); // Paper - Alternative item-despawn-rate
+     }
+
++    public boolean cocoheart$tracked;
++    // A position, not an entity or world reference. Moving across a waterway need not enqueue a save per crossing.
++    public net.minecraft.world.level.ChunkPos cocoheart$storedAt;
++
+     private void tryToMerge(final ItemEntity other) {
+         ItemStack thisItemStack = this.getItem();
+         ItemStack otherItemStack = other.getItem();
+@@ -305,13 +309,26 @@ public class ItemEntity extends Entity implements TraceableEntity {
+
+     private static void merge(final ItemEntity toItem, final ItemStack toStack, final ItemEntity fromItem, final ItemStack fromStack) {
+         // CraftBukkit start
++        // CocoHeart: 插件可能已拾走、移走或换掉任一堆。不能把旧物品写回，也不能丢掉另一堆。
++        final Vec3 fromPos = fromItem.position();
++        final Vec3 toPos = toItem.position();
++        final int fromCount = fromStack.getCount();
++        final int toCount = toStack.getCount();
+         if (!org.bukkit.craftbukkit.event.CraftEventFactory.callItemMergeEvent(fromItem, toItem)) {
+             return;
+         }
+         // CraftBukkit end
++        if (!fromItem.isMergable() || !toItem.isMergable() || fromItem.level() != toItem.level()
++            || !fromPos.equals(fromItem.position()) || !toPos.equals(toItem.position())
++            || fromItem.getItem() != fromStack || toItem.getItem() != toStack
++            || fromStack.getCount() != fromCount || toStack.getCount() != toCount
++            || !Objects.equals(fromItem.target, toItem.target) || !areMergable(fromStack, toStack)) {
++            return;
++        }
+         merge(toItem, toStack, fromStack);
+         toItem.pickupDelay = Math.max(toItem.pickupDelay, fromItem.pickupDelay);
+         toItem.age = Math.min(toItem.age, fromItem.age);
++        cn.hotcoco.cocoheart.items.ItemHandoffs.mergedDrops(fromItem, toItem);
+         if (fromStack.isEmpty()) {
+             fromItem.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.MERGE); // CraftBukkit - add Bukkit remove cause
+         }
+@@ -386,6 +403,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
+
+     @Override
+     protected void readAdditionalSaveData(final ValueInput input) {
++        this.cocoheart$tracked = false; // Pending handoffs are session-local, never inherited from old NBT.
++        this.cocoheart$storedAt = this.chunkPosition();
+         this.health = input.getShortOr("Health", (short)5);
+         this.age = input.getShortOr("Age", (short)0);
+         this.pickupDelay = input.getShortOr("PickupDelay", (short)0);
+@@ -484,6 +503,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
+
+                 player.awardStat(Stats.ITEM_PICKED_UP.get(item), orgCount);
+                 player.onItemPickup(this);
++                cn.hotcoco.cocoheart.items.ItemHandoffs.pickup(this, player.getInventory());
+             }
+         }
+     }
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
+@@ -150,6 +150,16 @@ public final class ChunkEntitySlices {
+         return !force && entitiesTag.isEmpty() ? null : ret;
+     }
+
++    public void cocoheart$prepareMovedDrops() {
++        final Entity[] raw = this.entities.getRawData();
++        for (int i = 0, size = this.entities.size(); i < size; ++i) {
++            if (raw[i] instanceof net.minecraft.world.entity.item.ItemEntity item && !item.isRemoved()
++                    && item.shouldBeSaved()) {
++                cn.hotcoco.cocoheart.items.ItemHandoffs.savingDrop(item);
++            }
++        }
++    }
++
+     public CompoundTag save() {
+         final int len = this.entities.size();
+         if (len == 0) {

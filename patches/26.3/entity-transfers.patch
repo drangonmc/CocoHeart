@@ -1,0 +1,106 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
+@@ -3428,6 +3428,9 @@ public abstract class Entity
+             return false;
+         }
+
++        // Player data can own a loaded vehicle only with a single player aboard.
++        if (this instanceof ServerPlayer && entityToRide instanceof net.minecraft.world.entity.vehicle.ContainerEntity
++                && entityToRide.moonrise$hasAnyPlayerPassengers()) return false;
+         if (!entityToRide.couldAcceptPassenger()) {
+             return false;
+         }
+@@ -3470,6 +3473,9 @@ public abstract class Entity
+                 this.stopRiding();
+             }
+
++            // Enter and exit callbacks may have filled the seat.
++            if (this instanceof ServerPlayer && entityToRide instanceof net.minecraft.world.entity.vehicle.ContainerEntity
++                    && entityToRide.moonrise$hasAnyPlayerPassengers()) return false;
+             this.setPose(Pose.STANDING);
+             this.vehicle = entityToRide;
+             this.vehicle.addPassenger(this);
+@@ -3547,6 +3553,7 @@ public abstract class Entity
+
+             this.passengers = ImmutableList.copyOf(newPassengers);
+         }
++        cn.hotcoco.cocoheart.items.ItemHandoffs.riderChanged(this, passenger, true);
+     }
+
+     // Paper start - Force entity dismount during teleportation
+@@ -3594,6 +3601,7 @@ public abstract class Entity
+             this.passengers = this.passengers.stream().filter(p -> p != passenger).collect(ImmutableList.toImmutableList());
+         }
+
++        cn.hotcoco.cocoheart.items.ItemHandoffs.riderChanged(this, passenger, false);
+         passenger.boardingCooldown = 60;
+         return true; // CraftBukkit
+     }
+@@ -4242,6 +4250,21 @@ public abstract class Entity
+         public Entity root;
+         @Nullable
+         public EntityTreeNode[] passengers;
++        private @Nullable ChunkPos cocoheart$origin;
++        private @Nullable ServerLevel cocoheart$fromWorld;
++
++        private void cocoheart$depart() {
++            this.cocoheart$origin = cn.hotcoco.cocoheart.items.ItemHandoffs.departing(this);
++            if (this.cocoheart$origin != null) this.cocoheart$fromWorld = (ServerLevel)this.root.level();
++        }
++
++        public void cocoheart$finishCargo() {
++            if (this.cocoheart$origin != null) {
++                cn.hotcoco.cocoheart.items.ItemHandoffs.arrived(this.root, this.cocoheart$fromWorld, this.cocoheart$origin, 0L);
++                this.cocoheart$origin = null;
++                this.cocoheart$fromWorld = null;
++            }
++        }
+
+         public EntityTreeNode(EntityTreeNode parent, Entity root) {
+             this.parent = parent;
+@@ -4463,6 +4486,7 @@ public abstract class Entity
+                     // invoke post dimension change now
+                     for (EntityTreeNode node : fullTree) {
+                         node.root.postChangeDimension();
++                        cn.hotcoco.cocoheart.items.ItemHandoffs.arrived(node.root, originWorld, node.cocoheart$origin, teleportFlags);
+                     }
+
+                     if (teleportComplete != null) {
+@@ -4660,6 +4684,7 @@ public abstract class Entity
+         }
+
+         for (EntityTreeNode node : fullPassengerTree) {
++            node.cocoheart$depart();
+             node.root = node.root.transformForAsyncTeleport(destination, pos, yaw, pitch, velocity);
+         }
+
+@@ -4956,6 +4981,7 @@ public abstract class Entity
+
+         for (EntityTreeNode node : fullPassengerTree) {
+             // we will update pos/rot/speed later
++            node.cocoheart$depart();
+             node.root = node.root.transformForAsyncTeleport(destination, null, null, null, null);
+             // set portal cooldown
+             node.root.setPortalCooldown();
+@@ -6266,6 +6292,7 @@ public abstract class Entity
+         // Paper end - rewrite chunk system
+         org.bukkit.craftbukkit.event.CraftEventFactory.callEntityRemoveEvent(this, cause); // CraftBukkit
+         final boolean alreadyRemoved = this.removalReason != null; // Paper - Folia schedulers
++        if (!alreadyRemoved && reason.shouldDestroy()) cn.hotcoco.cocoheart.items.ItemHandoffs.destroyed(this);
+         // Folia start - region threading
+         this.preRemove(reason);
+         // Folia end - region threading
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
+@@ -567,6 +567,9 @@ public abstract class EntityLookup implements LevelEntityGetter<Entity> {
+         ((ChunkSystemEntity)entity).moonrise$setSectionX(newSectionX);
+         ((ChunkSystemEntity)entity).moonrise$setSectionY(newSectionY);
+         ((ChunkSystemEntity)entity).moonrise$setSectionZ(newSectionZ);
++        if (sectionX != newSectionX || sectionZ != newSectionZ) {
++            cn.hotcoco.cocoheart.items.ItemHandoffs.crossedChunk(entity, sectionX, sectionZ);
++        }
+
+         if (old.isEmpty()) {
+             this.onEmptySlices(sectionX, sectionZ);

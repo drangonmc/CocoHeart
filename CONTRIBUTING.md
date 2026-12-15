@@ -22,11 +22,20 @@
 | `baseline.json` | 固定版本、文件指纹和迁移来源 |
 | `core/src/main/java/cn/hotcoco/cocoheart` | 可脱离特定游戏版本维护的自研代码，与上游修改一同核对文件指纹 |
 | `host/26.3/src/main/java/cn/hotcoco/cocoheart` | 需要认识这版游戏文件和操作的接入部分 |
-| `patches/26.3` | 按应用顺序编号的最小改动，保留上游许可 |
+| `patches/26.3` | [按主题维护](patches/26.3/README.md)，每个上游文件只归一份，保留上游许可 |
 | `verification/folia-26.3` | 只在测试时使用的顺序检查和存档检查 |
 | `verification/compatibility` | 比较两个版本中旧插件实际引用的游戏功能 |
 | `tools` | 获取、核对、编译和隔离运行的工具 |
 | `.work` | 本地上游源码、下载、测试服、存档和原始日志，不提交 |
+
+### 修改补丁前先查归属
+
+用 `python tools/patch_review.py --list` 查文件归属。按主题重建相对于干净上游的最终差异。不要直接比较两次候选得到一份修补旧补丁的文件。改过的主题要一起更新索引、测试和移除条件。
+
+- `python tools/patch_review.py` 在本地即可核对是否重复和索引是否齐全，候选构建也执行该检查。
+- `python -m unittest discover -s verification/maintenance` 测试重叠、路径和遗漏能否被拒绝。
+- 同一版本合批时，在已按下文展开上游后执行 `python tools/patch_review.py --compare <合批前的提交>`。只有逐字节一致才会生成 `.work/patch-review.json`。本次对照是 `233fda9`。可再附加 `--programs <旧构建目录> <新构建目录>`，核对两次已经解包验证的内层服务端，唯一允许变化的是补丁清单指纹。若另有玩法修复，请在纯整理的提交上复查本次结果。
+- 程序清单仍严格绑定构建输入。即使游戏源码相同，补丁清单和程序指纹也会随归并改变。复测历史包时使用它对应的仓库提交，不覆盖原包或放宽校验。
 
 ### 1. 准备并检查官方基准
 

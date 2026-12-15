@@ -19,7 +19,7 @@
 
 三个地区在同一时刻载入，原来往往也在同一刻争用存储。现在按存档文件所在坐标给第一次检查分配一个小幅提前量。一个文件覆盖的 32×32 个区块使用同一个偏移。首次到期只提前或保持原样，最多提前周期的十分之一，且不超过 15 刻。默认周期下最多提前 0.75 秒。周期小于 10 刻或关闭时不调整。后续仍从实际检查时刻起算，保留每刻写入数量上限、原版更新顺序和强制保存流程。
 
-这是队列首次到期时间。磁盘、任务积压和每刻可保存的数量仍可能影响实际完成时间。不同文件仍可能分到同一时刻。没有改动文件格式或降低保存频率。规则见 [FirstAutoSave](../core/src/main/java/cn/hotcoco/cocoheart/storage/FirstAutoSave.java)，上游接入点见[第 18 号补丁](../patches/26.3/0018-spread-first-checkpoints.patch)。如果上游提供同等功能，或目标机实测与预期不符，可成对撤回规则与补丁，保留前两项修复。
+这是队列首次到期时间。磁盘、任务积压和每刻可保存的数量仍可能影响实际完成时间。不同文件仍可能分到同一时刻。没有改动文件格式或降低保存频率。规则见 [FirstAutoSave](../core/src/main/java/cn/hotcoco/cocoheart/storage/FirstAutoSave.java)，上游接入点见[第 18 号补丁](https://github.com/drangonmc/CocoHeart/blob/233fda9cb48721cb690f6e2756c91b50e4cae2f0e1fa90d0211083cc5bbc2b88/patches/26.3/0018-spread-first-checkpoints.patch)。如果上游提供同等功能，或目标机实测与预期不符，可成对撤回规则与补丁，保留前两项修复。
 
 ### 同样 80 刻间隔，分别跑三场
 

@@ -1,0 +1,30 @@
+name: Patch topics
+on:
+  pull_request:
+    paths:
+      - 'baseline.json'
+      - 'patches/**'
+      - 'tools/patch_review.py'
+      - 'tools/candidate.py'
+      - 'verification/maintenance/**'
+      - '.github/workflows/patch-topics.yml'
+permissions:
+  contents: read
+jobs:
+  topics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the SHA-256 merge commit
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256
+          git fetch --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/pull/$NUMBER/merge"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+      - name: Reject overlapping patches and incomplete ownership records
+        run: |
+          python3 -B tools/patch_review.py --list
+          python3 -B -m unittest discover -s verification/maintenance

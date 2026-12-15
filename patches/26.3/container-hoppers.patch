@@ -1,0 +1,224 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+@@ -237,39 +237,31 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+         boolean foundItem = false;
+         for (int i = 0; i < hopper.getContainerSize(); ++i) {
+             if (isSlotDisallowed(disallowedSlots, i)) continue; // Paper - Add PrepareHopperTransferEvent
+-            final ItemStack item = hopper.getItem(i);
++            ItemStack item = hopper.getItem(i);
+             if (!item.isEmpty()) {
+                 foundItem = true;
+-                ItemStack origItemStack = item;
+-                ItemStack movedItem = origItemStack;
+-
+-                final int originalItemCount = origItemStack.getCount();
+-                final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
+-                origItemStack.setCount(movedItemCount);
+-
+-                // We only need to fire the event once to give protection plugins a chance to cancel this event
+-                // Because nothing uses getItem, every event call should end up the same result.
+-                if (!worldData.skipPushModeEventFire) { // Folia - region threading
+-                    movedItem = callPushMoveEvent(destination, movedItem, hopper);
+-                    if (movedItem == null) { // cancelled
+-                        origItemStack.setCount(originalItemCount);
++                if (worldData.skipHopperEvents && !cocoheart$hasRoom(destination, item, direction)) continue;
++                final int count = Math.min(level.spigotConfig.hopperAmount, item.getCount());
++                ItemStack offered = item.copyWithCount(count);
++                if (!worldData.skipPushModeEventFire) {
++                    final int amount = item.getCount();
++                    final var type = item.getItem();
++                    final ItemStack before = item.getComponentsPatch().isEmpty() ? null : item.copy();
++                    offered = callPushMoveEvent(destination, offered, hopper);
++                    if (offered == null) return false;
++                    item = hopper.getItem(i);
++                    if (!cocoheart$unchanged(item, type, amount, before)) {
+                         return false;
+                     }
+                 }
+
+-                final ItemStack remainingItem = addItem(hopper, destination, movedItem, direction);
+-                final int remainingItemCount = remainingItem.getCount();
+-                if (remainingItemCount != movedItemCount) {
+-                    origItemStack = origItemStack.copy(true);
+-                    origItemStack.setCount(originalItemCount);
+-                    if (!origItemStack.isEmpty()) {
+-                        origItemStack.setCount(originalItemCount - movedItemCount + remainingItemCount);
+-                    }
+-                    hopper.setItem(i, origItemStack);
++                final int accepted = cocoheart$insert(hopper, destination, offered, count, direction);
++                if (accepted > 0) {
++                    hopper.setItem(i, item.copyWithCount(item.getCount() - accepted));
+                     destination.setChanged();
++                    cn.hotcoco.cocoheart.items.ItemHandoffs.hopper(hopper, destination);
+                     return true;
+                 }
+-                origItemStack.setCount(originalItemCount);
+             }
+         }
+         if (foundItem && level.paperConfig().hopper.cooldownWhenFull) { // Inventory was full - cooldown
+@@ -280,39 +272,57 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+
+     private static boolean hopperPull(final Level level, final Hopper hopper, final Container container, ItemStack origItemStack, final int i) {
+         io.papermc.paper.threadedregions.RegionizedWorldData worldData = level.getCurrentWorldData(); // Folia - region threading
+-        ItemStack movedItem = origItemStack;
+-        final int originalItemCount = origItemStack.getCount();
+-        final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
+-        movedItem.setCount(movedItemCount);
+-
+-        if (!worldData.skipPullModeEventFire) { // Folia - region threading
+-            movedItem = callPullMoveEvent(hopper, container, movedItem);
+-            if (movedItem == null) { // cancelled
+-                origItemStack.setCount(originalItemCount);
+-                // Drastically improve performance by returning true.
+-                // No plugin could have relied on the behavior of false as the other call
+-                // site for IMIE did not exhibit the same behavior
+-                return true;
+-            }
++        final int count = Math.min(level.spigotConfig.hopperAmount, origItemStack.getCount());
++        if (worldData.skipHopperEvents && !cocoheart$hasRoom(hopper, origItemStack, null)) {
++            return cocoheart$blockedPull(level, hopper, container, i);
+         }
+-
+-        final ItemStack remainingItem = addItem(container, hopper, movedItem, null);
+-        final int remainingItemCount = remainingItem.getCount();
+-        if (remainingItemCount != movedItemCount) {
+-            origItemStack = origItemStack.copy(true);
+-            origItemStack.setCount(originalItemCount);
+-            if (!origItemStack.isEmpty()) {
+-                origItemStack.setCount(originalItemCount - movedItemCount + remainingItemCount);
++        ItemStack offered = origItemStack.copyWithCount(count);
++        if (!worldData.skipPullModeEventFire) {
++            final int amount = origItemStack.getCount();
++            final var type = origItemStack.getItem();
++            final ItemStack before = origItemStack.getComponentsPatch().isEmpty() ? null : origItemStack.copy();
++            offered = callPullMoveEvent(hopper, container, offered);
++            if (offered == null) return true;
++            origItemStack = container.getItem(i);
++            if (!cocoheart$unchanged(origItemStack, type, amount, before)) {
++                return true; // Keep Paper's stop-search behaviour for a cancelled pull.
+             }
++        }
+
+-            IGNORE_TILE_UPDATES.set(true); // Folia - region threading
+-            container.setItem(i, origItemStack);
+-            IGNORE_TILE_UPDATES.set(false); // Folia - region threading
++        final int accepted = cocoheart$insert(container, hopper, offered, count, null);
++        if (accepted > 0) {
++            cocoheart$setSlot(container, i, origItemStack.copyWithCount(origItemStack.getCount() - accepted));
++            cn.hotcoco.cocoheart.items.ItemHandoffs.hopper(container, hopper);
+             container.setChanged();
+             return true;
+         }
+-        origItemStack.setCount(originalItemCount);
+
++        return cocoheart$blockedPull(level, hopper, container, i);
++    }
++
++    // A plain stack has only its item prototype and count. Never let a newly edited stack pass as plain.
++    private static boolean cocoheart$unchanged(ItemStack current, net.minecraft.world.item.Item type, int count, @Nullable ItemStack snapshot) {
++        if (snapshot != null) return ItemStack.matches(snapshot, current);
++        return current.getItem() == type && current.getCount() == count && current.getComponentsPatch().isEmpty();
++    }
++
++    // Reject only impossible fits. A listener can substitute a different item, so keep its original path.
++    private static boolean cocoheart$hasRoom(Container target, ItemStack source, @Nullable Direction side) {
++        if (side == null || !(target instanceof WorldlyContainer)) {
++            for (int slot = 0; slot < target.getContainerSize(); ++slot) {
++                ItemStack current = target.getItem(slot);
++                if (current.isEmpty() || canMergeItems(current, source)) return true;
++            }
++        } else {
++            for (int slot : getSlots(target, side)) {
++                ItemStack current = target.getItem(slot);
++                if (current.isEmpty() || canMergeItems(current, source)) return true;
++            }
++        }
++        return false;
++    }
++
++    private static boolean cocoheart$blockedPull(Level level, Hopper hopper, Container container, int i) {
+         Container updatedContainer = container;
+         if (container instanceof net.minecraft.world.CompoundContainer compoundContainer) {
+             updatedContainer = i >= compoundContainer.container1.getContainerSize() ? compoundContainer.container2 : compoundContainer.container1;
+@@ -326,6 +336,25 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+         return false;
+     }
+
++    // Never lend the source stack to a listener or to the destination inventory.
++    private static int cocoheart$insert(Container source, Container target, ItemStack offered, int limit, @Nullable Direction face) {
++        if (offered.isEmpty() || offered.getCount() > limit) {
++            return 0;
++        }
++        final int proposed = offered.getCount();
++        return proposed - addItem(source, target, offered, face).getCount();
++    }
++
++    private static void cocoheart$setSlot(Container container, int slot, ItemStack value) {
++        final Boolean previous = IGNORE_TILE_UPDATES.get();
++        IGNORE_TILE_UPDATES.set(Boolean.TRUE);
++        try {
++            container.setItem(slot, value);
++        } finally {
++            IGNORE_TILE_UPDATES.set(previous);
++        }
++    }
++
+     @Nullable
+     private static ItemStack callPushMoveEvent(Container destination, ItemStack itemStack, HopperBlockEntity hopper) {
+         io.papermc.paper.threadedregions.RegionizedWorldData worldData = io.papermc.paper.threadedregions.TickRegionScheduler.getCurrentRegionizedWorldData(); // Folia - region threading
+@@ -566,6 +595,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+         }
+         // CraftBukkit end
+         } // Paper - Perf: Optimize Hoppers
++        int initialCount = entity.getItem().getCount();
+         ItemStack copy = entity.getItem().copy();
+         ItemStack result = addItem(null, container, copy, null);
+         if (result.isEmpty()) {
+@@ -575,11 +605,16 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+         } else {
+             entity.setItem(result);
+         }
++        if (result.getCount() != initialCount) {
++            cn.hotcoco.cocoheart.items.ItemHandoffs.pickup(entity, container);
++        }
+
+         return changed;
+     }
+
+     public static ItemStack addItem(final @Nullable Container from, final Container container, ItemStack itemStack, final @Nullable Direction direction) {
++        // Check both ends after the callbacks and immediately before mutating any destination slot.
++        if (!cn.hotcoco.cocoheart.protection.ContainerAccess.transfer(from, container)) return itemStack;
+         if (container instanceof WorldlyContainer worldly && direction != null) {
+             int[] slots = worldly.getSlotsForFace(direction);
+
+@@ -624,14 +659,12 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+                     itemStack = itemStack.split(container.getMaxStackSize());
+                 }
+                 // Spigot end
+-                IGNORE_TILE_UPDATES.set(Boolean.TRUE); // Paper - Perf: Optimize Hoppers // Folia - region threading
+-                container.setItem(slot, itemStack);
+-                IGNORE_TILE_UPDATES.set(Boolean.FALSE); // Paper - Perf: Optimize Hoppers // Folia - region threading
++                cocoheart$setSlot(container, slot, itemStack);
+                 itemStack = leftover; // Paper - Make hoppers respect inventory max stack size
+                 success = true;
+             } else if (canMergeItems(current, itemStack)) {
+                 int space = Math.min(itemStack.getMaxStackSize(), container.getMaxStackSize()) - current.getCount(); // Paper - Make hoppers respect inventory max stack size
+-                int count = Math.min(itemStack.getCount(), space);
++                int count = Math.min(itemStack.getCount(), Math.max(0, space));
+                 itemStack.shrink(count);
+                 current.grow(count);
+                 success = count > 0;
+diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java b/paper-server/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
+--- a/paper-server/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
++++ b/paper-server/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
+@@ -494,7 +494,8 @@ public class WorldConfiguration extends ConfigurationPart {
+     public Hopper hopper;
+
+     public class Hopper extends ConfigurationPart {
+-        public boolean cooldownWhenFull = true;
++        // CocoHeart: 原版只在实际搬运成功后等待。已有配置显式开启时仍按原设置执行。
++        public boolean cooldownWhenFull = false;
+         public boolean disableMoveEvent = false;
+         public boolean ignoreOccludingBlocks = false;
+     }

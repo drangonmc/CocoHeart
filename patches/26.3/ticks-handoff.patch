@@ -1,0 +1,20 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java b/folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java
+@@ -49,11 +49,15 @@ public class LevelChunkTicks<T> implements TickContainerAccess<T>, SerializableT
+         if (offset == 0 || this.tickQueue.isEmpty()) {
+             return;
+         }
++        // CocoHeart: compare the last save and the deadline on the same region clock.
++        if (this.lastSaved != Long.MIN_VALUE) {
++            this.lastSaved += offset;
++        }
+         final ScheduledTick<T>[] queue = this.tickQueue.toArray(new ScheduledTick[0]);
+         this.tickQueue.clear();
+         for (final ScheduledTick<T> entry : queue) {
+             final ScheduledTick<T> newEntry = new ScheduledTick<>(
+-                entry.type(), entry.pos(), entry.triggerTick() + offset, entry.subTickOrder()
++                entry.type(), entry.pos(), entry.triggerTick() + offset, entry.priority(), entry.subTickOrder()
+             );
+             this.tickQueue.add(newEntry);
+         }
