@@ -86,13 +86,13 @@ def run(args):
     def session(log, process):
         if args.case == "flight":
             return fly(log, port, process)
-        if local.connect(log, port, "observe", process, marker=marker, timeout=160) < 2:
+        if local.connect(log, port, "observe", process, marker=marker, timeout=270) < 2:
             raise RuntimeError("未到达村民场地")
 
-    lines = region_trial.launch(home, server, brand, args.case, False, marker=marker, session=session)
+    lines = region_trial.launch(home, server, brand, args.case, False, marker=marker, session=session, timeout=300)
     samples = [line.split("Trial] ", 1)[-1] for line in lines.splitlines() if "Trial] " in line and
-               ("FLIGHT_LEG " in line or "HALL_SAMPLE " in line)]
-    if lines.count(marker) != 1 or len(samples) != (2 if args.case == "flight" else 4):
+               ("FLIGHT_LEG " in line or "HALL_SAMPLE " in line or "MARKET_" in line)]
+    if lines.count(marker) != 1 or len(samples) != dict(flight=2, hall=4, market=5)[args.case]:
         raise RuntimeError("场景样本不完整")
     if args.case == "flight" and not re.search(r"FLIGHT_LEG 1 gliding=160 generated=[1-9]", samples[0]):
         raise RuntimeError("未观察到新地形")
@@ -109,7 +109,7 @@ if __name__ == "__main__":
     version = parser.add_mutually_exclusive_group(required=True)
     version.add_argument("--official", action="store_true")
     version.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["flight", "hall"], required=True)
+    parser.add_argument("--case", choices=["flight", "hall", "market"], required=True)
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:
