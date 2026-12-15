@@ -1,0 +1,163 @@
+{
+  "environment": {
+    "platform": "Windows",
+    "minecraft": "26.3",
+    "folia": 31,
+    "java": 25,
+    "clients": "scripted localhost",
+    "productionPlugins": false,
+    "productionLinux": false
+  },
+  "baseCommit": "cf0066d1d62fe75fb0431c7704b59ead4a0c3345b447b0c406aaa71a3041d31c",
+  "before": {
+    "sha256": "a23d249605c5db53bccdf94b8f64d86693fb7d0f214771ba1d5d1dc51d255707",
+    "runs": [
+      "WORLD_TRIAL_DONE boundary FAIL plugins=2 missing=true vetoes=2 reinstalls=5 vehicles=2 changes=3 barrel=0 visitor=13 hopper=16 target=1 ownerBricks=0 dragLeft=4 dragRight=4",
+      "WORLD_TRIAL_DONE boundary FAIL plugins=2 missing=true vetoes=2 reinstalls=5 vehicles=2 changes=3 barrel=0 visitor=13 hopper=16 target=1 ownerBricks=0 dragLeft=4 dragRight=4 recovered=false"
+    ]
+  },
+  "after": {
+    "sha256": "3ebdd9e9bb66e0a34e34593f4f6e9fda4f7ba56d9c7ab097ad8a347a4f814da2",
+    "runs": [
+      "WORLD_TRIAL_DONE boundary PASS plugins=2 missing=true vetoes=2 reinstalls=5 vehicles=2 changes=3 barrel=13 visitor=0 hopper=17 target=0 ownerBricks=8 dragLeft=0 dragRight=0 recovered=true",
+      "WORLD_TRIAL_DONE boundary PASS plugins=2 missing=true vetoes=2 reinstalls=5 vehicles=2 changes=3 barrel=13 visitor=0 hopper=17 target=0 ownerBricks=8 dragLeft=0 dragRight=0 recovered=true"
+    ]
+  },
+  "testSourceHashesFinalPair": {
+    "tools/living_trial.py": "9708e803fa046594556faa57c4b87d96443efd71ef7a30564c580d15e53d1dc9",
+    "tools/region_trial.py": "d3d537622eb9afc6989d9e8a315c18a8cf95f3de313fe4be11c6c671b044dc87",
+    "tools/world_trial.py": "113d37fec78c563d484d029d276f16ccfb3cb02b487e6a6d01157732173071ef",
+    "verification/folia-26.3/src/main/java/cn/hotcoco/cocoheart/verify/BoundaryTrial.java": "ad297f2bd0e40908c33d2d97e2d486d75e48ef047b8ec16c1d98e13d61f286fa",
+    "verification/folia-26.3/src/main/java/cn/hotcoco/cocoheart/verify/BoxRule.java": "e98c28ab9b8c87a176f51b8bb6661661ea3e5c87cf402c86f15f4f2f7878fcd3"
+  },
+  "buildComparison": {
+    "inputs": 34,
+    "changedInputs": [
+      "cn/hotcoco/cocoheart/protection/ContainerAccess.java"
+    ],
+    "patchesChanged": 0,
+    "unrelatedCompilerDifference": "EntityCommand.class: same Java source, only two generated local debug names differ"
+  },
+  "guard": "WORLD_TRIAL_DONE guard PASS players=2 owner=13 visitor=0 double=true revocation=true helper=true hopper=true cancellation=true outage=true reRegister=true checks=23",
+  "hopper": [
+    "push NORMAL calls=1 seen=17 from=16 to=1 type=true ok=true",
+    "push CANCEL calls=1 seen=17 from=17 to=0 type=true ok=true",
+    "push REPLACE calls=1 seen=17 from=3 to=0 type=true ok=true",
+    "push EDIT_IN_PLACE calls=1 seen=17 from=9 to=0 type=true ok=true",
+    "push PARTIAL calls=1 seen=17 from=16 to=64 type=true ok=true",
+    "push FULL calls=0 seen=0 from=17 to=64 type=true ok=true",
+    "push RENAME calls=1 seen=17 from=17 to=0 type=true ok=true",
+    "pull NORMAL calls=1 seen=17 from=16 to=1 type=true ok=true",
+    "pull CANCEL calls=1 seen=17 from=17 to=0 type=true ok=true",
+    "pull REPLACE calls=1 seen=17 from=3 to=0 type=true ok=true",
+    "pull EDIT_IN_PLACE calls=1 seen=17 from=9 to=0 type=true ok=true",
+    "pull PARTIAL calls=1 seen=17 from=16 to=64 type=true ok=true",
+    "pull FULL calls=1 seen=17 from=17 to=64 type=true ok=true",
+    "pull RENAME calls=1 seen=17 from=17 to=0 type=true ok=true"
+  ],
+  "restart": [
+    {
+      "mode": "contest",
+      "saveNext": false,
+      "slots": {
+        "seed": {
+          "race": [["chest", 0, "EMERALD", 13]],
+          "denied": [["chest", 3, "REDSTONE", 11]]
+        },
+        "contest": {
+          "race": [["CocoA", 8, "EMERALD", 13]],
+          "denied": [["chest", 3, "REDSTONE", 11]]
+        },
+        "read": {
+          "race": [["CocoA", 8, "EMERALD", 13]],
+          "denied": [["chest", 3, "REDSTONE", 11]]
+        },
+        "again": {
+          "race": [["CocoA", 8, "EMERALD", 13]],
+          "denied": [["chest", 3, "REDSTONE", 11]]
+        }
+      },
+      "allTrackedGroups": 11,
+      "errors": []
+    },
+    {
+      "mode": "players",
+      "saveNext": true,
+      "slots": {
+        "seed": {
+          "death": [["CocoC", 6, "IRON_INGOT", 19]],
+          "race": [["chest", 0, "EMERALD", 13]],
+          "cursor": [["chest", 2, "LAPIS_LAZULI", 7]],
+          "cart": [["cart", 0, "AMETHYST_SHARD", 9]],
+          "boat": [["boat", 0, "QUARTZ", 15]],
+          "hopper": [["source", 0, "COPPER_INGOT", 17]]
+        },
+        "players": {
+          "death": [["CocoA", 0, "IRON_INGOT", 19]],
+          "race": [["CocoA", 8, "EMERALD", 13]],
+          "cursor": [["CocoBCursor", 0, "LAPIS_LAZULI", 7]],
+          "cart": [["CocoA", 7, "AMETHYST_SHARD", 9]],
+          "boat": [["CocoA", 6, "QUARTZ", 15]],
+          "hopper": [
+            [
+              "source",
+              0,
+              "COPPER_INGOT",
+              16
+            ],
+            [
+              "target",
+              0,
+              "COPPER_INGOT",
+              1
+            ]
+          ]
+        },
+        "read": {
+          "death": [["CocoA", 0, "IRON_INGOT", 19]],
+          "race": [["CocoA", 8, "EMERALD", 13]],
+          "cursor": [["CocoB", 0, "LAPIS_LAZULI", 7]],
+          "cart": [["CocoA", 7, "AMETHYST_SHARD", 9]],
+          "boat": [["CocoA", 6, "QUARTZ", 15]],
+          "hopper": [
+            [
+              "source",
+              0,
+              "COPPER_INGOT",
+              16
+            ],
+            [
+              "target",
+              0,
+              "COPPER_INGOT",
+              1
+            ]
+          ]
+        },
+        "again": {
+          "death": [["CocoA", 0, "IRON_INGOT", 19]],
+          "race": [["CocoA", 8, "EMERALD", 13]],
+          "cursor": [["CocoB", 0, "LAPIS_LAZULI", 7]],
+          "cart": [["CocoA", 7, "AMETHYST_SHARD", 9]],
+          "boat": [["CocoA", 6, "QUARTZ", 15]],
+          "hopper": [
+            [
+              "source",
+              0,
+              "COPPER_INGOT",
+              16
+            ],
+            [
+              "target",
+              0,
+              "COPPER_INGOT",
+              1
+            ]
+          ]
+        }
+      },
+      "allTrackedGroups": 11,
+      "errors": []
+    }
+  ]
+}

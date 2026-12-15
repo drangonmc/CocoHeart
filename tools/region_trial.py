@@ -50,6 +50,8 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
     cmd = ["java", "-Xms512M", "-Xmx2500M", "-XX:ActiveProcessorCount=5",
            "-Dterminal.jline=false", "-Dterminal.ansi=false",
            f"-Dcocoheart.regionTrial={phase}", f"-Dcocoheart.reverse={str(reverse).lower()}"]
+    if phase == "boundary":
+        cmd.append("-Dcocoheart.requiredContainerRules=CocoHeartBoxRule")
     if record_allocations:
         cmd += ["-XX:FlightRecorderOptions=stackdepth=96",
                 "-XX:StartFlightRecording=filename=warehouse.jfr,settings=profile,dumponexit=true"]

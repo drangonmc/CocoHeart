@@ -38,6 +38,15 @@ def prepare(home, case, *, cooldown=None):
         files.extend(sorted(reference.CLASSES.rglob("PerformanceTrial*.class")))
     if not files:
         raise ValueError("找不到测试插件")
+    dependency = ""
+    if case == "boundary":
+        dependency = "depend: [CocoHeartBoxRule]\n"
+        with ZipFile(plugins / "box-rule.jar", "w") as jar:
+            jar.writestr("plugin.yml", "name: CocoHeartBoxRule\nversion: '1'\n"
+                         f"main: {reference.BASE['package']}.verify.BoxRule\n"
+                         f"api-version: '{reference.VERSION}'\nfolia-supported: true\n")
+            for file in sorted(reference.CLASSES.rglob("BoxRule*.class")):
+                jar.write(file, file.relative_to(reference.CLASSES).as_posix())
     with ZipFile(plugins / "world-check.jar", "w") as jar:
         if probe == "MachineTrial":
             machine_reference.add_plan(jar, automation=case == "automation", order=case == "order",
@@ -45,7 +54,7 @@ def prepare(home, case, *, cooldown=None):
         if case == "farm":
             farm_plan.attach(jar)
         jar.writestr("plugin.yml", f"name: CocoHeart{probe}\nversion: '1'\n"
-                     f"main: {reference.BASE['package']}.verify.{probe}\n"
+                     f"main: {reference.BASE['package']}.verify.{probe}\n{dependency}"
                      f"api-version: '{reference.VERSION}'\nfolia-supported: true\n")
         for file in files:
             jar.write(file, file.relative_to(reference.CLASSES).as_posix())

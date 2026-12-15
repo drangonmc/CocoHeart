@@ -3,8 +3,10 @@ import argparse
 from contextlib import ExitStack
 import json
 from pathlib import Path
+import re
 import select
 import socket
+import struct
 import tempfile
 import time
 
@@ -34,6 +36,7 @@ def observe_pair(log, port, process, marker, names):
     deadline = time.monotonic() + 115
     with ExitStack() as stack:
         clients = {}
+        drag_sent = False
         while time.monotonic() < deadline and process.poll() is None:
             text = log.read_text(encoding="utf-8", errors="replace")
             if storage_trial.has_errors(text) or "generated an exception" in text:
@@ -47,9 +50,18 @@ def observe_pair(log, port, process, marker, names):
                 for name in names:
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
-                    client_type = GuardClient if "guard" in marker else player_trial.LocalPlayer
+                    client_type = GuardClient if "guard" in marker or "boundary" in marker else player_trial.LocalPlayer
                     client = client_type(conn, port, name=name, player_id=item_trial.profile(name))
                     clients[conn] = (client, stream)
+            if "boundary" in marker and not drag_sent:
+                window = re.search(r"\[CocoHeartBoundaryTrial\] BOUNDARY_DRAG (\d+) (\d+)", text)
+                if window:
+                    # 第一个登录角色 CocoWest 拿起物品，开始拖动，选中两格后松开。
+                    owner = next(iter(clients.values()))[0]
+                    header = b"".join(player_trial.number(int(value)) for value in window.groups())
+                    for slot, button, mode in [(2, 0, 0), (-999, 0, 5), (3, 1, 5), (4, 1, 5), (-999, 2, 5)]:
+                        owner.send(18, header + struct.pack(">hb", slot, button) + player_trial.number(mode) + bytes([0, 0]))
+                    drag_sent = True
             for conn in select.select(list(clients), [], [], 0.05)[0]:
                 client, stream = clients[conn]
                 client.receive(stream)
@@ -67,7 +79,7 @@ def run(args):
     home = root / "test"
     world_trial.prepare(home, args.case)
     port = player_trial.configure_port(home)
-    names = ("CocoWest", "CocoEast") if args.case in ("ecology", "guard") else (player_trial.NAME,)
+    names = ("CocoWest", "CocoEast") if args.case in ("ecology", "guard", "boundary") else (player_trial.NAME,)
     profile = [{"name": name, "uuid": str(item_trial.profile(name))} for name in names]
     (home / "whitelist.json").write_text(json.dumps(profile), encoding="utf-8")
     marker = "WORLD_TRIAL_DONE " + args.case + " "
@@ -96,7 +108,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["tracking", "guard", "pet", "remote", "ecology", "village", "farm"], required=True)
+    parser.add_argument("--case", choices=["tracking", "guard", "boundary", "pet", "remote", "ecology", "village", "farm"], required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--safety", action="store_true")
     mode.add_argument("--natural", action="store_true")
