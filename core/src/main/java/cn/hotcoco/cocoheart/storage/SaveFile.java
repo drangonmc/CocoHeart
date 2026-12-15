@@ -88,9 +88,10 @@ public final class SaveFile {
         try {
             writer.write(temporary);
             try (FileChannel file = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
-                preserveAccess(target, temporary);
                 file.force(true);
             }
+            // 部分文件系统在关闭写入通道时才提交属性。此时再恢复原文件的访问范围。
+            preserveAccess(target, temporary);
             if (backup != null && !Files.notExists(target)) {
                 if (!Files.isRegularFile(target)) {
                     throw new IOException("Expected a regular save file: " + target);
