@@ -33,5 +33,6 @@
 - 2026-12-15，[`0028`](patches/26.3/0028-mounted-cargo.patch)衔接原版上下船与玩家存档的载具记录。上游版权与许可同上。
 - 2026-12-15，[`0029`](patches/26.3/0029-prioritize-ready-terrain.patch)沿用 Moonrise 的玩家区块队列、网络连接和地区归属检查。上游版权与许可同上。
 - 2026-12-15，[`0030`](patches/26.3/0030-acknowledged-position.patch)同步服务端传送确认时使用的两处移动起点。上游版权与许可同上。
+- 2026-12-15，[`0031`](patches/26.3/0031-background-checkpoints.patch)分开 Moonrise 自动保存排队和存档确认。上游版权与许可同上。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。

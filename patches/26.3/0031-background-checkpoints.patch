@@ -1,0 +1,27 @@
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
+@@ -1653,4 +1653,5 @@
+
+     public long lastAutoSave;
++    int cocoheart$saveDeferrals;
+
+     public static final record SaveStat(boolean savedChunk, boolean savedEntityChunk, boolean savedPoiChunk) {}
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
+@@ -330,4 +330,14 @@
+             regionData.autoSaveQueue.remove(holder); // Folia - region threading
+
++            // Capture only after a durable inventory checkpoint. Allow the region to keep ticking
++            // while the file is being written. A constantly active farm cannot defer indefinitely.
++            if (holder.cocoheart$saveDeferrals < 4
++                    && !this.world.getServer().cocoheart$items.prepareAutomatic(this.world, holder.chunkX, holder.chunkZ)) {
++                ++holder.cocoheart$saveDeferrals;
++                ++autoSaved;
++                if (holder.getChunkStatus().isOrAfter(FullChunkStatus.FULL)) reschedule.add(holder);
++                continue;
++            }
++            holder.cocoheart$saveDeferrals = 0;
+             holder.lastAutoSave = currentTick;
+             if (holder.save(false) != null) {

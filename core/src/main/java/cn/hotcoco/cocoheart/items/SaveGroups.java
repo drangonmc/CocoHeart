@@ -33,6 +33,53 @@ public final class SaveGroups<T> {
     private final Set<String> participating = ConcurrentHashMap.newKeySet();
     private final String session = UUID.randomUUID().toString();
     private long sequence;
+    private final Set<String> warming = new HashSet<>();
+    private Thread background;
+
+    /** 定时保存可等下一轮再取票。登记不等磁盘，同一批请求共用原来的发布和确认规则。 */
+    public boolean warm(String key) {
+        if (!participating.contains(key)) return true;
+        synchronized (this) {
+            if (!needsWrite(key)) return true;
+            if (warming.size() >= 4096) return true; // 队列已满，仍走原同步流程。
+            if (warming.add(key)) waiting.merge(key, 1, Integer::sum);
+            if (background == null) background = Thread.startVirtualThread(this::writeWaiting);
+            return false;
+        }
+    }
+
+    private void writeWaiting() {
+        try {
+            // 给已经到期的相邻区块一点合并机会，不预先写入尚未要求保存的组。
+            java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+            synchronized (publication) {
+                for (;;) {
+                    Batch<T> batch;
+                    synchronized (this) {
+                        if (warming.isEmpty()) return;
+                        batch = warming.stream().anyMatch(this::needsWrite) ? capture() : null;
+                        for (String key : warming) leaveQueue(key);
+                        warming.clear();
+                    }
+                    if (batch != null) publish(batch);
+                }
+            }
+        } catch (IOException | RuntimeException failure) {
+            System.getLogger(SaveGroups.class.getName()).log(System.Logger.Level.ERROR,
+                    "CocoHeart: inventory checkpoint not committed, retaining changes for retry", failure);
+        } finally {
+            synchronized (this) {
+                // 失败不确认任何记录。此时刚到的新请求仍会在所属地区重试。
+                for (String key : warming) leaveQueue(key);
+                warming.clear();
+                background = null;
+            }
+        }
+    }
+
+    private void leaveQueue(String key) {
+        waiting.compute(key, (unused, count) -> count == 1 ? null : count - 1);
+    }
 
     public SaveGroups(Writer<T> writer, BinaryOperator<T> combine) {
         this.writer = writer;
@@ -101,7 +148,7 @@ public final class SaveGroups<T> {
                 }
             } finally {
                 synchronized (this) {
-                    waiting.compute(key, (unused, count) -> count == 1 ? null : count - 1);
+                    leaveQueue(key);
                 }
             }
         }
@@ -169,6 +216,15 @@ public final class SaveGroups<T> {
     }
 
     public void finish() throws IOException {
+        Thread worker;
+        synchronized (this) { worker = background; }
+        if (worker != null) {
+            try { worker.join(); }
+            catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted before inventory checkpoint", stopped);
+            }
+        }
         synchronized (publication) {
             Batch<T> cleanup;
             synchronized (this) {

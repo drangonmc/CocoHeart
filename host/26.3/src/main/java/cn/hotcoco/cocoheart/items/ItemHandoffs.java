@@ -299,6 +299,13 @@ public final class ItemHandoffs {
         change.commit();
     }
 
+    public boolean prepareAutomatic(ServerLevel level, int x, int z) {
+        // 两种存档同时登记，不能因为第一项尚未完成就漏掉第二项。
+        boolean blocks = groups.warm(key(level, false, x, z));
+        boolean entities = groups.warm(key(level, true, x, z));
+        return blocks && entities;
+    }
+
     public static String beforeChunk(ServerLevel level, int x, int z) {
         return level.getServer().cocoheart$items.prepare(key(level, false, x, z));
     }
