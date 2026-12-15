@@ -2,6 +2,7 @@
 import unittest
 from timeline import summarize
 from stability_trial import retention
+import check_cadence
 
 
 def fixture():
@@ -16,6 +17,16 @@ def fixture():
 
 
 class TimelineTests(unittest.TestCase):
+    def test_first_check_can_move_earlier_but_period_cannot(self):
+        header = {"mode": "trace", "rounds": 1, "interval": 80}
+        slots = {"1/" + str(x): [79, 159] for x in (24, 104, 184, 264)}
+        obs = {"scanTicks": slots, "scan": {"count": 8}}
+        self.assertEqual(check_cadence.check(header, obs), 4)
+        for pair in ([81, 161], [74, 155], [74, 153], [73], [73, 153, 154]):
+            slots["1/24"] = pair
+            with self.assertRaises(ValueError):
+                check_cadence.check(header, obs)
+
     def test_long_window_requires_actual_scans(self):
         rows = []
         for i, site in enumerate((24, 104, 184, 264)):
@@ -26,6 +37,7 @@ class TimelineTests(unittest.TestCase):
         report = summarize(data, 1, 6080)
         self.assertTrue(report["sites"]["264"]["control"])
         self.assertEqual(report["scan"]["count"], 4)
+        self.assertEqual(report["scanTicks"]["1/24"], [5981])
         with self.assertRaises(ValueError):
             summarize(data.replace(" true ", " false ", 1), 1, 6080)
 
