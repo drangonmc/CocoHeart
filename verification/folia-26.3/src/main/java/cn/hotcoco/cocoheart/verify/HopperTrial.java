@@ -36,6 +36,7 @@ public final class HopperTrial extends JavaPlugin implements Listener {
                     transfer(level, push, mode);
                 }
             }
+            measureDoubleChest(level);
             getLogger().info("HOPPER_TRIAL_DONE");
         }, 10);
     }
@@ -51,6 +52,42 @@ public final class HopperTrial extends JavaPlugin implements Listener {
             case REPLACE -> event.getSource().setItem(0, new ItemStack(Material.GOLD_INGOT, 3));
             case EDIT_IN_PLACE -> original.setAmount(9);
             default -> {}
+        }
+    }
+
+    // 只量真实漏斗交接前的登记成本，不把它换算成全服每秒开销。
+    private void measureDoubleChest(ServerLevel level) {
+        try {
+            var api = Class.forName("cn.hotcoco.cocoheart.items.ItemHandoffs");
+            var handoff = java.lang.invoke.MethodHandles.publicLookup().findStatic(api, "hopper",
+                    java.lang.invoke.MethodType.methodType(void.class, Container.class, Container.class));
+            var first = new BlockPos(4, -60, 6);
+            var second = first.east();
+            var lower = first.below();
+            level.setBlock(first, Blocks.CHEST.defaultBlockState(), 2);
+            level.setBlock(second, Blocks.CHEST.defaultBlockState(), 2);
+            level.setBlock(lower, Blocks.HOPPER.defaultBlockState(), 2);
+            Container hopper = (Container) level.getBlockEntity(lower);
+            Container chest = new net.minecraft.world.CompoundContainer((Container) level.getBlockEntity(first),
+                    (Container) level.getBlockEntity(second));
+            var box = new net.minecraft.world.item.ItemStack(Items.SHULKER_BOX);
+            var full = java.util.Collections.nCopies(27, new net.minecraft.world.item.ItemStack(Items.DIAMOND, 64));
+            box.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                    net.minecraft.world.item.component.ItemContainerContents.fromItems(full));
+            for (int i = 0; i < 54; ++i) chest.setItem(i, box.copy());
+            for (int i = 0; i < 12; ++i) handoff.invokeExact(chest, hopper);
+            var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+            long start = System.nanoTime(), allocated = bean.getCurrentThreadAllocatedBytes();
+            for (int i = 0; i < 100; ++i) {
+                handoff.invokeExact(chest, hopper);
+                handoff.invokeExact(hopper, chest);
+            }
+            long bytes = bean.getCurrentThreadAllocatedBytes() - allocated;
+            getLogger().info("DOUBLE_CHEST calls=200 bytes=" + bytes + " nanos=" + (System.nanoTime() - start));
+        } catch (ClassNotFoundException vanilla) {
+            getLogger().info("DOUBLE_CHEST no CocoHeart hook");
+        } catch (Throwable failure) {
+            throw new IllegalStateException(failure);
         }
     }
 
