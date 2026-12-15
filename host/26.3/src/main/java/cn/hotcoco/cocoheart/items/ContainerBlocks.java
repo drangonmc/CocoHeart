@@ -52,8 +52,17 @@ final class ContainerBlocks {
             if (section != null) throw new IOException("Duplicate section " + pos);
             section = entry;
         }
-        if (section == null || !section.contains("block_states")) throw new IOException("Missing section " + pos);
-        var states = PALETTE.parse(NbtOps.INSTANCE, section.get("block_states")).getOrThrow();
+        // 全为空气的层可能从未写出。只创建目标层，不替换已有生物群系、方块或相邻层。
+        int sectionY = pos.getY() >> 4;
+        if (sectionY < Byte.MIN_VALUE || sectionY > Byte.MAX_VALUE) throw new IOException("Invalid section " + pos);
+        if (section == null) {
+            section = new CompoundTag();
+            section.putByte("Y", (byte) sectionY);
+            chunk.getList("sections").orElseThrow().add(section);
+        }
+        var states = section.contains("block_states")
+                ? PALETTE.parse(NbtOps.INSTANCE, section.get("block_states")).getOrThrow()
+                : new PalettedContainer<>(Blocks.AIR.defaultBlockState(), Strategy.createForBlockStates(Block.BLOCK_STATE_REGISTRY));
         int x = pos.getX() & 15, y = pos.getY() & 15, z = pos.getZ() & 15;
         if (states.get(x, y, z) != state) {
             states.set(x, y, z, state);
