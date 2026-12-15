@@ -2,9 +2,9 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
 
-**当前处于第六阶段，重点检查性能、长期稳定性和多核调度。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。当前开发包只供隔离测试。
+**当前处于第七阶段，先解决自动保存和长期资源占用，再检查地区隔离和多人跑图。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。当前开发包只供隔离测试。
 
-先看[核心路线图](ROADMAP.md)和[接手卡](docs/handoff.md)。[性能实测](docs/performance.md)记录仓库优化前后的结果、短测中遇到的停顿和仍需验证的内容。上一阶段的[红石、自动化机械和农场验收](docs/automation.md)是本轮性能修改的正确性对照。
+先看[核心路线图](ROADMAP.md)和[接手卡](docs/handoff.md)。[第七阶段记录](docs/stability.md)列出了新的验证结果。[性能实测](docs/performance.md)记录仓库优化前后的结果、短测中遇到的停顿和仍需验证的内容。上一阶段的[红石、自动化机械和农场验收](docs/automation.md)是本轮性能修改的正确性对照。
 
 测试世界根目录下的 `cocoheart-items.dat` 需要和存档一起备份。进程中断后，先用对应的 CocoHeart 版本恢复并核对，再考虑切换程序。不要删除恢复记录来跳过异常。
 

@@ -34,6 +34,8 @@ def prepare(home, case, *, cooldown=None):
     probe = {"piston": "PistonHandoffTrial", "automation": "MachineTrial",
              "order": "MachineTrial"}.get(case, case.title() + "Trial")
     files = sorted(reference.CLASSES.rglob(probe + "*.class"))
+    if case == "stability":
+        files.extend(sorted(reference.CLASSES.rglob("PerformanceTrial*.class")))
     if not files:
         raise ValueError("找不到测试插件")
     with ZipFile(plugins / "world-check.jar", "w") as jar:

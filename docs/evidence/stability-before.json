@@ -1,0 +1,1579 @@
+{
+  "trials": [
+    {
+      "mode": "trace",
+      "interval": 80,
+      "rounds": 4,
+      "sha256": "dff5db49fa87ef1d5c45bbc1209f3cc7d99d1414ed307c0e177ecf7f0f285438",
+      "idle": [
+        "round=1 before=510221040 after=510221040 collections=0 weakLive=0 holders=0",
+        "round=2 before=791239408 after=791239408 collections=0 weakLive=8 holders=0",
+        "round=3 before=594107120 after=594107120 collections=0 weakLive=8 holders=0",
+        "round=4 before=393953584 after=393953584 collections=0 weakLive=8 holders=0"
+      ],
+      "log": "66f483ac310e0830a5e928353e23a832928990c34c44a64c5e66b82c2cba1e04",
+      "jfr": "6dc999dc222622eb7516f06257b9548cbc954fa27526522e340c3c4bd9b2577a",
+      "scan": {
+        "count": 32,
+        "over75": 17,
+        "over100": 9,
+        "medianMs": 81.9631,
+        "p95Ms": 224.8477,
+        "maximumMs": 226.506
+      },
+      "regular": {
+        "count": 2528,
+        "over75": 7,
+        "over100": 6,
+        "medianMs": 50.014,
+        "p95Ms": 51.3093,
+        "maximumMs": 272.6199
+      },
+      "slow": [
+        {
+          "round": 1,
+          "site": 264,
+          "gapMs": 140.933,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 73.7957,
+            "checkpoint-FileWrite": 1.4966,
+            "checkpoint-FileForce": 15.3416
+          }
+        },
+        {
+          "round": 1,
+          "site": 24,
+          "gapMs": 101.9184,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 48.0091,
+            "checkpoint-FileWrite": 1.4683,
+            "checkpoint-FileForce": 36.1317
+          }
+        },
+        {
+          "round": 1,
+          "site": 104,
+          "gapMs": 100.2806,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 73.7957,
+            "checkpoint-FileWrite": 1.4966,
+            "checkpoint-FileForce": 15.3416
+          }
+        },
+        {
+          "round": 1,
+          "site": 184,
+          "gapMs": 95.8108,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 60.7603,
+            "checkpoint-FileWrite": 1.5251,
+            "checkpoint-FileForce": 24.0772
+          }
+        },
+        {
+          "round": 1,
+          "site": 24,
+          "gapMs": 75.1604,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 43.951,
+            "checkpoint-FileWrite": 1.4396,
+            "checkpoint-FileForce": 23.7404
+          }
+        },
+        {
+          "round": 2,
+          "site": 264,
+          "gapMs": 137.8082,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 51.8753,
+            "checkpoint-FileWrite": 1.6984,
+            "checkpoint-FileForce": 28.1993
+          }
+        },
+        {
+          "round": 2,
+          "site": 24,
+          "gapMs": 91.5697,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 58.0859,
+            "checkpoint-FileWrite": 1.5764,
+            "checkpoint-FileForce": 23.5241
+          }
+        },
+        {
+          "round": 2,
+          "site": 104,
+          "gapMs": 89.6305,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 51.8753,
+            "checkpoint-FileWrite": 1.6984,
+            "checkpoint-FileForce": 28.1993
+          }
+        },
+        {
+          "round": 2,
+          "site": 184,
+          "gapMs": 89.5426,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 65.2846,
+            "checkpoint-FileWrite": 1.6864,
+            "checkpoint-FileForce": 15.9557
+          }
+        },
+        {
+          "round": 2,
+          "site": 264,
+          "gapMs": 272.6199,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 204.2825,
+            "checkpoint-FileWrite": 1.6679,
+            "checkpoint-FileForce": 12.7558
+          }
+        },
+        {
+          "round": 2,
+          "site": 24,
+          "gapMs": 226.506,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 44.0215,
+            "checkpoint-FileWrite": 2.7674,
+            "checkpoint-FileForce": 167.9511
+          }
+        },
+        {
+          "round": 2,
+          "site": 104,
+          "gapMs": 224.8477,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 204.2825,
+            "checkpoint-FileWrite": 1.6679,
+            "checkpoint-FileForce": 12.7558
+          }
+        },
+        {
+          "round": 2,
+          "site": 184,
+          "gapMs": 222.9027,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 196.9455,
+            "checkpoint-FileWrite": 1.4149,
+            "checkpoint-FileForce": 17.9013
+          }
+        },
+        {
+          "round": 3,
+          "site": 264,
+          "gapMs": 90.8826,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 23.9571,
+            "checkpoint-FileWrite": 1.6396,
+            "checkpoint-FileForce": 10.9618
+          }
+        },
+        {
+          "round": 3,
+          "site": 264,
+          "gapMs": 115.8087,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 47.4567,
+            "checkpoint-FileWrite": 1.7205,
+            "checkpoint-FileForce": 10.2717
+          }
+        },
+        {
+          "round": 3,
+          "site": 24,
+          "gapMs": 133.4332,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 50.8088,
+            "checkpoint-FileWrite": 3.0414,
+            "checkpoint-FileForce": 61.5813
+          }
+        },
+        {
+          "round": 4,
+          "site": 264,
+          "gapMs": 136.6625,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 61.6845,
+            "checkpoint-FileWrite": 1.7353,
+            "checkpoint-FileForce": 15.8517
+          }
+        },
+        {
+          "round": 4,
+          "site": 24,
+          "gapMs": 91.729,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 49.8483,
+            "checkpoint-FileWrite": 1.5957,
+            "checkpoint-FileForce": 29.8287
+          }
+        },
+        {
+          "round": 4,
+          "site": 184,
+          "gapMs": 88.8999,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 57.165,
+            "checkpoint-FileWrite": 1.7544,
+            "checkpoint-FileForce": 20.1218
+          }
+        },
+        {
+          "round": 4,
+          "site": 104,
+          "gapMs": 88.7659,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 61.6845,
+            "checkpoint-FileWrite": 1.7353,
+            "checkpoint-FileForce": 15.8517
+          }
+        },
+        {
+          "round": 4,
+          "site": 264,
+          "gapMs": 167.6359,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 52.1083,
+            "checkpoint-FileWrite": 31.7364,
+            "checkpoint-FileForce": 24.7542
+          }
+        },
+        {
+          "round": 4,
+          "site": 24,
+          "gapMs": 120.6496,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 94.8138,
+            "checkpoint-FileWrite": 1.4759,
+            "checkpoint-FileForce": 12.8268
+          }
+        },
+        {
+          "round": 4,
+          "site": 184,
+          "gapMs": 118.8314,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 82.1368,
+            "checkpoint-FileWrite": 1.6055,
+            "checkpoint-FileForce": 25.0854
+          }
+        },
+        {
+          "round": 4,
+          "site": 104,
+          "gapMs": 118.8222,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 52.1083,
+            "checkpoint-FileWrite": 31.7364,
+            "checkpoint-FileForce": 24.7542
+          }
+        }
+      ],
+      "events": {
+        "gc": {
+          "count": 6,
+          "maxMs": 28.7537,
+          "totalMs": 83.3297
+        },
+        "checkpoint-JavaMonitorEnter": {
+          "count": 55,
+          "maxMs": 196.9455,
+          "totalMs": 2439.6283
+        },
+        "checkpoint-FileWrite": {
+          "count": 43,
+          "maxMs": 29.5903,
+          "totalMs": 118.2216
+        },
+        "checkpoint-FileForce": {
+          "count": 41,
+          "maxMs": 167.9511,
+          "totalMs": 1009.4916
+        },
+        "record-JavaMonitorEnter": {
+          "count": 4,
+          "maxMs": 63.5433,
+          "totalMs": 163.7809
+        }
+      }
+    },
+    {
+      "mode": "trace",
+      "interval": "default",
+      "rounds": 4,
+      "sha256": "dff5db49fa87ef1d5c45bbc1209f3cc7d99d1414ed307c0e177ecf7f0f285438",
+      "idle": [
+        "round=1 before=509175464 after=509175464 collections=0 weakLive=8 holders=0",
+        "round=2 before=415735776 after=415735776 collections=0 weakLive=8 holders=0",
+        "round=3 before=501688576 after=501688576 collections=0 weakLive=8 holders=0",
+        "round=4 before=331807360 after=331807360 collections=0 weakLive=8 holders=0"
+      ],
+      "log": "7a6b72aeada284443c00e09393df6a49a41f4270c8bb47178663a06201c97447",
+      "jfr": "f6bc8553f725722c31d9f3a5b570bb24f2d83a556fd6b791e7a08e508222c20a",
+      "scan": {
+        "count": 0,
+        "over75": 0,
+        "over100": 0
+      },
+      "regular": {
+        "count": 2560,
+        "over75": 0,
+        "over100": 0,
+        "medianMs": 50.011,
+        "p95Ms": 51.2873,
+        "maximumMs": 64.6603
+      },
+      "slow": [],
+      "events": {
+        "gc": {
+          "count": 15,
+          "maxMs": 16.1588,
+          "totalMs": 86.7761
+        },
+        "checkpoint-JavaMonitorEnter": {
+          "count": 24,
+          "maxMs": 112.2524,
+          "totalMs": 1842.9147
+        },
+        "checkpoint-FileWrite": {
+          "count": 16,
+          "maxMs": 2.8632,
+          "totalMs": 32.4275
+        },
+        "checkpoint-FileForce": {
+          "count": 16,
+          "maxMs": 59.9619,
+          "totalMs": 709.2349
+        }
+      }
+    },
+    {
+      "mode": "retain",
+      "interval": 80,
+      "rounds": 8,
+      "sha256": "dff5db49fa87ef1d5c45bbc1209f3cc7d99d1414ed307c0e177ecf7f0f285438",
+      "idle": [
+        "round=1 before=502267904 after=247486000 collections=1 weakLive=0 holders=0",
+        "round=2 before=293871792 after=247591904 collections=1 weakLive=0 holders=0",
+        "round=3 before=303263520 after=248665744 collections=1 weakLive=0 holders=0",
+        "round=4 before=297581848 after=248687152 collections=1 weakLive=0 holders=0",
+        "round=5 before=295873072 after=248713792 collections=1 weakLive=0 holders=0",
+        "round=6 before=296948288 after=248735080 collections=1 weakLive=0 holders=0",
+        "round=7 before=536044904 after=248758928 collections=1 weakLive=0 holders=0",
+        "round=8 before=536068752 after=248780008 collections=1 weakLive=0 holders=0"
+      ],
+      "log": "fadf3bfed0489e8fc0f8b87934351d0b6cb7d25a7d8036a22e3bdda3b8b6a1a4",
+      "jfr": "1ee0c40674e5dab779890153d5c4eb5ed6ea1e38db8bf9584d33ad64e2a9002e",
+      "scan": {
+        "count": 64,
+        "over75": 48,
+        "over100": 48,
+        "medianMs": 155.4834,
+        "p95Ms": 200.3361,
+        "maximumMs": 208.6777
+      },
+      "regular": {
+        "count": 5056,
+        "over75": 16,
+        "over100": 16,
+        "medianMs": 50.0044,
+        "p95Ms": 51.3514,
+        "maximumMs": 254.5848
+      },
+      "slow": [
+        {
+          "round": 1,
+          "site": 264,
+          "gapMs": 201.0867,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 107.5693,
+            "checkpoint-FileWrite": 2.2033,
+            "checkpoint-FileForce": 38.9725
+          }
+        },
+        {
+          "round": 1,
+          "site": 24,
+          "gapMs": 160.6192,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 97.1674,
+            "checkpoint-FileWrite": 1.609,
+            "checkpoint-FileForce": 41.408
+          }
+        },
+        {
+          "round": 1,
+          "site": 104,
+          "gapMs": 159.5504,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 107.5693,
+            "checkpoint-FileWrite": 2.2033,
+            "checkpoint-FileForce": 38.9725
+          }
+        },
+        {
+          "round": 1,
+          "site": 184,
+          "gapMs": 155.4579,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 96.0155,
+            "checkpoint-FileWrite": 2.2856,
+            "checkpoint-FileForce": 45.66
+          }
+        },
+        {
+          "round": 1,
+          "site": 264,
+          "gapMs": 218.7048,
+          "scan": false,
+          "overlapMs": {
+            "gc": 6.9454,
+            "checkpoint-JavaMonitorEnter": 120.5212,
+            "checkpoint-FileWrite": 1.8568,
+            "checkpoint-FileForce": 47.4773
+          }
+        },
+        {
+          "round": 1,
+          "site": 24,
+          "gapMs": 179.322,
+          "scan": true,
+          "overlapMs": {
+            "gc": 6.9454,
+            "checkpoint-JavaMonitorEnter": 99.0127,
+            "checkpoint-FileWrite": 2.185,
+            "checkpoint-FileForce": 69.0536
+          }
+        },
+        {
+          "round": 1,
+          "site": 104,
+          "gapMs": 177.4193,
+          "scan": true,
+          "overlapMs": {
+            "gc": 6.9454,
+            "checkpoint-JavaMonitorEnter": 120.5212,
+            "checkpoint-FileWrite": 1.8568,
+            "checkpoint-FileForce": 47.4773
+          }
+        },
+        {
+          "round": 1,
+          "site": 184,
+          "gapMs": 174.6241,
+          "scan": true,
+          "overlapMs": {
+            "gc": 6.9454,
+            "checkpoint-JavaMonitorEnter": 128.3524,
+            "checkpoint-FileWrite": 1.7512,
+            "checkpoint-FileForce": 36.2866
+          }
+        },
+        {
+          "round": 2,
+          "site": 264,
+          "gapMs": 182.1735,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 80.9568,
+            "checkpoint-FileWrite": 2.602,
+            "checkpoint-FileForce": 42.4792
+          }
+        },
+        {
+          "round": 2,
+          "site": 24,
+          "gapMs": 136.7087,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 92.6523,
+            "checkpoint-FileWrite": 2.2279,
+            "checkpoint-FileForce": 32.6663
+          }
+        },
+        {
+          "round": 2,
+          "site": 104,
+          "gapMs": 135.062,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 80.9568,
+            "checkpoint-FileWrite": 2.602,
+            "checkpoint-FileForce": 42.4792
+          }
+        },
+        {
+          "round": 2,
+          "site": 184,
+          "gapMs": 133.7277,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 92.4812,
+            "checkpoint-FileWrite": 2.2847,
+            "checkpoint-FileForce": 31.4982
+          }
+        },
+        {
+          "round": 2,
+          "site": 264,
+          "gapMs": 194.1821,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 88.9808,
+            "checkpoint-FileWrite": 2.3226,
+            "checkpoint-FileForce": 46.168
+          }
+        },
+        {
+          "round": 2,
+          "site": 24,
+          "gapMs": 148.2527,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 107.776,
+            "checkpoint-FileWrite": 1.6048,
+            "checkpoint-FileForce": 30.6827
+          }
+        },
+        {
+          "round": 2,
+          "site": 104,
+          "gapMs": 146.2764,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 92.9888,
+            "checkpoint-FileWrite": 2.4945,
+            "checkpoint-FileForce": 43.6647
+          }
+        },
+        {
+          "round": 2,
+          "site": 184,
+          "gapMs": 145.2152,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 88.9808,
+            "checkpoint-FileWrite": 2.3226,
+            "checkpoint-FileForce": 46.168
+          }
+        },
+        {
+          "round": 3,
+          "site": 264,
+          "gapMs": 199.6959,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 96.1108,
+            "checkpoint-FileWrite": 2.0918,
+            "checkpoint-FileForce": 44.2067
+          }
+        },
+        {
+          "round": 3,
+          "site": 24,
+          "gapMs": 200.3361,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 107.6733,
+            "checkpoint-FileWrite": 1.7047,
+            "checkpoint-FileForce": 32.5514,
+            "record-JavaMonitorEnter": 45.9846
+          }
+        },
+        {
+          "round": 3,
+          "site": 104,
+          "gapMs": 199.3231,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 96.1108,
+            "checkpoint-FileWrite": 3.9911,
+            "checkpoint-FileForce": 81.4075
+          }
+        },
+        {
+          "round": 3,
+          "site": 184,
+          "gapMs": 198.4853,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 92.2263,
+            "checkpoint-FileWrite": 2.3476,
+            "checkpoint-FileForce": 46.2397,
+            "record-JavaMonitorEnter": 46.0632
+          }
+        },
+        {
+          "round": 3,
+          "site": 184,
+          "gapMs": 157.9581,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 105.355,
+            "checkpoint-FileWrite": 2.3463,
+            "checkpoint-FileForce": 37.4437
+          }
+        },
+        {
+          "round": 3,
+          "site": 264,
+          "gapMs": 156.9529,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 62.9481,
+            "checkpoint-FileWrite": 3.4147,
+            "checkpoint-FileForce": 33.9882
+          }
+        },
+        {
+          "round": 3,
+          "site": 24,
+          "gapMs": 110.871,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 62.9481,
+            "checkpoint-FileWrite": 3.4147,
+            "checkpoint-FileForce": 33.9882
+          }
+        },
+        {
+          "round": 3,
+          "site": 104,
+          "gapMs": 109.9551,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 44.6361,
+            "checkpoint-FileWrite": 4.5309,
+            "checkpoint-FileForce": 50.019
+          }
+        },
+        {
+          "round": 4,
+          "site": 264,
+          "gapMs": 209.4566,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 105.788,
+            "checkpoint-FileWrite": 2.0871,
+            "checkpoint-FileForce": 41.4689
+          }
+        },
+        {
+          "round": 4,
+          "site": 24,
+          "gapMs": 163.0774,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 105.0363,
+            "checkpoint-FileWrite": 3.3521,
+            "checkpoint-FileForce": 40.7629
+          }
+        },
+        {
+          "round": 4,
+          "site": 104,
+          "gapMs": 161.5812,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 105.788,
+            "checkpoint-FileWrite": 2.0871,
+            "checkpoint-FileForce": 41.4689
+          }
+        },
+        {
+          "round": 4,
+          "site": 184,
+          "gapMs": 161.2834,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 100.1226,
+            "checkpoint-FileWrite": 2.3153,
+            "checkpoint-FileForce": 46.3239
+          }
+        },
+        {
+          "round": 4,
+          "site": 264,
+          "gapMs": 220.3956,
+          "scan": false,
+          "overlapMs": {
+            "gc": 3.9112,
+            "checkpoint-JavaMonitorEnter": 113.8292,
+            "checkpoint-FileWrite": 2.3387,
+            "checkpoint-FileForce": 39.9067
+          }
+        },
+        {
+          "round": 4,
+          "site": 24,
+          "gapMs": 174.0533,
+          "scan": true,
+          "overlapMs": {
+            "gc": 3.9112,
+            "checkpoint-JavaMonitorEnter": 112.628,
+            "checkpoint-FileWrite": 2.5398,
+            "checkpoint-FileForce": 41.6971
+          }
+        },
+        {
+          "round": 4,
+          "site": 104,
+          "gapMs": 172.1314,
+          "scan": true,
+          "overlapMs": {
+            "gc": 3.9112,
+            "checkpoint-JavaMonitorEnter": 113.8292,
+            "checkpoint-FileWrite": 2.3387,
+            "checkpoint-FileForce": 39.9067
+          }
+        },
+        {
+          "round": 4,
+          "site": 184,
+          "gapMs": 171.2564,
+          "scan": true,
+          "overlapMs": {
+            "gc": 3.9112,
+            "checkpoint-JavaMonitorEnter": 99.9009,
+            "checkpoint-FileWrite": 4.6521,
+            "checkpoint-FileForce": 50.5653
+          }
+        },
+        {
+          "round": 5,
+          "site": 264,
+          "gapMs": 182.4068,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 80.6817,
+            "checkpoint-FileWrite": 2.1087,
+            "checkpoint-FileForce": 40.3538
+          }
+        },
+        {
+          "round": 5,
+          "site": 24,
+          "gapMs": 134.7669,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 92.6533,
+            "checkpoint-FileWrite": 2.0378,
+            "checkpoint-FileForce": 27.5828
+          }
+        },
+        {
+          "round": 5,
+          "site": 104,
+          "gapMs": 133.7539,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 80.6817,
+            "checkpoint-FileWrite": 2.1087,
+            "checkpoint-FileForce": 40.3538
+          }
+        },
+        {
+          "round": 5,
+          "site": 184,
+          "gapMs": 132.9787,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 84.0556,
+            "checkpoint-FileWrite": 2.3718,
+            "checkpoint-FileForce": 35.0727
+          }
+        },
+        {
+          "round": 5,
+          "site": 264,
+          "gapMs": 254.5848,
+          "scan": false,
+          "overlapMs": {
+            "gc": 3.9669,
+            "checkpoint-JavaMonitorEnter": 110.8606,
+            "checkpoint-FileWrite": 5.2044,
+            "checkpoint-FileForce": 75.8922
+          }
+        },
+        {
+          "round": 5,
+          "site": 24,
+          "gapMs": 208.6777,
+          "scan": true,
+          "overlapMs": {
+            "gc": 3.9669,
+            "checkpoint-JavaMonitorEnter": 162.5151,
+            "checkpoint-FileWrite": 2.5467,
+            "checkpoint-FileForce": 25.4034
+          }
+        },
+        {
+          "round": 5,
+          "site": 104,
+          "gapMs": 207.7222,
+          "scan": true,
+          "overlapMs": {
+            "gc": 3.9669,
+            "checkpoint-JavaMonitorEnter": 110.8606,
+            "checkpoint-FileWrite": 5.2044,
+            "checkpoint-FileForce": 75.8922
+          }
+        },
+        {
+          "round": 5,
+          "site": 184,
+          "gapMs": 206.8619,
+          "scan": true,
+          "overlapMs": {
+            "gc": 3.9669,
+            "checkpoint-JavaMonitorEnter": 124.3647,
+            "checkpoint-FileWrite": 4.1208,
+            "checkpoint-FileForce": 62.4867
+          }
+        },
+        {
+          "round": 6,
+          "site": 264,
+          "gapMs": 206.5289,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 96.8524,
+            "checkpoint-FileWrite": 2.5605,
+            "checkpoint-FileForce": 47.4319
+          }
+        },
+        {
+          "round": 6,
+          "site": 104,
+          "gapMs": 157.9892,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 96.8524,
+            "checkpoint-FileWrite": 2.5605,
+            "checkpoint-FileForce": 47.4319
+          }
+        },
+        {
+          "round": 6,
+          "site": 24,
+          "gapMs": 157.8795,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 90.787,
+            "checkpoint-FileWrite": 1.7035,
+            "checkpoint-FileForce": 54.4992
+          }
+        },
+        {
+          "round": 6,
+          "site": 184,
+          "gapMs": 157.2484,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 118.8592,
+            "checkpoint-FileWrite": 1.8132,
+            "checkpoint-FileForce": 25.7693
+          }
+        },
+        {
+          "round": 6,
+          "site": 264,
+          "gapMs": 242.3946,
+          "scan": false,
+          "overlapMs": {
+            "gc": 4.4972,
+            "checkpoint-JavaMonitorEnter": 118.6522,
+            "checkpoint-FileWrite": 5.1833,
+            "checkpoint-FileForce": 53.641
+          }
+        },
+        {
+          "round": 6,
+          "site": 24,
+          "gapMs": 195.4162,
+          "scan": true,
+          "overlapMs": {
+            "gc": 4.4972,
+            "checkpoint-JavaMonitorEnter": 140.6052,
+            "checkpoint-FileWrite": 2.5311,
+            "checkpoint-FileForce": 33.5674
+          }
+        },
+        {
+          "round": 6,
+          "site": 104,
+          "gapMs": 194.2639,
+          "scan": true,
+          "overlapMs": {
+            "gc": 4.4972,
+            "checkpoint-JavaMonitorEnter": 118.6522,
+            "checkpoint-FileWrite": 5.1833,
+            "checkpoint-FileForce": 53.641
+          }
+        },
+        {
+          "round": 6,
+          "site": 184,
+          "gapMs": 193.0354,
+          "scan": true,
+          "overlapMs": {
+            "gc": 4.4972,
+            "checkpoint-JavaMonitorEnter": 109.4367,
+            "checkpoint-FileWrite": 4.3082,
+            "checkpoint-FileForce": 62.5368
+          }
+        },
+        {
+          "round": 7,
+          "site": 264,
+          "gapMs": 176.5356,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 88.2899,
+            "checkpoint-FileWrite": 2.174,
+            "checkpoint-FileForce": 23.6522
+          }
+        },
+        {
+          "round": 7,
+          "site": 184,
+          "gapMs": 127.4645,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 77.5091,
+            "checkpoint-FileWrite": 2.1243,
+            "checkpoint-FileForce": 34.3428
+          }
+        },
+        {
+          "round": 7,
+          "site": 104,
+          "gapMs": 127.2247,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 88.2899,
+            "checkpoint-FileWrite": 2.174,
+            "checkpoint-FileForce": 23.6522
+          }
+        },
+        {
+          "round": 7,
+          "site": 24,
+          "gapMs": 127.2566,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 77.7332,
+            "checkpoint-FileWrite": 2.3774,
+            "checkpoint-FileForce": 34.9503
+          }
+        },
+        {
+          "round": 7,
+          "site": 264,
+          "gapMs": 226.0939,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 111.6728,
+            "checkpoint-FileWrite": 2.4962,
+            "checkpoint-FileForce": 52.116
+          }
+        },
+        {
+          "round": 7,
+          "site": 104,
+          "gapMs": 179.1086,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 111.6728,
+            "checkpoint-FileWrite": 2.4962,
+            "checkpoint-FileForce": 52.116
+          }
+        },
+        {
+          "round": 7,
+          "site": 24,
+          "gapMs": 178.997,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 123.1912,
+            "checkpoint-FileWrite": 1.5066,
+            "checkpoint-FileForce": 43.2406
+          }
+        },
+        {
+          "round": 7,
+          "site": 184,
+          "gapMs": 177.0864,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 113.5742,
+            "checkpoint-FileWrite": 1.7948,
+            "checkpoint-FileForce": 49.8416
+          }
+        },
+        {
+          "round": 8,
+          "site": 264,
+          "gapMs": 202.7837,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 95.5861,
+            "checkpoint-FileWrite": 2.4055,
+            "checkpoint-FileForce": 46.1587
+          }
+        },
+        {
+          "round": 8,
+          "site": 24,
+          "gapMs": 157.3091,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 99.4366,
+            "checkpoint-FileWrite": 1.7435,
+            "checkpoint-FileForce": 43.8782
+          }
+        },
+        {
+          "round": 8,
+          "site": 184,
+          "gapMs": 155.5089,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 106.555,
+            "checkpoint-FileWrite": 1.7973,
+            "checkpoint-FileForce": 36.4201
+          }
+        },
+        {
+          "round": 8,
+          "site": 104,
+          "gapMs": 155.3462,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 95.5861,
+            "checkpoint-FileWrite": 2.4055,
+            "checkpoint-FileForce": 46.1587
+          }
+        },
+        {
+          "round": 8,
+          "site": 264,
+          "gapMs": 221.6163,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 110.163,
+            "checkpoint-FileWrite": 3.9021,
+            "checkpoint-FileForce": 46.6886
+          }
+        },
+        {
+          "round": 8,
+          "site": 24,
+          "gapMs": 174.666,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 110.163,
+            "checkpoint-FileWrite": 3.9021,
+            "checkpoint-FileForce": 46.6886
+          }
+        },
+        {
+          "round": 8,
+          "site": 104,
+          "gapMs": 173.7866,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 125.916,
+            "checkpoint-FileWrite": 2.5733,
+            "checkpoint-FileForce": 34.0783
+          }
+        },
+        {
+          "round": 8,
+          "site": 184,
+          "gapMs": 173.3606,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 102.9314,
+            "checkpoint-FileWrite": 4.0062,
+            "checkpoint-FileForce": 54.283
+          }
+        }
+      ],
+      "events": {
+        "gc": {
+          "count": 27,
+          "maxMs": 85.1871,
+          "totalMs": 629.9354
+        },
+        "checkpoint-JavaMonitorEnter": {
+          "count": 120,
+          "maxMs": 166.3994,
+          "totalMs": 10296.8479
+        },
+        "checkpoint-FileWrite": {
+          "count": 108,
+          "maxMs": 21.7323,
+          "totalMs": 286.5533
+        },
+        "checkpoint-FileForce": {
+          "count": 90,
+          "maxMs": 76.2342,
+          "totalMs": 3989.7944
+        },
+        "record-JavaMonitorEnter": {
+          "count": 2,
+          "maxMs": 46.0632,
+          "totalMs": 92.0478
+        }
+      }
+    },
+    {
+      "mode": "trace",
+      "interval": 80,
+      "rounds": 4,
+      "sha256": "dff5db49fa87ef1d5c45bbc1209f3cc7d99d1414ed307c0e177ecf7f0f285438",
+      "idle": [
+        "round=1 before=532662880 after=532662880 collections=0 weakLive=0 holders=0",
+        "round=2 before=304073312 after=304073312 collections=0 weakLive=8 holders=0",
+        "round=3 before=591383136 after=591383136 collections=0 weakLive=8 holders=0",
+        "round=4 before=360399584 after=360399584 collections=0 weakLive=8 holders=0"
+      ],
+      "log": "59ebcdbca108675e0871988c34687f4d25fa794e7e5382d88fcb95b1e28e16a8",
+      "jfr": "983e319ec18cb54feb65a8ae62c5d40afddc4c759dc2f0b48cc00f25209aad5b",
+      "scan": {
+        "count": 32,
+        "over75": 22,
+        "over100": 18,
+        "medianMs": 125.559,
+        "p95Ms": 182.927,
+        "maximumMs": 185.6933
+      },
+      "regular": {
+        "count": 2528,
+        "over75": 10,
+        "over100": 8,
+        "medianMs": 50.0023,
+        "p95Ms": 51.3237,
+        "maximumMs": 220.6407
+      },
+      "slow": [
+        {
+          "round": 1,
+          "site": 264,
+          "gapMs": 220.6407,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 111.6696,
+            "checkpoint-FileWrite": 2.5967,
+            "checkpoint-FileForce": 55.0007
+          }
+        },
+        {
+          "round": 1,
+          "site": 24,
+          "gapMs": 185.6933,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 116.3609,
+            "checkpoint-FileWrite": 2.0217,
+            "checkpoint-FileForce": 45.4114
+          }
+        },
+        {
+          "round": 1,
+          "site": 104,
+          "gapMs": 182.927,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 111.6696,
+            "checkpoint-FileWrite": 2.5967,
+            "checkpoint-FileForce": 55.0007
+          }
+        },
+        {
+          "round": 1,
+          "site": 184,
+          "gapMs": 179.6259,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 117.6878,
+            "checkpoint-FileWrite": 2.0622,
+            "checkpoint-FileForce": 47.8095
+          }
+        },
+        {
+          "round": 1,
+          "site": 264,
+          "gapMs": 206.7317,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 111.9206,
+            "checkpoint-FileWrite": 2.8472,
+            "checkpoint-FileForce": 46.3396
+          }
+        },
+        {
+          "round": 1,
+          "site": 24,
+          "gapMs": 171.3399,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 99.5527,
+            "checkpoint-FileWrite": 2.0558,
+            "checkpoint-FileForce": 61.0506
+          }
+        },
+        {
+          "round": 1,
+          "site": 104,
+          "gapMs": 168.8475,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 111.9206,
+            "checkpoint-FileWrite": 2.8472,
+            "checkpoint-FileForce": 46.3396
+          }
+        },
+        {
+          "round": 1,
+          "site": 184,
+          "gapMs": 165.8883,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 119.777,
+            "checkpoint-FileWrite": 2.2657,
+            "checkpoint-FileForce": 35.8435
+          }
+        },
+        {
+          "round": 2,
+          "site": 24,
+          "gapMs": 144.667,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 82.7347,
+            "checkpoint-FileWrite": 2.5323,
+            "checkpoint-FileForce": 50.8992
+          }
+        },
+        {
+          "round": 2,
+          "site": 264,
+          "gapMs": 139.6103,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 39.8866,
+            "checkpoint-FileWrite": 2.8421,
+            "checkpoint-FileForce": 41.284
+          }
+        },
+        {
+          "round": 2,
+          "site": 104,
+          "gapMs": 91.7994,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 39.8866,
+            "checkpoint-FileWrite": 2.8421,
+            "checkpoint-FileForce": 41.284
+          }
+        },
+        {
+          "round": 2,
+          "site": 184,
+          "gapMs": 90.8569,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 55.3986,
+            "checkpoint-FileWrite": 2.5014,
+            "checkpoint-FileForce": 24.2314
+          }
+        },
+        {
+          "round": 2,
+          "site": 264,
+          "gapMs": 207.913,
+          "scan": false,
+          "overlapMs": {
+            "gc": 5.1433,
+            "checkpoint-JavaMonitorEnter": 109.1015,
+            "checkpoint-FileWrite": 2.9375,
+            "checkpoint-FileForce": 35.3465
+          }
+        },
+        {
+          "round": 2,
+          "site": 24,
+          "gapMs": 161.7951,
+          "scan": true,
+          "overlapMs": {
+            "gc": 5.1433,
+            "checkpoint-JavaMonitorEnter": 110.555,
+            "checkpoint-FileWrite": 1.7608,
+            "checkpoint-FileForce": 41.6074
+          }
+        },
+        {
+          "round": 2,
+          "site": 104,
+          "gapMs": 159.705,
+          "scan": true,
+          "overlapMs": {
+            "gc": 5.1433,
+            "checkpoint-JavaMonitorEnter": 109.1015,
+            "checkpoint-FileWrite": 2.9375,
+            "checkpoint-FileForce": 35.3465
+          }
+        },
+        {
+          "round": 2,
+          "site": 184,
+          "gapMs": 159.2117,
+          "scan": true,
+          "overlapMs": {
+            "gc": 5.1433,
+            "checkpoint-JavaMonitorEnter": 92.1192,
+            "checkpoint-FileWrite": 1.432,
+            "checkpoint-FileForce": 53.993
+          }
+        },
+        {
+          "round": 3,
+          "site": 264,
+          "gapMs": 136.271,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 41.3726,
+            "checkpoint-FileWrite": 2.1896,
+            "checkpoint-FileForce": 36.6701
+          }
+        },
+        {
+          "round": 3,
+          "site": 24,
+          "gapMs": 91.6762,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 45.0242,
+            "checkpoint-FileWrite": 1.7047,
+            "checkpoint-FileForce": 32.5799
+          }
+        },
+        {
+          "round": 3,
+          "site": 104,
+          "gapMs": 90.516,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 41.3726,
+            "checkpoint-FileWrite": 2.1896,
+            "checkpoint-FileForce": 36.6701
+          }
+        },
+        {
+          "round": 3,
+          "site": 184,
+          "gapMs": 88.475,
+          "scan": false,
+          "overlapMs": {
+            "record-JavaMonitorEnter": 84.5898
+          }
+        },
+        {
+          "round": 3,
+          "site": 264,
+          "gapMs": 130.9626,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 27.4576,
+            "checkpoint-FileWrite": 2.7253,
+            "checkpoint-FileForce": 44.6238
+          }
+        },
+        {
+          "round": 3,
+          "site": 24,
+          "gapMs": 121.984,
+          "scan": true,
+          "overlapMs": {
+            "record-JavaMonitorEnter": 36.1825,
+            "checkpoint-JavaMonitorEnter": 53.3595,
+            "checkpoint-FileWrite": 1.6843,
+            "checkpoint-FileForce": 18.9281
+          }
+        },
+        {
+          "round": 3,
+          "site": 184,
+          "gapMs": 84.0373,
+          "scan": false,
+          "overlapMs": {
+            "record-JavaMonitorEnter": 80.7122
+          }
+        },
+        {
+          "round": 3,
+          "site": 104,
+          "gapMs": 121.3567,
+          "scan": true,
+          "overlapMs": {
+            "record-JavaMonitorEnter": 36.1101,
+            "checkpoint-JavaMonitorEnter": 27.4576,
+            "checkpoint-FileWrite": 2.7253,
+            "checkpoint-FileForce": 44.6238
+          }
+        },
+        {
+          "round": 4,
+          "site": 264,
+          "gapMs": 178.0411,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 77.5631,
+            "checkpoint-FileWrite": 1.6391,
+            "checkpoint-FileForce": 39.5103
+          }
+        },
+        {
+          "round": 4,
+          "site": 24,
+          "gapMs": 130.7577,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 81.9674,
+            "checkpoint-FileWrite": 2.1366,
+            "checkpoint-FileForce": 35.8
+          }
+        },
+        {
+          "round": 4,
+          "site": 104,
+          "gapMs": 130.6647,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 77.5631,
+            "checkpoint-FileWrite": 1.6391,
+            "checkpoint-FileForce": 39.5103
+          }
+        },
+        {
+          "round": 4,
+          "site": 184,
+          "gapMs": 129.1339,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 91.1318,
+            "checkpoint-FileWrite": 2.3571,
+            "checkpoint-FileForce": 24.3709
+          }
+        },
+        {
+          "round": 4,
+          "site": 264,
+          "gapMs": 216.6303,
+          "scan": false,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 110.5264,
+            "checkpoint-FileWrite": 4.6716,
+            "checkpoint-FileForce": 41.9418
+          }
+        },
+        {
+          "round": 4,
+          "site": 104,
+          "gapMs": 170.0881,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 110.5264,
+            "checkpoint-FileWrite": 4.6716,
+            "checkpoint-FileForce": 41.9418
+          }
+        },
+        {
+          "round": 4,
+          "site": 24,
+          "gapMs": 170.0902,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 111.0652,
+            "checkpoint-FileWrite": 5.3858,
+            "checkpoint-FileForce": 42.6377
+          }
+        },
+        {
+          "round": 4,
+          "site": 184,
+          "gapMs": 169.5516,
+          "scan": true,
+          "overlapMs": {
+            "checkpoint-JavaMonitorEnter": 110.499,
+            "checkpoint-FileWrite": 4.8995,
+            "checkpoint-FileForce": 43.2223
+          }
+        }
+      ],
+      "events": {
+        "gc": {
+          "count": 6,
+          "maxMs": 22.1671,
+          "totalMs": 65.7272
+        },
+        "record-JavaMonitorEnter": {
+          "count": 10,
+          "maxMs": 84.5898,
+          "totalMs": 315.8745
+        },
+        "checkpoint-JavaMonitorEnter": {
+          "count": 47,
+          "maxMs": 119.777,
+          "totalMs": 3255.1685
+        },
+        "checkpoint-FileWrite": {
+          "count": 44,
+          "maxMs": 39.4245,
+          "totalMs": 193.9588
+        },
+        "checkpoint-FileForce": {
+          "count": 40,
+          "maxMs": 61.0506,
+          "totalMs": 1570.4515
+        }
+      }
+    }
+  ],
+  "probe": [
+    "PAYLOADS beforeFinish=128 afterFinish=0",
+    "RECORDED_WHILE_WRITING=false"
+  ]
+}

@@ -43,7 +43,7 @@ def prepare(home, unload=False):
 
 
 def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", session=None,
-           record_allocations=False, interrupt=False):
+           record_allocations=False, interrupt=False, timeout=120):
     if interrupt and (phase not in ("recover-source", "recover-target") or brand != "CocoHeart" or session):
         raise ValueError("只允许中断仓库单边保存测试")
     log = home.parent / (phase + ".log")
@@ -61,7 +61,7 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
         try:
             if session is not None:
                 session(log, process)
-            deadline = time.monotonic() + 120
+            deadline = time.monotonic() + timeout
             lines = ""
             while time.monotonic() < deadline and process.poll() is None:
                 lines = log.read_text(encoding="utf-8", errors="replace")

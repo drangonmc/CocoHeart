@@ -183,6 +183,20 @@ python tools/warehouse_recovery.py --candidate "<当前目录>" --side auto --ac
 
 使用 `python tools/field_trial.py --case hall --candidate "<当前目录>" --accept-eula` 观察村民大厅，或换为 `--case flight` 观察普通地形上的往返滑翔。也可用 `--official` 替换候选目录参数。两者都使用本机白名单和简化客户端，未连接正式服。滑翔场使用 26.3 的联机格式，换版本必须重新核对移动及确认消息。角色滑翔中发生位置纠正、步骤缺失或没有生成新地形时不记为通过。
 
+### 第七阶段复测
+
+需要 Java 25。确认协议后在新建的本机隔离服运行，保持同机串行。`--previous` 使用第六阶段包，按已知校验值验证。`--candidate` 验证当前代码和程序一致。早期工具 `performance.py --previous` 依然专指第五阶段。
+
+```text
+python tools/stability_trial.py --previous "<第六阶段目录>" --rounds 4 --interval 80 --accept-eula
+python tools/stability_trial.py --candidate "<开发包目录>" --rounds 4 --interval 80 --accept-eula
+python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --interval 80 --mode retain --accept-eula
+```
+
+去掉 `--interval 80` 使用默认周期。`retain` 在退载后额外要求内存回收，必须核对回收次数，不能混入普通计时。脚本打印本次新目录，`result.json` 是退载结果，`timeline.json` 是关联时间线，`python tools/timeline.py "<本次目录>"` 可从录制重算。原始录制含本机信息，不入库。较大的轮数按完整循环计算，录制有容量限制，缺失样本时不得计入验收。
+
+独立诊断不启动游戏。执行 `javac --release 25 -encoding UTF-8 -d .work/probe core/src/main/java/cn/hotcoco/cocoheart/items/SaveGroups.java verification/diagnostics/SaveProbe.java` 和 `java -Xms96M -Xmx128M -XX:+UseSerialGC -cp .work/probe SaveProbe`，观察已确认数据的引用与两地等待。见[测试说明](docs/stability.md)。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。
