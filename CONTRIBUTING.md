@@ -201,6 +201,8 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 
 对象分类场使用 `python tools/stability_trial.py --candidate "<开发包目录>" --mode histogram --rounds 20 --collect-every 4 --interval 80 --accept-eula`。只分析新建实例自身。对象统计会增加暂停，不能当作性能场。原始文件留在本地，检查关键类型和趋势。`TickHistoryCheck` 随候选包离线检查执行，使用实际计时库和模拟时间戳。
 
+用 `python tools/check_cadence.py "<同一版的第一个计时目录>" "<同一版的第二个计时目录>"` 核对每地相邻两次检查的距离。只接受 `--interval 80 --mode trace` 的完整计时结果。不同版本需分开核对。常驻场确认的是默认周期下首次保存，不用来估计第二次检查的时间。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。

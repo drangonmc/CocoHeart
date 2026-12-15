@@ -20,5 +20,6 @@
 - 2026-12-14，[黏性活塞回拉](patches/26.3/0015-sticky-retraction.patch)在 Paper 与 CraftBukkit 的活塞事件前预先核对结构，复用原有方块移动规则。上游版权及许可同上。
 - 2026-12-14，[漏斗堵塞后再尝试](patches/26.3/0016-hopper-resume.patch)只调整 Paper 中既有配置的默认值，显式配置仍然有效。上游来源和许可同上。
 - 2026-12-14，[村民出生与床位](patches/26.3/0017-villager-birth-bed.patch)修改 CraftBukkit 的村民繁殖事件流程，沿用上游的床位归还处理，来源和许可同上。
+- 2026-12-15，[首次自动保存排期](patches/26.3/0018-spread-first-checkpoints.patch)只修改 Folia 中 Moonrise 的首次入队时间。后续检查、区块写入和卸载仍沿用原流程。独立的偏移计算在 [FirstAutoSave](core/src/main/java/cn/hotcoco/cocoheart/storage/FirstAutoSave.java)，对应上游版权和许可保留。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。

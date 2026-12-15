@@ -25,7 +25,8 @@ def summarize(rows, rounds, ticks=160):
     for start, end, thread, cycle, site, region, scan, gap in samples:
         if end < start or gap <= 0:
             raise ValueError("非法时间戳")
-        active[cycle, site].append((region, start, end))
+        active[cycle, site].append((region, start, end, scan))
+    positions = {}
     for cycle in range(1, rounds + 1):
         owners, windows = set(), []
         for site in (24, 104, 184, 264):
@@ -34,6 +35,8 @@ def summarize(rows, rounds, ticks=160):
                 raise ValueError("记录有缺失或地区发生变化")
             owners.add(data[0][0])
             windows.append((min(r[1] for r in data), max(r[2] for r in data)))
+            scans = [i for i, row in enumerate(data, 1) if row[3]]
+            positions[f"{cycle}/{site}"] = scans
         if len(owners) != 4 or min(b for a, b in windows) - max(a for a, b in windows) < 5_000_000_000:
             raise ValueError("四个独立地区未同时运行")
     if len(samples) != 4 * ticks * rounds:
@@ -52,7 +55,7 @@ def summarize(rows, rounds, ticks=160):
             if duration:
                 overlap[kind] = round(duration / 1e6, 4)
         slow.append(dict(round=cycle, site=site, gapMs=ms, scan=scan, overlapMs=overlap))
-    result = {}
+    result = {"scanTicks": positions}
     for kind in ("scan", "regular"):
         times = groups[kind]
         result[kind] = dict(count=len(times), over75=sum(t > 75 for t in times), over100=sum(t > 100 for t in times))

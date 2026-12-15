@@ -1,0 +1,13 @@
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
+@@ -304,5 +304,8 @@
+         final HolderManagerRegionData regionData = this.getCurrentRegionData();
+         if (!regionData.autoSaveQueue.contains(holder)) {
+-            holder.lastAutoSave = RegionizedServer.getCurrentTick();
++            // CocoHeart: 错开同刻载入的不同存档文件。后续仍按本次实际检查时间排期。
++            final long interval = PlatformHooks.get().configAutoSaveInterval(this.world);
++            holder.lastAutoSave = RegionizedServer.getCurrentTick()
++                - cn.hotcoco.cocoheart.storage.FirstAutoSave.advance(interval, holder.chunkX, holder.chunkZ);
+             regionData.autoSaveQueue.add(holder);
+             // Folia end - region threading
