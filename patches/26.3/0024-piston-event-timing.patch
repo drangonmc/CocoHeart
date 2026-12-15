@@ -1,0 +1,26 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java
+@@ -313,5 +313,6 @@
+         tracked.add(base.relative(facing, 2));
+         var before = tracked.stream().map(level::getBlockState).toList();
+-        if (!event.callEvent() || this.getNeighborSignal(level, base, facing)) {
++        // Power was sampled when the queued event was accepted, just as without a listener.
++        if (!event.callEvent()) {
+             return false;
+         }
+@@ -321,4 +322,14 @@
+             }
+         }
++        // A plain load cannot acquire a side branch. The final move still checks the approved list.
++        boolean sticky = false;
++        for (int i = 0; i < positions.size(); ++i) {
++            BlockState state = before.get(i);
++            if (state.is(Blocks.SLIME_BLOCK) || state.is(Blocks.HONEY_BLOCK)) {
++                sticky = true;
++                break;
++            }
++        }
++        if (!sticky) return true;
+         // 黏液块侧面也可能在事件里接上了新方块，不能顺带拖动未获许可的部分。
+         var check = new PistonStructureResolver(level, base, facing, false);
