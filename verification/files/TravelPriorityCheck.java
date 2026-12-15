@@ -11,6 +11,12 @@ public final class TravelPriorityCheck {
             if (x == 0 && z == 0) continue;
             memory.sample(2 * x, 2 * z);
             queue.freeze(memory);
+            require(!queue.turnedTo(memory));
+            require(queue.onRoute(2 * x, 2 * z));
+            require(!queue.onRoute(-3 * x, -3 * z));
+            require(!queue.besideRoute(12 * x, 12 * z));
+            memory.sample(-2 * z, 2 * x);
+            require(queue.turnedTo(memory));
             long before = queue.rank(3 * x, 3 * z);
             require(before < queue.rank(-3 * x, -3 * z));
             memory.sample(-2 * x, -2 * z);
@@ -25,6 +31,7 @@ public final class TravelPriorityCheck {
         for (double speed : new double[]{0.1, 1000, Double.NaN}) {
             queue.sample(speed, 0);
             require(queue.rank(-3, 0) == queue.rank(3, 0));
+            require(!queue.onRoute(0, 0) && !queue.besideRoute(0, 0));
         }
         System.out.println("TRAVEL_PRIORITY_OK positions=" + checked);
     }
