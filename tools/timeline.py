@@ -9,7 +9,7 @@ import subprocess
 import performance
 
 
-def summarize(rows, rounds):
+def summarize(rows, rounds, ticks=160):
     samples = []
     work = defaultdict(list)
     for line in rows.splitlines():
@@ -30,13 +30,13 @@ def summarize(rows, rounds):
         owners, windows = set(), []
         for site in (24, 104, 184, 264):
             data = active[cycle, site]
-            if len(data) != 160 or len({row[0] for row in data}) != 1:
+            if len(data) != ticks or len({row[0] for row in data}) != 1:
                 raise ValueError("记录有缺失或地区发生变化")
             owners.add(data[0][0])
             windows.append((min(r[1] for r in data), max(r[2] for r in data)))
         if len(owners) != 4 or min(b for a, b in windows) - max(a for a, b in windows) < 5_000_000_000:
             raise ValueError("四个独立地区未同时运行")
-    if len(samples) != 640 * rounds:
+    if len(samples) != 4 * ticks * rounds:
         raise ValueError("样本数不符")
     groups = defaultdict(list)
     slow = []
@@ -60,6 +60,15 @@ def summarize(rows, rounds):
             result[kind].update(medianMs=round(statistics.median(times), 4),
                                 p95Ms=performance.distribution(times)["p95"], maximumMs=max(times))
     result["slow"] = slow
+    if ticks == 6080:
+        result["sites"] = {}
+        for site in (24, 104, 184, 264):
+            site_rows = [v for v in samples if v[4] == site]
+            scans = [round(v[-1] / 1e6, 4) for v in site_rows if v[-2]]
+            if not scans:
+                raise ValueError("常驻场没有观察到默认周期保存检查")
+            result["sites"][str(site)] = dict(scanMs=scans, maximumMs=max(v[-1] for v in site_rows)/1e6,
+                                               control=site == 264)
     result["events"] = {key: dict(count=len(data), maxMs=max(b - a for a, b, _ in data) / 1e6,
                                   totalMs=sum(b - a for a, b, _ in data) / 1e6)
                         for key, data in work.items()}
@@ -73,7 +82,7 @@ def analyze(root):
         raise ValueError("录制文件已变化")
     tool = performance.ROOT / "verification/diagnostics/Timeline.java"
     rows = subprocess.check_output(["java", tool, path], encoding="utf8", timeout=120)
-    report = summarize(rows, header["rounds"])
+    report = summarize(rows, header["rounds"], 6080 if header["mode"] == "period" else 160)
     print(report["scan"], report["regular"], flush=True)
     (root / "timeline.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     return report

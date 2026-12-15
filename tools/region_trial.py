@@ -63,11 +63,15 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
                 session(log, process)
             deadline = time.monotonic() + timeout
             lines = ""
-            while time.monotonic() < deadline and process.poll() is None:
-                lines = log.read_text(encoding="utf-8", errors="replace")
-                if marker in lines or "generated an exception" in lines or storage_trial.has_errors(lines):
-                    break
-                time.sleep(0.2)
+            # 长测按增量读，避免每次轮询都重新读几个小时的日志。
+            with log.open("r", encoding="utf-8", errors="replace") as stream:
+                pending = ""
+                while time.monotonic() < deadline and process.poll() is None:
+                    chunk = pending + stream.read()
+                    lines, _, pending = chunk.rpartition("\n")
+                    if marker in lines or "generated an exception" in lines or storage_trial.has_errors(lines):
+                        break
+                    time.sleep(0.2)
             if interrupt and process.poll() is None and marker in lines and not storage_trial.has_errors(lines):
                 process.kill()
                 process.wait(timeout=15)

@@ -1,0 +1,126 @@
+{
+  "mode": "period",
+  "interval": "default",
+  "rounds": 1,
+  "sha256": "773f07634db9adb1d424be21c320df481b7800addd969c80bbae14486250bcca",
+  "idle": [
+    "round=1 before=778993664 after=778993664 collections=0 weakLive=8 holders=0"
+  ],
+  "log": "bf32c9483bbfddc45c047b29947f93e3d52ecf4d1771ada5b34d4d5809351276",
+  "jfr": "45d0934648fa9e2fa4c31835e196417d943adf2cf1397c06e24a768e859f6e53",
+  "scan": {
+    "count": 4,
+    "over75": 2,
+    "over100": 2,
+    "medianMs": 85.2688,
+    "p95Ms": 103.5454,
+    "maximumMs": 103.5454
+  },
+  "regular": {
+    "count": 24316,
+    "over75": 2,
+    "over100": 1,
+    "medianMs": 50.0156,
+    "p95Ms": 51.3247,
+    "maximumMs": 104.5013
+  },
+  "slow": [
+    {
+      "round": 1,
+      "site": 184,
+      "gapMs": 75.7849,
+      "scan": false,
+      "overlapMs": {
+        "gc": 30.4376
+      }
+    },
+    {
+      "round": 1,
+      "site": 264,
+      "gapMs": 104.5013,
+      "scan": false,
+      "overlapMs": {
+        "checkpoint-JavaMonitorEnter": 56.8839,
+        "checkpoint-FileWrite": 1.8528,
+        "checkpoint-FileForce": 0.8552
+      }
+    },
+    {
+      "round": 1,
+      "site": 104,
+      "gapMs": 103.5454,
+      "scan": true,
+      "overlapMs": {
+        "checkpoint-JavaMonitorEnter": 56.8839,
+        "checkpoint-FileWrite": 1.8528,
+        "checkpoint-FileForce": 35.5844
+      }
+    },
+    {
+      "round": 1,
+      "site": 184,
+      "gapMs": 100.6208,
+      "scan": true,
+      "overlapMs": {
+        "checkpoint-JavaMonitorEnter": 97.8856
+      }
+    }
+  ],
+  "sites": {
+    "24": {
+      "scanMs": [
+        69.9167
+      ],
+      "maximumMs": 69.9167,
+      "control": false
+    },
+    "104": {
+      "scanMs": [
+        103.5454
+      ],
+      "maximumMs": 103.5454,
+      "control": false
+    },
+    "184": {
+      "scanMs": [
+        100.6208
+      ],
+      "maximumMs": 100.6208,
+      "control": false
+    },
+    "264": {
+      "scanMs": [
+        44.4277
+      ],
+      "maximumMs": 104.5013,
+      "control": true
+    }
+  },
+  "events": {
+    "gc": {
+      "count": 18,
+      "maxMs": 30.4376,
+      "totalMs": 108.0584
+    },
+    "record-JavaMonitorEnter": {
+      "count": 2,
+      "maxMs": 2.1317,
+      "totalMs": 4.1956
+    },
+    "checkpoint-JavaMonitorEnter": {
+      "count": 4,
+      "maxMs": 97.8856,
+      "totalMs": 265.2304
+    },
+    "checkpoint-FileWrite": {
+      "count": 4,
+      "maxMs": 1.8528,
+      "totalMs": 6.9997
+    },
+    "checkpoint-FileForce": {
+      "count": 4,
+      "maxMs": 47.1216,
+      "totalMs": 143.8176
+    }
+  }
+}
