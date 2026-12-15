@@ -77,7 +77,8 @@ public final class RemotePetFollow {
     }
 
     private boolean ownerReady(Entity current) {
-        return current == owner && owner.level() == level && owner.isAlive() && !owner.isSpectator();
+        return current == owner && owner.level() == level && owner.isAlive() && !owner.isSpectator()
+                && !owner.isFallFlying();
     }
 
     private boolean petReady(Entity current) {
@@ -91,7 +92,10 @@ public final class RemotePetFollow {
         for (BlockPos offset : offsets) {
             Vec3 position = Vec3.atBottomCenterOf(center.offset(offset));
             if (safe(position)) {
-                return schedule(petTasks, entity -> ask(entity, position));
+                // 等主人所在地区再推进一次。先排除飞走、换世界和落点失效，再通知插件。
+                return schedule(ownerTasks, player -> ownerReady(player)
+                        && owner.blockPosition().distSqr(BlockPos.containing(position)) <= 19.0 && safe(position)
+                        && schedule(petTasks, entity -> ask(entity, position)));
             }
         }
         return false;
