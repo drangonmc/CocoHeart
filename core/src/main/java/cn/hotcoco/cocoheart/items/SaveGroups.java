@@ -94,6 +94,9 @@ public final class SaveGroups<T> {
         var image = pending.get(key);
         if (image != null && image.version().equals(version) && image == published.get(key)) {
             pending.remove(key);
+            // 磁盘上仍有该版本号，下一次普通保存前必须清理它。
+            // 明细已经写入目标文件，无需让内存中的副本陪着这个标记等到下次保存。
+            published.remove(key);
             completed.add(key);
         }
     }
