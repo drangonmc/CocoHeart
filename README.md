@@ -2,9 +2,9 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
 
-**当前处于第七阶段，先解决自动保存和长期资源占用，再检查地区隔离和多人跑图。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。当前开发包只供隔离测试。
+**已进入第八阶段。** 先核对[14 项反馈与玩家操作实测](docs/acceptance-8.md)。仍有单地形线程跑图、偶发位置纠正和目标机长跑等未验收项。基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。当前开发包只供隔离测试。
 
-先看[核心路线图](ROADMAP.md)和[接手卡](docs/handoff.md)。[第七阶段记录](docs/stability.md)列出了新的验证结果。[性能实测](docs/performance.md)记录仓库优化前后的结果、短测中遇到的停顿和仍需验证的内容。上一阶段的[红石、自动化机械和农场验收](docs/automation.md)是本轮性能修改的正确性对照。
+先看[核心路线图](ROADMAP.md)和[接手卡](docs/handoff.md)。[第七阶段记录](docs/stability.md)保留上一版的对照数据。[性能实测](docs/performance.md)记录仓库优化前后的结果、短测中遇到的停顿和仍需验证的内容。上一阶段的[红石、自动化机械和农场验收](docs/automation.md)是本轮性能修改的正确性对照。
 
 测试世界根目录下的 `cocoheart-items.dat` 需要和存档一起备份。进程中断后，先用对应的 CocoHeart 版本恢复并核对，再考虑切换程序。不要删除恢复记录来跳过异常。
 
@@ -14,6 +14,7 @@
 
 | 我想了解 | 看哪里 |
 | --- | --- |
+| 新箱子、车船、掉落物和弱网是否能放心使用 | [第八阶段验收单](docs/acceptance-8.md) |
 | 为什么选 26.3，哪些能力自己做 | [开发基线与选版依据](docs/baseline.md) |
 | 这批修复一起运行时，能保住哪些数据 | [保存、卸载与跨区验收](docs/reliability.md) |
 | 第一项修复解决了什么，哪些还没测 | [地区交接与更新顺序](docs/region-tick-priority.md) |
