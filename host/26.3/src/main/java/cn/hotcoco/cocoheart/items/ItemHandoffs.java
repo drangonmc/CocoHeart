@@ -25,8 +25,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -81,11 +79,32 @@ public final class ItemHandoffs {
         return result;
     }
 
-    public static void menu(AbstractContainerMenu menu, Player player) {
-        if (!(player instanceof ServerPlayer user) || menu.slots.isEmpty()
-                || !(menu instanceof ChestMenu || menu instanceof HopperMenu)) return;
+    private static boolean storedPlayer(ServerPlayer user) {
+        return user.isRealPlayer && user.getBukkitEntity().isPersistent()
+                && !org.spigotmc.SpigotConfig.disablePlayerDataSaving && !user.level().noSave();
+    }
+
+    // 只比较真实容器的格子。菜单上半部分有变化才登记，不把整理背包当成从仓库取物。
+    public static ItemStack[] beforeClick(AbstractContainerMenu menu, Player player) {
+        if (menu.slots.isEmpty() || !(player instanceof ServerPlayer user) || !storedPlayer(user)) return null;
+        var storage = menu.slots.getFirst().container;
+        if (!(storage instanceof BlockEntity || storage instanceof CompoundContainer
+                || storage instanceof ContainerEntity)) return null;
+        var previous = new ItemStack[storage.getContainerSize()];
+        for (int i = 0; i < previous.length; ++i) previous[i] = storage.getItem(i).copy();
+        return previous;
+    }
+
+    public static void menu(AbstractContainerMenu menu, Player player, ItemStack[] previous) {
+        if (previous == null || !(player instanceof ServerPlayer user) || !storedPlayer(user)) return;
+        var storage = menu.slots.getFirst().container;
         var change = new Change(user.level());
-        change.container(menu.slots.getFirst().container);
+        if (storage instanceof CompoundContainer both) {
+            change.changedSide(both.container1, previous, 0);
+            change.changedSide(both.container2, previous, both.container1.getContainerSize());
+        } else {
+            change.changedSide(storage, previous, 0);
+        }
         if (!change.updates.isEmpty()) {
             change.player(user);
             change.commit();
@@ -108,7 +127,7 @@ public final class ItemHandoffs {
                 : target instanceof Entity e ? (ServerLevel) e.level()
                 : source instanceof BlockEntity block ? (ServerLevel) block.getLevel()
                 : target instanceof BlockEntity block ? (ServerLevel) block.getLevel() : null;
-        if (world == null) return;
+        if (world == null || world.noSave()) return;
         var change = new Change(world);
         change.container(source);
         change.container(target);
@@ -116,7 +135,7 @@ public final class ItemHandoffs {
     }
 
     public static void death(ServerPlayer player, List<ItemEntity> drops) {
-        if (drops.isEmpty()) return;
+        if (drops.isEmpty() || !storedPlayer(player)) return;
         var change = new Change(player.level());
         change.player(player);
         for (var item : drops) {
@@ -141,6 +160,7 @@ public final class ItemHandoffs {
         var change = new Change(level);
         if (receiver instanceof net.minecraft.world.entity.player.Inventory inventory
                 && inventory.player instanceof ServerPlayer player) {
+            if (!storedPlayer(player)) return;
             change.player(player);
         } else {
             change.container(receiver);
@@ -331,14 +351,25 @@ public final class ItemHandoffs {
             updates.put("p/" + player.getStringUUID(), data);
         }
 
+        void changedSide(Container container, ItemStack[] previous, int offset) {
+            for (int i = 0; i < container.getContainerSize(); ++i) {
+                if (!ItemStack.matches(previous[offset + i], container.getItem(i))) {
+                    container(container);
+                    return;
+                }
+            }
+        }
+
         void container(Container container) {
             if (container instanceof CompoundContainer both) {
                 container(both.container1);
                 container(both.container2);
                 return;
             }
-            if (container instanceof BlockEntity block && block.getLevel() == level) {
+            if (container instanceof BlockEntity block && block.getLevel() == level && !block.isRemoved()) {
                 BlockPos pos = block.getBlockPos();
+                var loaded = level.getChunkIfLoaded(pos);
+                if (loaded == null || loaded.getBlockEntity(pos) != block) return;
                 var out = TagValueOutput.createWithContext(problems, level.registryAccess());
                 block.saveWithFullMetadata(out);
                 var data = out.buildResult();
@@ -404,6 +435,7 @@ public final class ItemHandoffs {
         }
 
         void commit() {
+            if (level.noSave()) return;
             if (!problems.isEmpty()) throw new IllegalStateException(problems.getReport());
             level.getServer().cocoheart$items.groups.record(updates);
         }
