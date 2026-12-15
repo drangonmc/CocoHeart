@@ -109,6 +109,12 @@ public final class ItemHandoffs {
         if (storage instanceof CompoundContainer both) {
             change.changedSide(both.container1, previous, 0);
             change.changedSide(both.container2, previous, both.container1.getContainerSize());
+            if (!change.updates.isEmpty()
+                    && both.container1 instanceof net.minecraft.world.level.block.entity.ChestBlockEntity first
+                    && both.container2 instanceof net.minecraft.world.level.block.entity.ChestBlockEntity second) {
+                change.ensurePair(first, second);
+                change.ensurePair(second, first);
+            }
         } else {
             change.changedSide(storage, previous, 0);
         }
@@ -520,6 +526,21 @@ public final class ItemHandoffs {
                     return;
                 }
             }
+        }
+
+        // 双箱必须能一起重建。没有动过的另一半也要安排正常写入，避免留下永远无法确认的账。
+        void ensurePair(net.minecraft.world.level.block.entity.ChestBlockEntity first,
+                        net.minecraft.world.level.block.entity.ChestBlockEntity other) {
+            if (first.getLevel() != level || other.getLevel() != level || other.isRemoved()) return;
+            var pos = other.getBlockPos();
+            if (!first.getBlockPos().relative(net.minecraft.world.level.block.ChestBlock
+                    .getConnectedDirection(first.getBlockState())).equals(pos)) return;
+            var record = updates.get(key(level, false, pos.getX() >> 4, pos.getZ() >> 4));
+            if (record != null && record.getCompound("Edits").orElseThrow().contains(Long.toString(pos.asLong()))) return;
+            var loaded = level.getChunkIfLoaded(pos);
+            if (loaded == null || loaded.getBlockEntity(pos) != other) return;
+            container(other);
+            loaded.markUnsaved();
         }
 
         void container(Container container) {

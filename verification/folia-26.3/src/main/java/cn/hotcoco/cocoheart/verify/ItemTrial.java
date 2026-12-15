@@ -230,7 +230,10 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             } else if (phase.equals("hopper")) {
                 moveCopper();
             } else {
-                if (Boolean.getBoolean("cocoheart.fresh")) setup();
+                if (Boolean.getBoolean("cocoheart.fresh")) {
+                    setup();
+                    if (phase.equals("players")) newDoubleChest();
+                }
                 if (Boolean.getBoolean("cocoheart.stations")) stations(player("CocoA"));
                 var chest = container(12, 8);
                 for (String who : List.of("CocoA", "CocoB")) {
@@ -447,7 +450,33 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         });
     }
 
+    private void newDoubleChest() {
+        var base = Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.NORTH);
+        var left = new BlockPos(15, -60, 9);
+        var right = left.east();
+        level().setBlock(left, base.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,
+                net.minecraft.world.level.block.state.properties.ChestType.LEFT), 2);
+        level().setBlock(right, base.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,
+                net.minecraft.world.level.block.state.properties.ChestType.RIGHT), 2);
+        var actor = ((CraftPlayer) player("CocoA")).getHandle();
+        ((net.minecraft.world.Container) level().getBlockEntity(right)).setItem(0,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BRICK, 2));
+        actor.openMenu(level().getBlockState(right).getMenuProvider(level(), right));
+        var menu = actor.containerMenu;
+        require(menu.slots.getFirst().container instanceof net.minecraft.world.CompoundContainer, "not paired");
+        int changed = menu.slots.getFirst().hasItem() ? 0 : 27;
+        menu.clicked(changed, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, actor);
+        require(!menu.slots.get(changed).hasItem(), "did not empty half");
+        actor.closeContainer();
+    }
+
     private void inspectWorld() {
+        if (Boolean.getBoolean("cocoheart.fresh") && phase.equals("read")) {
+            require(world.getBlockAt(15, -60, 9).getType() == Material.CHEST
+                    && world.getBlockAt(16, -60, 9).getType() == Material.CHEST
+                    && container(15, 9).getSize() == 54, "double chest missing half");
+            getLogger().info("PAIR_READ both=true slots=54");
+        }
         if (Boolean.getBoolean("cocoheart.stations")) {
             for (int i = 0; i < STATIONS.size(); i++) inventory("station" + i, container(3 + i, 12));
         }
