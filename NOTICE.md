@@ -39,5 +39,6 @@
 - 2026-12-15，[`0034`](patches/26.3/0034-plain-stack-guard.patch)在原有漏斗事件前后核对源格、数量及额外属性。上游版权与许可同上。
 - 2026-12-15，[`0035`](patches/26.3/0035-unblock-terrain-work.patch)沿用 Moonrise 的区块任务、优先级和地区检查，在既有队列处理转向和未完成项。上游版权与许可同上。
 - 2026-12-15，[`0036`](patches/26.3/0036-confirm-teleport-before-driving.patch)校正原版传送确认与 CraftBukkit 移动事件之间的状态。上游版权与许可同上。
+- 2026-12-15，[`0037`](patches/26.3/0037-confirm-new-terrain.patch)在 Moonrise 写入确认点识别已保存的新地形。上游版权与许可同上。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。
