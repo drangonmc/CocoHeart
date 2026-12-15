@@ -1,0 +1,2862 @@
+{
+  "format": 1,
+  "environment": "Windows, Java 25, Minecraft 26.3, Folia 31, localhost tests",
+  "limits": [
+    "Flight, boat and item tests use simplified protocol clients. No graphical or real network evidence.",
+    "Counts refer to inputs, not time spent rendering. Only completed flights have full-route counts.",
+    "Both before and after builds use the same test geometry. Programs and queue configurations differ between experiments.",
+    "The first non-paired control stopped during an external public-key timeout. No partial results were counted as passes.",
+    "The controlled save-order test is separate from the time interval measurements. No Linux or full-disk conclusions."
+  ],
+  "baseline": {
+    "program": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+    "flight": {
+      "program": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "workers": 1,
+      "complete": false,
+      "stopAt": 63,
+      "events": [
+        "FLIGHTS_MOVE_CHECK site=1 leg=1 step=62 reason=MOVED_INTO_UNLOADED_CHUNK",
+        "FLIGHTS_MOVE_CHECK site=3 leg=1 step=62 reason=MOVED_INTO_UNLOADED_CHUNK",
+        "FLIGHTS_MOVE_CHECK site=0 leg=1 step=62 reason=MOVED_INTO_UNLOADED_CHUNK",
+        "FLIGHTS_MOVE_CHECK site=2 leg=1 step=62 reason=MOVED_INTO_UNLOADED_CHUNK"
+      ],
+      "log": "27f9799bb2bf0f487d82bfde070da0c1c3ea3eead5bb2b85c38d5045ca1ef9c9"
+    },
+    "ordinary": [
+      {
+        "sha256": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+        "weak": true,
+        "stall": true,
+        "ackMs": {
+          "1": 162.27,
+          "2": 190.46,
+          "3": 146.24,
+          "4": 207.04,
+          "5": 160.33,
+          "6": 159.93,
+          "7": 174.6
+        },
+        "openMs": 172.72,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true,
+        "log": "202d13675353726a803a4f67e5315371af2b89284c8b45b41648f568500a686d",
+        "returnedToBoat": true,
+        "warnings": []
+      },
+      {
+        "sha256": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+        "weak": true,
+        "stall": true,
+        "ackMs": {
+          "1": 197.81,
+          "2": 152.51,
+          "3": 147.64,
+          "4": 114.39,
+          "5": 159.39,
+          "6": 175.49,
+          "7": 144.71
+        },
+        "openMs": 141.3,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true,
+        "log": "d00515af5d5244a9272906ea79316f88d5e2278de21d468741675a86a13cff50",
+        "returnedToBoat": true,
+        "warnings": []
+      }
+    ],
+    "paired": {
+      "sha256": "7cf199e512c1dc7b2cea9d80cc96e61a6a6ed50fff2ebf64df8d1b0ab7c74f0a",
+      "weak": false,
+      "stall": false,
+      "paired": true,
+      "ackMs": {
+        "1": 63.38,
+        "2": 61.69,
+        "3": 63.75,
+        "4": 52.82,
+        "5": 46.61,
+        "6": 29.02,
+        "7": 253.68
+      },
+      "openMs": 54.22,
+      "steps": 24,
+      "vehicleCorrections": [
+        [
+          516.1,
+          -60.0,
+          8.5
+        ]
+      ],
+      "teleports": 6,
+      "rejoined": true,
+      "log": "726e59360b300e2f2bc25e4799836a9380d4734d3d4130afb308489b4b73b504",
+      "returnedToBoat": true,
+      "warnings": [
+        "3.6000000000000227"
+      ]
+    }
+  },
+  "otherRuns": {
+    "front-single": {
+      "program": "5df6c294f3000934dea03d66f9d581719ba7d0ba94f880d9cf500de90b21534c",
+      "workers": 1,
+      "complete": true,
+      "weak": false,
+      "log": "22a3a1ec7c49ebee6fcfe0d1cd88cb144d6f2b8e24ce1edfe9860752f25126ba",
+      "inputCount": 1280,
+      "missing": 69,
+      "ahead": 147,
+      "front3": 223,
+      "serverMissing": 68,
+      "serverAhead": 145,
+      "generated": 1031,
+      "received": 1144
+    },
+    "front-repeat": {
+      "program": "5df6c294f3000934dea03d66f9d581719ba7d0ba94f880d9cf500de90b21534c",
+      "workers": 1,
+      "complete": false,
+      "stopAt": 95,
+      "events": [
+        "FLIGHTS_MOVE_CHECK site=0 leg=1 step=94 reason=MOVED_INTO_UNLOADED_CHUNK",
+        "FLIGHTS_MOVE_CHECK site=2 leg=1 step=94 reason=MOVED_INTO_UNLOADED_CHUNK",
+        "FLIGHTS_MOVE_CHECK site=3 leg=1 step=94 reason=MOVED_INTO_UNLOADED_CHUNK"
+      ],
+      "log": "e5bd50ef3830a276d47e7b190b587a4488a0225be48596931d212a2326ba5729"
+    },
+    "front-weak": {
+      "program": "5df6c294f3000934dea03d66f9d581719ba7d0ba94f880d9cf500de90b21534c",
+      "workers": 3,
+      "complete": true,
+      "weak": true,
+      "log": "e01fc0ceabf05e5d7227f751479b5833c53c7af28a174ffb9b16592c0a426ac8",
+      "inputCount": 1280,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 7,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "generated": 1596,
+      "received": 2703
+    },
+    "sides": {
+      "workers": 1,
+      "complete": true,
+      "weak": false,
+      "log": "af47dbce71bb20e6c554939b245c8d40e98bea4d81b818cf0e9136b3f861187a",
+      "inputCount": 1280,
+      "missing": 4,
+      "ahead": 72,
+      "front3": 100,
+      "serverMissing": 4,
+      "serverAhead": 71,
+      "generated": 1103,
+      "received": 1187,
+      "experimentFingerprint": "5cdb8503631b3d341748b85dd2a844cf3f67e1e7ab21e9bce02856722a630495",
+      "kind": "class path experiment, not a distribution"
+    },
+    "wide": {
+      "workers": 1,
+      "complete": false,
+      "stopAt": 127,
+      "events": [
+        "FLIGHTS_MOVE_CHECK site=3 leg=1 step=126 reason=MOVED_INTO_UNLOADED_CHUNK"
+      ],
+      "log": "6ba69a766fc3bd206bd74f96ba104e9586cf7321bb9f4573a76d6338816d9998",
+      "experimentFingerprint": "16ba2a0a4f78bd1c2210da920b5b0738d469900591a86bf0bceed77be241765d",
+      "kind": "class path experiment, not a distribution"
+    },
+    "five": {
+      "workers": 1,
+      "complete": true,
+      "weak": false,
+      "log": "706bf845e8d8b382679baa137e687a6578963caf47af1c2f66c195a464439869",
+      "inputCount": 1280,
+      "missing": 4,
+      "ahead": 36,
+      "front3": 476,
+      "serverMissing": 0,
+      "serverAhead": 36,
+      "generated": 1090,
+      "received": 1238,
+      "experimentFingerprint": "be16e18113d47b49d97aea7fef1ec011081cab403cf11598b65b4c920901b2ab",
+      "kind": "class path experiment, not a distribution"
+    },
+    "tapered": {
+      "workers": 1,
+      "complete": true,
+      "weak": false,
+      "log": "36512a50af674193b01b1d017aeef27c442b3b8c319ce90a5645c0d2495c8675",
+      "inputCount": 1280,
+      "missing": 0,
+      "ahead": 53,
+      "front3": 170,
+      "serverMissing": 0,
+      "serverAhead": 53,
+      "generated": 1150,
+      "received": 1233,
+      "experimentFingerprint": "9a257fae2c0306345841cefca13ea9571652ab4f2e50fb8a320abad10598c37c",
+      "kind": "class path experiment, not a distribution"
+    },
+    "shoulder": {
+      "workers": 1,
+      "complete": true,
+      "weak": false,
+      "log": "84a5cac64a2536b5c0ae381a18a3c76944e5e7a8bbd16870ed7ea3b2e102d295",
+      "inputCount": 1280,
+      "missing": 0,
+      "ahead": 85,
+      "front3": 324,
+      "serverMissing": 0,
+      "serverAhead": 84,
+      "generated": 1134,
+      "received": 1235,
+      "experimentFingerprint": "acf3e855510b0f96ecf468c912e02d35c3b5ea02d85b15c67ecd72109a7c91ec",
+      "kind": "class path experiment, not a distribution"
+    }
+  },
+  "delivery": {
+    "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+    "driving": [
+      {
+        "sha256": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "weak": false,
+        "stall": false,
+        "paired": true,
+        "wall": false,
+        "ackMs": {
+          "1": 33.38,
+          "2": 38.78,
+          "3": 58.23,
+          "4": 39.9,
+          "5": 40.22,
+          "6": 26.48,
+          "7": 79.95
+        },
+        "openMs": 53.71,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true,
+        "accepted": 24,
+        "firstPairSameTick": true,
+        "log": "5500ae914f505f55a9a69191a98fe0199ca207b8a53e5d60840b090d3c320efb",
+        "returnedToBoat": true,
+        "warnings": []
+      },
+      {
+        "sha256": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "weak": false,
+        "stall": false,
+        "paired": true,
+        "wall": true,
+        "ackMs": {
+          "1": 49.18,
+          "2": 21.0,
+          "3": 18.85,
+          "4": 55.32,
+          "5": 9.3,
+          "6": 50.28,
+          "7": 222.89
+        },
+        "openMs": 22.63,
+        "steps": 24,
+        "vehicleCorrections": [
+          [
+            516.1,
+            -60.0,
+            8.5
+          ]
+        ],
+        "teleports": 6,
+        "rejoined": true,
+        "accepted": 24,
+        "firstPairSameTick": false,
+        "log": "f0bf654950c6501048ba60a0816b3df93152aba91de9fee0b33a0d97528bddad",
+        "returnedToBoat": true,
+        "warnings": [
+          "1.3875000000000455"
+        ]
+      },
+      {
+        "sha256": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "weak": true,
+        "stall": true,
+        "paired": true,
+        "wall": false,
+        "ackMs": {
+          "1": 158.33,
+          "2": 221.41,
+          "3": 175.06,
+          "4": 191.58,
+          "5": 144.39,
+          "6": 179.19,
+          "7": 175.12
+        },
+        "openMs": 171.79,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true,
+        "accepted": 24,
+        "firstPairSameTick": true,
+        "log": "ed6e6bc43e32bbeb295835d5733650305a44cccd0566e5abed3c3ba089ee6ba6",
+        "returnedToBoat": true,
+        "warnings": []
+      }
+    ],
+    "flights": [
+      {
+        "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "workers": 1,
+        "complete": true,
+        "weak": false,
+        "log": "12afa6aafe00a30878b990189d9ad7e93a7d1d2a51650565a20da10bd0c67491",
+        "inputCount": 1280,
+        "missing": 0,
+        "ahead": 50,
+        "front3": 136,
+        "serverMissing": 0,
+        "serverAhead": 50,
+        "generated": 1188,
+        "received": 1287,
+        "beforeLaunchWarnings": 0,
+        "traces": [
+          {
+            "id": 0,
+            "leg": 1,
+            "durationMs": 9899.7529,
+            "gaps": [
+              [
+                81,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                82,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                83,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                84,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                85,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                86,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                87,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                88,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                91,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                92,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                93,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                94,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                95,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                96,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                97,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                98,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                99,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                100,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                101,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                102,
+                [
+                  3
+                ]
+              ],
+              [
+                103,
+                [
+                  3
+                ]
+              ],
+              [
+                104,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                105,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                106,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                107,
+                [
+                  3
+                ]
+              ],
+              [
+                108,
+                [
+                  3
+                ]
+              ],
+              [
+                109,
+                [
+                  3
+                ]
+              ],
+              [
+                110,
+                [
+                  3
+                ]
+              ],
+              [
+                111,
+                [
+                  3
+                ]
+              ],
+              [
+                112,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                113,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                114,
+                [
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 59.7251,
+            "batches": 152
+          },
+          {
+            "id": 0,
+            "leg": 2,
+            "durationMs": 9949.1604,
+            "gaps": [],
+            "maxTickGapMs": 57.4385,
+            "batches": 256
+          },
+          {
+            "id": 1,
+            "leg": 1,
+            "durationMs": 9900.99,
+            "gaps": [
+              [
+                81,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                82,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                83,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                84,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                85,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                86,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                87,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                88,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                91,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                92,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                93,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                94,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                95,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                96,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                97,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                98,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                99,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                100,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                101,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                102,
+                [
+                  3
+                ]
+              ],
+              [
+                103,
+                [
+                  3
+                ]
+              ],
+              [
+                104,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                105,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                106,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                107,
+                [
+                  3
+                ]
+              ],
+              [
+                108,
+                [
+                  3
+                ]
+              ],
+              [
+                109,
+                [
+                  3
+                ]
+              ],
+              [
+                110,
+                [
+                  3
+                ]
+              ],
+              [
+                111,
+                [
+                  3
+                ]
+              ],
+              [
+                112,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                113,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                114,
+                [
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 60.4155,
+            "batches": 142
+          },
+          {
+            "id": 1,
+            "leg": 2,
+            "durationMs": 9951.1387,
+            "gaps": [],
+            "maxTickGapMs": 76.0334,
+            "batches": 242
+          },
+          {
+            "id": 2,
+            "leg": 1,
+            "durationMs": 9900.2313,
+            "gaps": [
+              [
+                81,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                82,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                83,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                84,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                85,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                86,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                87,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                88,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                91,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                92,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                93,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                94,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                95,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                96,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                97,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                98,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                99,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                100,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                101,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                102,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                103,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                104,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                105,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                106,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                107,
+                [
+                  3
+                ]
+              ],
+              [
+                108,
+                [
+                  3
+                ]
+              ],
+              [
+                109,
+                [
+                  3
+                ]
+              ],
+              [
+                110,
+                [
+                  3
+                ]
+              ],
+              [
+                111,
+                [
+                  3
+                ]
+              ],
+              [
+                112,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                113,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                114,
+                [
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 60.896,
+            "batches": 142
+          },
+          {
+            "id": 2,
+            "leg": 2,
+            "durationMs": 9948.4368,
+            "gaps": [],
+            "maxTickGapMs": 76.475,
+            "batches": 244
+          },
+          {
+            "id": 3,
+            "leg": 1,
+            "durationMs": 9900.9765,
+            "gaps": [
+              [
+                81,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                82,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                83,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                84,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                85,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                86,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                87,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                88,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                91,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                92,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                93,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                94,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                95,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                96,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                97,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                98,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                99,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                100,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                101,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                102,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                103,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                104,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                105,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                106,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                107,
+                [
+                  3
+                ]
+              ],
+              [
+                108,
+                [
+                  3
+                ]
+              ],
+              [
+                109,
+                [
+                  3
+                ]
+              ],
+              [
+                110,
+                [
+                  3
+                ]
+              ],
+              [
+                111,
+                [
+                  3
+                ]
+              ],
+              [
+                112,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                113,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                114,
+                [
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 58.7459,
+            "batches": 139
+          },
+          {
+            "id": 3,
+            "leg": 2,
+            "durationMs": 9951.0192,
+            "gaps": [],
+            "maxTickGapMs": 76.0331,
+            "batches": 236
+          }
+        ]
+      },
+      {
+        "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "workers": 1,
+        "complete": true,
+        "weak": false,
+        "log": "8a8d84ee48333fa409295fc446590e3d679eda4c8d17e987958b96b90ba100e8",
+        "inputCount": 1280,
+        "missing": 0,
+        "ahead": 29,
+        "front3": 127,
+        "serverMissing": 0,
+        "serverAhead": 24,
+        "generated": 1231,
+        "received": 1333,
+        "beforeLaunchWarnings": 0,
+        "traces": [
+          {
+            "id": 0,
+            "leg": 1,
+            "durationMs": 9950.2247,
+            "gaps": [
+              [
+                81,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                82,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                83,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                84,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                85,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                86,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                87,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                88,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                91,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                92,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                93,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                94,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                95,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                96,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                97,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                98,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                99,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                100,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                101,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                102,
+                [
+                  3
+                ]
+              ],
+              [
+                103,
+                [
+                  3
+                ]
+              ],
+              [
+                104,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                105,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                106,
+                [
+                  3
+                ]
+              ],
+              [
+                107,
+                [
+                  3
+                ]
+              ],
+              [
+                108,
+                [
+                  3
+                ]
+              ],
+              [
+                109,
+                [
+                  3
+                ]
+              ],
+              [
+                110,
+                [
+                  3
+                ]
+              ],
+              [
+                111,
+                [
+                  3
+                ]
+              ],
+              [
+                112,
+                [
+                  2,
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 53.4476,
+            "batches": 162
+          },
+          {
+            "id": 0,
+            "leg": 2,
+            "durationMs": 10000.5992,
+            "gaps": [],
+            "maxTickGapMs": 69.6614,
+            "batches": 266
+          },
+          {
+            "id": 1,
+            "leg": 1,
+            "durationMs": 9948.4984,
+            "gaps": [
+              [
+                81,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                82,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                83,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                84,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                85,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                86,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                87,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                88,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                91,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                92,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                93,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                94,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                95,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                96,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                97,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                98,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                99,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                100,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                101,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                102,
+                [
+                  3
+                ]
+              ],
+              [
+                103,
+                [
+                  3
+                ]
+              ],
+              [
+                104,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                105,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                106,
+                [
+                  3
+                ]
+              ],
+              [
+                107,
+                [
+                  3
+                ]
+              ],
+              [
+                108,
+                [
+                  3
+                ]
+              ],
+              [
+                109,
+                [
+                  3
+                ]
+              ],
+              [
+                110,
+                [
+                  3
+                ]
+              ],
+              [
+                111,
+                [
+                  3
+                ]
+              ],
+              [
+                112,
+                [
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 66.052,
+            "batches": 156
+          },
+          {
+            "id": 1,
+            "leg": 2,
+            "durationMs": 9999.8676,
+            "gaps": [],
+            "maxTickGapMs": 69.3048,
+            "batches": 255
+          },
+          {
+            "id": 2,
+            "leg": 1,
+            "durationMs": 9949.8073,
+            "gaps": [
+              [
+                81,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                82,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                83,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                84,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                85,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                86,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                87,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                88,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                91,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                92,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                93,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                94,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                95,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                96,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                97,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                98,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                99,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                100,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                101,
+                [
+                  3
+                ]
+              ],
+              [
+                102,
+                [
+                  3
+                ]
+              ],
+              [
+                103,
+                [
+                  3
+                ]
+              ],
+              [
+                104,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                105,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                106,
+                [
+                  3
+                ]
+              ],
+              [
+                107,
+                [
+                  3
+                ]
+              ],
+              [
+                108,
+                [
+                  3
+                ]
+              ],
+              [
+                109,
+                [
+                  3
+                ]
+              ],
+              [
+                110,
+                [
+                  3
+                ]
+              ],
+              [
+                111,
+                [
+                  3
+                ]
+              ],
+              [
+                112,
+                [
+                  2,
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 52.1613,
+            "batches": 158
+          },
+          {
+            "id": 2,
+            "leg": 2,
+            "durationMs": 9999.4771,
+            "gaps": [],
+            "maxTickGapMs": 69.6806,
+            "batches": 256
+          },
+          {
+            "id": 3,
+            "leg": 1,
+            "durationMs": 9948.4267,
+            "gaps": [
+              [
+                81,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                82,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                83,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                84,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                85,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                86,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                87,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                88,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                91,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                92,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                93,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                94,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                95,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                96,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                97,
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              [
+                98,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                99,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                100,
+                [
+                  3
+                ]
+              ],
+              [
+                101,
+                [
+                  3
+                ]
+              ],
+              [
+                102,
+                [
+                  3
+                ]
+              ],
+              [
+                103,
+                [
+                  3
+                ]
+              ],
+              [
+                104,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                105,
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                106,
+                [
+                  3
+                ]
+              ],
+              [
+                107,
+                [
+                  3
+                ]
+              ],
+              [
+                108,
+                [
+                  3
+                ]
+              ],
+              [
+                109,
+                [
+                  3
+                ]
+              ],
+              [
+                110,
+                [
+                  3
+                ]
+              ],
+              [
+                112,
+                [
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 65.7486,
+            "batches": 164
+          },
+          {
+            "id": 3,
+            "leg": 2,
+            "durationMs": 10000.2717,
+            "gaps": [],
+            "maxTickGapMs": 69.681,
+            "batches": 261
+          }
+        ]
+      },
+      {
+        "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "workers": 2,
+        "complete": true,
+        "weak": false,
+        "log": "7e087cdb7b4135fb460e0467da4f104fef78e2222a3120e42c5c31451360e1c1",
+        "inputCount": 1280,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "generated": 1258,
+        "received": 2466,
+        "beforeLaunchWarnings": 0,
+        "traces": [
+          {
+            "id": 0,
+            "leg": 1,
+            "durationMs": 9950.3034,
+            "gaps": [],
+            "maxTickGapMs": 63.5057,
+            "batches": 245
+          },
+          {
+            "id": 0,
+            "leg": 2,
+            "durationMs": 9883.2466,
+            "gaps": [],
+            "maxTickGapMs": 56.3661,
+            "batches": 395
+          },
+          {
+            "id": 1,
+            "leg": 1,
+            "durationMs": 9950.9174,
+            "gaps": [],
+            "maxTickGapMs": 65.0471,
+            "batches": 246
+          },
+          {
+            "id": 1,
+            "leg": 2,
+            "durationMs": 9949.7448,
+            "gaps": [],
+            "maxTickGapMs": 60.4324,
+            "batches": 390
+          },
+          {
+            "id": 2,
+            "leg": 1,
+            "durationMs": 9952.1142,
+            "gaps": [],
+            "maxTickGapMs": 63.8085,
+            "batches": 245
+          },
+          {
+            "id": 2,
+            "leg": 2,
+            "durationMs": 9882.7164,
+            "gaps": [],
+            "maxTickGapMs": 57.8195,
+            "batches": 399
+          },
+          {
+            "id": 3,
+            "leg": 1,
+            "durationMs": 9951.2342,
+            "gaps": [],
+            "maxTickGapMs": 65.8662,
+            "batches": 252
+          },
+          {
+            "id": 3,
+            "leg": 2,
+            "durationMs": 9900.593,
+            "gaps": [],
+            "maxTickGapMs": 60.4105,
+            "batches": 399
+          }
+        ]
+      },
+      {
+        "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "workers": 2,
+        "complete": true,
+        "weak": true,
+        "log": "7f7149909ad08d0e958011606ae2e57a827356950f7a1026c3f42d940c49e365",
+        "inputCount": 1280,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "generated": 1512,
+        "received": 2779,
+        "beforeLaunchWarnings": 0,
+        "traces": [
+          {
+            "id": 0,
+            "leg": 1,
+            "durationMs": 11850.9737,
+            "gaps": [],
+            "maxTickGapMs": 68.0058,
+            "batches": 268
+          },
+          {
+            "id": 0,
+            "leg": 2,
+            "durationMs": 12500.7512,
+            "gaps": [],
+            "maxTickGapMs": 51.9256,
+            "batches": 386
+          },
+          {
+            "id": 1,
+            "leg": 1,
+            "durationMs": 11850.2047,
+            "gaps": [],
+            "maxTickGapMs": 67.2044,
+            "batches": 280
+          },
+          {
+            "id": 1,
+            "leg": 2,
+            "durationMs": 12499.6902,
+            "gaps": [],
+            "maxTickGapMs": 51.9005,
+            "batches": 411
+          },
+          {
+            "id": 2,
+            "leg": 1,
+            "durationMs": 11851.1048,
+            "gaps": [],
+            "maxTickGapMs": 67.9645,
+            "batches": 270
+          },
+          {
+            "id": 2,
+            "leg": 2,
+            "durationMs": 12449.7585,
+            "gaps": [],
+            "maxTickGapMs": 52.0503,
+            "batches": 400
+          },
+          {
+            "id": 3,
+            "leg": 1,
+            "durationMs": 11855.6188,
+            "gaps": [],
+            "maxTickGapMs": 66.9671,
+            "batches": 254
+          },
+          {
+            "id": 3,
+            "leg": 2,
+            "durationMs": 12449.9779,
+            "gaps": [],
+            "maxTickGapMs": 52.8748,
+            "batches": 371
+          }
+        ]
+      },
+      {
+        "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "workers": 3,
+        "complete": true,
+        "weak": false,
+        "log": "29da10d71678e1f94ad0652ecf603f732ae002940b84f6c22db33f47e939965f",
+        "inputCount": 1280,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "generated": 1512,
+        "received": 2916,
+        "beforeLaunchWarnings": 0,
+        "traces": [
+          {
+            "id": 0,
+            "leg": 1,
+            "durationMs": 10003.8291,
+            "gaps": [],
+            "maxTickGapMs": 68.2525,
+            "batches": 277
+          },
+          {
+            "id": 0,
+            "leg": 2,
+            "durationMs": 9949.7102,
+            "gaps": [],
+            "maxTickGapMs": 51.836,
+            "batches": 390
+          },
+          {
+            "id": 1,
+            "leg": 1,
+            "durationMs": 9950.2981,
+            "gaps": [],
+            "maxTickGapMs": 68.7041,
+            "batches": 276
+          },
+          {
+            "id": 1,
+            "leg": 2,
+            "durationMs": 9950.3161,
+            "gaps": [],
+            "maxTickGapMs": 51.8641,
+            "batches": 386
+          },
+          {
+            "id": 2,
+            "leg": 1,
+            "durationMs": 9950.3748,
+            "gaps": [],
+            "maxTickGapMs": 68.7169,
+            "batches": 286
+          },
+          {
+            "id": 2,
+            "leg": 2,
+            "durationMs": 9950.3149,
+            "gaps": [],
+            "maxTickGapMs": 51.8658,
+            "batches": 404
+          },
+          {
+            "id": 3,
+            "leg": 1,
+            "durationMs": 9999.471,
+            "gaps": [],
+            "maxTickGapMs": 63.7602,
+            "batches": 284
+          },
+          {
+            "id": 3,
+            "leg": 2,
+            "durationMs": 9948.7366,
+            "gaps": [],
+            "maxTickGapMs": 51.7871,
+            "batches": 407
+          }
+        ]
+      },
+      {
+        "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "workers": 3,
+        "complete": true,
+        "weak": true,
+        "log": "c993484f1737db337bfbd919884091744f3961a326c97cda9318ed7bfe0240a1",
+        "inputCount": 1280,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 10,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "generated": 1596,
+        "received": 2712,
+        "beforeLaunchWarnings": 0,
+        "traces": [
+          {
+            "id": 0,
+            "leg": 1,
+            "durationMs": 11851.5973,
+            "gaps": [],
+            "maxTickGapMs": 67.62,
+            "batches": 269
+          },
+          {
+            "id": 0,
+            "leg": 2,
+            "durationMs": 12049.5196,
+            "gaps": [],
+            "maxTickGapMs": 51.9954,
+            "batches": 377
+          },
+          {
+            "id": 1,
+            "leg": 1,
+            "durationMs": 11800.9842,
+            "gaps": [],
+            "maxTickGapMs": 67.6208,
+            "batches": 269
+          },
+          {
+            "id": 1,
+            "leg": 2,
+            "durationMs": 12049.3898,
+            "gaps": [],
+            "maxTickGapMs": 61.7426,
+            "batches": 386
+          },
+          {
+            "id": 2,
+            "leg": 1,
+            "durationMs": 11852.4849,
+            "gaps": [
+              [
+                144,
+                [
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 71.5788,
+            "batches": 228
+          },
+          {
+            "id": 2,
+            "leg": 2,
+            "durationMs": 11999.8481,
+            "gaps": [],
+            "maxTickGapMs": 53.6299,
+            "batches": 228
+          },
+          {
+            "id": 3,
+            "leg": 1,
+            "durationMs": 11850.8581,
+            "gaps": [],
+            "maxTickGapMs": 65.4945,
+            "batches": 278
+          },
+          {
+            "id": 3,
+            "leg": 2,
+            "durationMs": 11998.7248,
+            "gaps": [
+              [
+                49,
+                [
+                  3
+                ]
+              ],
+              [
+                50,
+                [
+                  3
+                ]
+              ],
+              [
+                57,
+                [
+                  3
+                ]
+              ],
+              [
+                58,
+                [
+                  3
+                ]
+              ],
+              [
+                59,
+                [
+                  3
+                ]
+              ],
+              [
+                73,
+                [
+                  3
+                ]
+              ],
+              [
+                74,
+                [
+                  3
+                ]
+              ],
+              [
+                89,
+                [
+                  3
+                ]
+              ],
+              [
+                90,
+                [
+                  3
+                ]
+              ]
+            ],
+            "maxTickGapMs": 51.7258,
+            "batches": 360
+          }
+        ]
+      }
+    ],
+    "player": {
+      "server": "CocoHeart-26.3-dev.jar",
+      "write": {
+        "positionConfirmations": 2,
+        "logSha256": "71834ba25c8b2ae7446513b4ad62eab79e8968f8a3187a7ab625c4757ebdd374",
+        "receipts": [
+          "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+          "RETRY_OK elapsedMs=2420"
+        ]
+      },
+      "read": {
+        "positionConfirmations": 1,
+        "logSha256": "8d915330a30e6491aafc9aa30ec239f283cc1b7f3f55e83b08c793b996d38842",
+        "receipts": [
+          "READ_OK"
+        ]
+      }
+    },
+    "warehouse": {
+      "sha256": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+      "side": "auto",
+      "runs": {
+        "seed": "12e54a89cc14eff75f0fe65067408cfb0dbc5e9b4554512d2d39d032c2d70020",
+        "auto": "4da6780d7ef9af548fa2b53d241b6104afc89d6e77b8033550fde62a606ff9ed",
+        "read": "3d2481dfd4d11b5bbee6dd45b26c2f852984b3cff3f34a6928a598e70ea6fce0",
+        "repeat": "66df1618e34a76ea8e36db79646c79b97902e7ac0764f69b89c27c73b88e8f1d"
+      },
+      "automatic": [
+        {
+          "step": 4,
+          "elapsedTicks": 46,
+          "scanGapMs": 51.7722,
+          "observedAfterMs": 1.8199
+        },
+        {
+          "step": 8,
+          "elapsedTicks": 82,
+          "scanGapMs": 50.0933,
+          "observedAfterMs": 51.31
+        },
+        {
+          "step": 12,
+          "elapsedTicks": 80,
+          "scanGapMs": 49.8118,
+          "observedAfterMs": 1.5845
+        },
+        {
+          "step": 16,
+          "elapsedTicks": 82,
+          "scanGapMs": 50.1019,
+          "observedAfterMs": 51.2041
+        }
+      ]
+    },
+    "peak": {
+      "transfers": 30720,
+      "rounds": 4,
+      "interval": 80,
+      "atSave": {
+        "count": 30,
+        "over75": 0,
+        "over100": 0,
+        "medianMs": 49.9549,
+        "p95Ms": 51.0304,
+        "maximumMs": 51.1867
+      },
+      "ordinary": {
+        "count": 2530,
+        "over75": 3,
+        "over100": 0,
+        "medianMs": 50.0058,
+        "p95Ms": 51.2772,
+        "maximumMs": 96.7074
+      },
+      "idle": [
+        "round=1 before=547356672 after=547356672 collections=0 weakLive=0 holders=0",
+        "round=2 before=362807296 after=362807296 collections=0 weakLive=8 holders=0",
+        "round=3 before=681574400 after=681574400 collections=0 weakLive=8 holders=0",
+        "round=4 before=484257112 after=484257112 collections=0 weakLive=8 holders=0"
+      ],
+      "timeline": "465692d991a116ea9143ade8a3aaa3166ac54d03181fbc085bc376394686ba46"
+    },
+    "items": [
+      {
+        "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "parcels": 13,
+        "reads": 2,
+        "mismatches": [],
+        "report": "7641d6593175af2da3bd9906d40ee73783f6dbed9d96d330da7b2fa2e4895690"
+      },
+      {
+        "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+        "parcels": 11,
+        "reads": 2,
+        "mismatches": [],
+        "report": "cf92adacacaa7796d2296164a0b33fc39ac106920aceae025b2906c008cdf56d"
+      }
+    ],
+    "checks": [
+      "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+      "CHUNK_CLOCK_OK cases=7",
+      "WORLD_SAVE_OK barriers=2 faults=2",
+      "LEVEL_FILE_OK current=30 previous=10",
+      "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+      "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+      "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+      "DEFERRED_OK regions=8 batches=2 registrationNs=516000",
+      "ARCHIVE_ACCESS_OK mode=0640",
+      "POSIX_ACCESS_SKIPPED",
+      "FILE_ACCESS_OK",
+      "FIRST_SAVE_OK cases=1453056",
+      "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+      "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+      "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+      "TRANSIENT_OK unchanged,departed,latest",
+      "ITEM_GROUPS_OK",
+      "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+      "TORCH_HISTORY_OK",
+      "TRAVEL_PRIORITY_OK positions=33800"
+    ],
+    "saveOrder": {
+      "blockedNextWrite": true,
+      "controlledWaitMs": 150,
+      "returnedEarly": 0,
+      "pairs": 8,
+      "baseReturned": 0,
+      "deliveryReturned": 8
+    }
+  }
+}

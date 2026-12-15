@@ -227,6 +227,17 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 
 波动网络由回环转发模拟。客户端每批等待时间、游戏确认时间和画面帧率不是同一个指标。驾驶出现位置纠正时仍须核对重连后的乘客和货物。转弯场景完整跑完仍要看退出状态，前方 1 至 3 区块任何一步没收到都记为未通过。缺口步数只描述观测当时的收包情况，不代表屏幕空白的时间占比。真实客户端和 Linux 恢复副本的复查范围见[验收单](docs/acceptance-8.md)。
 
+### 第八阶段专项复查
+
+在上述隔离环境中使用同样的候选目录和协议参数，补跑以下场景。保留完整的前后两轮数据，尤其是没有飞完全程的失败记录。
+
+- `tools/flights_trial.py --bend --workers 1` 至少两轮。另测两个、三个地形线程，在正常条件和 `--weak` 下分开记录。收到纠正、中途断开、完整跑完但缺地形是不同的结果。线程数只对新建的试验服有效。
+- `tools/actions_trial.py --paired` 要确认前两次输入确实在同一刻被接受。再加 `--weak --stall` 复测。`--wall` 要求第二步被方块拦住且只纠正一次，移除石墙再前进。三场都核对重连后原船和货物。
+- `tools/player_trial.py`、`tools/warehouse_recovery.py --side auto` 和 `tools/stability_trial.py --mode trace --interval 80 --rounds 4` 分别核对拒写、单侧中断和压力下的推进间隔。
+- 运行 `tools/candidate.py --test <构建目录>` 时，`CheckpointReturnCheck` 核对慢写入下的返回顺序，`RecoveryCheck` 核对重复保存后的读回和新旧记录隔离。
+
+[本轮观察及限制](docs/stage8-closeout.md)包含每组试验能说明什么。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。
