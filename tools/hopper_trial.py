@@ -29,7 +29,7 @@ def run(folder):
     text = region_trial.launch(home, server, brand, "hopper", False, marker="HOPPER_TRIAL_DONE")
     cases = re.findall(r"\[HopperTrial\] HOPPER_CASE (.*)", text)
     expected = {f"{direction} {mode}" for direction in ("push", "pull")
-                for mode in ("NORMAL", "CANCEL", "REPLACE", "EDIT_IN_PLACE", "PARTIAL", "FULL")}
+                for mode in ("NORMAL", "CANCEL", "REPLACE", "EDIT_IN_PLACE", "PARTIAL", "FULL", "RENAME")}
     if (text.count("HOPPER_TRIAL_DONE") != 1 or len(cases) != len(expected)
             or {line.split(" calls=")[0] for line in cases} != expected):
         raise RuntimeError("测试记录不完整")

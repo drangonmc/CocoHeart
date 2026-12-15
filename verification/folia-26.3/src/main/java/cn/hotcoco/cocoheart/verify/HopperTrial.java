@@ -17,7 +17,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** 在同一地区的真实箱子、漏斗上只推进一次。记录插件处理前后两个容器的状态。 */
 public final class HopperTrial extends JavaPlugin implements Listener {
-    private enum Action { NORMAL, CANCEL, REPLACE, EDIT_IN_PLACE, PARTIAL, FULL }
+    private enum Action { NORMAL, CANCEL, REPLACE, EDIT_IN_PLACE, PARTIAL, FULL, RENAME }
     private Action action;
     private int seen;
     private int calls;
@@ -51,6 +51,11 @@ public final class HopperTrial extends JavaPlugin implements Listener {
             case CANCEL -> event.setCancelled(true);
             case REPLACE -> event.getSource().setItem(0, new ItemStack(Material.GOLD_INGOT, 3));
             case EDIT_IN_PLACE -> original.setAmount(9);
+            case RENAME -> {
+                var meta = original.getItemMeta();
+                meta.displayName(net.kyori.adventure.text.Component.text("protected"));
+                original.setItemMeta(meta);
+            }
             default -> {}
         }
     }
@@ -122,6 +127,9 @@ public final class HopperTrial extends JavaPlugin implements Listener {
         int source = from.getItem(0).getCount();
         int destination = to.getItem(0).getCount();
         boolean correctType = from.getItem(0).is(mode == Action.REPLACE ? Items.GOLD_INGOT : Items.EMERALD);
+        if (mode == Action.RENAME) {
+            correctType &= from.getItem(0).has(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        }
         boolean otherSlots = true;
         for (int i = 1; i < to.getContainerSize(); ++i) {
             otherSlots &= (mode == Action.PARTIAL || mode == Action.FULL)
@@ -129,7 +137,7 @@ public final class HopperTrial extends JavaPlugin implements Listener {
         }
         int expectedFrom = switch (mode) {
             case NORMAL, PARTIAL -> 16;
-            case CANCEL, FULL -> 17;
+            case CANCEL, FULL, RENAME -> 17;
             case REPLACE -> 3;
             case EDIT_IN_PLACE -> 9;
         };
