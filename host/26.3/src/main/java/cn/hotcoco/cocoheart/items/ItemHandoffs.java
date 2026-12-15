@@ -110,7 +110,20 @@ public final class ItemHandoffs {
         if (drops.isEmpty()) return;
         var change = new Change(player.level());
         change.player(player);
-        for (var item : drops) change.drop(item);
+        for (var item : drops) {
+            item.cocoheart$tracked = true;
+            change.drop(item);
+        }
+        change.commit();
+    }
+
+    public static void mergedDrops(ItemEntity from, ItemEntity to) {
+        if ((!from.cocoheart$tracked && !to.cocoheart$tracked)
+                || !(to.level() instanceof ServerLevel level) || from.level() != level) return;
+        to.cocoheart$tracked = true;
+        var change = new Change(level);
+        change.drop(from);
+        change.drop(to);
         change.commit();
     }
 
@@ -194,6 +207,14 @@ public final class ItemHandoffs {
     }
 
     public static void crossedChunk(Entity entity, int oldX, int oldZ) {
+        if (entity instanceof ItemEntity item && item.cocoheart$tracked
+                && !item.isRemoved() && item.level() instanceof ServerLevel level) {
+            var change = new Change(level);
+            change.removedDrop(item, oldX, oldZ);
+            change.drop(item);
+            change.commit();
+            return;
+        }
         if (entity instanceof ContainerEntity && !entity.isPassenger() && !entity.isVehicle()
                 && !entity.isRemoved() && entity.level() instanceof ServerLevel level) {
             moveCargo(entity, level, new ChunkPos(oldX, oldZ));
@@ -211,7 +232,14 @@ public final class ItemHandoffs {
     }
 
     public static void destroyed(Entity entity) {
-        if (!(entity instanceof ContainerEntity) || !(entity.level() instanceof ServerLevel level)) return;
+        if (!(entity.level() instanceof ServerLevel level)) return;
+        if (entity instanceof ItemEntity item && item.cocoheart$tracked) {
+            var gone = new Change(level);
+            gone.removedDrop(item, item.chunkPosition().x(), item.chunkPosition().z());
+            gone.commit();
+            return;
+        }
+        if (!(entity instanceof ContainerEntity)) return;
         var change = new Change(level);
         change.cargo(entity, level, entity.chunkPosition(), "removed");
         change.commit();
@@ -319,6 +347,12 @@ public final class ItemHandoffs {
             } else if (container instanceof ContainerEntity && container instanceof Entity entity && entity.level() == level) {
                 cargo(entity, level, entity.chunkPosition(), "arrived");
             }
+        }
+
+        void removedDrop(ItemEntity item, int x, int z) {
+            var removed = new CompoundTag();
+            removed.putBoolean("CocoHeartDrop", false);
+            edit(level, true, x, z, item.getStringUUID(), removed);
         }
 
         void drop(ItemEntity entity) {

@@ -252,6 +252,8 @@ public final class ItemTrial extends JavaPlugin implements Listener {
 
     @EventHandler
     public void holdDrop(EntityPickupItemEvent event) {
+        if (Boolean.getBoolean("cocoheart.drift") && phase.equals("players")
+                && event.getEntity().getName().equals("CocoA") && event.getItem().getLocation().getBlockX() == 17) return;
         if (event.getItem().getItemStack().getPersistentDataContainer().has(KEY)) event.setCancelled(true);
     }
 
@@ -304,6 +306,20 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         a.closeInventory();
         moveCopper();
         player("CocoC").setHealth(0);
+        if (Boolean.getBoolean("cocoheart.drift")) {
+            int picked = 0;
+            for (var entity : world.getChunkAt(0, 0).getEntities()) {
+                if (!(entity instanceof Item item) || item.getItemStack().getType() != Material.IRON_INGOT) continue;
+                var drop = (net.minecraft.world.entity.item.ItemEntity) ((CraftEntity) item).getHandle();
+                drop.setPos(17.5, -60, 8.5);
+                require(drop.chunkPosition().x() == 1, "drop did not move");
+                drop.setNoPickUpDelay();
+                drop.playerTouch(((CraftPlayer) a).getHandle());
+                require(drop.isRemoved(), "pickup did not take place");
+                picked++;
+            }
+            require(picked == 1, "expected one pickup");
+        }
         require(deathCount == 1 && b.getItemOnCursor().getAmount() == 7, "missing death or cursor");
         inspectWorld();
         for (String who : List.of("CocoB", "CocoC")) inspectPlayer(player(who));
