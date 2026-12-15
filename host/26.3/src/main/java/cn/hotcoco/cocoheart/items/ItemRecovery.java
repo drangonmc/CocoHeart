@@ -88,6 +88,19 @@ final class ItemRecovery {
         for (String name : List.of("Inventory", "EnderItems", "equipment", ItemHandoffs.CURSOR)) {
             replaceField(target, data, name);
         }
+        if (data.contains("CargoRider")) {
+            if (data.getBoolean("CargoRider").orElseThrow()) {
+                var vehicle = data.getCompound("RootVehicle").orElseThrow();
+                var attached = vehicle.read("Attach", UUIDUtil.CODEC).orElseThrow();
+                if (!vehicle.getCompound("Entity").orElseThrow().read("UUID", UUIDUtil.CODEC)
+                        .filter(attached::equals).isPresent()) throw new IOException("Rider vehicle identity mismatch " + id);
+                for (String key : List.of("RootVehicle", "Pos", "Dimension")) {
+                    if (data.contains(key)) replaceField(target, data, key);
+                }
+            } else {
+                target.remove("RootVehicle");
+            }
+        }
         target.putString(ItemHandoffs.STAMP, version);
         if (write) {
             SaveFile.replaceKeepingBackup(path, backup, tmp -> NbtIo.writeCompressed(target, tmp));

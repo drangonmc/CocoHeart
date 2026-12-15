@@ -47,7 +47,14 @@ public final class ItemHandoffs {
 
     // 一个区块有多个容器，后一次搬运不能把另一只箱子尚未落盘的结果挤掉。
     static CompoundTag combine(CompoundTag earlier, CompoundTag later) {
-        if (later.contains("Player")) return later;
+        if (later.contains("Player")) {
+            if (earlier.contains("CargoRider") && !later.contains("CargoRider")) {
+                var dismounted = copyEntries(later);
+                dismounted.putBoolean("CargoRider", false);
+                return dismounted;
+            }
+            return later;
+        }
         // 两代记录可能同时等待写盘。保留各自独立的目录，未修改的内容只读共享。
         var result = copyEntries(earlier);
         var edits = copyEntries(earlier.getCompound("Edits").orElseThrow());
@@ -235,6 +242,24 @@ public final class ItemHandoffs {
         }
     }
 
+    /** 载货船有人驾驶时由玩家档保管。上下船才交接，不在每次跨线时复制整船。 */
+    public static void riderChanged(Entity vehicle, Entity passenger, boolean mounted) {
+        if (!(vehicle instanceof ContainerEntity) || !(passenger instanceof ServerPlayer rider)
+                || !vehicle.persist || vehicle.isRemoved() || rider.isRemoved() || !storedPlayer(rider)
+                || rider.connection == null || rider.connection.isDisconnected() || rider.hasDisconnected()
+                || vehicle.level() != rider.level() || vehicle.isPassenger()) return;
+        var level = rider.level();
+        var change = new Change(level);
+        change.player(rider);
+        if (!mounted) {
+            change.updates.get("p/" + rider.getStringUUID()).putBoolean("CargoRider", false);
+            if (!change.cargo(vehicle, level, vehicle.chunkPosition(), "arrived")) return;
+        } else {
+            change.cargo(vehicle, level, vehicle.chunkPosition(), "removed");
+        }
+        change.commit();
+    }
+
     public static void crossedChunk(Entity entity, int oldX, int oldZ) {
         if (entity instanceof ItemEntity item && item.cocoheart$tracked
                 && !item.isRemoved() && item.level() instanceof ServerLevel level) {
@@ -401,6 +426,18 @@ public final class ItemHandoffs {
                     data.put("Initial", initial.buildResult());
                 }
             }
+            if (player.getVehicle() instanceof ContainerEntity && player.getRootVehicle() == player.getVehicle()
+                    && player.getVehicle().persist && !player.getVehicle().isRemoved()) {
+                var mounted = TagValueOutput.createWithContext(problems, player.registryAccess());
+                player.saveWithoutId(mounted);
+                var saved = mounted.buildResult();
+                if (saved.contains("RootVehicle")) {
+                    data.putBoolean("CargoRider", true);
+                    for (String key : List.of("RootVehicle", "Pos", "Dimension")) {
+                        if (saved.contains(key)) data.put(key, saved.get(key));
+                    }
+                }
+            }
             updates.put("p/" + player.getStringUUID(), data);
         }
 
@@ -438,7 +475,12 @@ public final class ItemHandoffs {
                     }
                 }
             } else if (container instanceof ContainerEntity && container instanceof Entity entity && entity.level() == level) {
-                cargo(entity, level, entity.chunkPosition(), "arrived");
+                if (entity.getFirstPassenger() instanceof ServerPlayer rider && storedPlayer(rider)) {
+                    player(rider);
+                    cargo(entity, level, entity.chunkPosition(), "removed");
+                } else {
+                    cargo(entity, level, entity.chunkPosition(), "arrived");
+                }
             }
         }
 
