@@ -108,12 +108,12 @@ def play(process, phase, port, log, reverse):
     raise TimeoutError(f"未收到完成回执 {log}")
 
 
-def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False, fresh=False):
+def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False, fresh=False, drift=False):
     port = local.configure_port(home)
     log = home.parent / ((log_name or phase) + ".log")
     cmd = ["java", "-Xmx2500M", "-XX:ActiveProcessorCount=5", "-Dterminal.jline=false",
            "-Dterminal.ansi=false", "-Dcocoheart.items=" + phase, "-Dcocoheart.extraSlots=" + str(extra).lower(),
-           "-Dcocoheart.fresh=" + str(fresh).lower()]
+           "-Dcocoheart.fresh=" + str(fresh).lower(), "-Dcocoheart.drift=" + str(drift).lower()]
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     with log.open("wb") as out:
@@ -199,7 +199,7 @@ def compare(report, mode):
     if (winner not in NAMES[:2] or len(before["race"]) != 1
             or before["swap"][0][:2] != ["CocoA", 4] or before["hotbar"][0][:2] != ["chest", 1]
             or before["cursor"][0][0] != "CocoBCursor" or before["denied"][0][:2] != ["chest", 3]
-            or before["death"][0][0] != "ground" or before["cart"][0][0] != "CocoA"
+            or before["death"][0][0] != ("CocoA" if report.get("drift") else "ground") or before["cart"][0][0] != "CocoA"
             or before["boat"][0][0] != "CocoA"
             or before["boatStay"] != seeded["boatStay"] or before["cartStay"] != seeded["cartStay"]
             or sorted(before["hopper"]) != [["source", 0, "COPPER_INGOT", 16], ["target", 0, "COPPER_INGOT", 1]]):
@@ -223,9 +223,9 @@ def trial(args):
     print(root, flush=True)
     home = root / "test"
     prepare(home)
-    report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra, "fresh": args.fresh}
+    report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra, "fresh": args.fresh, "drift": args.drift}
     for phase in ("seed", args.mode, "read"):
-        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh)
+        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh, drift=args.drift)
     report["errors"] = compare(report, args.mode)
     if args.repeat:
         report["again"] = run_phase(home, server, brand, "read", args.reverse, log_name="again")
@@ -244,6 +244,7 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=("leave", "players", "chunks", "transit", "contest", "hopper"), required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--repeat", action="store_true", help="再重启一次，核对恢复不会重复执行")
+    parser.add_argument("--drift", action="store_true", help="死亡掉落物跨区块被别人捡走后，只保存玩家")
     parser.add_argument("--fresh", action="store_true", help="先留旧木桶和空地，再在中断前放箱子、漏斗和车船")
     parser.add_argument("--extra", action="store_true", help="加测死亡时的装备和副手")
     parser.add_argument("--accept-eula", action="store_true")
