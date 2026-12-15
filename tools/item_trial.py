@@ -108,13 +108,14 @@ def play(process, phase, port, log, reverse):
     raise TimeoutError(f"未收到完成回执 {log}")
 
 
-def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False, fresh=False, drift=False, stations=False, ride=False):
+def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False, fresh=False, drift=False, stations=False, ride=False, portal_drop=False):
     port = local.configure_port(home)
     log = home.parent / ((log_name or phase) + ".log")
     cmd = ["java", "-Xmx2500M", "-XX:ActiveProcessorCount=5", "-Dterminal.jline=false",
            "-Dterminal.ansi=false", "-Dcocoheart.items=" + phase, "-Dcocoheart.extraSlots=" + str(extra).lower(),
            "-Dcocoheart.fresh=" + str(fresh).lower(), "-Dcocoheart.drift=" + str(drift).lower(),
-           "-Dcocoheart.stations=" + str(stations).lower(), "-Dcocoheart.ride=" + str(ride).lower()]
+           "-Dcocoheart.stations=" + str(stations).lower(), "-Dcocoheart.ride=" + str(ride).lower(),
+           "-Dcocoheart.portalDrop=" + str(portal_drop).lower()]
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     with log.open("wb") as out:
@@ -204,7 +205,7 @@ def compare(report, mode):
     if (winner not in NAMES[:2] or len(before["race"]) != 1
             or before["swap"][0][:2] != ["CocoA", 4] or before["hotbar"][0][:2] != ["chest", 1]
             or before["cursor"][0][0] != "CocoBCursor" or before["denied"][0][:2] != ["chest", 3]
-            or before["death"][0][0] != ("CocoA" if report.get("drift") else "ground") or before["cart"][0][0] != "CocoA"
+            or before["death"][0][0] != ("CocoA" if report.get("drift") or report.get("portal_drop") else "ground") or before["cart"][0][0] != "CocoA"
             or before["boat"][0][0] != "CocoA"
             or before["boatStay"] != seeded["boatStay"] or before["cartStay"] != seeded["cartStay"]
             or sorted(before["hopper"]) != [["source", 0, "COPPER_INGOT", 16], ["target", 0, "COPPER_INGOT", 1]]):
@@ -229,12 +230,12 @@ def trial(args):
     home = root / "test"
     prepare(home)
     report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra, "fresh": args.fresh, "drift": args.drift,
-              "stations": args.stations, "ride": args.ride}
+              "stations": args.stations, "ride": args.ride, "portal_drop": args.portal_drop}
     for phase in ("seed", args.mode, "read"):
-        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh, drift=args.drift, stations=args.stations, ride=args.ride)
+        report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh, drift=args.drift, stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
     report["errors"] = compare(report, args.mode)
     if args.repeat:
-        report["again"] = run_phase(home, server, brand, "read", args.reverse, log_name="again", stations=args.stations, ride=args.ride)
+        report["again"] = run_phase(home, server, brand, "read", args.reverse, log_name="again", fresh=args.fresh, stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
         later = compare({**report, "read": report["again"]}, args.mode)
         report["errors"] = sorted(set(report["errors"] + later))
     if args.stations:
@@ -254,6 +255,7 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=("leave", "players", "chunks", "transit", "contest", "hopper"), required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--repeat", action="store_true", help="再重启一次，核对恢复不会重复执行")
+    parser.add_argument("--portal-drop", action="store_true", help="死亡掉落物跨世界后被另一人捡走")
     parser.add_argument("--drift", action="store_true", help="死亡掉落物跨区块被别人捡走后，只保存玩家")
     parser.add_argument("--stations", action="store_true", help="七类容器实际移物并检查一万次空点击")
     parser.add_argument("--ride", action="store_true", help="坐上运输船跨区块，保存角色后中断")
@@ -261,6 +263,8 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="加测死亡时的装备和副手")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
+    if args.portal_drop and (args.mode != "players" or args.ride or args.drift):
+        parser.error("跨世界掉落试验需要 --mode players，不能叠加驾驶或水道试验")
     if not args.accept_eula:
         parser.error("先确认 Minecraft 使用协议")
     raise SystemExit(trial(args))
