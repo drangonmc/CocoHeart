@@ -92,9 +92,18 @@ public final class ItemHandoffs {
         }
     }
 
+    // 不读任何格子，先验证两端的每一半都在同一份区块存档里。车船另存，不能走这里。
+    private static boolean inChunk(Container container, BlockEntity anchor) {
+        if (container instanceof CompoundContainer both) {
+            return inChunk(both.container1, anchor) && inChunk(both.container2, anchor);
+        }
+        return container instanceof BlockEntity block && block.getLevel() == anchor.getLevel()
+                && ChunkPos.pack(block.getBlockPos()) == ChunkPos.pack(anchor.getBlockPos());
+    }
+
     public static void hopper(Container source, Container target) {
-        if (source instanceof BlockEntity a && target instanceof BlockEntity b
-                && ChunkPos.pack(a.getBlockPos()) == ChunkPos.pack(b.getBlockPos())) return;
+        if (source instanceof BlockEntity a && inChunk(target, a)
+                || target instanceof BlockEntity b && inChunk(source, b)) return;
         ServerLevel world = source instanceof Entity e ? (ServerLevel) e.level()
                 : target instanceof Entity e ? (ServerLevel) e.level()
                 : source instanceof BlockEntity block ? (ServerLevel) block.getLevel()
