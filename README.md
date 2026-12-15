@@ -2,7 +2,7 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
 
-**第九阶段开始验证容器保护。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[复审结果与交付限制](docs/stage9.md)和[领地、箱锁接入说明](docs/container-access.md)。当前开发包仅供隔离测试，正式服未切换。
+**第九阶段继续核对容器保护。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[移物途中更换保护规则](docs/guard-recheck.md)、[首批复审结果](docs/stage9.md)和[领地、箱锁接入说明](docs/container-access.md)。当前开发包仅供隔离测试，正式服未切换。
 
 先看[核心路线图](ROADMAP.md)和[接手卡](docs/handoff.md)。[第七阶段记录](docs/stability.md)保留上一版的对照数据。[性能实测](docs/performance.md)记录仓库优化前后的结果、短测中遇到的停顿和仍需验证的内容。上一阶段的[红石、自动化机械和农场验收](docs/automation.md)是本轮性能修改的正确性对照。
 

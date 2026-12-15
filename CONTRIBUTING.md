@@ -263,8 +263,9 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 | 新建跨线双箱、装备和副手 | `item_trial.py --mode players --fresh --drift --extra --repeat` |
 | 追踪释放与熔炉暂存 | `living_trial.py --case tracking` 和 `world_trial.py --case furnace` |
 | 双人撤权、插件异常、告警与重新注册 | `living_trial.py --case guard` |
+| 两个试验插件不一致、启动缺少必需服务、移物中途换规则、载具与拖动 | `living_trial.py --case boundary` |
 
-保护场地会主动制造一次标记为 `isolated policy outage` 的警告。需要两位接收端都收到拒绝提示，核对物品后重新开放。首页[验收单](docs/stage9.md)记录实测范围。Linux 权限对照只操作托管测试机上的临时文件。恢复文件的最后一批不完整和内容校验失败必须分开验证。
+第一处保护场地会主动制造一次标记为 `isolated policy outage` 的警告。第二处会在回答期间撤下或替换规则。两位接收端都要收到拒绝提示，核对物品后重新开放。见[首批验收](docs/stage9.md)和[更换保护规则](docs/guard-recheck.md)。Linux 权限对照只操作托管测试机上的临时文件。恢复文件的最后一批不完整和内容校验失败必须分开验证。
 
 ### 分支交付
 

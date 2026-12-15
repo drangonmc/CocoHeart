@@ -74,7 +74,9 @@ public final class ContainerAccess {
         if (CHECKING.get() != null) return unavailable("nested request", null);
         CHECKING.set(Boolean.TRUE);
         try {
-            var services = Bukkit.getServicesManager().getRegistrations(Policy.class);
+            int requiredCount = REQUIRED.size();
+            var manager = Bukkit.getServicesManager();
+            var services = manager.getRegistrations(Policy.class);
             for (String required : REQUIRED) {
                 boolean found = false;
                 for (var entry : services) {
@@ -90,6 +92,19 @@ public final class ContainerAccess {
                     found = true;
                 }
                 if (!found) return unavailable(required, null);
+            }
+
+            // 回答期间其他插件也可以撤销或替换服务，哪怕插件本身仍启用且同名。
+            // Folia 每次登记都会创建新条目。只认刚才逐一询问的那一批，不在这里重试回调。
+            var current = manager.getRegistrations(Policy.class).iterator();
+            for (var entry : services) {
+                if (!current.hasNext() || current.next() != entry || !entry.getPlugin().isEnabled()) {
+                    return unavailable("protection changed during check", null);
+                }
+            }
+            // 必需名单只增不减，新增的服务可能尚未登记完成。
+            if (current.hasNext() || REQUIRED.size() != requiredCount) {
+                return unavailable("protection changed during check", null);
             }
             return Result.ALLOW;
         } finally {
