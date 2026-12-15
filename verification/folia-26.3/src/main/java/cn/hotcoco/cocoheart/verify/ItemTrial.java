@@ -93,7 +93,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
     }
 
     private Entity vehicle(boolean boat) {
-        var matches = world.getNearbyEntities(new Location(world, 10, -59, 8), 5, 5, 5).stream()
+        var matches = world.getNearbyEntities(new Location(world, 14, -59, 8), 12, 8, 8).stream()
                 .filter(e -> boat ? e instanceof ChestBoat : e instanceof StorageMinecart).toList();
         require(matches.size() == 1, "vehicle count " + matches.size());
         return matches.getFirst();
@@ -352,6 +352,14 @@ public final class ItemTrial extends JavaPlugin implements Listener {
     private void finishActions(Player a, Player b) {
         a.closeInventory();
         moveCopper();
+        if (Boolean.getBoolean("cocoheart.ride")) {
+            var boat = vehicle(true);
+            require(boat.addPassenger(a), "could not mount cargo boat");
+            var handle = ((CraftEntity) boat).getHandle();
+            handle.setPos(18.5, -59.5, 9.5);
+            handle.positionRider(((CraftPlayer) a).getHandle());
+            require(a.isInsideVehicle() && handle.chunkPosition().x() == 1, "did not cross while riding");
+        }
         player("CocoC").setHealth(0);
         if (Boolean.getBoolean("cocoheart.drift")) {
             int picked = 0;
@@ -384,6 +392,12 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             }
             MoonriseRegionFileIO.flush(level());
         }
+        if (Boolean.getBoolean("cocoheart.ride")) {
+            a.saveData();
+            inspectPlayer(a);
+            done();
+            return;
+        }
         var destination = Bukkit.getWorlds().stream().filter(w -> w.getEnvironment() == World.Environment.THE_END)
                 .findFirst().orElseThrow();
         a.setAllowFlight(true);
@@ -408,6 +422,11 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         inventory("target", container(32, 8));
         inventory("cart", ((InventoryHolder) vehicle(false)).getInventory());
         inventory("boat", ((InventoryHolder) vehicle(true)).getInventory());
+        if (Boolean.getBoolean("cocoheart.ride") && !phase.equals("seed")) {
+            var boat = vehicle(true);
+            require(boat.getLocation().getBlockX() >> 4 == 1
+                    && boat.getPassengers().equals(List.of(player("CocoA"))), "cargo rider or chunk mismatch");
+        }
         for (var e : world.getNearbyEntities(new Location(world, 8, -60, 8), 15, 18, 15)) {
             if (e instanceof Item drop) record("ground", 0, drop.getItemStack());
         }
