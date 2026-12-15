@@ -1,0 +1,426 @@
+{
+  "previous": "233fda9cb48721cb690f6e2756c91b50e4cae2f0e1fa90d0211083cc5bbc2b88",
+  "folia": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+  "paper": "017191b1a7876578c3f0ad31c424149a3937e3bb",
+  "previousPatches": 45,
+  "themes": 19,
+  "paths": 37,
+  "previousTouches": 85,
+  "repeatedBefore": 19,
+  "repeatedAfter": 0,
+  "orderChecks": [
+    "previous",
+    "current",
+    "reversed"
+  ],
+  "byteDifferences": 0,
+  "files": [
+    {
+      "path": "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java",
+      "previous": [
+        "0006-retry-retained-chunks.patch",
+        "0009-restore-paired-inventories.patch",
+        "0037-confirm-new-terrain.patch"
+      ],
+      "theme": "save-region-files.patch",
+      "upstreamSha256": "48b4a0061127a1681000e5f5867da9ddcc826da6393620f937a4cee3b0f8ff0a",
+      "appliedSha256": "766fefd0379c8610155079584346f06ae9c59f9cf9342fe3a9d88d0c47fc7823"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java",
+      "previous": [
+        "0045-remember-stored-drop.patch"
+      ],
+      "theme": "entity-drops.patch",
+      "upstreamSha256": "86da4bd7e34b8700325a93eeae03486b8b67e7d3b7e3fd0650f3e5d66fac5a42",
+      "appliedSha256": "c43242c04f4720ff8a91a66e7ac6c2eb508aeab5af49af8595df61dad30c029e"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java",
+      "previous": [
+        "0010-cargo-and-arrival.patch"
+      ],
+      "theme": "entity-transfers.patch",
+      "upstreamSha256": "e80d05b534c3df997ae60f6b403d104b2e484417071723f26fa706231e67789c",
+      "appliedSha256": "e3be346e376f7b3699d233177a1a4ba46d614c671464c84f8336e8968f934def"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java",
+      "previous": [
+        "0029-prioritize-ready-terrain.patch",
+        "0033-bound-terrain-in-flight.patch",
+        "0035-unblock-terrain-work.patch",
+        "0038-keep-route-priority.patch"
+      ],
+      "theme": "network-terrain.patch",
+      "upstreamSha256": "4106b12fd73ae306aa36fe1c39303f15f2e5a126fee0db315ae7e59740adc9c2",
+      "appliedSha256": "fd38cc6193a5d0b7d31828b117c37abb2699b5b3750a5bbfe96a5c66b20484e3"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java",
+      "previous": [
+        "0006-retry-retained-chunks.patch",
+        "0018-spread-first-checkpoints.patch",
+        "0031-background-checkpoints.patch",
+        "0040-freeze-busy-autosaves.patch"
+      ],
+      "theme": "save-chunks.patch",
+      "upstreamSha256": "86367485cbb4b2d9957c015b2f9baf75c6a089121dd01246e13a7fa34de1b4f3",
+      "appliedSha256": "57fecd44b6792e6a3b3d5e4249e545adc1e5b8304d1ebffa458a983ca3c8bef3"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java",
+      "previous": [
+        "0009-restore-paired-inventories.patch",
+        "0027-retain-unwritten-entities.patch",
+        "0031-background-checkpoints.patch",
+        "0037-confirm-new-terrain.patch",
+        "0040-freeze-busy-autosaves.patch",
+        "0045-remember-stored-drop.patch"
+      ],
+      "theme": "save-chunks.patch",
+      "upstreamSha256": "d1e29dc1190041ec7d9e10488d4480706a85e5ca8699a6fa7c1af2fd8fb726a1",
+      "appliedSha256": "fdb24746bcfd169fe660dbeaf487620feb06da553480d0001ee33ee8583b327d"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java",
+      "previous": [
+        "0003-world-write-completion.patch",
+        "0004-player-save-confirmation.patch",
+        "0006-retry-retained-chunks.patch",
+        "0020-finish-pending-cargo.patch"
+      ],
+      "theme": "save-shutdown.patch",
+      "upstreamSha256": "55dadcc1116345ba71959ae5e8d5a55f18d2127f6aefcf8ce4ddb646f0ac00a7",
+      "appliedSha256": "e673100bd858ff352ccf61039bfe01d32e3eaa085b86871c8a90e7243fbf68bf"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedWorldData.java",
+      "previous": [
+        "0011-torch-history.patch"
+      ],
+      "theme": "redstone-torches.patch",
+      "upstreamSha256": "385a5cb4b0aef64defd46d85b2e9dc0c605b2c7ffbc1eea3825ccacbfa8df1ce",
+      "appliedSha256": "20b3046d6afb4b4f63e09bd44a4dd66922a0eddfbbebbd09e6caa23a77b278c2"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java",
+      "previous": [
+        "0007-level-file-confirmation.patch",
+        "0009-restore-paired-inventories.patch"
+      ],
+      "theme": "save-world.patch",
+      "upstreamSha256": "2ee386d3cd13e181c87bfe9a7d5908d87607a65c0141753f6a39283e195270a1",
+      "appliedSha256": "b30a8ae4cbbc90de766c74f74be60c56d63c249b53181bfadd31122d605672cd"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java",
+      "previous": [
+        "0004-player-save-confirmation.patch",
+        "0009-restore-paired-inventories.patch",
+        "0026-order-player-writes.patch",
+        "0039-queue-player-retries.patch",
+        "0044-container-access.patch"
+      ],
+      "theme": "save-players.patch",
+      "upstreamSha256": "8624b40b2ba58d208d2596627a322030192b2b44d761cb37f117787e33b1f5bd",
+      "appliedSha256": "dec6a0615c5134ac7310baead124ac2f979b791a77e94395991c6a7fa8d8bf4a"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/server/network/PlayerChunkSender.java",
+      "previous": [
+        "0033-bound-terrain-in-flight.patch"
+      ],
+      "theme": "network-terrain.patch",
+      "upstreamSha256": "6734b04ff88390d377f0a0636c9b332673ad3b4fd0ce7f93c8eca781068438d6",
+      "appliedSha256": "63bfc670af542013b2d402ecb729bac6aaf1cf143e4cf3827e2ac3764855c3d2"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java",
+      "previous": [
+        "0030-acknowledged-position.patch",
+        "0036-confirm-teleport-before-driving.patch",
+        "0038-keep-route-priority.patch",
+        "0044-container-access.patch"
+      ],
+      "theme": "network-movement.patch",
+      "upstreamSha256": "2430a6949855dcf170eef1f88aa6375e508036ca4846f21275cfb0653a9dd33f",
+      "appliedSha256": "290662f6e110e869594e2d62d658e63e8a3267f1caa26007e8adaf3019ea7904"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java",
+      "previous": [
+        "0004-player-save-confirmation.patch",
+        "0026-order-player-writes.patch",
+        "0039-queue-player-retries.patch"
+      ],
+      "theme": "save-players.patch",
+      "upstreamSha256": "cec0a1eb9f640323a9746aa342e5fcb0d3efb95180723112c9a226a7feba8623",
+      "appliedSha256": "42d90a0029ddf2c9a3be4e71f902f2ddf150d6c2ae1296f6e13d07b121e381f9"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java",
+      "previous": [
+        "0010-cargo-and-arrival.patch",
+        "0020-finish-pending-cargo.patch",
+        "0028-mounted-cargo.patch",
+        "0041-one-cargo-rider.patch"
+      ],
+      "theme": "entity-transfers.patch",
+      "upstreamSha256": "a4d97ec7842af1cc02a1ad0456b74c75426a911f21ffd9a111daa40e5e40d9ba",
+      "appliedSha256": "4b07b5c60961c2bb5b40d455f0541fffb1534980859b189761097272d187307f"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java",
+      "previous": [
+        "0012-recheck-entity-merges.patch"
+      ],
+      "theme": "entity-experience.patch",
+      "upstreamSha256": "9585d8839c433c7f4431d6d1e4f911eca5b9ac8cfe5904727eb7ca5fe952ed55",
+      "appliedSha256": "b8d4349bf27e5eaac2974e4a0f520edbb8eb4707f742996a958d2245261935e0"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/TamableAnimal.java",
+      "previous": [
+        "0013-recheck-pet-follow.patch",
+        "0014-remote-pet-follow.patch",
+        "0025-remote-pet-rate.patch"
+      ],
+      "theme": "entity-pets.patch",
+      "upstreamSha256": "0dd8175683b2d8124999bd84b486c1dc55682f7661f6f49b192a0ae1b4018d65",
+      "appliedSha256": "7a2d7d873fc1b515dbfc7900355300bb92df75e2799015fd5cfcab1cdc4a6db9"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/ai/behavior/VillagerMakeLove.java",
+      "previous": [
+        "0017-villager-birth-bed.patch"
+      ],
+      "theme": "entity-villagers.patch",
+      "upstreamSha256": "ea88186852214a6e1ecd699ff82f21f5a9ef0b2fa33faaef4d2208068cd33464",
+      "appliedSha256": "67623ebcbc12a63396c0674d0d1ea809b0812e179394fa727bfbc32305974dc7"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/ai/goal/FollowOwnerGoal.java",
+      "previous": [
+        "0014-remote-pet-follow.patch"
+      ],
+      "theme": "entity-pets.patch",
+      "upstreamSha256": "ec28bbff6260c7fa806614d36291daf8e481711bd259bbcf46d66a9450bdf97c",
+      "appliedSha256": "8e8463e6290e4115c49fb9e18668fd677804ef78c4ef34106ef4539db247bbf5"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/item/ItemEntity.java",
+      "previous": [
+        "0009-restore-paired-inventories.patch",
+        "0012-recheck-entity-merges.patch",
+        "0021-follow-dropped-items.patch",
+        "0042-end-drop-tracking.patch",
+        "0045-remember-stored-drop.patch"
+      ],
+      "theme": "entity-drops.patch",
+      "upstreamSha256": "db432d97fd2960d3848e91f203267fdcdbac686e297add3ab9b13fd850a795d5",
+      "appliedSha256": "1fe2338d605e40853d2c49aacced8deb0b788ca1ff2b3213a31a3e76fa0db383"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java",
+      "previous": [
+        "0009-restore-paired-inventories.patch"
+      ],
+      "theme": "container-menus.patch",
+      "upstreamSha256": "fe89496f39439f3205b4819169d9d7aea110620b979dc9d92f4480b3ad11f381",
+      "appliedSha256": "838d7ca431c00729d4413f05112d910fc32a2a508b68644ad7d18175470bc2a2"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/vehicle/ContainerEntity.java",
+      "previous": [
+        "0032-reuse-cart-contents.patch"
+      ],
+      "theme": "cache-cart.patch",
+      "upstreamSha256": "1ddd11b0351a9e4abacda33189356550afd3330b8f1e163e9fc0404cadd44609",
+      "appliedSha256": "ca43c02956ed5dcb5e480571a0177b66004ce4d9c449e3b472fdffb99f81b6db"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/entity/vehicle/minecart/AbstractMinecartContainer.java",
+      "previous": [
+        "0032-reuse-cart-contents.patch"
+      ],
+      "theme": "cache-cart.patch",
+      "upstreamSha256": "576ef1b2d905bed543441d8fe85b4549a761fde545978135ca57318a1fa12b67",
+      "appliedSha256": "efdec6779fc1d3a0c2d197a72d5cb52f3b2468ae34e90ba4a124f4942213a5e3"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java",
+      "previous": [
+        "0009-restore-paired-inventories.patch",
+        "0022-track-real-containers.patch",
+        "0044-container-access.patch"
+      ],
+      "theme": "container-menus.patch",
+      "upstreamSha256": "6e2907c2599d8316b27310955dd7637cc762d84c17044ba68bc2bee65cbff180",
+      "appliedSha256": "b2514fedd63bd6e8ac4e700ccb139321fbda5268f9d4b825343cf839356606d0"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/block/RedstoneTorchBlock.java",
+      "previous": [
+        "0011-torch-history.patch"
+      ],
+      "theme": "redstone-torches.patch",
+      "upstreamSha256": "c49ab30f440879ceb7a920d1c5370132f4514e1958da3d0b71eb81a9b95d3334",
+      "appliedSha256": "003118ff8c0b229e05f0a470175f8689d96b7df55a16928c47efbd7e7232791d"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java",
+      "previous": [
+        "0043-reuse-furnace-history.patch"
+      ],
+      "theme": "cache-furnace.patch",
+      "upstreamSha256": "bb08c9ce58e6055da70048081fbb846b853fa77d60ff1586260345f26f37739e",
+      "appliedSha256": "582b87cf807262e3aba2cbc08d64bab4fcc115e311091df45726fd33683b48f2"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/HopperBlockEntity.java",
+      "previous": [
+        "0008-hopper-source-recheck.patch",
+        "0009-restore-paired-inventories.patch",
+        "0023-blocked-hopper.patch",
+        "0034-plain-stack-guard.patch",
+        "0044-container-access.patch"
+      ],
+      "theme": "container-hoppers.patch",
+      "upstreamSha256": "a696451b52fb85a7727d747a173f8dd2a9bf48cdf60f572915ea6e6330875b99",
+      "appliedSha256": "f8e2e6fdbd0657d864ecd4361740f73568e71f71eb6de04426af9d7717dbea1e"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonBaseBlock.java",
+      "previous": [
+        "0015-sticky-retraction.patch",
+        "0024-piston-event-timing.patch"
+      ],
+      "theme": "redstone-pistons.patch",
+      "upstreamSha256": "03301ea23746744c45913aef5a8ff046b254073f6c5c60429d54c0a9424a6065",
+      "appliedSha256": "f15f8f0a5b4a34e2ced7a22474801c94702fdc82d5a033faf04e4326d6d56198"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/block/piston/PistonStructureResolver.java",
+      "previous": [
+        "0015-sticky-retraction.patch"
+      ],
+      "theme": "redstone-pistons.patch",
+      "upstreamSha256": "341756f38eb7c8c358b1a8eb43dcc91f4b39f5f0394bee20b0a25ebe585ea6fd",
+      "appliedSha256": "4335f02a85b99e795bc81cbdb52e61d321745e98a5620a21da9f46b9d2fd5a63"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java",
+      "previous": [
+        "0019-identify-new-chunk.patch",
+        "0037-confirm-new-terrain.patch"
+      ],
+      "theme": "save-chunks.patch",
+      "upstreamSha256": "4450bb77696fd1ff3a33a7d0f393a0cb3980e2f4ae78749cc7a201b4d89382b0",
+      "appliedSha256": "3dc11c3a95ca2316c6ab2229cb90007826d87a9dd1021d74848b181b42b7d31d"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java",
+      "previous": [
+        "0005-keep-previous-chunk.patch"
+      ],
+      "theme": "save-region-files.patch",
+      "upstreamSha256": "054232d113075ebefc55a1eecff8c8f4cd22f7da3958a4864d77ceee1b9113ba",
+      "appliedSha256": "ec4bfed47d4190d021e0d33e25686471efe01671ad554228dcb84c1b8613f2ac"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/pathfinder/PathfindingContext.java",
+      "previous": [
+        "0014-remote-pet-follow.patch"
+      ],
+      "theme": "entity-pets.patch",
+      "upstreamSha256": "eec0909c423631934c238de8e8b7348333d1fcc84ed0aa65d2eabb53f2228b29",
+      "appliedSha256": "69818ed2ebfe4f0f2361ccc111fec9dc29390d26b0ba4501505e08efede2fe3a"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java",
+      "previous": [
+        "0007-level-file-confirmation.patch"
+      ],
+      "theme": "save-world.patch",
+      "upstreamSha256": "618e32188f2099372b13366106c684f8c03ef7aaa96ac035e8d4e3a1b23fbcb4",
+      "appliedSha256": "87284dc2f50b2355c4342bb1777776717f4a7b8061acb2137541a7becce0c067"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java",
+      "previous": [
+        "0004-player-save-confirmation.patch",
+        "0009-restore-paired-inventories.patch",
+        "0026-order-player-writes.patch",
+        "0039-queue-player-retries.patch"
+      ],
+      "theme": "save-players.patch",
+      "upstreamSha256": "ad100ce0a8a733133cf015ecb72f53ebe2f33419694e75132d9fc970b8e30f50",
+      "appliedSha256": "daef1d181a4a75b71ac186ff01ab63dedc09dcaf0b26d8fbbe1314aa4cb6afb2"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/level/storage/SavedDataStorage.java",
+      "previous": [
+        "0003-world-write-completion.patch"
+      ],
+      "theme": "save-world.patch",
+      "upstreamSha256": "5ee4f6bead9e5e7c66ce708ecd885367455fb4763de2bf10c377093b3911c067",
+      "appliedSha256": "6ccdb5667e4ef9eb202404c63461f12a56f787a615f3e2d8d73b49088ab0715d"
+    },
+    {
+      "path": "folia-server/src/minecraft/java/net/minecraft/world/ticks/LevelChunkTicks.java",
+      "previous": [
+        "0001-preserve-tick-priority.patch",
+        "0002-preserve-elapsed-time-on-handoff.patch"
+      ],
+      "theme": "ticks-handoff.patch",
+      "upstreamSha256": "6e59ba6ec9a46ed438c14f32425575abaff3b93039ca0100f742604584af21af",
+      "appliedSha256": "41a76758b39750acc53a803c554bad68735f116cdfd15db8245f9d215e8008db"
+    },
+    {
+      "path": "paper-server/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java",
+      "previous": [
+        "0016-hopper-resume.patch"
+      ],
+      "theme": "container-hoppers.patch",
+      "upstreamSha256": "11dbb54db63ccc85e8ccd7051ddf0b9c55fe4ca4d091b046e747ccbd89b08ef9",
+      "appliedSha256": "e4250d2e3ea94beb5dc17be4c1b5f51c9eef1d26bb113f0fe92d39bc8f79c6a7"
+    },
+    {
+      "path": "paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java",
+      "previous": [
+        "0012-recheck-entity-merges.patch",
+        "0044-container-access.patch"
+      ],
+      "theme": "container-menus.patch",
+      "upstreamSha256": "9eaf88fa712908aafab9a6ad006a28089b412ed4edb59b371a26cb79c90f4140",
+      "appliedSha256": "950580db7a208422c41c99ff558ba7cc129461d32b5a8a89f676e521e2118788"
+    }
+  ],
+  "ownSha256": {
+    "core/src/main/java/cn/hotcoco/cocoheart/items/SaveGroups.java": "3ee510376c69825ceebc0688001df6c767a283bb0d59b3964b732b40a19d8f15",
+    "core/src/main/java/cn/hotcoco/cocoheart/network/ChunkFeedback.java": "fa7dfe4cf2c0e9256a086d534dc37b7cdf300e61df1158626c8d49f96efb239e",
+    "core/src/main/java/cn/hotcoco/cocoheart/network/TravelPriority.java": "b7111f5b0a4031fa027add18e3944e223ae2bbeb2fb78c695dac54ec214fcff8",
+    "core/src/main/java/cn/hotcoco/cocoheart/storage/FirstAutoSave.java": "6b5cacb7ec5661d224a0c7ce1795353b0ccf057142ce44ac2f15d5a355d2a096",
+    "core/src/main/java/cn/hotcoco/cocoheart/storage/PlayerWrites.java": "abda0147ffd4df8b3a8919a770ea87586d3a50af835e429e9a328d45451d8804",
+    "core/src/main/java/cn/hotcoco/cocoheart/storage/SaveFile.java": "b3af25f6810e8ebabb59ca097778eb7225fc90f780919d850bd637794ca969af",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/entities/RemotePetFollow.java": "33399f26ca9f36842f936f39dd983ed18119fd9e35fc02c4ddd59aeb9d8b23e6",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/items/AutomaticSave.java": "93d18260b76063d25eb36c9fca7e8cf94e3798ce1fffe960b9db3409dcdc986b",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/items/CartContents.java": "e66f558f587a369f082e9954ac13e9964717934a271547c4b87778bb8c6e4d74",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/items/ContainerBlocks.java": "98ef1cd2dd6a36f31878b090aef2e1ca69847066a839efa7b1edd6ba6944cbf4",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/items/FurnaceHistory.java": "bc2978e3cb58643b20db55ec853a9abbfe13f6bbe749a96ffbe17540dcb55fb9",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/items/ItemHandoffs.java": "68bdc087cc2deeab380852e5997dc5d5154d548b03aa01ac0af87c8bae5976b3",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/items/ItemJournal.java": "4b5f87b4433fccb86f0cf4eb73c12cf3419bdd7d380034a40cc7de045602c1a5",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/items/ItemRecovery.java": "eb65b6b451a93929e3f2c35ad4634fe0beef04702824b7b115829ce9d79e6138",
+    "host/26.3/src/main/java/cn/hotcoco/cocoheart/protection/ContainerAccess.java": "79a935eca9708752ff87378b2d447843a1499401255d07a29884e5fe39d2db5f"
+  },
+  "programs": {
+    "previous": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+    "current": "a23d249605c5db53bccdf94b8f64d86693fb7d0f214771ba1d5d1dc51d255707",
+    "entries": 20793,
+    "identicalClasses": 10858,
+    "changedFields": [
+      "META-INF/MANIFEST.MF / CocoHeart-Patches"
+    ]
+  }
+}

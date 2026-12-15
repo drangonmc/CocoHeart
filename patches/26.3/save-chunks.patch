@@ -1,0 +1,287 @@
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
+@@ -303,7 +303,10 @@ public final class ChunkHolderManager {
+         // Folia start - region threading
+         final HolderManagerRegionData regionData = this.getCurrentRegionData();
+         if (!regionData.autoSaveQueue.contains(holder)) {
+-            holder.lastAutoSave = RegionizedServer.getCurrentTick();
++            // CocoHeart: 错开同刻载入的不同存档文件。后续仍按本次实际检查时间排期。
++            final long interval = PlatformHooks.get().configAutoSaveInterval(this.world);
++            holder.lastAutoSave = RegionizedServer.getCurrentTick()
++                - cn.hotcoco.cocoheart.storage.FirstAutoSave.advance(interval, holder.chunkX, holder.chunkZ);
+             regionData.autoSaveQueue.add(holder);
+             // Folia end - region threading
+         }
+@@ -326,10 +329,10 @@ public final class ChunkHolderManager {
+
+             regionData.autoSaveQueue.remove(holder); // Folia - region threading
+
+-            holder.lastAutoSave = currentTick;
+-            if (holder.save(false) != null) {
+-                ++autoSaved;
+-            }
++            if (holder.cocoheart$saveAutomatic()) ++autoSaved;
++            // No blocking fallback after four ticks. Outstanding snapshots stay at the head,
++            // using the same per-tick budget. Each is captured once and keeps its own revision.
++            if (!holder.cocoheart$waitingForSave()) holder.lastAutoSave = currentTick;
+
+             if (holder.getChunkStatus().isOrAfter(FullChunkStatus.FULL)) {
+                 reschedule.add(holder);
+@@ -454,6 +457,7 @@ public final class ChunkHolderManager {
+                 MoonriseRegionFileIO.flushRegionStorages(this.world);
+             } catch (final IOException ex) {
+                 LOGGER.error("Exception when flushing regions in world '" + WorldUtil.getWorldName(this.world) + "'", ex);
++                return; // Do not print a successful chunk count after an incomplete flush.
+             }
+         }
+         if (logProgress) {
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
+@@ -828,6 +828,7 @@ public final class NewChunkHolder {
+
+     // holds schedule lock
+     UnloadState unloadStage1() {
++        this.cocoheart$pendingSave = null; // unload takes a newer, mandatory snapshot
+         // because we hold the scheduling lock, we cannot actually unload anything
+         // so, what we do here instead is to null this chunk's state and setup the unload tasks
+         // the unload tasks will ensure that any loads that take place after stage1 (i.e during stage2, in which
+@@ -883,7 +884,7 @@ public final class NewChunkHolder {
+
+             final Completable<CompoundTag>[] chunkWrite = new Completable[1];
+             if (!shouldLevelChunkNotSave) {
+-                this.saveChunk(chunk, true, chunkWrite);
++                this.saveChunk(chunk, true, chunkWrite, null);
+             }
+
+             if (chunk instanceof LevelChunk levelChunk) {
+@@ -896,12 +897,20 @@ public final class NewChunkHolder {
+         // unload entity data
+         if (entityChunk != null) {
+             final Completable<CompoundTag>[] entityWrite = new Completable[1];
+-            this.saveEntities(entityChunk, true, entityWrite);
++            boolean retain = false;
++            try {
++                entityChunk.cocoheart$prepareMovedDrops();
++                this.saveEntities(entityChunk, true, entityWrite, null);
++            } catch (RuntimeException failure) {
++                // The checkpoint was rejected before any entity write could be queued.
++                retain = true;
++                LOGGER.error("CocoHeart: retaining entities for unload retry at {}, {}", this.chunkX, this.chunkZ, failure);
++            }
+
+-            if (entityChunk.unload()) {
++            if (retain || entityChunk.unload()) {
+                 final ReentrantAreaLock.Node schedulingLock = this.scheduler.schedulingLockArea.lock(this.chunkX, this.chunkZ);
+                 try {
+-                    entityChunk.setTransient(true);
++                    if (!retain) entityChunk.setTransient(true);
+                     this.entityChunk = entityChunk;
+                 } finally {
+                     this.scheduler.schedulingLockArea.unlock(schedulingLock);
+@@ -1645,12 +1654,41 @@ public final class NewChunkHolder {
+     }
+
+     public long lastAutoSave;
++    private cn.hotcoco.cocoheart.items.AutomaticSave cocoheart$pendingSave;
++
++    boolean cocoheart$waitingForSave() {
++        return this.cocoheart$pendingSave != null;
++    }
++
++    boolean cocoheart$saveAutomatic() {
++        var previous = this.cocoheart$pendingSave;
++        if (previous != null) {
++            if (!previous.ready()) return true;
++            this.cocoheart$pendingSave = null;
++            previous.release();
++            return true;
++        }
++        // Register moved drops before freezing the revision that covers their destination.
++        var entities = this.getEntityChunk();
++        if (entities != null && !entities.isTransient()) entities.cocoheart$prepareMovedDrops();
++        var plan = this.world.getServer().cocoheart$items.prepareAutomatic(this.world, this.chunkX, this.chunkZ);
++        boolean captured = this.cocoheart$save(false, plan) != null;
++        if (plan != null && plan.delayed() && captured) this.cocoheart$pendingSave = plan;
++        return captured;
++    }
+
+     public static final record SaveStat(boolean savedChunk, boolean savedEntityChunk, boolean savedPoiChunk) {}
+
+     private static final MoonriseRegionFileIO.RegionFileType[] REGION_FILE_TYPES = MoonriseRegionFileIO.RegionFileType.values();
+
+     public SaveStat save(final boolean shutdown) {
++        this.cocoheart$pendingSave = null;
++        var entities = this.getEntityChunk();
++        if (entities != null && (!entities.isTransient() || shutdown)) entities.cocoheart$prepareMovedDrops();
++        return this.cocoheart$save(shutdown, null);
++    }
++
++    private SaveStat cocoheart$save(final boolean shutdown, final cn.hotcoco.cocoheart.items.AutomaticSave plan) {
+         TickThread.ensureTickThread(this.world, this.chunkX, this.chunkZ, "Cannot save data off-main");
+         final ca.spottedleaf.leafprofiler.RegionizedProfiler.Handle profiler = io.papermc.paper.threadedregions.TickRegionScheduler.getProfiler(); // Folia - profiler
+         profiler.startTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.CHUNK_SAVE); try { // Folia - profiler
+@@ -1692,14 +1730,14 @@ public final class NewChunkHolder {
+         boolean canSaveEntities = entities != null;
+
+         if (canSaveChunk) {
+-            canSaveChunk = this.saveChunk(chunk, false, null);
++            canSaveChunk = this.saveChunk(chunk, false, null, plan);
+         }
+         if (canSavePOI) {
+             canSavePOI = this.savePOI(poi, false, null);
+         }
+         if (canSaveEntities) {
+             // on shutdown, we need to force transient entity chunks to save
+-            canSaveEntities = this.saveEntities(entities, shutdown, null);
++            canSaveEntities = this.saveEntities(entities, shutdown, null, plan);
+         }
+
+         return executedUnloadTask | canSaveChunk | canSaveEntities | canSavePOI ?
+@@ -1716,12 +1754,14 @@ public final class NewChunkHolder {
+         return Boolean.FALSE;
+     });
+
+-    private boolean saveChunk(final ChunkAccess chunk, final boolean unloading, final Completable<CompoundTag>[] chunkSave) {
++    private boolean saveChunk(final ChunkAccess chunk, final boolean unloading, final Completable<CompoundTag>[] chunkSave, final cn.hotcoco.cocoheart.items.AutomaticSave plan) {
+         if (!chunk.isUnsaved()) {
+             return false;
+         }
+         try {
+             final SerializableChunkData chunkData;
++            final String itemRevision = plan == null
++                ? cn.hotcoco.cocoheart.items.ItemHandoffs.beforeChunk(this.world, this.chunkX, this.chunkZ) : plan.blockStamp();
+
+             DO_NOT_COPY_SAVED_DATA.set(Boolean.valueOf(unloading));
+             try {
+@@ -1731,14 +1771,30 @@ public final class NewChunkHolder {
+             }
+             PlatformHooks.get().chunkSyncSave(this.world, chunk, chunkData);
+
++            if (plan != null && plan.delayed()) {
++                // Keep the current chunk dirty: it can change after capture or unload before publication.
++                plan.holdTerrain(() -> this.cocoheart$writeTerrain(chunk, chunkData, itemRevision, false, null));
++                return true;
++            }
+             chunk.tryMarkSaved();
++            this.cocoheart$writeTerrain(chunk, chunkData, itemRevision, unloading, chunkSave);
++        } catch (final Throwable thr) {
++            LOGGER.error("Failed to capture chunk data at {}, {}", this.chunkX, this.chunkZ, thr);
++            return false;
++        }
++        return true;
++    }
+
++    private void cocoheart$writeTerrain(ChunkAccess chunk, SerializableChunkData chunkData, String itemRevision,
++                                         boolean unloading, Completable<CompoundTag>[] chunkSave) {
++        try {
+             final Completable<CompoundTag> completable = new Completable<>();
+
+             final Runnable run = () -> {
+                 final CompoundTag data;
+                 try {
+                     data = chunkData.write();
++                    if (itemRevision != null) data.putString("cocoheart:items_revision", itemRevision);
+                 } catch (final Throwable thr) {
+                     LOGGER.error("Failed to save chunk data (" + NewChunkHolder.this.chunkX + "," + NewChunkHolder.this.chunkZ + ") in world '" + WorldUtil.getWorldName(NewChunkHolder.this.world) + "'", thr);
+
+@@ -1760,7 +1816,8 @@ public final class NewChunkHolder {
+             task.queue();
+
+             MoonriseRegionFileIO.scheduleSave(
+-                this.world, this.chunkX, this.chunkZ, completable, task, MoonriseRegionFileIO.RegionFileType.CHUNK_DATA, Priority.NORMAL
++                this.world, this.chunkX, this.chunkZ, completable, task, MoonriseRegionFileIO.RegionFileType.CHUNK_DATA, Priority.NORMAL,
++                chunk instanceof LevelChunk full && full.cocoheart$generatedHere ? new java.lang.ref.WeakReference<>(full) : null
+             );
+             if (chunkSave != null) {
+                 chunkSave[0] = completable;
+@@ -1769,11 +1826,10 @@ public final class NewChunkHolder {
+             LOGGER.error("Failed to save chunk data (" + this.chunkX + "," + this.chunkZ + ") in world '" + WorldUtil.getWorldName(this.world) + "'", thr);
+         }
+
+-        return true;
+     }
+
+     private boolean lastEntitySaveNull;
+-    private boolean saveEntities(final ChunkEntitySlices entities, final boolean unloading, final Completable<CompoundTag>[] entitySave) {
++    private boolean saveEntities(final ChunkEntitySlices entities, final boolean unloading, final Completable<CompoundTag>[] entitySave, final cn.hotcoco.cocoheart.items.AutomaticSave plan) {
+         try {
+             if (entities.isTransient()) {
+                 if (!unloading) {
+@@ -1781,11 +1837,13 @@ public final class NewChunkHolder {
+                     // result in double adding the entities
+                     return false;
+                 }
+-                final CompoundTag save = entities.save();
++                final CompoundTag save = cn.hotcoco.cocoheart.items.ItemHandoffs.beforeEntities(
++                    this.world, this.chunkX, this.chunkZ, entities.save());
+                 if (save == null) {
+                     // we have no entities to add to the existing chunk
+                     return false;
+                 }
++                final var edits = this.world.getServer().cocoheart$items.transientEdits(this.world, this.chunkX, this.chunkZ, save);
+                 final Completable<CompoundTag> mergeFrom = MoonriseRegionFileIO.loadDataAsync(
+                     this.world, this.chunkX, this.chunkZ, MoonriseRegionFileIO.RegionFileType.ENTITY_DATA, false, Priority.NORMAL
+                 );
+@@ -1796,6 +1854,7 @@ public final class NewChunkHolder {
+                         return save;
+                     } else {
+                         ChunkEntitySlices.copyEntities(onDisk, save);
++                        cn.hotcoco.cocoheart.items.ItemHandoffs.reconcileTransient(save, edits);
+                         return save;
+                     }
+                 });
+@@ -1811,7 +1870,23 @@ public final class NewChunkHolder {
+                 return true;
+             }
+
+-            final CompoundTag save = entities.save();
++            final CompoundTag save = plan == null
++                    ? cn.hotcoco.cocoheart.items.ItemHandoffs.beforeEntities(this.world, this.chunkX, this.chunkZ, entities.save())
++                    : plan.stampEntities(this.chunkX, this.chunkZ, entities.save());
++            if (plan != null && plan.delayed()) {
++                plan.holdEntities(() -> this.cocoheart$writeEntities(save, null));
++                return true;
++            }
++            return this.cocoheart$writeEntities(save, entitySave);
++        } catch (final Throwable thr) {
++            if (entitySave != null) throw new IllegalStateException("Entity unload capture failed", thr);
++            LOGGER.error("Failed to capture entity data at {}, {}", this.chunkX, this.chunkZ, thr);
++            return false;
++        }
++    }
++
++    private boolean cocoheart$writeEntities(CompoundTag save, Completable<CompoundTag>[] entitySave) {
++        try {
+             if (save == null && this.lastEntitySaveNull) {
+                 return false;
+             }
+@@ -1822,6 +1897,7 @@ public final class NewChunkHolder {
+                 entitySave[0] = Completable.completed(save);
+             }
+         } catch (final Throwable thr) {
++            if (entitySave != null) throw new IllegalStateException("Entity unload save was not scheduled", thr);
+             LOGGER.error("Failed to save entity data (" + this.chunkX + "," + this.chunkZ + ") in world '" + WorldUtil.getWorldName(this.world) + "'", thr);
+         }
+
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
+@@ -97,6 +97,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+     private @Nullable Supplier<FullChunkStatus> fullStatus;
+     private LevelChunk.@Nullable PostLoadProcessor postLoad;
+     private final Int2ObjectMap<GameEventListenerRegistry> gameEventListenerRegistrySections;
++    // CocoHeart: a freshly generated chunk may not yet have a usable image on disk.
++    public volatile boolean cocoheart$generatedHere;
+     private final LevelChunkTicks<Block> blockTicks;
+     private final LevelChunkTicks<Fluid> fluidTicks;
+     private LevelChunk.UnsavedListener unsavedListener = chunkPos -> {};
+@@ -197,6 +199,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+             postLoad,
+             protoChunk.getBlendingData()
+         );
++        this.cocoheart$generatedHere = true;
+         if (!Collections.disjoint(protoChunk.pendingBlockEntities.keySet(), protoChunk.blockEntities.keySet())) {
+             LOGGER.error("Chunk at {} contains duplicated block entities", protoChunk.getPos());
+         }

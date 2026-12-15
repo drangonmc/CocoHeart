@@ -1,0 +1,196 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
+@@ -103,14 +103,9 @@ public class RegionFileStorage implements AutoCloseable, ca.spottedleaf.moonrise
+         }
+         // Paper start - implement RegionFileSizeException
+         } catch (final RegionFileSizeException ex) {
+-            // note: it's OK if close() is called, as close() here will not issue a write to the RegionFile
+-            // see startWrite
+-            final int maxSize = RegionFile.MAX_CHUNK_SIZE / (1024 * 1024);
+-            LOGGER.error("Chunk at (" + chunkX + "," + chunkZ + ") in regionfile '" + regionFile.getPath().toString() + "' exceeds max size of " + maxSize + "MiB, it has been deleted from disk.");
+-            return new ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.RegionDataController.WriteData(
+-                compound, ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.RegionDataController.WriteData.WriteResult.DELETE,
+-                null, null
+-            );
++            // A rejected replacement is not a request to erase the previous chunk.
++            throw new IOException("CocoHeart: chunk " + pos + " too large; keeping existing data in "
++                    + regionFile.getPath(), ex);
+         }
+         // Paper end - implement RegionFileSizeException
+
+@@ -350,9 +345,8 @@ public class RegionFileStorage implements AutoCloseable, ca.spottedleaf.moonrise
+                     // Paper start - don't write garbage data to disk if writing serialization fails
+                     output.close();
+                 } catch (final RegionFileSizeException ex) {
+-                    region.clear(pos);
+-                    final int maxSize = RegionFile.MAX_CHUNK_SIZE / (1024 * 1024);
+-                    LOGGER.error("Chunk at ({},{}) in regionfile '{}' exceeds max size of {}MiB, it has been deleted from disk.", pos.x(), pos.z(), region.getPath().toString(), maxSize);
++                    throw new IOException("CocoHeart: chunk " + pos + " too large; keeping existing data in "
++                            + region.getPath(), ex);
+                     // Paper end - don't write garbage data to disk if writing serialization fails
+                 }
+             }
+diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
+--- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
++++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
+@@ -154,13 +154,63 @@ public final class MoonriseRegionFileIO {
+     }
+
+     public static void flushRegionStorages(final ServerLevel world) throws IOException {
++        IOException failure = null;
+         for (final RegionFileType type : CACHED_REGIONFILE_TYPES) {
+-            flushRegionStorages(world, type);
++            try {
++                flushRegionStorages(world, type);
++            } catch (IOException ex) {
++                if (failure == null) {
++                    failure = ex;
++                } else {
++                    failure.addSuppressed(ex);
++                }
++            }
++        }
++        if (failure != null) {
++            throw failure;
+         }
+     }
+
+     public static void flushRegionStorages(final ServerLevel world, final RegionFileType type) throws IOException {
+-        getControllerFor(world, type).getCache().flush();
++        final RegionDataController controller = getControllerFor(world, type);
++        // Snapshot once: a persistent outage must not cause an endless retry loop.
++        final java.util.List<ChunkIOTask> failed = new java.util.ArrayList<>();
++        for (var it = controller.chunkTasks.valueIterator(); it.hasNext();) {
++            final ChunkIOTask task = it.next();
++            if (task.failedWrite && !task.cocoheart$sizeRejected) {
++                failed.add(task);
++            }
++        }
++        for (final ChunkIOTask task : failed) {
++            final CompoundTag data = task.inProgressWrite.value;
++            scheduleSave(world, task.chunkX, task.chunkZ, callback -> callback.accept(data, null),
++                         null, type, Priority.NORMAL, task, task.inProgressWrite.cocoheart$newTerrain);
++        }
++        if (!failed.isEmpty()) {
++            flush(world, type);
++        }
++        controller.getCache().flush();
++        if (cocoheart$hasFailedWrites(controller)) {
++            throw new IOException("CocoHeart: unsaved " + type + " data in " + world.dimension());
++        }
++    }
++
++    public static boolean cocoheart$hasFailedWrites(final ServerLevel world) {
++        for (final RegionFileType type : CACHED_REGIONFILE_TYPES) {
++            if (cocoheart$hasFailedWrites(getControllerFor(world, type))) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    private static boolean cocoheart$hasFailedWrites(final RegionDataController controller) {
++        for (var it = controller.chunkTasks.valueIterator(); it.hasNext();) {
++            if (it.next().failedWrite) {
++                return true;
++            }
++        }
++        return false;
+     }
+
+     public static void flush(final MinecraftServer server) {
+@@ -491,12 +541,32 @@ public final class MoonriseRegionFileIO {
+
+     private static void scheduleSave(final ServerLevel world, final int chunkX, final int chunkZ, final Consumer<BiConsumer<CompoundTag, Throwable>> scheduler,
+                                      final PrioritisedExecutor.PrioritisedTask writeTask, final RegionFileType type, final Priority priority) {
++        scheduleSave(world, chunkX, chunkZ, scheduler, writeTask, type, priority, null, null);
++    }
++
++    public static void scheduleSave(final ServerLevel world, final int chunkX, final int chunkZ, final Completable<CompoundTag> data,
++                                    final PrioritisedExecutor.PrioritisedTask writeTask, final RegionFileType type, final Priority priority,
++                                    final java.lang.ref.WeakReference<net.minecraft.world.level.chunk.LevelChunk> newTerrain) {
++        scheduleSave(world, chunkX, chunkZ, data::whenComplete, writeTask, type, priority, null, newTerrain);
++    }
++
++    private static void scheduleSave(final ServerLevel world, final int chunkX, final int chunkZ,
++                                     final Consumer<BiConsumer<CompoundTag, Throwable>> scheduler,
++                                     final PrioritisedExecutor.PrioritisedTask writeTask, final RegionFileType type,
++                                     final Priority priority, final ChunkIOTask retryOf,
++                                     final java.lang.ref.WeakReference<net.minecraft.world.level.chunk.LevelChunk> newTerrain) {
+         final RegionDataController taskController = getControllerFor(world, type);
+
+         final boolean[] created = new boolean[1];
+         final ChunkIOTask.InProgressWrite write = new ChunkIOTask.InProgressWrite(writeTask);
++        write.cocoheart$newTerrain = newTerrain;
+         final ChunkIOTask task = taskController.chunkTasks.compute(CoordinateUtils.getChunkKey(chunkX, chunkZ),
+             (final long keyInMap, final ChunkIOTask taskRunning) -> {
++                // A newer save or a completed replacement owns the coordinate now.
++                // Check identity inside the existing per-key update, not before it.
++                if (retryOf != null && taskRunning != retryOf) {
++                    return taskRunning;
++                }
+                 if (taskRunning == null || taskRunning.failedWrite) {
+                     // no task is scheduled or the previous write failed - meaning we need to overwrite it
+
+@@ -518,6 +588,9 @@ public final class MoonriseRegionFileIO {
+             }
+         );
+
++        if (retryOf != null && !created[0]) {
++            return;
++        }
+         write.schedule(task, scheduler);
+
+         if (created[0]) {
+@@ -965,7 +1038,8 @@ public final class MoonriseRegionFileIO {
+
+         private RegionDataController.ReadData readData;
+         private RegionDataController.WriteData writeData;
+-        private boolean failedWrite;
++        private boolean cocoheart$sizeRejected;
++        private volatile boolean failedWrite;
+
+         public ChunkIOTask(final ServerLevel world, final RegionDataController regionDataController,
+                            final int chunkX, final int chunkZ, final Priority priority, final InProgressRead inProgressRead) {
+@@ -1258,6 +1332,7 @@ public final class MoonriseRegionFileIO {
+             RegionDataController.WriteData writeData = null;
+             boolean failedWrite = false;
+
++            this.cocoheart$sizeRejected = false;
+             if (inProgressWrite.throwable != null) {
+                 LOGGER.error("Serialization task for chunk data failed: " + this.toString(), inProgressWrite.throwable);
+             } else {
+@@ -1265,6 +1340,7 @@ public final class MoonriseRegionFileIO {
+                     writeData = this.regionDataController.startWrite(this.chunkX, this.chunkZ, inProgressWrite.value);
+                 } catch (final Throwable thr) {
+                     failedWrite = thr instanceof IOException;
++                    this.cocoheart$sizeRejected = thr.getCause() instanceof RegionFileStorage.RegionFileSizeException;
+                     LOGGER.error("Failed to write chunk data for task: " + this.toString(), thr);
+                 }
+             }
+@@ -1317,6 +1393,15 @@ public final class MoonriseRegionFileIO {
+                     } // else: evicted from cache, which should have called flush
+                 }
+                 // Paper end - flush regionfiles on save
++                // Only this exact instance has a durable base. Failed and superseded writes never reach here.
++                if (inProgressWrite.cocoheart$newTerrain != null && inProgressWrite.value != null) {
++                    var saved = inProgressWrite.cocoheart$newTerrain.get();
++                    if (saved != null) saved.cocoheart$generatedHere = false;
++                }
++                if (this.regionDataController.type != RegionFileType.POI_DATA) {
++                    cn.hotcoco.cocoheart.items.ItemHandoffs.completeChunk(this.world, this.chunkX, this.chunkZ,
++                            this.regionDataController.type == RegionFileType.ENTITY_DATA, inProgressWrite.value);
++                }
+             } catch (final Throwable thr) {
+                 failedWrite = thr instanceof IOException;
+                 LOGGER.error("Failed to write chunk data for task: " + this.toString(), thr);
+@@ -1428,6 +1513,7 @@ public final class MoonriseRegionFileIO {
+         }
+
+         private static final class InProgressWrite {
++            private java.lang.ref.WeakReference<net.minecraft.world.level.chunk.LevelChunk> cocoheart$newTerrain;
+
+             private static final Logger LOGGER = LoggerFactory.getLogger(InProgressWrite.class);
+
+--

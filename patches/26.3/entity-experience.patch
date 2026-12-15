@@ -1,0 +1,37 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/ExperienceOrb.java
+@@ -293,12 +293,30 @@ public class ExperienceOrb extends Entity {
+         return !orb.isRemoved() && (orb.getId() - id) % io.papermc.paper.configuration.GlobalConfiguration.get().misc.xpOrbGroupsPerArea.or(ORB_GROUPS_PER_AREA) == 0 && orb.getValue() == value; // Paper - Configure how many orbs will merge together
+     }
+
++    // CocoHeart: 生成时合并的是每份面值，平时合并的是份数。两条路径都要尊重事件里的更改。
++    public boolean cocoheart$confirmMerge(final ExperienceOrb source) {
++        if (this.isRemoved() || source.isRemoved() || this.level() != source.level()) {
++            return false;
++        }
++        final Vec3 here = this.position();
++        final Vec3 there = source.position();
++        final int targetCount = this.count;
++        final int sourceCount = source.count;
++        final int targetValue = this.getValue();
++        final int sourceValue = source.getValue();
++        var event = new com.destroystokyo.paper.event.entity.ExperienceOrbMergeEvent(
++            (org.bukkit.entity.ExperienceOrb) this.getBukkitEntity(), (org.bukkit.entity.ExperienceOrb) source.getBukkitEntity());
++        return event.callEvent() && !this.isRemoved() && !source.isRemoved() && this.level() == source.level()
++            && here.equals(this.position()) && there.equals(source.position())
++            && this.count == targetCount && source.count == sourceCount
++            && this.getValue() == targetValue && source.getValue() == sourceValue;
++    }
++
+     private void merge(final ExperienceOrb orb) {
+-        // Paper start - call orb merge event
+-        if (!new com.destroystokyo.paper.event.entity.ExperienceOrbMergeEvent((org.bukkit.entity.ExperienceOrb) this.getBukkitEntity(), (org.bukkit.entity.ExperienceOrb) orb.getBukkitEntity()).callEvent()) {
++        // CocoHeart: 同一轮扫描中，先前的回调也可能让后续候选失效。
++        if (!this.canMerge(orb) || !this.cocoheart$confirmMerge(orb)) {
+             return;
+         }
+-        // Paper end - call orb merge event
+         this.count = this.count + orb.count;
+         this.age = Math.min(this.age, orb.age);
+         orb.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.MERGE); // CraftBukkit - add Bukkit remove cause

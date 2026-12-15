@@ -10,6 +10,7 @@ import tempfile
 from zipfile import ZipFile
 
 import reference
+import patch_review
 import upstream
 
 PATCHES = reference.ROOT / "patches" / reference.VERSION
@@ -44,9 +45,7 @@ def stage_source(target):
 
 
 def apply_fixes(target):
-    patches = sorted(PATCHES.glob("*.patch"))
-    if not patches:
-        raise ValueError("没有找到当前版本的修复，不能把官方程序标成 CocoHeart")
+    patches = patch_review.checked_patches(PATCHES)
     digests = {}
     for patch in patches:
         subprocess.run(["git", "apply", "--whitespace=error", patch], cwd=target, check=True)
@@ -73,7 +72,7 @@ def verified_jar(folder):
     data = json.loads((folder / "candidate.json").read_text(encoding="utf-8"))
     if data["base"] != reference.FOLIA["commit"] or not data["patches"]:
         raise ValueError("候选来源与测试基线不符")
-    patches = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in PATCHES.glob("*.patch")}
+    patches = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in patch_review.checked_patches(PATCHES)}
     for source, relative in core_sources():
         patches[relative.as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
     if patches != data["patches"]:
@@ -118,6 +117,7 @@ def identify_build(target, patches):
 
 
 def build():
+    patch_review.checked_patches(PATCHES)
     reference.check_inputs()
     root = Path(tempfile.mkdtemp(prefix="candidate-", dir=reference.WORK))
     target = root / "source"
