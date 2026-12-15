@@ -238,6 +238,23 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 
 [本轮观察及限制](docs/stage8-closeout.md)包含每组试验能说明什么。
 
+### 第九阶段复审和权限
+
+仍使用本机隔离世界和前文的候选目录、协议参数。程序必须与候选清单完全一致。
+
+| 要查什么 | 脚本与参数 |
+| --- | --- |
+| 新区块首次保存与高空容器 | `world_trial.py --case terrain` |
+| 后台队列忙、玩家重试与跨世界 | `field_trial.py --case saving` |
+| 单人货船的强制第二乘客 | `item_trial.py --mode players --ride --repeat` |
+| 真实死亡掉落物进入末地后被他人捡走 | `item_trial.py --mode players --portal-drop --repeat` |
+| 先存原地或两地分别存过再捡取 | `item_trial.py --mode players --drift --settled --repeat`，另用 `--save-next` 替换 `--settled` |
+| 新建跨线双箱、装备和副手 | `item_trial.py --mode players --fresh --drift --extra --repeat` |
+| 追踪释放与熔炉暂存 | `living_trial.py --case tracking` 和 `world_trial.py --case furnace` |
+| 双人撤权、插件异常、告警与重新注册 | `living_trial.py --case guard` |
+
+保护场地会主动制造一次标记为 `isolated policy outage` 的警告。需要两位接收端都收到拒绝提示，核对物品后重新开放。首页[验收单](docs/stage9.md)记录实测范围。Linux 权限对照只操作托管测试机上的临时文件。恢复文件的最后一批不完整和内容校验失败必须分开验证。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。

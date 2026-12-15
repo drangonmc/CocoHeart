@@ -1,0 +1,849 @@
+{
+  "version": 1,
+  "game": "Minecraft 26.3 / Folia 31 / Java 25",
+  "environment": "Windows, local isolated game worlds, simplified protocol clients",
+  "linux": {
+    "verification": "GitHub hosted Ubuntu runner, real unprivileged filesystem replacement",
+    "job": "https://github.com/drangonmc/CocoHeart/actions/runs/49576815114/job/152657012416",
+    "prior": "Operation not permitted",
+    "changedOwner": 4,
+    "sharedGroup": 3,
+    "inaccessibleGroup": 1
+  },
+  "baseline": {
+    "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+    "terrain": "terrain FAIL new=true cleared=false absent=false lightOnly=false",
+    "save": "SAVING_SAMPLE retry=11 arrival=17",
+    "journal": {
+      "groups": 100,
+      "live": 200,
+      "rewrites": 100,
+      "bytes": 10456980
+    },
+    "reused": "REGION_RECEIPTS reused=0/2",
+    "furnace": {
+      "samples": 200,
+      "entries": 400,
+      "reused": 0,
+      "bytes": 27133536
+    },
+    "extraPassengerRejected": false,
+    "oldPassengerLog": "7f59403f6abc9a564ee3c7e077e6be9c85a59460bee38772957bc8ae26019fa1",
+    "doubleChestLog": "200e18037e920b417740890580bbff815214da39c5061963feecd369301544a8",
+    "death": {
+      "program": "f894888dbfcfb0a7275d6e939785a701ce6f2e57494daf0f9b8469d20566c6e2",
+      "count": 11,
+      "reboots": 1,
+      "errors": [
+        "death"
+      ],
+      "report": "dba8985ca5784ee0abfc68dfc7f5d31c7507913e6c1d4d01390c2f9ca81b4fc8"
+    },
+    "restoredIron": 38,
+    "tracking": "_DONE tracking FAIL merged=5 crossings=51 released=false"
+  },
+  "intermediates": [
+    {
+      "stage": "terrain, retry and connection control",
+      "sha256": "c04218913297e0ae835ea4ed9ce096601ef55c81f8ffc2ba1306cf4bf7e04e79",
+      "terrain": "terrain PASS new=true cleared=true absent=true lightOnly=true",
+      "save": [
+        "SAVING_SAMPLE retry=7 arrival=7",
+        "SAVING_SAMPLE confirmed=17 afterTicks=4"
+      ],
+      "retry": [
+        "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+        "RETRY_OK elapsedMs=2484"
+      ],
+      "flight": {
+        "program": "c04218913297e0ae835ea4ed9ce096601ef55c81f8ffc2ba1306cf4bf7e04e79",
+        "workers": 2,
+        "weak": true,
+        "complete": true,
+        "steps": 1280,
+        "log": "c54099d0ec2a931926ec93f88ca794e2d88a000fc6c39b62a2440b47039b2aa7",
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "durationMs": [
+          12105.5,
+          12549.5,
+          12051.2,
+          12451.0,
+          12102.0,
+          12548.9,
+          12102.1,
+          12451.0
+        ]
+      },
+      "boat": [
+        {
+          "sha256": "c04218913297e0ae835ea4ed9ce096601ef55c81f8ffc2ba1306cf4bf7e04e79",
+          "weak": true,
+          "stall": true,
+          "paired": true,
+          "wall": false,
+          "ackMs": {
+            "1": 131.22,
+            "2": 211.22,
+            "3": 163.18,
+            "4": 146.72,
+            "5": 99.72,
+            "6": 173.77,
+            "7": 145.92
+          },
+          "openMs": 142.96,
+          "steps": 24,
+          "vehicleCorrections": [],
+          "teleports": 6,
+          "rejoined": true,
+          "accepted": 24,
+          "firstPairSameTick": true
+        },
+        {
+          "sha256": "c04218913297e0ae835ea4ed9ce096601ef55c81f8ffc2ba1306cf4bf7e04e79",
+          "weak": false,
+          "stall": false,
+          "paired": true,
+          "wall": true,
+          "ackMs": {
+            "1": 38.01,
+            "2": 26.75,
+            "3": 29.21,
+            "4": 13.13,
+            "5": 15.26,
+            "6": 54.06,
+            "7": 233.77
+          },
+          "openMs": 27.54,
+          "steps": 24,
+          "vehicleCorrections": [
+            [
+              516.1,
+              -60.0,
+              8.5
+            ]
+          ],
+          "teleports": 6,
+          "rejoined": true,
+          "accepted": 24,
+          "firstPairSameTick": false
+        }
+      ],
+      "checks": [
+        "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+        "CHUNK_CLOCK_OK cases=7",
+        "WORLD_SAVE_OK barriers=2 faults=2",
+        "LEVEL_FILE_OK current=30 previous=10",
+        "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+        "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+        "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+        "DEFERRED_OK regions=8 batches=2 registrationNs=579200",
+        "ARCHIVE_ACCESS_OK mode=0640",
+        "POSIX_ACCESS_SKIPPED",
+        "FILE_ACCESS_OK",
+        "FIRST_SAVE_OK cases=1453056",
+        "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+        "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+        "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+        "TRANSIENT_OK unchanged,departed,latest",
+        "ITEM_GROUPS_OK",
+        "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+        "TORCH_HISTORY_OK",
+        "TRAVEL_PRIORITY_OK positions=33800"
+      ]
+    },
+    {
+      "stage": "region checkpoints and item journal",
+      "sha256": "d9f418fe80a73084e07b9247db7b414c8db00bec75bd4cbbe2ef25607dce9ca5",
+      "checks": [
+        "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+        "CHUNK_CLOCK_OK cases=7",
+        "WORLD_SAVE_OK barriers=2 faults=2",
+        "LEVEL_FILE_OK current=30 previous=10",
+        "QUEUE_FULL_OK busy=3 queued=128 rejected=1",
+        "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+        "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+        "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+        "DEFERRED_OK regions=8 batches=2 registrationNs=425600",
+        "ARCHIVE_ACCESS_OK mode=0640",
+        "POSIX_ACCESS_SKIPPED",
+        "FILE_ACCESS_OK",
+        "FIRST_SAVE_OK cases=1453056",
+        "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+        "FROZEN_REGION_OK heldMs=280 changing=7 staleRejected=true",
+        "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+        "JOURNAL_REPLAY_OK cuts=4 checksum=1 compact=1",
+        "JOURNAL_BUDGET groups=100 live=200 rewrites=1 bytes=227739",
+        "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+        "REGION_RECEIPTS reused=2/2",
+        "TRANSIENT_OK unchanged,departed,latest",
+        "ITEM_GROUPS_OK",
+        "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+        "TORCH_HISTORY_OK",
+        "TRAVEL_PRIORITY_OK positions=33800"
+      ],
+      "journal": {
+        "groups": 100,
+        "live": 200,
+        "rewrites": 1,
+        "bytes": 227739
+      },
+      "cargo": {
+        "program": "d9f418fe80a73084e07b9247db7b414c8db00bec75bd4cbbe2ef25607dce9ca5",
+        "passed": true,
+        "vehicles": [
+          {
+            "type": "CHEST_MINECART",
+            "world": "NORMAL",
+            "x": 0,
+            "item": "EMERALD",
+            "quantity": 23
+          },
+          {
+            "type": "OAK_CHEST_BOAT",
+            "world": "THE_END",
+            "x": 8,
+            "item": "DIAMOND",
+            "quantity": 17
+          }
+        ]
+      },
+      "inventory": [
+        {
+          "program": "d9f418fe80a73084e07b9247db7b414c8db00bec75bd4cbbe2ef25607dce9ca5",
+          "count": 13,
+          "reboots": 2,
+          "errors": [],
+          "report": "e04a08f5229ae904ddc0b979afb695504c57aed685bea3f10b5d5d544254565d"
+        },
+        {
+          "program": "d9f418fe80a73084e07b9247db7b414c8db00bec75bd4cbbe2ef25607dce9ca5",
+          "count": 11,
+          "reboots": 2,
+          "errors": [],
+          "report": "6e87a8d6e544f8d78065c141491504dd345a1a25273af5ab2b86faa131e7224f"
+        }
+      ],
+      "warehouse": {
+        "sha256": "d9f418fe80a73084e07b9247db7b414c8db00bec75bd4cbbe2ef25607dce9ca5",
+        "side": "auto",
+        "runs": {
+          "seed": "a4d32a46b66a73763710c12d1b38b9f29d76696e924f76010d307b9dda92a915",
+          "auto": "6af6914b41d5abfecff0155b69dcb8a138cf3fdad2b109555940f173f67c5cee",
+          "read": "e4c4e5dddc73ae79ade18ce363ee42a549725c7bcf08fffe14a7f7ffcc26cb9c",
+          "repeat": "6acaf121593bf456b4e62f51a89e43fe6eedf262271b67fe7aedc2594de8a5a6"
+        },
+        "automatic": [
+          {
+            "step": 4,
+            "elapsedTicks": 50,
+            "scanGapMs": 50.1248,
+            "observedAfterMs": 52.5917
+          },
+          {
+            "step": 8,
+            "elapsedTicks": 82,
+            "scanGapMs": 51.0227,
+            "observedAfterMs": 50.5774
+          },
+          {
+            "step": 12,
+            "elapsedTicks": 82,
+            "scanGapMs": 49.2099,
+            "observedAfterMs": 51.3698
+          },
+          {
+            "step": 16,
+            "elapsedTicks": 82,
+            "scanGapMs": 49.961,
+            "observedAfterMs": 51.823
+          }
+        ]
+      },
+      "intervals": {
+        "rounds": 4,
+        "transfers": 30720,
+        "scan": {
+          "count": 32,
+          "over75": 0,
+          "over100": 0,
+          "medianMs": 49.9558,
+          "p95Ms": 51.0747,
+          "maximumMs": 51.1082
+        },
+        "other": {
+          "count": 2528,
+          "over75": 0,
+          "over100": 0,
+          "medianMs": 50.0201,
+          "p95Ms": 51.2906,
+          "maximumMs": 71.4827
+        },
+        "timeline": "ca49dc091526dd0bda20377161d386906f2e6eda12293477f49525e1458c328d"
+      }
+    },
+    {
+      "stage": "vehicles, drops and container snapshots",
+      "sha256": "39f4efc556d92cfc1dd2f3e86b457ce71d4aebd2f6a394476d716ba91ede56b5",
+      "checks": [
+        "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+        "CHUNK_CLOCK_OK cases=7",
+        "WORLD_SAVE_OK barriers=2 faults=2",
+        "LEVEL_FILE_OK current=30 previous=10",
+        "QUEUE_FULL_OK busy=3 queued=128 rejected=1",
+        "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+        "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+        "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+        "DEFERRED_OK regions=8 batches=2 registrationNs=457400",
+        "ARCHIVE_ACCESS_OK mode=0640",
+        "POSIX_ACCESS_SKIPPED",
+        "FILE_ACCESS_OK",
+        "FIRST_SAVE_OK cases=1453056",
+        "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+        "FROZEN_REGION_OK heldMs=280 changing=7 staleRejected=true",
+        "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+        "JOURNAL_REPLAY_OK cuts=4 checksum=1 compact=1",
+        "JOURNAL_BUDGET groups=100 live=200 rewrites=1 bytes=227726",
+        "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+        "REGION_RECEIPTS reused=2/2",
+        "TRANSIENT_OK unchanged,departed,latest",
+        "ITEM_GROUPS_OK",
+        "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+        "TORCH_HISTORY_OK",
+        "TRAVEL_PRIORITY_OK positions=33800"
+      ],
+      "furnace": {
+        "samples": 200,
+        "entries": 400,
+        "reused": 200,
+        "bytes": 5424088
+      },
+      "cart": {
+        "program": "39f4efc556d92cfc1dd2f3e86b457ce71d4aebd2f6a394476d716ba91ede56b5",
+        "passed": true,
+        "vehicles": [
+          {
+            "type": "CHEST_MINECART",
+            "world": "NORMAL",
+            "x": 1,
+            "item": "EMERALD",
+            "quantity": 21
+          },
+          {
+            "type": "OAK_CHEST_BOAT",
+            "world": "NORMAL",
+            "x": 0,
+            "item": "DIAMOND",
+            "quantity": 17
+          }
+        ]
+      },
+      "inventory": [
+        {
+          "program": "39f4efc556d92cfc1dd2f3e86b457ce71d4aebd2f6a394476d716ba91ede56b5",
+          "count": 11,
+          "reboots": 2,
+          "errors": [],
+          "report": "9028671d6e6d196abc8e25da89740c14a86700d1d95277eb2ff290bbb4ad05b5"
+        },
+        {
+          "program": "39f4efc556d92cfc1dd2f3e86b457ce71d4aebd2f6a394476d716ba91ede56b5",
+          "count": 13,
+          "reboots": 2,
+          "errors": [],
+          "report": "18f866f793bdf8f3040353c97b1c5ea1ff915df8b8bf17285b26f5770b8ff461"
+        },
+        {
+          "program": "39f4efc556d92cfc1dd2f3e86b457ce71d4aebd2f6a394476d716ba91ede56b5",
+          "count": 11,
+          "reboots": 2,
+          "errors": [],
+          "report": "0de7e8e9d85d471b95a3f95bd6007a6c2abe333e1a157bfb97749cf7e87ab9f3"
+        }
+      ],
+      "hopperChecks": 14
+    },
+    {
+      "stage": "first container protection trial, superseded by one more drop-location fix",
+      "sha256": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+      "checks": [
+        "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+        "CHUNK_CLOCK_OK cases=7",
+        "WORLD_SAVE_OK barriers=2 faults=2",
+        "LEVEL_FILE_OK current=30 previous=10",
+        "QUEUE_FULL_OK busy=3 queued=128 rejected=1",
+        "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+        "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+        "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+        "DEFERRED_OK regions=8 batches=2 registrationNs=450200",
+        "ARCHIVE_ACCESS_OK mode=0640",
+        "POSIX_ACCESS_SKIPPED",
+        "FILE_ACCESS_OK",
+        "FIRST_SAVE_OK cases=1453056",
+        "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+        "FROZEN_REGION_OK heldMs=280 changing=7 staleRejected=true",
+        "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+        "JOURNAL_REPLAY_OK cuts=4 checksum=1 compact=1",
+        "JOURNAL_BUDGET groups=100 live=200 rewrites=1 bytes=227730",
+        "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+        "REGION_RECEIPTS reused=2/2",
+        "TRANSIENT_OK unchanged,departed,latest",
+        "ITEM_GROUPS_OK",
+        "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+        "TORCH_HISTORY_OK",
+        "TRAVEL_PRIORITY_OK positions=33800"
+      ],
+      "guard": "_DONE guard PASS players=2 owner=13 visitor=0 double=true revocation=true helper=true hopper=true cancellation=true outage=true reRegister=true checks=23",
+      "tracking": "_DONE tracking PASS merged=5 crossings=51 released=true",
+      "inventory": [
+        {
+          "program": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+          "count": 11,
+          "reboots": 2,
+          "errors": [],
+          "report": "b50e0994f2a2cf70d8b44efe3d763a4839e8921b0daa4599dc302f590d0474b6"
+        },
+        {
+          "program": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+          "count": 13,
+          "reboots": 2,
+          "errors": [],
+          "report": "0a383b3f4bcf5b2b35b2f555baeb1fcb276d7d2a29224ddfaada0e91849b4d68"
+        },
+        {
+          "program": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+          "count": 11,
+          "reboots": 2,
+          "errors": [],
+          "report": "3b171bb7d553cceef64b0c6e06c819ee77cad377fa780fab2ccb1b01ed4dcfbc"
+        }
+      ],
+      "furnace": {
+        "samples": 200,
+        "entries": 400,
+        "reused": 200,
+        "bytes": 5448696
+      },
+      "terrain": "terrain PASS new=true cleared=true absent=true lightOnly=true",
+      "save": [
+        "SAVING_SAMPLE retry=7 arrival=7",
+        "SAVING_SAMPLE confirmed=17 afterTicks=2"
+      ],
+      "warehouse": {
+        "sha256": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+        "side": "auto",
+        "runs": {
+          "seed": "213c3f479aca4ee9423fa89669038058f410fd6d425f4729bf41ec435f9aad0b",
+          "auto": "b9eddd5041375d917f293f4460355628d51a8738c5e986e618662f76b5714970",
+          "read": "983c0d07a8ec372673623dd3d4d853c0e19a163ae6e11b4b1e1d9bf5e76f4ddb",
+          "repeat": "00d22d8f88b4fca6e3d8a844d986073450e4910359435a45b2a6be98df46a733"
+        },
+        "automatic": [
+          {
+            "step": 4,
+            "elapsedTicks": 46,
+            "scanGapMs": 49.5123,
+            "observedAfterMs": 1.8324
+          },
+          {
+            "step": 8,
+            "elapsedTicks": 82,
+            "scanGapMs": 49.3107,
+            "observedAfterMs": 50.9118
+          },
+          {
+            "step": 12,
+            "elapsedTicks": 82,
+            "scanGapMs": 49.0491,
+            "observedAfterMs": 50.6154
+          },
+          {
+            "step": 16,
+            "elapsedTicks": 80,
+            "scanGapMs": 50.4816,
+            "observedAfterMs": 0.9721
+          }
+        ]
+      },
+      "ice": {
+        "sha256": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+        "weak": true,
+        "stall": true,
+        "paired": true,
+        "wall": false,
+        "ackMs": {
+          "1": 130.75,
+          "2": 204.81,
+          "3": 158.25,
+          "4": 174.92,
+          "5": 127.94,
+          "6": 158.97,
+          "7": 177.6
+        },
+        "openMs": 173.83,
+        "steps": 24,
+        "vehicleCorrections": [],
+        "teleports": 6,
+        "rejoined": true,
+        "accepted": 24,
+        "firstPairSameTick": true
+      },
+      "flights": [
+        {
+          "program": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+          "workers": 1,
+          "weak": false,
+          "complete": true,
+          "steps": 1280,
+          "log": "15738424832a0f5e8dfd2955055bbd757f3e80c407d6011cd954e9bae337520e",
+          "missing": 0,
+          "ahead": 19,
+          "front3": 83,
+          "serverMissing": 0,
+          "serverAhead": 19,
+          "durationMs": [
+            9950.3,
+            9999.8,
+            9949.5,
+            9999.8,
+            9951.4,
+            9951.6,
+            9950.4,
+            9947.5
+          ]
+        },
+        {
+          "program": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+          "workers": 2,
+          "weak": true,
+          "complete": true,
+          "steps": 1280,
+          "log": "4ed8636896953a6864b6a921e89d476b3d2c382ed749b3f88c58711feda6cabc",
+          "missing": 0,
+          "ahead": 0,
+          "front3": 24,
+          "serverMissing": 0,
+          "serverAhead": 0,
+          "durationMs": [
+            12149.0,
+            12497.7,
+            12050.5,
+            12550.4,
+            12150.2,
+            12550.4,
+            12149.9,
+            12551.4
+          ]
+        },
+        {
+          "program": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+          "workers": 3,
+          "weak": true,
+          "complete": true,
+          "steps": 1280,
+          "log": "a62c5f080e18305af1a4025cedbd4c5d83bbd001b73f6dd845f6420bac90663e",
+          "missing": 0,
+          "ahead": 0,
+          "front3": 2,
+          "serverMissing": 0,
+          "serverAhead": 0,
+          "durationMs": [
+            12100.8,
+            12248.9,
+            12050.1,
+            12248.9,
+            12098.4,
+            12249.8,
+            12049.3,
+            12249.5
+          ]
+        }
+      ],
+      "settled": {
+        "program": "75c414a6b9c6867f51a3af374c5763ba0e591e609de6fac0e1275e10c639e8e8",
+        "count": 11,
+        "reboots": 1,
+        "errors": [
+          "death"
+        ],
+        "report": "4f03c6a8a164c574edd08d2bdedd8cac222e7914ee880721a39479b1e71d4354",
+        "total": 38
+      }
+    }
+  ],
+  "limitations": [
+    "Linux evidence covers the file replacement test only, not the game server, backup agent or extended ACLs.",
+    "The first Linux checkout failed to fetch the SHA-256 merge. An explicit checkout and verification ran on the second attempt.",
+    "A warehouse test stopped during a public key timeout. Only the complete rerun is counted. The initial tracking fixture had a blocking flush and was rerun with the wait outside the game tick.",
+    "Each flight measures received terrain before input. It cannot measure a screen. front3 counts steps with any of the first three chunks ahead missing.",
+    "No production plugin bundle, graphical client, real packet loss, native Linux full-disk soak or migration test was used."
+  ],
+  "delivery": {
+    "stage": "delivered program",
+    "sha256": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+    "checks": [
+      "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+      "CHUNK_CLOCK_OK cases=7",
+      "WORLD_SAVE_OK barriers=2 faults=2",
+      "LEVEL_FILE_OK current=30 previous=10",
+      "QUEUE_FULL_OK busy=3 queued=128 rejected=1",
+      "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+      "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+      "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+      "DEFERRED_OK regions=8 batches=2 registrationNs=480100",
+      "ARCHIVE_ACCESS_OK mode=0640",
+      "POSIX_ACCESS_SKIPPED",
+      "FILE_ACCESS_OK",
+      "FIRST_SAVE_OK cases=1453056",
+      "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+      "FROZEN_REGION_OK heldMs=280 changing=7 staleRejected=true",
+      "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+      "JOURNAL_REPLAY_OK cuts=4 checksum=1 compact=1",
+      "JOURNAL_BUDGET groups=100 live=200 rewrites=1 bytes=227780",
+      "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+      "REGION_RECEIPTS reused=2/2",
+      "TRANSIENT_OK unchanged,departed,latest",
+      "ITEM_GROUPS_OK",
+      "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+      "TORCH_HISTORY_OK",
+      "TRAVEL_PRIORITY_OK positions=33800"
+    ],
+    "guard": "_DONE guard PASS players=2 owner=13 visitor=0 double=true revocation=true helper=true hopper=true cancellation=true outage=true reRegister=true checks=23",
+    "tracking": "_DONE tracking PASS merged=5 crossings=51 released=true",
+    "terrain": "terrain PASS new=true cleared=true absent=true lightOnly=true",
+    "save": [
+      "SAVING_SAMPLE retry=7 arrival=7",
+      "SAVING_SAMPLE confirmed=17 afterTicks=4"
+    ],
+    "furnace": {
+      "samples": 200,
+      "entries": 400,
+      "reused": 200,
+      "bytes": 4653528
+    },
+    "journal": {
+      "groups": 100,
+      "live": 200,
+      "rewrites": 1,
+      "bytes": 227780
+    },
+    "autosave": {
+      "sha256": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+      "side": "auto",
+      "runs": {
+        "seed": "8e69db205f305e405665baa045903dc01f63b17fa8b267c19074a8ff481463b2",
+        "auto": "c9983150ec164acdc180416e833058ec44a58d7e0065af83732732b53f2efdd5",
+        "read": "0201ebd1a40556e2390b71f9a9b992f00e303bc195c9a0d309662cf1e95ae84d",
+        "repeat": "9ec6336f66235843c974c4bda5e3d954bd035958327c7b88bd9907ff4d158d34"
+      },
+      "automatic": [
+        {
+          "step": 4,
+          "elapsedTicks": 48,
+          "scanGapMs": 49.854,
+          "observedAfterMs": 50.9241
+        },
+        {
+          "step": 8,
+          "elapsedTicks": 82,
+          "scanGapMs": 50.1386,
+          "observedAfterMs": 50.1952
+        },
+        {
+          "step": 12,
+          "elapsedTicks": 80,
+          "scanGapMs": 49.9922,
+          "observedAfterMs": 1.2676
+        },
+        {
+          "step": 16,
+          "elapsedTicks": 82,
+          "scanGapMs": 49.3785,
+          "observedAfterMs": 52.376
+        }
+      ]
+    },
+    "ice": {
+      "sha256": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+      "weak": true,
+      "stall": true,
+      "paired": true,
+      "wall": false,
+      "ackMs": {
+        "1": 162.84,
+        "2": 160.67,
+        "3": 143.83,
+        "4": 160.38,
+        "5": 204.61,
+        "6": 141.87,
+        "7": 163.04
+      },
+      "openMs": 159.22,
+      "steps": 24,
+      "vehicleCorrections": [],
+      "teleports": 6,
+      "rejoined": true,
+      "accepted": 24,
+      "firstPairSameTick": true
+    },
+    "flight": {
+      "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+      "workers": 2,
+      "weak": true,
+      "complete": true,
+      "steps": 1280,
+      "log": "1ba15e960928e36a90c96aea88fb0644ace793c3448703b401cb77d0e25c785d",
+      "missing": 0,
+      "ahead": 2,
+      "front3": 47,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "durationMs": [
+        11449.7,
+        12599.6,
+        11351.1,
+        12648.4,
+        11401.3,
+        12600.1,
+        11449.7,
+        12599.4
+      ]
+    },
+    "flights": [
+      {
+        "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+        "workers": 1,
+        "weak": false,
+        "complete": true,
+        "steps": 1280,
+        "log": "df14e5142765dfb90d91a79abe16006668a751396eeb9f35fad047e373f5c42c",
+        "missing": 14,
+        "ahead": 79,
+        "front3": 160,
+        "serverMissing": 11,
+        "serverAhead": 79,
+        "durationMs": [
+          9950.2,
+          10001.2,
+          9950.5,
+          9999.3,
+          9950.7,
+          10000.3,
+          9949.8,
+          9998.5
+        ]
+      },
+      {
+        "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+        "workers": 2,
+        "weak": true,
+        "complete": true,
+        "steps": 1280,
+        "log": "1ba15e960928e36a90c96aea88fb0644ace793c3448703b401cb77d0e25c785d",
+        "missing": 0,
+        "ahead": 2,
+        "front3": 47,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "durationMs": [
+          11449.7,
+          12599.6,
+          11351.1,
+          12648.4,
+          11401.3,
+          12600.1,
+          11449.7,
+          12599.4
+        ]
+      },
+      {
+        "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+        "workers": 3,
+        "weak": true,
+        "complete": true,
+        "steps": 1280,
+        "log": "a9f7d57ed12217fb795b3c8171c3711da47a7d1f0aea22db09085097302b7d75",
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "durationMs": [
+          12451.2,
+          12099.5,
+          12450.3,
+          12100.5,
+          12499.4,
+          12149.4,
+          12505.2,
+          12150.3
+        ]
+      }
+    ],
+    "guardLog": "671b53802fdf76843c14eb006db9a7fd3df6f9676a20ba80c02944db92d27745",
+    "inventory": {
+      "settled": {
+        "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+        "count": 11,
+        "reboots": 2,
+        "errors": [],
+        "report": "c525366f00ca252b36ca408314dbae0273912a563ade0aef380e26a00c1a794a",
+        "iron": 19
+      },
+      "moved": {
+        "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+        "count": 11,
+        "reboots": 2,
+        "errors": [],
+        "report": "23bbd875ed045dc6d311494ff4c342f00573e94d82ae1c1bec24455e9bd2964e",
+        "iron": 19
+      },
+      "both": {
+        "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+        "count": 13,
+        "reboots": 2,
+        "errors": [],
+        "report": "613d1e8ae6f8eb075fd8817f8b2ec8f5e61a77af0547d9a43517f3d643db5cac",
+        "iron": 19
+      },
+      "drop": {
+        "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+        "count": 11,
+        "reboots": 2,
+        "errors": [],
+        "report": "1186e13f9dfc6428edf74d8032013728db743dd8024ae4ae31fd05c014bf902a",
+        "iron": 19
+      },
+      "duo": {
+        "program": "0bccc3f2488093bd7d9ae246cf9fb8f06836db80a6e7d8f97a9f5faae7de93f3",
+        "count": 11,
+        "reboots": 2,
+        "errors": [],
+        "report": "364110240837c12b0ec0296083e06f94ea21743df3147e1e949a8652ed3eb02d"
+      }
+    },
+    "runtimeFiles": {
+      "sha256": "38ad9eb034e3d3cab818b4369a8264539ed73c70541823745574ab405e1d8465",
+      "checked": [
+        "settled",
+        "moved",
+        "tracking",
+        "guard",
+        "drop",
+        "both",
+        "duo",
+        "terrain",
+        "furnace",
+        "saving",
+        "auto",
+        "ice",
+        "flying",
+        "single",
+        "three"
+      ]
+    }
+  }
+}
