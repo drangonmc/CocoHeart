@@ -43,6 +43,29 @@ public final class BackgroundSaveCheck {
         for (int i = 0; i < expected.length; i++) {
             require(TimeUnit.NANOSECONDS.toSeconds(PlayerWrites.delay(i + 1, Integer.MIN_VALUE)) == expected[i]);
         }
+        var entered = new CountDownLatch(3);
+        var gate = new CountDownLatch(1);
+        var writes = new java.util.ArrayList<java.util.concurrent.CompletableFuture<Boolean>>();
+        try {
+            for (int i = 0; i < 3; i++) {
+                writes.add(PlayerWrites.submit(() -> {
+                    entered.countDown();
+                    return gate.await(8, TimeUnit.SECONDS);
+                }));
+            }
+            require(entered.await(3, TimeUnit.SECONDS));
+            for (int i = 0; i < 128; i++) writes.add(PlayerWrites.submit(() -> true));
+            try {
+                PlayerWrites.submit(() -> { throw new AssertionError("ran on caller"); });
+                throw new AssertionError("backlog not bounded");
+            } catch (java.util.concurrent.RejectedExecutionException full) {
+                require(writes.size() == 131);
+            }
+        } finally {
+            gate.countDown();
+        }
+        for (var write : writes) require(write.get(3, TimeUnit.SECONDS));
+        System.out.println("QUEUE_FULL_OK busy=3 queued=128 rejected=1");
         System.out.println("BACKGROUND_SAVE_OK independent,backups,errors,backoff");
     }
 
