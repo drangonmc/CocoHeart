@@ -1,0 +1,14 @@
+{
+  "sha256": "a2da23318158c9c3a10bd9be0e500e006cf7059ebdf45ff2a8555782c2db3b67",
+  "idle": [
+    "round=1 before=515887560 after=247697248 collections=1 weakLive=0 holders=0",
+    "round=2 before=545492832 after=247799376 collections=1 weakLive=0 holders=0",
+    "round=3 before=547692112 after=247825400 collections=1 weakLive=0 holders=0",
+    "round=4 before=551912440 after=247845864 collections=1 weakLive=0 holders=0"
+  ],
+  "log": "088403582c7aef71a201062b5b2401be6f5afeef5d4850ed5ecd2d2298576ae0",
+  "probe": [
+    "PAYLOADS beforeFinish=0 afterFinish=0",
+    "RECORDED_WHILE_WRITING=false"
+  ]
+}

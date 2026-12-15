@@ -40,7 +40,41 @@ public final class SaveGroupsCheck {
         groups.acknowledge("bob", groups.prepare("bob"));
         groups.finish();
         require(file.get().isEmpty(), "confirmed records not retired");
+        cleanupAndRetry();
         System.out.println("ITEM_GROUPS_OK");
+    }
+
+    private static void cleanupAndRetry() throws IOException {
+        var blocked = new AtomicBoolean();
+        var file = new AtomicReference<Map<String, SaveGroups.Image<Integer>>>();
+        var groups = new SaveGroups<Integer>(batch -> {
+            if (blocked.get()) throw new IOException("cleanup blocked");
+            file.set(batch);
+        }, (old, value) -> value);
+        groups.record(Map.of("source", 5, "target", 4));
+        var first = groups.prepare("source");
+        var original = file.get();
+        groups.acknowledge("source", "wrong version");
+        require(first.equals(groups.prepare("source")), "invalid receipt dropped payload");
+        groups.acknowledge("source", first);
+        blocked.set(true);
+        try {
+            groups.prepare("source");
+            throw new AssertionError("cleanup bypassed");
+        } catch (IOException expected) {
+            require(original.equals(file.get()), "old recovery record changed on failure");
+        }
+        blocked.set(false);
+        require(groups.prepare("source") == null, "confirmed key still pending");
+        require(file.get().size() == 1 && file.get().get("target").value() == 4, "partner lost");
+        groups.record(Map.of("source", 3, "target", 6));
+        groups.acknowledge("source", first);
+        var next = groups.prepare("target");
+        require(file.get().get("source").value() == 3 && file.get().get("target").value() == 6, "key reuse failed");
+        groups.acknowledge("target", next);
+        groups.acknowledge("source", groups.prepare("source"));
+        groups.finish();
+        require(file.get().isEmpty(), "cleanup not durable");
     }
 
     private static void require(boolean condition, String message) {
