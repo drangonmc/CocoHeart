@@ -30,7 +30,7 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
                 .findFirst().orElseThrow();
         phase = System.getProperty("cocoheart.cargo", "");
         if (!overworld.getName().equals("cocoheart_trial_cargo") || !Bukkit.getIp().equals("127.0.0.1")
-                || !List.of("seed", "source", "target", "flight", "read").contains(phase)) {
+                || !List.of("seed", "source", "target", "flight", "shutdown", "read").contains(phase)) {
             throw new IllegalStateException("not an isolated test");
         }
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -45,6 +45,7 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
             } else {
                 Bukkit.getRegionScheduler().runDelayed(this, overworld, 0, 0, ignored -> {
                     if (phase.equals("seed")) setup();
+                    else if (phase.equals("shutdown")) holdDestination();
                     else transfer();
                 }, 25);
             }
@@ -62,6 +63,26 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
             record(entity);
         }
         finish();
+    }
+
+    // 让关服路径接手已经出发的船。阻塞只发生在测试服的末地，最长四秒。
+    private void holdDestination() {
+        Bukkit.getRegionScheduler().run(this, end, 8, 0, ignored -> {
+            end.getChunkAt(8, 0);
+            Bukkit.getRegionScheduler().run(this, overworld, 0, 0, next -> {
+                for (var entity : overworld.getChunkAt(0, 0).getEntities()) {
+                    if (!(entity instanceof ChestBoat)) continue;
+                    entity.teleportAsync(new Location(end, 132.5, 105, 8.5));
+                    save(overworld, 0);
+                    finish();
+                }
+            });
+            try {
+                Thread.sleep(4000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     private void transfer() {

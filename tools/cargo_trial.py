@@ -53,6 +53,8 @@ def run_phase(home, launcher, brand, phase):
         raise RuntimeError(f"未完成 {path}")
     if phase == "read" and sorted(re.findall(r"CARGO_READ (\w+ \d+)", text)) != ["NORMAL 0", "NORMAL 1", "THE_END 8"]:
         raise ValueError("未核对所有位置")
+    if phase == "shutdown" and text.count("Completed teleportation to target position") != 1:
+        raise ValueError("关服没有实际接手在途船只")
     if phase == "flight" and text.count("CARGO_BETWEEN_WORLDS") != 1:
         raise ValueError("未停在出发地已写空、目的地尚未接手的时刻")
     cargos = sorted(re.findall(r"\[CargoTrial\] CARGO (\w+) ([0-9a-f-]{36}) (\w+) (\d+) (\w+) (\d+)", text))
@@ -76,6 +78,10 @@ def run(args):
         jar.write(cls, cls.relative_to(reference.CLASSES).as_posix())
     data = {"sha256": hashlib.sha256(launcher.read_bytes()).hexdigest()}
     for phase in ("seed", args.mode, "read"):
+        if phase == "shutdown":
+            config = home / "config/paper-global.yml"
+            saved = config.read_text(encoding="utf8")
+            config.write_text(saved.replace("\n  threads: -1", "\n  threads: 3"), encoding="utf8")
         data[phase] = run_phase(home, launcher, brand, phase)
     initial = data["seed"]["vehicles"]
     if [(a, world, pos, item, count) for a, _, world, pos, item, count in initial] != [
@@ -87,6 +93,8 @@ def run(args):
                 for kind, number, _, _, item, count in initial]
     if args.mode == "flight":
         expected = initial
+    elif args.mode == "shutdown":
+        expected[0] = initial[0]
     elif data[args.mode]["vehicles"] != expected:
         raise ValueError("车船移动未完成")
     data["passed"] = data["read"]["vehicles"] == expected
@@ -97,7 +105,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
-    parser.add_argument("--mode", choices=("source", "target", "flight"), required=True)
+    parser.add_argument("--mode", choices=("source", "target", "flight", "shutdown"), required=True)
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:
