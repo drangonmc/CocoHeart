@@ -84,6 +84,9 @@ public final class RecoveryCheck {
         require(count(alice) == 7 && count(bob) == 11, "replayed confirmed side or missed other player");
 
         // 新的一次交换必须使用新凭据，上一轮留下的确认不能用于新背包。
+        // 重启后必须使用新会话，不能再让已结束的旧写入者接管刚恢复的文件。
+        transfers = new ItemHandoffs(storage);
+        groups = (SaveGroups<CompoundTag>) access.get(transfers);
         var stale = transfers.playerCheckpoint(a.toString());
         groups.record(Map.of("p/" + a, image(a, "", 3).value()));
         require(!stale.prepare(player(a, 7)), "old capture accepted for new edit");

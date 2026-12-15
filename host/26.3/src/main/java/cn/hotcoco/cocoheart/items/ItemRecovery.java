@@ -35,6 +35,10 @@ final class ItemRecovery {
         this.file = storage.getLevelPath(LevelResource.ROOT).resolve("cocoheart-items.dat");
     }
 
+    ItemJournal journal() {
+        return new ItemJournal(file, this);
+    }
+
     void publish(Map<String, SaveGroups.Image<CompoundTag>> images) throws IOException {
         var root = new CompoundTag();
         root.putInt("Format", FORMAT);
@@ -54,7 +58,7 @@ final class ItemRecovery {
             SaveFile.clearInterrupted(file.getParent());
             SaveFile.clearInterrupted(storage.getLevelPath(LevelResource.PLAYER_DATA_DIR));
             if (Files.notExists(file)) return;
-            var root = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+            var root = ItemJournal.read(file);
             if (root.getIntOr("Format", 0) != FORMAT) throw new IOException("Unknown inventory recovery format");
             var records = root.getList("Records").orElseThrow();
             if (records.isEmpty()) return;
