@@ -30,9 +30,12 @@ class Pilot(local.LocalPlayer):
         self.z = 8192 + 1280 * index
         self.chunks = set()
         self.arrivals = 0
+        self.batches = 0
         self.results = []
 
     def observe_play(self, kind, packet):
+        if kind == 11:
+            self.batches += 1
         if kind == 73:
             pos = packet.tell()
             local.read_number(packet)
@@ -73,6 +76,7 @@ class Pilot(local.LocalPlayer):
         current["front3"] += int(any(k > 0 for k in absent))
         if absent:
             current["gaps"].append([number, absent])
+        current["batches"] = self.batches
         current["received"] = self.arrivals - self.baseline
         self.send(31, struct.pack(">dddffB", x, y, z, -90 * dx if dx else (0 if dz > 0 else 180), 0, 0))
         self.send(13)
