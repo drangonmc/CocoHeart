@@ -39,6 +39,10 @@ public final class SaveGroups<T> {
         this.combine = combine;
     }
 
+    public synchronized boolean hasPending(String key) {
+        return pending.containsKey(key);
+    }
+
     public synchronized void record(Map<String, T> edits) {
         if (edits.isEmpty()) return;
         Set<String> group = new HashSet<>(edits.keySet());

@@ -167,6 +167,16 @@ public final class ItemTrial extends JavaPlugin implements Listener {
                 setup();
                 for (String who : NAMES) inspectPlayer(player(who));
                 inspectWorld();
+                if (Boolean.getBoolean("cocoheart.fresh")) {
+                    container(12, 8).clear();
+                    container(31, 8).clear();
+                    ((InventoryHolder) vehicle(false)).getInventory().clear();
+                    ((InventoryHolder) vehicle(true)).getInventory().clear();
+                    vehicle(false).remove();
+                    vehicle(true).remove();
+                    world.getBlockAt(12, -60, 8).setType(Material.BARREL, false);
+                    world.getBlockAt(31, -60, 8).setType(Material.AIR, false);
+                }
                 done();
             } else if (phase.equals("read")) {
                 inspectWorld();
@@ -174,6 +184,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             } else if (phase.equals("hopper")) {
                 moveCopper();
             } else {
+                if (Boolean.getBoolean("cocoheart.fresh")) setup();
                 var chest = container(12, 8);
                 for (String who : List.of("CocoA", "CocoB")) {
                     var p = player(who);

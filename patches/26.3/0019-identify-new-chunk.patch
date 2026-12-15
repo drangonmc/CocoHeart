@@ -1,0 +1,16 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
+@@ -98,4 +98,6 @@
+     private LevelChunk.@Nullable PostLoadProcessor postLoad;
+     private final Int2ObjectMap<GameEventListenerRegistry> gameEventListenerRegistrySections;
++    // CocoHeart: a freshly generated chunk may not yet have a usable image on disk.
++    public boolean cocoheart$generatedHere;
+     private final LevelChunkTicks<Block> blockTicks;
+     private final LevelChunkTicks<Fluid> fluidTicks;
+@@ -198,4 +200,5 @@
+             protoChunk.getBlendingData()
+         );
++        this.cocoheart$generatedHere = true;
+         if (!Collections.disjoint(protoChunk.pendingBlockEntities.keySet(), protoChunk.blockEntities.keySet())) {
+             LOGGER.error("Chunk at {} contains duplicated block entities", protoChunk.getPos());
