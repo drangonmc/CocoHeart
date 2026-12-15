@@ -16,6 +16,20 @@ import storage_trial
 import world_trial
 
 
+class GuardClient(player_trial.LocalPlayer):
+    def __init__(self, *args, **kwargs):
+        self.notice = False
+        super().__init__(*args, **kwargs)
+
+    def observe_play(self, kind, packet):
+        if kind == 124:
+            message = packet.getvalue()
+            reasons = ("你没有权限操作这个容器", "暂时无法确认容器权限",
+                       "You do not have permission", "Container permissions unavailable")
+            if any(reason.encode("utf8") in message for reason in reasons):
+                self.notice = True
+
+
 def observe_pair(log, port, process, marker, names):
     deadline = time.monotonic() + 115
     with ExitStack() as stack:
@@ -33,12 +47,14 @@ def observe_pair(log, port, process, marker, names):
                 for name in names:
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
-                    client = player_trial.LocalPlayer(conn, port, name=name, player_id=item_trial.profile(name))
+                    client_type = GuardClient if "guard" in marker else player_trial.LocalPlayer
+                    client = client_type(conn, port, name=name, player_id=item_trial.profile(name))
                     clients[conn] = (client, stream)
             for conn in select.select(list(clients), [], [], 0.05)[0]:
                 client, stream = clients[conn]
                 client.receive(stream)
-            if marker in text and all(client.confirmations >= 2 for client, _ in clients.values()):
+            if marker in text and all(client.confirmations >= 2
+                    and (not isinstance(client, GuardClient) or client.notice) for client, _ in clients.values()):
                 return
     raise TimeoutError(f"两地角色未全部完成 {log}")
 
@@ -51,7 +67,7 @@ def run(args):
     home = root / "test"
     world_trial.prepare(home, args.case)
     port = player_trial.configure_port(home)
-    names = ("CocoWest", "CocoEast") if args.case == "ecology" else (player_trial.NAME,)
+    names = ("CocoWest", "CocoEast") if args.case in ("ecology", "guard") else (player_trial.NAME,)
     profile = [{"name": name, "uuid": str(item_trial.profile(name))} for name in names]
     (home / "whitelist.json").write_text(json.dumps(profile), encoding="utf-8")
     marker = "WORLD_TRIAL_DONE " + args.case + " "
@@ -80,7 +96,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["pet", "remote", "ecology", "village", "farm"], required=True)
+    parser.add_argument("--case", choices=["guard", "pet", "remote", "ecology", "village", "farm"], required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--safety", action="store_true")
     mode.add_argument("--natural", action="store_true")
