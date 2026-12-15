@@ -199,6 +199,8 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 
 常驻场用 `python tools/stability_trial.py --candidate "<开发包目录>" --mode period --rounds 1 --accept-eula`。不指定区块保存间隔，三处持续搬运，一处不搬，保持 6,080 刻并检查实际命中保存。延长退载场用 `--mode soak --rounds 64 --collect-every 4 --interval 80`。每四轮只在退载后要求回收，省略 `--collect-every` 则完全依赖自然回收。连续场只记录每轮汇总，不保存逐刻录制。出现中断须从新进程的零时刻重新计连续时长。
 
+对象分类场使用 `python tools/stability_trial.py --candidate "<开发包目录>" --mode histogram --rounds 20 --collect-every 4 --interval 80 --accept-eula`。只分析新建实例自身。对象统计会增加暂停，不能当作性能场。原始文件留在本地，检查关键类型和趋势。`TickHistoryCheck` 随候选包离线检查执行，使用实际计时库和模拟时间戳。
+
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。
