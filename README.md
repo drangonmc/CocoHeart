@@ -16,6 +16,7 @@
 | --- | --- |
 | 冰道为何会拉回、保存时谁在等、前方地形还缺多少 | [专项复查](docs/stage8-closeout.md) |
 | 新箱子、车船、掉落物和弱网是否能放心使用 | [第八阶段验收单](docs/acceptance-8.md) |
+| 哪些补丁该保留，什么情况下才做性能优化 | [补丁检查清单](docs/patch-policy.md) |
 | 第九阶段的修复、权限与回退 | [验收报告](docs/stage9.md) · [保护接入](docs/container-access.md) |
 | 为什么选 26.3，哪些能力自己做 | [开发基线与选版依据](docs/baseline.md) |
 | 这批修复一起运行时，能保住哪些数据 | [保存、卸载与跨区验收](docs/reliability.md) |
