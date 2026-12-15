@@ -23,8 +23,16 @@ public final class ChunkFeedbackCheck {
         require(client.allowance(now + 11) == 64);
         var other = new ChunkFeedback();
         require(other.allowance(now) == 9);
-        require(client.allowance(now + 3_000_000_000L) == Integer.MAX_VALUE);
-        require(!client.begin(now + 3_000_000_001L));
+        long paused = now + 2_100_000_000L;
+        require(client.allowance(paused) == 1 && client.begin(paused));
+        require(client.allowance(paused + 1) == 0);
+        client.acknowledged(3, paused + 100_000_000L);
+        require(client.allowance(paused + 100_000_001L) == 3);
+        require(other.begin(now) && other.allowance(paused) == 1 && other.begin(paused));
+        require(other.allowance(paused + 1) == 4 && !other.begin(paused + 1));
+        require(other.allowance(paused + 500_000_000L) == 1 && other.begin(paused + 500_000_000L));
+        other.acknowledged(2, paused + 600_000_000L);
+        require(other.allowance(paused + 600_000_001L) == 2);
         System.out.println("CHUNK_FEEDBACK_OK slow,fast,timeout,independent");
     }
 

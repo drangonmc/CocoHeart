@@ -7,24 +7,30 @@ public final class ChunkFeedback {
     private int pending;
     private long lastProgress;
     private boolean confirmed;
-    private boolean compatible = true;
+    private boolean stalled;
+    private long lastProbe;
     private float preferred = 9.0F;
     private float credit;
 
     public int allowance(long now) {
         if (pending > 0 && now - lastProgress >= TIMEOUT) {
-            // 有些代理不转发批次回执。不能让这样一条连接永久停在加载画面。
-            compatible = false;
-            pending = 0;
+            // 已回过执的连接只发少量探测。未回过执的代理仍能逐步看到地形。
+            if (!stalled) lastProbe = now - 250_000_000L;
+            stalled = true;
+            if (now - lastProbe >= 250_000_000L) return 1;
+            return confirmed ? 0 : 4;
         }
-        if (!compatible) return Integer.MAX_VALUE;
         if (pending >= (confirmed ? MAX_BATCHES : 1)) return 0;
         credit = Math.min(credit + preferred, Math.max(1.0F, preferred));
         return (int) credit;
     }
 
     public boolean begin(long now) {
-        if (!compatible) return false;
+        if (stalled) {
+            if (now - lastProbe < 250_000_000L) return false;
+            lastProbe = now;
+            return true;
+        }
         if (pending++ == 0) lastProgress = now;
         return true;
     }
@@ -34,8 +40,14 @@ public final class ChunkFeedback {
     }
 
     public void acknowledged(float desired, long now) {
-        if (pending == 0 || !compatible) return;
-        --pending;
+        if (pending == 0) return;
+        if (stalled) {
+            stalled = false;
+            credit = 0;
+            pending = 0;
+        } else {
+            --pending;
+        }
         lastProgress = now;
         confirmed = true;
         preferred = Float.isFinite(desired) ? Math.clamp(desired, 0.01F, 64.0F) : 1.0F;
