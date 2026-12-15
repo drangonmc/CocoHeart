@@ -52,6 +52,8 @@ def string(text):
 class LocalPlayer:
     """只负责测试角色进服、载入确认和保活。物品操作由测试插件完成。"""
 
+    view_distance = 3
+
     def __init__(self, connection, port, *, name=NAME, player_id=PLAYER):
         self.connection = connection
         self.state = "login"
@@ -89,7 +91,7 @@ class LocalPlayer:
                 raise RuntimeError(f"测试角色未完成登录 {kind}")
             self.send(3)
             self.state = "config"
-            self.send(0, string("zh_cn") + bytes([3, 0, 1, 127, 1, 0, 0, 0]))
+            self.send(0, string("zh_cn") + bytes([self.view_distance, 0, 1, 127, 1, 0, 0, 0]))
         elif self.state == "config":
             if kind == 15:
                 self.send(7, number(0))

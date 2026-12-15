@@ -28,9 +28,11 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
     private final AtomicInteger arrivals = new AtomicInteger();
     private final AtomicInteger done = new AtomicInteger();
     private World world;
+    private boolean bend;
 
     @Override
     public void onEnable() {
+        bend = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("corner.trial"));
         world = Bukkit.getWorlds().getFirst();
         require("127.0.0.1".equals(Bukkit.getIp()) && world.getName().equals("cocoheart_trial_flights"));
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -53,7 +55,7 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                 }
                 pilot.getScheduler().runDelayed(this, ignored -> {
                     if (arrivals.incrementAndGet() == 4) begin(1);
-                }, null, 60);
+                }, null, bend ? 320 : 60);
             });
         }, null, 15);
     }
@@ -73,13 +75,14 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
     public void load(ChunkLoadEvent event) {
         if (event.getWorld() != world || !event.isNewChunk()) return;
         for (var r : routes) {
-            if (Math.abs(event.getChunk().getZ() - (r.z >> 4)) <= 8) r.created.incrementAndGet();
+            if (Math.abs(event.getChunk().getZ() - (r.z >> 4)) <= (bend ? 22 : 8)) r.created.incrementAndGet();
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void move(PlayerMoveEvent event) {
-        if (event instanceof PlayerTeleportEvent || Math.abs(event.getTo().getX() - event.getFrom().getX()) < .01) return;
+        if (event instanceof PlayerTeleportEvent || (Math.abs(event.getTo().getX() - event.getFrom().getX()) < .01
+                && Math.abs(event.getTo().getZ() - event.getFrom().getZ()) < .01)) return;
         route(event.getPlayer()).sample(event.getTo());
     }
 
@@ -143,20 +146,27 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
         void sample(Location to) {
             if (leg == 0 || steps == STEPS) return;
             int direction = leg == 1 ? 1 : -1;
-            double expected = START + .5 + (leg == 1 ? steps + 1 : STEPS - steps - 1) * 2;
-            require(Math.abs(to.getX() - expected) < .01 && Math.abs(to.getZ() - z - .5) < .01
+            int distance = leg == 1 ? steps + 1 : STEPS - steps - 1;
+            int turn = bend ? Math.max(0, distance - 80) : 0;
+            boolean alongZ = bend && (leg == 1 ? distance > 80 : distance >= 80);
+            double expected = START + .5 + (distance - turn) * 2;
+            require(Math.abs(to.getX() - expected) < .01 && Math.abs(to.getZ() - z - .5 - 2 * turn) < .01
                     && pilot.isGliding() && owner == TickRegionScheduler.getCurrentRegion().id);
             times[steps++] = System.nanoTime();
             int x = to.getBlockX() >> 4;
-            if (!pilot.isChunkSent(Chunk.getChunkKey(x, z >> 4))) missing++;
-            if (!pilot.isChunkSent(Chunk.getChunkKey(x + direction, z >> 4))) ahead++;
+            int row = to.getBlockZ() >> 4;
+            if (!pilot.isChunkSent(Chunk.getChunkKey(x, row))) missing++;
+            if (!pilot.isChunkSent(Chunk.getChunkKey(x + (alongZ ? 0 : direction), row + (alongZ ? direction : 0)))) ahead++;
         }
 
         void report() {
             long[] gaps = new long[STEPS - 1];
             for (int i = 1; i < STEPS; i++) gaps[i - 1] = times[i] - times[i - 1];
             Arrays.sort(gaps);
-            require(Math.abs(pilot.getLocation().getX() - START - .5 - (leg == 1 ? 320 : 0)) < .01);
+            int distance = leg == 1 ? 320 : 0;
+            int turn = bend ? distance / 2 : 0;
+            require(Math.abs(pilot.getLocation().getX() - START - .5 - (distance - turn)) < .01
+                    && Math.abs(pilot.getLocation().getZ() - z - .5 - turn) < .01);
             getLogger().info("FLIGHTS_LEG id=" + index + " leg=" + leg + " region=" + owner
                     + " created=" + (created.get() - generated) + " missing=" + missing + " ahead=" + ahead
                     + " first=" + times[0] + " last=" + times[STEPS - 1] + " gap95=" + gaps[151] + " tickMax=" + longest);
