@@ -1,0 +1,151 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
+@@ -215,4 +215,6 @@
+     public long cocoheart$retrySaveAt; // Zero unless a write failed. Independent of region clocks.
+     public boolean cocoheart$hasPlayerFile;
++    public int cocoheart$failedSaves;
++    public java.util.concurrent.CompletableFuture<Boolean> cocoheart$autoSave;
+     public long lastSave = System.nanoTime(); // Paper // Folia - threaded regions - changed to nanoTime
+     private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
+@@ -33,33 +33,82 @@
+     public void save(final Player player) {
+         if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) return; // Spigot
+-        boolean committed = this.cocoheart$writePlayer(player);
+         if (player instanceof net.minecraft.server.level.ServerPlayer online) {
+-            final long now = System.nanoTime();
+-            if (committed) {
+-                online.lastSave = now;
+-                online.cocoheart$retrySaveAt = 0L;
+-            } else {
+-                // Do not spend every tick's save budget retrying the same player.
+-                online.cocoheart$retrySaveAt = now + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+-            }
++            this.cocoheart$collect(online, true);
++        }
++        boolean saved = false;
++        try {
++            CompoundTag data = this.cocoheart$snapshot(player);
++            cn.hotcoco.cocoheart.items.ItemHandoffs.beforePlayer(player, data);
++            this.cocoheart$write(player.getStringUUID(), data);
++            cn.hotcoco.cocoheart.items.ItemHandoffs.completePlayer(player, data);
++            saved = true;
++        } catch (Exception failure) {
++            LOGGER.error("CocoHeart: failed to save player data for {}. Last confirmed file retained.", player.getStringUUID(), failure);
++        }
++        if (player instanceof net.minecraft.server.level.ServerPlayer online) this.cocoheart$result(online, saved);
++    }
++
++    private CompoundTag cocoheart$snapshot(Player player) {
++        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(player.problemPath(), LOGGER)) {
++            TagValueOutput output = TagValueOutput.createWithContext(reporter, player.registryAccess());
++            player.saveWithoutId(output);
++            return output.buildResult();
+         }
+     }
+
+-    private boolean cocoheart$writePlayer(final Player player) {
+-        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(player.problemPath(), LOGGER)) {
+-            TagValueOutput output = TagValueOutput.createWithContext(reporter, player.registryAccess());
+-            player.saveWithoutId(output);
+-            Path playerDirPath = this.playerDir.toPath();
+-            CompoundTag dataToStore = output.buildResult();
+-            cn.hotcoco.cocoheart.items.ItemHandoffs.beforePlayer(player, dataToStore);
+-            Path realFile = playerDirPath.resolve(player.getStringUUID() + ".dat");
+-            Path oldFile = playerDirPath.resolve(player.getStringUUID() + ".dat_old");
+-            cn.hotcoco.cocoheart.storage.SaveFile.replaceKeepingBackup(realFile, oldFile,
+-                    tmp -> NbtIo.writeCompressed(dataToStore, tmp));
+-            cn.hotcoco.cocoheart.items.ItemHandoffs.completePlayer(player, dataToStore);
+-            return true;
++    private void cocoheart$write(String id, CompoundTag data) throws java.io.IOException {
++        Path dir = this.playerDir.toPath();
++        cn.hotcoco.cocoheart.storage.SaveFile.replaceKeepingBackup(dir.resolve(id + ".dat"), dir.resolve(id + ".dat_old"),
++                tmp -> NbtIo.writeCompressed(data, tmp));
++    }
++
++    public void cocoheart$automatic(net.minecraft.server.level.ServerPlayer player) {
++        if (org.spigotmc.SpigotConfig.disablePlayerDataSaving || player.cocoheart$autoSave != null) return;
++        String id = player.getStringUUID();
++        try {
++            var snapshot = this.cocoheart$snapshot(player).copy();
++            var receipt = player.level().getServer().cocoheart$items.playerCheckpoint(id);
++            player.cocoheart$autoSave = cn.hotcoco.cocoheart.storage.PlayerWrites.submit(() -> {
++                if (!receipt.prepare(snapshot)) return false;
++                this.cocoheart$write(id, snapshot);
++                receipt.written();
++                return true;
++            });
+         } catch (Exception failure) {
+-            LOGGER.error("CocoHeart: failed to save player data for {}. Last confirmed file retained.", player.getStringUUID(), failure);
+-            return false;
++            LOGGER.error("CocoHeart: cannot schedule player save {}", id, failure);
++            this.cocoheart$result(player, false);
++        }
++    }
++
++    // Only the owning region consumes receipts. Logout, manual saves and shutdown wait for this player.
++    public boolean cocoheart$collect(net.minecraft.server.level.ServerPlayer player, boolean wait) {
++        var job = player.cocoheart$autoSave;
++        if (job == null) return true;
++        if (!wait && !job.isDone()) return false;
++        player.cocoheart$autoSave = null;
++        try {
++            if (job.join()) {
++                player.cocoheart$hasPlayerFile = true;
++                this.cocoheart$result(player, true);
++            } else {
++                // Inventory changed before publication. A new capture is needed, not an old write with a new stamp.
++                player.cocoheart$retrySaveAt = System.nanoTime() + 1000000000L;
++            }
++        } catch (java.util.concurrent.CompletionException failure) {
++            LOGGER.error("CocoHeart: failed to save player data for {}. Last confirmed file retained.", player.getStringUUID(), failure.getCause());
++            this.cocoheart$result(player, false);
++        }
++        return true;
++    }
++
++    private void cocoheart$result(net.minecraft.server.level.ServerPlayer player, boolean success) {
++        if (success) {
++            player.lastSave = System.nanoTime();
++            player.cocoheart$failedSaves = 0;
++            player.cocoheart$retrySaveAt = 0L;
++        } else {
++            player.cocoheart$failedSaves = Math.min(6, player.cocoheart$failedSaves + 1);
++            player.cocoheart$retrySaveAt = System.nanoTime()
++                    + cn.hotcoco.cocoheart.storage.PlayerWrites.delay(player.cocoheart$failedSaves, player.getUUID().hashCode());
+         }
+     }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java b/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
+@@ -485,4 +485,8 @@
+
+     protected void save(final ServerPlayer player) {
++        this.cocoheart$save(player, false);
++    }
++
++    private void cocoheart$save(final ServerPlayer player, boolean automatic) {
+         if (!player.getBukkitEntity().isPersistent()) return; // CraftBukkit
+         // When saving is disabled, keep the upstream cadence for statistics and advancements.
+@@ -491,5 +495,6 @@
+             player.cocoheart$retrySaveAt = 0L;
+         }
+-        this.playerIo.save(player);
++        if (automatic) this.playerIo.cocoheart$automatic(player);
++        else this.playerIo.save(player);
+         ServerStatsCounter stats = player.getStats(); // CraftBukkit
+         if (stats != null) {
+@@ -1054,8 +1059,9 @@
+             }
+             // Folia end - region threading
++            if (!this.playerIo.cocoheart$collect(player, interval == -1)) continue;
+             final long retryAt = player.cocoheart$retrySaveAt;
+             if (interval == -1 || (retryAt == 0L ? now - player.lastSave >= timeInterval : now - retryAt >= 0L)) {
+                 profiler.startTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.PLAYER_SAVE); try { // Folia - profiler
+-                this.save(player);
++                this.cocoheart$save(player, interval != -1 && retryAt == 0L);
+                 } finally { profiler.stopTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.PLAYER_SAVE); } // Folia - profiler
+                 if (interval != -1 && ++numSaved >= io.papermc.paper.configuration.GlobalConfiguration.get().playerAutoSave.maxPerTick()) {

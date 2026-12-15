@@ -297,6 +297,34 @@ public final class ItemHandoffs {
         if (!version.isEmpty()) level.getServer().cocoheart$items.groups.acknowledge(key(level, entities, x, z), version);
     }
 
+    // 采集背包时同时记住所属版本。等待期间即使又交接了一次，也不能把新凭据贴到旧背包上。
+    public PlayerCheckpoint playerCheckpoint(String id) {
+        var key = "p/" + id;
+        return new PlayerCheckpoint(key, groups.pendingVersion(key));
+    }
+
+    public final class PlayerCheckpoint {
+        private final String key;
+        private final String expected;
+
+        private PlayerCheckpoint(String key, String expected) {
+            this.key = key;
+            this.expected = expected;
+        }
+
+        public boolean prepare(CompoundTag data) {
+            if (!java.util.Objects.equals(expected, groups.pendingVersion(key))) return false;
+            var actual = ItemHandoffs.this.prepare(key);
+            if (!java.util.Objects.equals(expected, actual)) return false;
+            if (actual != null) data.putString(STAMP, actual);
+            return true;
+        }
+
+        public void written() {
+            if (expected != null) groups.acknowledge(key, expected);
+        }
+    }
+
     public static void beforePlayer(Player player, CompoundTag data) {
         if (!(player instanceof ServerPlayer user)) return;
         String key = "p/" + user.getStringUUID();
