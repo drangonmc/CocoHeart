@@ -1,0 +1,14 @@
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -863,4 +863,10 @@
+             this.awaitingPositionFromClient = null;
+             this.handlePlayerPositionChange(packet.x(), packet.y(), packet.z(), packet.yRot(), packet.xRot(), false, false);
++            // This teleport is complete. Do not mistake the next accepted vehicle move for
++            // a plugin teleport, or skip updating its last valid position in this tick.
++            // A new teleport requested by a callback still owns its own confirmation.
++            if (packet.id() == this.awaitingTeleport && this.awaitingPositionFromClient == null) {
++                this.justTeleported = false;
++            }
+         }
+     }
