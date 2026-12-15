@@ -39,6 +39,11 @@ public final class SaveGroups<T> {
         this.combine = combine;
     }
 
+    public synchronized String pendingVersion(String key) {
+        var image = pending.get(key);
+        return image == null ? null : image.version();
+    }
+
     public synchronized boolean hasPending(String key) {
         return pending.containsKey(key);
     }
