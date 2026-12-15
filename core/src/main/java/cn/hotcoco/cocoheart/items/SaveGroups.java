@@ -44,6 +44,14 @@ public final class SaveGroups<T> {
         return image == null ? null : image.version();
     }
 
+    public synchronized T publishedValue(String key, String version) {
+        var image = published.get(key);
+        if (image == null || !image.version().equals(version)) {
+            throw new IllegalStateException("CocoHeart: expired checkpoint " + key);
+        }
+        return image.value();
+    }
+
     public synchronized boolean hasPending(String key) {
         return pending.containsKey(key);
     }

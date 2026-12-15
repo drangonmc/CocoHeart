@@ -291,6 +291,31 @@ public final class ItemHandoffs {
         return tag;
     }
 
+    // 边缘区块只有临时加入的实体。把已离开的身份从合并后的旧档移除，再允许确认版本。
+    public CompoundTag transientEdits(ServerLevel level, int x, int z, CompoundTag save) {
+        String version = save.getStringOr(STAMP, "");
+        if (version.isEmpty()) return null;
+        var value = groups.publishedValue(key(level, true, x, z), version);
+        return value.getCompound("Edits").orElseThrow();
+    }
+
+    public static void reconcileTransient(CompoundTag save, CompoundTag edits) {
+        if (edits == null) return;
+        var entities = save.getList("Entities").orElseThrow();
+        var seen = new java.util.HashSet<String>();
+        // 刚加入区块的实体排在后面。同一身份只保留最新一次，并尊重交接中的移除。
+        for (int i = entities.size() - 1; i >= 0; --i) {
+            var entity = entities.getCompound(i).orElseThrow();
+            var uuid = entity.read("UUID", net.minecraft.core.UUIDUtil.CODEC);
+            if (uuid.isEmpty()) continue;
+            String id = uuid.get().toString();
+            var change = edits.getCompound(id).orElse(null);
+            if (change == null) continue;
+            if (!seen.add(id) || "removed".equals(change.getStringOr("CargoMove", ""))
+                    || !change.getBooleanOr("CocoHeartDrop", true)) entities.remove(i);
+        }
+    }
+
     public static void completeChunk(ServerLevel level, int x, int z, boolean entities, CompoundTag tag) {
         if (tag == null) return;
         String version = tag.getStringOr(STAMP, "");
