@@ -1,0 +1,116 @@
+{
+  "scope": "Windows 26.3 Java 25, two scripted non-op players in separate regions",
+  "official": {
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "defaults": [
+      "AUDIENCE_DEFAULT TRUE op=true regular=false",
+      "AUDIENCE_DEFAULT OP op=true regular=false",
+      "AUDIENCE_DEFAULT NOT_OP op=false regular=true",
+      "AUDIENCE_DEFAULT TRUE op=true regular=false",
+      "AUDIENCE_DEFAULT FALSE op=false regular=false"
+    ],
+    "received": {
+      "CocoWest": [],
+      "CocoEast": []
+    },
+    "passed": false
+  },
+  "previous": {
+    "program": "3c52bd76041a863d2fade0a90d77b01937893606e642d509b9faaccc4266019b",
+    "defaults": [
+      "AUDIENCE_DEFAULT TRUE op=true regular=false",
+      "AUDIENCE_DEFAULT OP op=true regular=false",
+      "AUDIENCE_DEFAULT NOT_OP op=false regular=true",
+      "AUDIENCE_DEFAULT TRUE op=true regular=false",
+      "AUDIENCE_DEFAULT FALSE op=false regular=false"
+    ],
+    "received": {
+      "CocoWest": [],
+      "CocoEast": []
+    },
+    "passed": false
+  },
+  "fixed": {
+    "program": "1fde4d3f2d88a5e2f1574daa4dbc5f658b1267d29da19a1dfc362f1c963f5248",
+    "defaults": [
+      "AUDIENCE_DEFAULT TRUE op=true regular=true",
+      "AUDIENCE_DEFAULT OP op=true regular=false",
+      "AUDIENCE_DEFAULT NOT_OP op=false regular=true",
+      "AUDIENCE_DEFAULT TRUE op=true regular=true",
+      "AUDIENCE_DEFAULT FALSE op=false regular=false"
+    ],
+    "received": {
+      "CocoWest": [
+        "AUD-FIRST",
+        "AUD-LAST"
+      ],
+      "CocoEast": [
+        "AUD-FIRST",
+        "AUD-SECOND",
+        "AUD-LAST"
+      ]
+    },
+    "passed": true
+  },
+  "guard": "_DONE guard PASS players=2 owner=13 visitor=0 double=true revocation=true helper=true hopper=true cancellation=true outage=true reRegister=true checks=23",
+  "gateCounts": [
+    0,
+    0,
+    4,
+    0
+  ],
+  "outage": {
+    "scenario": "free",
+    "workers": 3,
+    "sha256": "1fde4d3f2d88a5e2f1574daa4dbc5f658b1267d29da19a1dfc362f1c963f5248",
+    "messages": {
+      "ClassicRules": "d7382256eac4b06aee08d01b7f3dfc04554271f6e4288c41e4382617c3ae5c77",
+      "ClassicPing": "0d333f98100c38a3d9680c0f9a3976f849fd4cdf3acee758c9a3ec6c99e2ea87",
+      "ClassicLevel": "01d83c727a15a871509593a680ec8f69a2494e168f01033e58e155ec14f0085e",
+      "PaperWelcome": "87f176ea6fe6153dfed9f344f093f58ef95d16cd42d48316e3413b4ba91a6a54"
+    },
+    "outage-free": {
+      "CocoWest": [
+        "WELCOME-CocoWest",
+        "PING-CocoWest-1",
+        "RULES-DENIED"
+      ],
+      "CocoEast": [
+        "WELCOME-CocoEast",
+        "PING-CocoEast-2",
+        "RULES-DENIED"
+      ],
+      "CocoOther": [
+        "WELCOME-CocoOther",
+        "LEVEL-CocoOther-0",
+        "PING-CocoOther-6",
+        "RULES-CocoOther"
+      ]
+    },
+    "during": 9,
+    "waited": false,
+    "slot": "8",
+    "failed": [
+      "east",
+      "west"
+    ],
+    "outage-read": {
+      "CocoWest": [
+        "WELCOME-CocoWest",
+        "PING-CocoWest-1",
+        "RULES-DENIED"
+      ],
+      "CocoEast": [
+        "WELCOME-CocoEast",
+        "PING-CocoEast-0",
+        "RULES-DENIED"
+      ],
+      "CocoOther": [
+        "WELCOME-CocoOther",
+        "PING-CocoOther-1",
+        "RULES-CocoOther"
+      ]
+    },
+    "reopened": true
+  }
+}
