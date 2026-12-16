@@ -34,7 +34,8 @@ MATERIAL = {
 EXTRA = {"boots": ("LEATHER_BOOTS", 1), "offhand": ("GLOWSTONE_DUST", 2)}
 
 RECIPE_MODES = ("recipe-player", "recipe-chunk")
-INTERRUPT = ("players", "chunks", "transit", "contest", "hopper", *RECIPE_MODES)
+BOOK_MODES = ("book-player", "book-chunk")
+INTERRUPT = ("players", "chunks", "transit", "contest", "hopper", *RECIPE_MODES, *BOOK_MODES)
 
 
 def profile(name):
@@ -104,8 +105,8 @@ def play(process, phase, port, log, reverse):
                     raise RuntimeError("未停在跨世界交接中")
                 if phase == "hopper" and "ITEM_BOUNDARY hopper_offer" not in lines:
                     raise RuntimeError("未停在漏斗交接前")
-                if phase in RECIPE_MODES and "ITEM_BOUNDARY " + phase not in lines:
-                    raise RuntimeError("配方尚未完成单侧保存")
+                if phase in (*RECIPE_MODES, *BOOK_MODES) and "ITEM_BOUNDARY " + phase not in lines:
+                    raise RuntimeError("尚未完成指定的单侧保存")
                 if phase in INTERRUPT:
                     process.kill()
                     process.wait(timeout=20)
@@ -177,7 +178,9 @@ def compare(report, mode):
         materials = materials | {"unit" + str(i): ("PAPER", i + 1) for i in range(7)}
     if mode in RECIPE_MODES:
         materials = materials | {"load": ("SAND", 7), "returnInput": ("RAW_COPPER", 4), "output": ("STONE", 3)}
-    expected_world = "NORMAL" if report.get("ride") or mode in ("transit", "contest", "hopper", *RECIPE_MODES) else "THE_END"
+    if mode in BOOK_MODES:
+        materials = materials | {name: ("WRITABLE_BOOK", 1) for name in ("place", "take", "full")}
+    expected_world = "NORMAL" if report.get("ride") or mode in ("transit", "contest", "hopper", *RECIPE_MODES, *BOOK_MODES) else "THE_END"
     worlds = {"CocoA": expected_world, "CocoB": "NORMAL", "CocoC": "NORMAL"}
     errors = {"world"} if report["read"]["worlds"] != worlds else set()
     if (check_totals(seeded, materials) or set(before) != set(materials)
@@ -189,6 +192,8 @@ def compare(report, mode):
                "cartStay": ("cart", 5), "boatStay": ("boat", 5)}
     if mode in RECIPE_MODES:
         initial.update({"load": ("CocoA", 2), "returnInput": ("furnace", 0), "output": ("furnace", 2)})
+    if mode in BOOK_MODES:
+        initial.update({"place": ("CocoA", 0), "take": ("deskB", 0), "full": ("deskC", 0)})
     if report.get("extra"):
         initial.update({"boots": ("CocoC", 36), "offhand": ("CocoC", 40)})
         if mode not in ("contest", "hopper") and any(before[key][0][0] != "ground" for key in EXTRA):
@@ -204,6 +209,13 @@ def compare(report, mode):
         return sorted(errors)
     if check_totals(before, materials):
         raise ValueError("中断之前数量或物品种类已经改变")
+    if mode in BOOK_MODES:
+        places = {"place": "deskA", "take": "CocoB", "full": "ground"}
+        if (any(before[k] != [[dest, 0, "WRITABLE_BOOK", 1]] for k, dest in places.items())
+                or any(before[k] != seeded[k] for k in MATERIAL)):
+            raise ValueError("放书、取书或背包已满时掉落的起始位置不正确")
+        errors.update(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+        return sorted(errors)
     if mode in RECIPE_MODES:
         if (before.get("load") != [["furnace", 0, "SAND", 7]]
                 or any(before[key][0][0] != "CocoA" for key in ("returnInput", "output"))
@@ -245,6 +257,8 @@ def trial(args):
     print(root, flush=True)
     home = root / "test"
     prepare(home)
+    if args.mode in BOOK_MODES:
+        (home / "books.trial").touch()
     if args.mode in RECIPE_MODES:
         (home / "recipe.trial").touch()
     if args.settled:
@@ -287,9 +301,9 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="加测死亡时的装备和副手")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
-    if args.mode in RECIPE_MODES and (args.extra or args.stations or args.fresh or args.drift or args.ride
+    if args.mode in (*RECIPE_MODES, *BOOK_MODES) and (args.extra or args.stations or args.fresh or args.drift or args.ride
                                       or args.settled or args.save_next or args.portal_drop or args.reverse):
-        parser.error("熔炉配方试验单独运行，可用 --repeat 重复读取")
+        parser.error("熔炉与讲台试验单独运行，可用 --repeat 重复读取")
     if args.save_next:
         args.settled = True
     if args.settled and (not args.drift or args.mode != "players" or args.ride):

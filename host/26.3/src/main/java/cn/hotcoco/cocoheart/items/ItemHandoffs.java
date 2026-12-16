@@ -28,6 +28,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -145,6 +146,21 @@ public final class ItemHandoffs {
         change.container(source);
         change.container(target);
         if (change.updates.size() > 1) change.commit();
+    }
+
+    /** 放书和按按钮取书都不走普通点击。背包已满时，书还会成为独立保存的地面物品。 */
+    public static void lectern(Container storage, Player actor, ItemEntity dropped) {
+        if (!(actor instanceof ServerPlayer player) || !storedPlayer(player)
+                || !(storage instanceof LecternBlockEntity.LecternInventory books) || !books.getLectern().real) return;
+        var change = new Change(player.level());
+        change.container(books);
+        if (change.updates.isEmpty()) return;
+        change.player(player);
+        if (dropped != null && dropped.level() == player.level() && !dropped.isRemoved() && !dropped.getItem().isEmpty()) {
+            dropped.cocoheart$tracked = true;
+            change.drop(dropped);
+        }
+        change.commit();
     }
 
     public static void death(ServerPlayer player, List<ItemEntity> drops) {
@@ -566,7 +582,9 @@ public final class ItemHandoffs {
                 container(both.container2);
                 return;
             }
-            if (container instanceof BlockEntity block && block.getLevel() == level && !block.isRemoved()) {
+            BlockEntity block = container instanceof BlockEntity direct ? direct
+                    : container instanceof LecternBlockEntity.LecternInventory books ? books.getLectern() : null;
+            if (block != null && block.getLevel() == level && !block.isRemoved()) {
                 BlockPos pos = block.getBlockPos();
                 var loaded = level.getChunkIfLoaded(pos);
                 if (loaded == null || loaded.getBlockEntity(pos) != block) return;

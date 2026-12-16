@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -17,6 +18,8 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -57,6 +60,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
     private World world;
     private int step;
     private int deathCount;
+    private final boolean books = java.nio.file.Files.exists(java.nio.file.Path.of("books.trial"));
     private final boolean recipe = java.nio.file.Files.exists(java.nio.file.Path.of("recipe.trial"));
 
     @Override
@@ -64,7 +68,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         world = Bukkit.getWorlds().getFirst();
         phase = System.getProperty("cocoheart.items", "");
         require(world.getName().equals("cocoheart_trial_items") && Bukkit.getIp().equals("127.0.0.1")
-                && Set.of("seed", "players", "chunks", "leave", "read", "transit", "contest", "hopper", "recipe-player", "recipe-chunk").contains(phase),
+                && Set.of("seed", "players", "chunks", "leave", "read", "transit", "contest", "hopper", "recipe-player", "recipe-chunk", "book-player", "book-chunk").contains(phase),
                 "wrong fixture");
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getGlobalRegionScheduler().execute(this, () -> {
@@ -85,6 +89,10 @@ public final class ItemTrial extends JavaPlugin implements Listener {
     private void record(String owner, int slot, ItemStack stack) {
         if (stack == null || stack.getType().isAir()) return;
         String id = stack.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
+        if (id != null && books && stack.getType() == Material.WRITABLE_BOOK) {
+            var book = (org.bukkit.inventory.meta.BookMeta) stack.getItemMeta();
+            require(book.getPageCount() == 1 && ("story-" + id).equals(book.getPage(1)), "book content " + id);
+        }
         if (id != null) {
             getLogger().info("PARCEL " + id + " " + stack.getType().name() + " " + owner
                     + " " + slot + " " + stack.getAmount());
@@ -148,6 +156,57 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         } catch (ReflectiveOperationException ex) {
             throw new IllegalStateException(ex);
         }
+    }
+
+    private static final List<BlockPos> DESKS = List.of(
+            new BlockPos(12, -60, 9), new BlockPos(13, -60, 9), new BlockPos(5, -60, 8));
+
+    private void prepareDesks() {
+        for (int i = 0; i < DESKS.size(); i++) {
+            var pos = DESKS.get(i);
+            level().setBlock(pos, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK, i != 0), 2);
+            String label = List.of("place", "take", "full").get(i);
+            var book = parcel(Material.WRITABLE_BOOK, 1, label);
+            book.editMeta(org.bukkit.inventory.meta.BookMeta.class, meta -> meta.setPages("story-" + label));
+            if (i == 0) player("CocoA").getInventory().setItem(0, book);
+            else ((InventoryHolder) world.getBlockAt(pos.getX(), pos.getY(), pos.getZ()).getState())
+                    .getInventory().setItem(0, book);
+        }
+        var bag = player("CocoC").getInventory();
+        for (int i = 0; i < 36; i++) {
+            if (bag.getItem(i) == null) bag.setItem(i, new ItemStack(Material.COBBLESTONE, 64));
+        }
+    }
+
+    @EventHandler
+    public void bookDrop(org.bukkit.event.player.PlayerDropItemEvent event) {
+        if (books && event.getItemDrop().getItemStack().getType() == Material.WRITABLE_BOOK) {
+            // 只延长拾取等待，避免重开时旁边的角色捡走用于核对的书。
+            event.getItemDrop().setPickupDelay(6000);
+        }
+    }
+
+    private void moveBooks() {
+        require(books, "book fixture");
+        var actor = ((CraftPlayer) player("CocoA")).getHandle();
+        var pos = DESKS.getFirst();
+        require(LecternBlock.tryPlaceBook(actor, level(), pos, level().getBlockState(pos),
+                actor.getMainHandItem()), "book not placed");
+        for (int i = 1; i < 3; i++) {
+            var user = ((CraftPlayer) player(i == 1 ? "CocoB" : "CocoC")).getHandle();
+            require(user.openMenu((LecternBlockEntity) level().getBlockEntity(DESKS.get(i))).isPresent(), "open desk");
+            user.connection.handleContainerButtonClick(new ServerboundContainerButtonClickPacket(user.containerMenu.containerId, 3));
+            user.closeContainer();
+        }
+        inspectWorld();
+        for (String name : NAMES) inspectPlayer(player(name));
+        if (phase.equals("book-player")) {
+            for (String name : NAMES) player(name).saveData();
+        } else {
+            level().moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(0, 0).save(false);
+            MoonriseRegionFileIO.flush(level());
+        }
+        interruptHere(phase);
     }
 
     private void fillFurnace() {
@@ -215,6 +274,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         }
         player("CocoA").getInventory().setItem(4, parcel(Material.GOLD_INGOT, 3, "hotbar"));
         player("CocoC").getInventory().setItem(6, parcel(Material.IRON_INGOT, 19, "death"));
+        if (books) prepareDesks();
         if (Boolean.getBoolean("cocoheart.extraSlots")) {
             player("CocoC").getInventory().setBoots(parcel(Material.LEATHER_BOOTS, 1, "boots"));
             player("CocoC").getInventory().setItemInOffHand(parcel(Material.GLOWSTONE_DUST, 2, "offhand"));
@@ -267,6 +327,8 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             } else if (phase.equals("read")) {
                 inspectWorld();
                 done();
+            } else if (phase.equals("book-player") || phase.equals("book-chunk")) {
+                moveBooks();
             } else if (phase.equals("recipe-player") || phase.equals("recipe-chunk")) {
                 fillFurnace();
             } else if (phase.equals("hopper")) {
@@ -553,6 +615,15 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         }
         if (Boolean.getBoolean("cocoheart.stations")) {
             for (int i = 0; i < STATIONS.size(); i++) inventory("station" + i, container(3 + i, 12));
+        }
+        if (books) {
+            for (int i = 0; i < DESKS.size(); i++) {
+                var pos = DESKS.get(i);
+                var desk = (LecternBlockEntity) level().getBlockEntity(pos);
+                require(desk.hasBook() == level().getBlockState(pos).getValue(LecternBlock.HAS_BOOK), "book state " + i);
+                inventory("desk" + (char) ('A' + i),
+                        ((InventoryHolder) world.getBlockAt(pos.getX(), pos.getY(), pos.getZ()).getState()).getInventory());
+            }
         }
         if (recipe) inventory("furnace", container(12, 9));
         inventory("chest", container(12, 8));

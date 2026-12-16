@@ -100,7 +100,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/Lecte
                      return false;
                  }
                  this.setData(0, playerLecternPageChangeEvent.getNewPage());
-@@ -95,7 +98,7 @@ public class LecternMenu extends AbstractContainerMenu {
+@@ -95,15 +98,17 @@ public class LecternMenu extends AbstractContainerMenu {
 
                  // CraftBukkit start - Event for taking the book
                  org.bukkit.event.player.PlayerTakeLecternBookEvent event = new org.bukkit.event.player.PlayerTakeLecternBookEvent(this.player, this.getBukkitView().getTopInventory(), this.getBukkitView().getTopInventory().getHolder());
@@ -109,3 +109,27 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/Lecte
                      return false;
                  }
                  // CraftBukkit end
+                 ItemStack book = this.lectern.removeItemNoUpdate(0);
+                 this.lectern.setChanged();
++                net.minecraft.world.entity.item.ItemEntity dropped = null;
+                 if (!player.getInventory().add(book)) {
+-                    player.drop(book, false, Prediction.PREDICTED);
++                    dropped = player.drop(book, false, Prediction.PREDICTED);
+                 }
++                cn.hotcoco.cocoheart.items.ItemHandoffs.lectern(this.lectern, player, dropped);
+
+                 return true;
+             default:
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/LecternBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/LecternBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/LecternBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/LecternBlock.java
+@@ -154,6 +154,9 @@ public class LecternBlock extends BaseEntityBlock {
+             lectern.setBook(eventSourcedBookStack);
+             // Paper end - Add PlayerInsertLecternBookEvent
+             resetBookState(sourceEntity, level, pos, state, true);
++            if (sourceEntity instanceof net.minecraft.server.level.ServerPlayer actor) {
++                cn.hotcoco.cocoheart.items.ItemHandoffs.lectern(lectern.bookAccess, actor, null);
++            }
+             level.playSound(null, pos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
+         }
+     }

@@ -1,0 +1,227 @@
+{
+  "platform": "Windows local isolated servers, three scripted players",
+  "programs": {
+    "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "previous": "686facdde00f05791e65a9246075a72393b492b85644326f3cbe6fb4c859d7a8",
+    "repaired": "a2e9196f48b87facc09edf6f7fb06fcf1361c2480ab90ada17235f52ef4e1854"
+  },
+  "cases": [
+    {
+      "mode": "book-player",
+      "seed": {
+        "place": [
+          [
+            "CocoA",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "take": [
+          [
+            "deskB",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "full": [
+          [
+            "deskC",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ]
+      },
+      "action": {
+        "place": [
+          [
+            "deskA",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "take": [
+          [
+            "CocoB",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "full": [
+          [
+            "ground",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ]
+      },
+      "oldAndFolia": {
+        "place": [],
+        "take": [
+          [
+            "CocoB",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ],
+          [
+            "deskB",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "full": [
+          [
+            "deskC",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ]
+      },
+      "fixed": {
+        "place": [
+          [
+            "deskA",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "take": [
+          [
+            "CocoB",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "full": [
+          [
+            "ground",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ]
+      },
+      "twoReadsIdentical": true,
+      "groups": 14
+    },
+    {
+      "mode": "book-chunk",
+      "seed": {
+        "place": [
+          [
+            "CocoA",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "take": [
+          [
+            "deskB",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "full": [
+          [
+            "deskC",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ]
+      },
+      "action": {
+        "place": [
+          [
+            "deskA",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "take": [
+          [
+            "CocoB",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "full": [
+          [
+            "ground",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ]
+      },
+      "oldAndFolia": {
+        "place": [
+          [
+            "CocoA",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ],
+          [
+            "deskA",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "take": [],
+        "full": [
+          [
+            "ground",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ]
+      },
+      "fixed": {
+        "place": [
+          [
+            "deskA",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "take": [
+          [
+            "CocoB",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ],
+        "full": [
+          [
+            "ground",
+            0,
+            "WRITABLE_BOOK",
+            1
+          ]
+        ]
+      },
+      "twoReadsIdentical": true,
+      "groups": 14
+    }
+  ],
+  "special": "_DONE special PASS callbacks=12 errors=[]"
+}
