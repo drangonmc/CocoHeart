@@ -16,7 +16,7 @@ Folia 已有红石、存档、容器、插件和多地区运行能力。我们�
 [Paper 的 Folia 接入说明](https://docs.papermc.io/paper/dev/folia-support/)介绍了插件声明和识别方法。[Folia 的地区运行说明](https://docs.papermc.io/folia/reference/overview/)解释了为什么不能假定全服共用一条游戏线程。部分旧插件调用的 Bukkit 任务入口仍能编译，在本版 [Folia 调度器实现](https://github.com/PaperMC/Folia/tree/78a3f6279967dbc6dc26f7683e29ab7c35106861)中不支持原先的执行方式。
 
 - 保留 Bukkit、Spigot、Paper 在锁定 Folia 中随包提供的接口。以后每次构建自检逐个对照官方版本的接口类文件，缺少、增加或不同都会指出。
-- 传统 `plugin.yml` 和 `paper-plugin.yml` 分别用真实试验插件运行。仍需插件作者明确声明 `folia-supported: true` 并正确处理地区归属。
+- 传统 `plugin.yml` 和 `paper-plugin.yml` 分别用真实试验插件运行。原生路径仍需作者声明 `folia-supported: true` 并正确处理地区归属。缺少声明的简单消息插件另有[默认关闭的兼容试验](legacy-messages.md)，不会代替作者填写声明。
 - 对旧插件的额外兼容需求按真实操作验证。需要在哪位玩家或哪片地区执行必须能明确判断。不能靠伪造声明、关闭地区检查，或把世界操作一律放到全局线程来代替适配。
 - 涉及游戏内部类、其他核心私有功能或业务插件数据的依赖单独登记。新增共享能力放在 CocoHeart 自有命名空间，保留原有插件接口。
 

@@ -265,6 +265,7 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 | 双人撤权、插件异常、告警与重新注册 | `living_trial.py --case guard` |
 | 两个试验插件不一致、启动缺少必需服务、移物中途换规则、载具与拖动 | `living_trial.py --case boundary` |
 | 两种公开插件描述、Folia 运行环境、Spigot 配置、区块读写 | `world_trial.py --case api` 和 `--case paperapi`，可用 `--official` 对照 |
+| 原始旧消息插件的默认、仅检查、逐个选择、撤销 | `legacy_trial.py --sequence`，详见[对照与限制](docs/legacy-messages.md) |
 | 现有数据库驱动预检。临时 SQLite 文件与 MySQL 驱动识别 | `world_trial.py --case database`，不连网络数据库 |
 | 合成器切格、讲台直接放书与取书、熔炉配方的撤权、取消与换窗口 | `living_trial.py --case special` |
 | 窗口打开时车船越线、试验箱锁停用、正常重开同一世界 | `living_trial.py --case haul` |

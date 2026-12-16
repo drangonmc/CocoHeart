@@ -11,3 +11,75 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.jav
      }
 
      @Override
+diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/paper/PaperPluginProviderFactory.java b/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/paper/PaperPluginProviderFactory.java
+--- a/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/paper/PaperPluginProviderFactory.java
++++ b/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/paper/PaperPluginProviderFactory.java
+@@ -26,7 +26,11 @@ class PaperPluginProviderFactory implements PluginTypeFactory<PaperPluginParent,
+     public PaperPluginParent build(JarFile file, PaperPluginMeta configuration, Path source) {
+         // Folia start - block plugins not marked as supported
+         if (!configuration.isFoliaSupported()) {
+-            throw new RuntimeException("Could not load plugin '" + configuration.getDisplayName() + "' as it is not marked as supporting Folia!");
++            if (cn.hotcoco.cocoheart.compatibility.MessagePlugins.accepts(file, configuration)) {
++                org.slf4j.LoggerFactory.getLogger("CocoHeart").info("CocoHeart reviewed message plugin: {}", configuration.getDisplayName());
++            } else {
++                throw new RuntimeException("Could not load plugin '" + configuration.getDisplayName() + "' as it is not marked as supporting Folia!");
++            }
+         }
+         // Folia end - block plugins not marked as supported
+         Logger jul = PaperPluginLogger.getLogger(configuration);
+diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProvider.java b/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProvider.java
+--- a/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProvider.java
++++ b/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProvider.java
+@@ -118,7 +118,11 @@ public class SpigotPluginProvider implements PluginProvider<JavaPlugin>, Provide
+             }
+             // Paper end
+
+-            server.getUnsafe().checkSupported(this.description);
++            if (this.description.isFoliaSupported()) {
++                server.getUnsafe().checkSupported(this.description);
++            } else {
++                org.bukkit.craftbukkit.util.CraftMagicNumbers.INSTANCE.checkSupported(this.description, this.jarFile);
++            }
+
+             final PluginClassLoader loader;
+             try {
+diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java b/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
+--- a/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
++++ b/paper-server/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
+@@ -28,7 +28,11 @@ class SpigotPluginProviderFactory implements PluginTypeFactory<SpigotPluginProvi
+     public SpigotPluginProvider build(JarFile file, PluginDescriptionFile configuration, Path source) throws InvalidDescriptionException {
+         // Folia start - block plugins not marked as supported
+         if (!configuration.isFoliaSupported()) {
+-            throw new RuntimeException("Could not load plugin '" + configuration.getDisplayName() + "' as it is not marked as supporting Folia!");
++            if (cn.hotcoco.cocoheart.compatibility.MessagePlugins.accepts(file, configuration)) {
++                org.slf4j.LoggerFactory.getLogger("CocoHeart").info("CocoHeart reviewed message plugin: {}", configuration.getDisplayName());
++            } else {
++                throw new RuntimeException("Could not load plugin '" + configuration.getDisplayName() + "' as it is not marked as supporting Folia!");
++            }
+         }
+         // Folia end - block plugins not marked as supported
+         // Copied from SimplePluginManager#loadPlugins
+diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java b/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
+--- a/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
++++ b/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
+@@ -370,6 +370,10 @@ public final class CraftMagicNumbers implements UnsafeValues {
+
+     @Override
+     public void checkSupported(PluginDescriptionFile descriptionFile) throws InvalidPluginException {
++        checkSupported(descriptionFile, null);
++    }
++
++    public void checkSupported(PluginDescriptionFile descriptionFile, java.util.jar.JarFile source) throws InvalidPluginException {
+         ApiVersion toCheck = ApiVersion.getOrCreateVersion(descriptionFile.getAPIVersion());
+         ApiVersion minimumVersion = MinecraftServer.getServer().server.minimumAPI;
+
+@@ -379,7 +383,8 @@ public final class CraftMagicNumbers implements UnsafeValues {
+         }
+
+         // Folia start - block plugins not marked as supported
+-        if (!descriptionFile.isFoliaSupported()) {
++        if (!descriptionFile.isFoliaSupported()
++                && !cn.hotcoco.cocoheart.compatibility.MessagePlugins.accepts(source, descriptionFile)) {
+             throw new InvalidPluginException("Plugin " + descriptionFile.getFullName() + " is not marked as supporting regionised multithreading");
+         }
+         // Folia end - block plugins not marked as supported
