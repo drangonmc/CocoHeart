@@ -17,7 +17,7 @@ public final class BoxRule extends JavaPlugin {
     @Override
     public void onEnable() {
         if (!"127.0.0.1".equals(Bukkit.getIp()) ||
-                !java.util.Set.of("cocoheart_trial_boundary", "cocoheart_trial_special", "cocoheart_trial_haul", "cocoheart_trial_fair")
+                !java.util.Set.of("cocoheart_trial_boundary", "cocoheart_trial_special", "cocoheart_trial_haul", "cocoheart_trial_fair", "cocoheart_trial_outage")
                         .contains(Bukkit.getWorlds().getFirst().getName())) {
             throw new IllegalStateException("isolated test only");
         }

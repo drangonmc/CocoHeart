@@ -62,11 +62,11 @@ class Client(player_trial.LocalPlayer):
     def observe_play(self, kind, packet):
         if kind == 124:
             self.seen.extend(value.decode("ascii") for value in re.findall(
-                rb"(?:WELCOME-Coco(?:West|East)|RULES-(?:CocoWest|CocoEast|DENIED)|(?:PING|LEVEL)-Coco(?:West|East)-[0-9]+)",
+                rb"(?:WELCOME-Coco(?:West|East|Other)|RULES-(?:Coco(?:West|East|Other)|DENIED)|(?:PING|LEVEL)-Coco(?:West|East|Other)-[0-9]+)",
                 packet.getvalue()))
 
 
-def observe(log, process, port):
+def observe(log, process, port, *, actors=ACTORS, ready="LEGACY_READY count=", done="LEGACY_DONE "):
     end = time.monotonic() + 120
     with ExitStack() as stack:
         clients = {}
@@ -75,20 +75,20 @@ def observe(log, process, port):
             text = log.read_text("utf-8", errors="replace")
             if "generated an exception" in text or "Error occurred while enabling" in text:
                 raise RuntimeError(f"试验插件异常 {log}")
-            if "LEGACY_READY count=" not in text or "Done (" not in text:
+            if ready not in text or "Done (" not in text:
                 time.sleep(.1)
                 continue
             if not clients:
                 if f"Starting Minecraft server on 127.0.0.1:{port}" not in text:
                     raise RuntimeError("未确认回环地址")
-                for who in ACTORS:
+                for who in actors:
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
                     clients[conn] = (who, Client(conn, port, who), stream)
             for conn in select.select(list(clients), [], [], .05)[0]:
                 who, client, stream = clients[conn]
                 client.receive(stream)
-            if "LEGACY_DONE " in text and all(c.confirmations >= 2 for _, c, _ in clients.values()):
+            if done in text and all(c.confirmations >= 2 for _, c, _ in clients.values()):
                 if completed is None:
                     completed = time.monotonic()
                 if time.monotonic() - completed > .7:
