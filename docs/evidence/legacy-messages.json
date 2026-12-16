@@ -1,0 +1,165 @@
+{
+  "environment": "Windows 26.3 Java 25, scripted players, Java 17 fixture classes, api-version 1.21",
+  "official": {
+    "sha256": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "loaded": []
+  },
+  "previous": {
+    "sha256": "a0001ccc5bbac87f08e7e6aa595ab8e2aa8008569c8c6f9038db85a23497ae70",
+    "loaded": []
+  },
+  "initial": {
+    "sha256": "ea97771f2437f35fd45cb4e75f03cdf103c33617c88df669eb9916e561b00641",
+    "loaded": [
+      "ClassicPing",
+      "ClassicRules",
+      "PaperWelcome"
+    ]
+  },
+  "release": {
+    "server": "CocoHeart",
+    "sha256": "0a5542089359145aa55a04803420118b3a2b95f1a3d8254a68013dea25cc6209",
+    "fixtures": {
+      "ClassicRules": "d7382256eac4b06aee08d01b7f3dfc04554271f6e4288c41e4382617c3ae5c77",
+      "ClassicPing": "0d333f98100c38a3d9680c0f9a3976f849fd4cdf3acee758c9a3ec6c99e2ea87",
+      "ClassicLevel": "01d83c727a15a871509593a680ec8f69a2494e168f01033e58e155ec14f0085e",
+      "PaperWelcome": "87f176ea6fe6153dfed9f344f093f58ef95d16cd42d48316e3413b4ba91a6a54",
+      "OldTimer": "6e2f32db920e0e44bdbf6de59d52fa2fa109c7fc281c19bacee3d6fe2832dbe8",
+      "SharedCounter": "c244b6821c1a980e6098ae88f456ba9b2b6b1dc6846f08f6d209715522f1db96",
+      "InventoryGift": "dab65cfb04f57b31392998da4ef2183fbea2ac2fb69b17d94308c6abad82626c",
+      "ExplicitNo": "a61e08f9b9bb81642d4f43732ec3636339d27e8fbf4b7e7499f3c99c3253ae13",
+      "PaperNo": "92a0456227fa690aa1621fa4a320c0bdb879e722ac6b2cfedab2e9d1be9cc9d1",
+      "DifferentFile": "09dc3c914cf23e3780cf2e9119234035497b6942e2aa59f563d90139e2fbf6e7",
+      "NotChosen": "6883ba3b46876f2f61ab29a9ad7c68fde64261434698ab743055a3e9b9f31b7f",
+      "TwoClasses": "53fa48602706510845d57beeb7d88d30bb1d176a7121db39a889b966d5371653",
+      "NewerApi": "72d92b49ef28aa9925f6987fcf7ffadd95a432f52e8f31d6035e75a98f714ff8"
+    },
+    "tests": [
+      {
+        "mode": "strict",
+        "candidates": [],
+        "opened": [],
+        "refused": [
+          "ClassicLevel",
+          "ClassicPing",
+          "ClassicRules",
+          "DifferentFile",
+          "ExplicitNo",
+          "InventoryGift",
+          "NewerApi",
+          "NotChosen",
+          "OldTimer",
+          "PaperNo",
+          "PaperWelcome",
+          "SharedCounter",
+          "TwoClasses"
+        ],
+        "received": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "passed": true
+      },
+      {
+        "mode": "inspect",
+        "candidates": [
+          "ClassicLevel",
+          "ClassicPing",
+          "ClassicRules",
+          "DifferentFile",
+          "NotChosen",
+          "PaperWelcome"
+        ],
+        "opened": [],
+        "refused": [
+          "ClassicLevel",
+          "ClassicPing",
+          "ClassicRules",
+          "DifferentFile",
+          "ExplicitNo",
+          "InventoryGift",
+          "NewerApi",
+          "NotChosen",
+          "OldTimer",
+          "PaperNo",
+          "PaperWelcome",
+          "SharedCounter",
+          "TwoClasses"
+        ],
+        "received": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "passed": true
+      },
+      {
+        "mode": "reviewed",
+        "candidates": [],
+        "opened": [
+          "ClassicLevel",
+          "ClassicPing",
+          "ClassicRules",
+          "PaperWelcome"
+        ],
+        "refused": [
+          "DifferentFile",
+          "ExplicitNo",
+          "InventoryGift",
+          "NewerApi",
+          "NotChosen",
+          "OldTimer",
+          "PaperNo",
+          "SharedCounter",
+          "TwoClasses"
+        ],
+        "received": {
+          "CocoWest": [
+            "WELCOME-CocoWest",
+            "RULES-CocoWest",
+            "PING-CocoWest-1",
+            "LEVEL-CocoWest-0"
+          ],
+          "CocoEast": [
+            "WELCOME-CocoEast",
+            "RULES-DENIED",
+            "PING-CocoEast-0",
+            "LEVEL-CocoEast-0"
+          ]
+        },
+        "passed": true
+      },
+      {
+        "mode": "withdraw",
+        "candidates": [],
+        "opened": [],
+        "refused": [
+          "ClassicLevel",
+          "ClassicPing",
+          "ClassicRules",
+          "DifferentFile",
+          "ExplicitNo",
+          "InventoryGift",
+          "NewerApi",
+          "NotChosen",
+          "OldTimer",
+          "PaperNo",
+          "PaperWelcome",
+          "SharedCounter",
+          "TwoClasses"
+        ],
+        "received": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "passed": true
+      }
+    ]
+  },
+  "controls": {
+    "api": "_DONE api PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true",
+    "paper": "_DONE paperapi PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true",
+    "guard": "_DONE guard PASS players=2 owner=13 visitor=0 double=true revocation=true helper=true hopper=true cancellation=true outage=true reRegister=true checks=23",
+    "special": "_DONE special PASS callbacks=15 errors=[]",
+    "fair": "_DONE fair PASS distance=3072 vehicles=2 helper=true npc=true hopper=true"
+  }
+}
