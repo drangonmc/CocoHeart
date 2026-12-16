@@ -78,12 +78,19 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/Server
                              // Paper start - Add PlayerRecipeBookClickEvent
                              NamespacedKey recipeName = org.bukkit.craftbukkit.util.CraftNamespacedKey.fromMinecraft(recipe.id().identifier());
                              boolean makeAll = packet.useMaxItems();
-@@ -3606,6 +3635,8 @@ public class ServerGamePacketListenerImpl
+@@ -3606,9 +3635,15 @@ public class ServerGamePacketListenerImpl
                                  return;
                              }
 
 +                            if (recipeBookMenu instanceof net.minecraft.world.inventory.AbstractFurnaceMenu
 +                                    && !cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(recipeBookMenu, this.player)) return;
++                            // Recipe-book placement can return both input and output before inserting new material.
++                            var beforePlacement = recipeBookMenu instanceof net.minecraft.world.inventory.AbstractFurnaceMenu
++                                ? cn.hotcoco.cocoheart.items.ItemHandoffs.beforeClick(recipeBookMenu, this.player) : null;
                              RecipeBookMenu.PostPlaceAction postPlaceAction = recipeBookMenu.handlePlacement(
                                  makeAll, this.player.isCreative(), recipe, this.player.level(), this.player.getInventory()
                              );
++                            cn.hotcoco.cocoheart.items.ItemHandoffs.menu(recipeBookMenu, this.player, beforePlacement);
+                             // CraftBukkit end
+                             if (postPlaceAction == RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE) {
+                                 this.send(new ClientboundPlaceGhostRecipePacket(this.player.containerMenu.containerId, displayInfo.display().display()));
