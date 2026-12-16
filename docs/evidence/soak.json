@@ -1,0 +1,320 @@
+{
+  "baseline": {
+    "program": "c642079c5f2d696818cc5bc4ea7240ad67bf422bc3616bc22f26473102c839c6",
+    "samples": {
+      "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+      "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc"
+    },
+    "seconds": 1202.39,
+    "rounds": 485,
+    "pendingAfterQuit": 0,
+    "listenersAfterStop": 0,
+    "observations": [
+      {
+        "round": 1,
+        "retained": 0,
+        "heapBytes": 267003552
+      },
+      {
+        "round": 25,
+        "retained": 0,
+        "heapBytes": 255021576
+      },
+      {
+        "round": 50,
+        "retained": 0,
+        "heapBytes": 255296104
+      },
+      {
+        "round": 75,
+        "retained": 1,
+        "heapBytes": 256240368
+      },
+      {
+        "round": 100,
+        "retained": 0,
+        "heapBytes": 255879904
+      },
+      {
+        "round": 125,
+        "retained": 1,
+        "heapBytes": 256916192
+      },
+      {
+        "round": 150,
+        "retained": 1,
+        "heapBytes": 257108528
+      },
+      {
+        "round": 175,
+        "retained": 0,
+        "heapBytes": 256659840
+      },
+      {
+        "round": 200,
+        "retained": 0,
+        "heapBytes": 256804952
+      },
+      {
+        "round": 225,
+        "retained": 0,
+        "heapBytes": 256902096
+      },
+      {
+        "round": 250,
+        "retained": 0,
+        "heapBytes": 257007408
+      },
+      {
+        "round": 275,
+        "retained": 0,
+        "heapBytes": 257099688
+      },
+      {
+        "round": 300,
+        "retained": 0,
+        "heapBytes": 257254056
+      },
+      {
+        "round": 325,
+        "retained": 0,
+        "heapBytes": 257342896
+      },
+      {
+        "round": 350,
+        "retained": 0,
+        "heapBytes": 257432160
+      },
+      {
+        "round": 375,
+        "retained": 0,
+        "heapBytes": 257522968
+      },
+      {
+        "round": 400,
+        "retained": 0,
+        "heapBytes": 257510344
+      },
+      {
+        "round": 425,
+        "retained": 0,
+        "heapBytes": 257503976
+      },
+      {
+        "round": 450,
+        "retained": 0,
+        "heapBytes": 257542632
+      },
+      {
+        "round": 475,
+        "retained": 0,
+        "heapBytes": 257519216
+      },
+      {
+        "round": 485,
+        "retained": 0,
+        "heapBytes": 257583864
+      }
+    ]
+  },
+  "multi": {
+    "program": "3c52bd76041a863d2fade0a90d77b01937893606e642d509b9faaccc4266019b",
+    "samples": {
+      "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+      "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc"
+    },
+    "seconds": 1200.69,
+    "rounds": 469,
+    "pendingAfterQuit": 0,
+    "listenersAfterStop": 0,
+    "observations": [
+      {
+        "round": 1,
+        "retained": 0,
+        "heapBytes": 267718272
+      },
+      {
+        "round": 25,
+        "retained": 1,
+        "heapBytes": 255391280
+      },
+      {
+        "round": 50,
+        "retained": 1,
+        "heapBytes": 256015448
+      },
+      {
+        "round": 75,
+        "retained": 0,
+        "heapBytes": 255096096
+      },
+      {
+        "round": 100,
+        "retained": 1,
+        "heapBytes": 255880792
+      },
+      {
+        "round": 125,
+        "retained": 0,
+        "heapBytes": 255460336
+      },
+      {
+        "round": 150,
+        "retained": 0,
+        "heapBytes": 255736024
+      },
+      {
+        "round": 175,
+        "retained": 0,
+        "heapBytes": 255943496
+      },
+      {
+        "round": 200,
+        "retained": 0,
+        "heapBytes": 255983304
+      },
+      {
+        "round": 225,
+        "retained": 0,
+        "heapBytes": 256517408
+      },
+      {
+        "round": 250,
+        "retained": 0,
+        "heapBytes": 256522384
+      },
+      {
+        "round": 275,
+        "retained": 0,
+        "heapBytes": 256738776
+      },
+      {
+        "round": 300,
+        "retained": 0,
+        "heapBytes": 257164376
+      },
+      {
+        "round": 325,
+        "retained": 0,
+        "heapBytes": 257642952
+      },
+      {
+        "round": 350,
+        "retained": 0,
+        "heapBytes": 257721360
+      },
+      {
+        "round": 375,
+        "retained": 0,
+        "heapBytes": 258146472
+      },
+      {
+        "round": 400,
+        "retained": 0,
+        "heapBytes": 257871344
+      },
+      {
+        "round": 425,
+        "retained": 0,
+        "heapBytes": 257744256
+      },
+      {
+        "round": 450,
+        "retained": 0,
+        "heapBytes": 257889736
+      },
+      {
+        "round": 469,
+        "retained": 0,
+        "heapBytes": 257764584
+      }
+    ]
+  },
+  "preview": {
+    "program": "53cbb2be17730eef5f65520b261eb586fbd14da6389a1eef2caae33c1f33a958",
+    "samples": {
+      "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+      "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc"
+    },
+    "seconds": 302.42,
+    "rounds": 106,
+    "pendingAfterQuit": 0,
+    "listenersAfterStop": 0,
+    "observations": [
+      {
+        "round": 1,
+        "retained": 0,
+        "heapBytes": 267241592
+      },
+      {
+        "round": 25,
+        "retained": 0,
+        "heapBytes": 255553440
+      },
+      {
+        "round": 50,
+        "retained": 0,
+        "heapBytes": 255271912
+      },
+      {
+        "round": 75,
+        "retained": 0,
+        "heapBytes": 255848616
+      },
+      {
+        "round": 100,
+        "retained": 0,
+        "heapBytes": 256071360
+      },
+      {
+        "round": 106,
+        "retained": 0,
+        "heapBytes": 256135688
+      }
+    ]
+  },
+  "release": {
+    "program": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+    "samples": {
+      "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+      "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc"
+    },
+    "seconds": 309.76,
+    "rounds": 105,
+    "pendingAfterQuit": 0,
+    "listenersAfterStop": 0,
+    "observations": [
+      {
+        "round": 1,
+        "retained": 0,
+        "heapBytes": 267577624
+      },
+      {
+        "round": 25,
+        "retained": 0,
+        "heapBytes": 254655216
+      },
+      {
+        "round": 50,
+        "retained": 0,
+        "heapBytes": 255089520
+      },
+      {
+        "round": 75,
+        "retained": 0,
+        "heapBytes": 255244056
+      },
+      {
+        "round": 100,
+        "retained": 0,
+        "heapBytes": 255470960
+      },
+      {
+        "round": 105,
+        "retained": 0,
+        "heapBytes": 254822736
+      }
+    ]
+  },
+  "notes": "Each run used a new world and one actor repeatedly joining and leaving. Periodic GC requests for observation only."
+}

@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-更新于 2026-12-17。**第九阶段继续检查权限和物品归属。** 正式服未切换。先读[普通玩家公告](broadcast-permissions.md)、[多文件和主动取消](cancel-messages.md)、[玩家定时提醒](player-messages.md)、[第三方插件清单](public-plugins.md)、[两地同时故障](plugin-outages.md)、[旧消息插件试用](legacy-messages.md)、[跨地区复测](region-fairness.md)、[讲台物品恢复](lectern.md)、[插件兼容](plugin-api.md)、[移动中的车船](moving-cargo.md)、[配方双向恢复](furnace-recovery.md)、[特殊菜单实测](special-menus.md)、[规则变更实测](guard-recheck.md)及[接入说明](container-access.md)。先前结果见[首批记录](stage9.md)与[第八阶段收尾](stage8-closeout.md)。
+更新于 2026-12-17。**第九阶段继续检查权限和物品归属。** 正式服未切换。先读[持续试验](soak.md)、[真实公告与传送](publishers.md)、[普通玩家公告](broadcast-permissions.md)、[多文件和主动取消](cancel-messages.md)、[玩家定时提醒](player-messages.md)、[第三方插件清单](public-plugins.md)、[两地同时故障](plugin-outages.md)、[旧消息插件试用](legacy-messages.md)、[跨地区复测](region-fairness.md)、[讲台物品恢复](lectern.md)、[插件兼容](plugin-api.md)、[移动中的车船](moving-cargo.md)、[配方双向恢复](furnace-recovery.md)、[特殊菜单实测](special-menus.md)、[规则变更实测](guard-recheck.md)及[接入说明](container-access.md)。先前结果见[首批记录](stage9.md)与[第八阶段收尾](stage8-closeout.md)。
 
 先看[补丁检查清单](patch-policy.md)。当前没有满足新规则的目标机前三名证据，不新增性能优化。[主题索引](../patches/26.3/README.md)列出 20 份当前补丁和旧编号。合批使用 `.work/candidate-h63wljj9` 验证，旧包的清单不能用于新源码核验。
 
@@ -8,8 +8,8 @@
 
 1. 先核对用户最新要求、当前分支、本地未提交内容和远端主分支。若上次中断，先查对应拉取请求、运行中的任务和测试日志。不要重复推送、覆盖半成品或拿上一次的成功日志顶替本次结果。
 2. 读[路线图](../ROADMAP.md)中的当前编号，按需打开[复测入口](../CONTRIBUTING.md)。版本与上游来源只以 [baseline.json](../baseline.json) 为准，当前为 26.3、Folia 第 31 版、Java 25。
-3. 在 [#94](https://github.com/drangonmc/CocoHeart/pull/94) 基础上，只对服主确认且与核验过的原文件一致的 SimpleAnnouncer 1.0 增加文字公告适配。候选 `.work/candidate-rghkujwv`，交付目录 `.work/delivery/26.3-broadcast-20261217`，指纹开头 `2932eefbc89bde4a`。权限修复前控制台有公告而普通玩家没有收到的 `53cbb2be` 不能交付。见 `.work/records/nineF-*.log`。
-4. 按 `tools/bulletin_trial.py --reviewed`、`tools/publisher_trial.py` 和 `tools/audience_trial.py` 复测。TP Spawn 曾出现并发冷却异常，不能标为稳定。16 件旧服自研插件只是样本。按服主决定，领地和箱锁真实联调留待提供副本。
+3. 交付程序指纹开头 `2932eefbc89bde4a`，构建目录 `.work/candidate-rghkujwv`。交付文件在 `.work/delivery/26.3-broadcast-20261217`。20 个补丁主题，48 个上游文件。第一轮公告试验包 `53cbb2be` 漏收，已作废。沿用升级前的世界、玩家、配置、插件和恢复记录整套备份。
+4. 第九阶段已验多文件文字辅助类、主动取消、普通玩家默认公告、特定发行版定时公告与回城。复跑 `cancel_trial.py`、`audience_trial.py`、`bulletin_trial.py --reviewed`、`publisher_trial.py`、`soak_trial.py`，参考贡献说明与 `.work/records/nineF-*.log`。下一步追踪 TP Spawn 双人冷却的不稳定现象，核对更多真实插件和更长离线回收。领地与箱锁待提供正式副本。另查多场并行时玩家离线等盘出现的 5.38 秒告警，详见[复测](publishers.md)。未完成 Linux 生产验收。
 5. 另保留第八阶段跑图缺口。用 `--bend` 比较一个、两个、三个地形线程，记录每个角色当前区块及前方 1 至 3 区块的实际接收。首批交付包 `0bccc3f2` 单线程有 14 步脚下缺口，前方 1 至 3 块缺口的步数分别为单线程 160、两线程 47、三线程 0。三场都完整跑完，不要用重跑掩盖失败。继续在授权的目标机副本核对满盘、长跑、备份账号、真实公网和客户端画面。GitHub Ubuntu 已验普通账号替换外来文件。没有在正式服或真实玩家数据上测试。查 `.work/records/n9*.log` 和首批报告，未安排后台长测。
 
 ## 每次结束只更新必要信息
