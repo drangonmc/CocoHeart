@@ -1,0 +1,268 @@
+{
+  "platform": "Windows 26.3 Java 25, local scripted clients, one third-party plugin per world",
+  "builds": {
+    "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "previous": "0a5542089359145aa55a04803420118b3a2b95f1a3d8254a68013dea25cc6209",
+    "tested": "5c7ff71eaf4b5e2d1c40af272b09e9a72738653092ea5f702c4a78938b148085"
+  },
+  "cases": [
+    {
+      "sample": "simple-ping-command",
+      "plugins": {
+        "SimplePing": "d4dc8b1de5464c48d8a4d05446c4bfdfad1bbd3750aab27bd18b168ad2bb8ed9",
+        "MutableGreeting": "d48f2dc164044727f697964bb91adff653a4038ae5eec0053e23cb82a224d228"
+      },
+      "previous": [
+        "MutableGreeting",
+        "SimplePing"
+      ],
+      "official": [
+        "MutableGreeting",
+        "SimplePing"
+      ],
+      "now": [
+        {
+          "step": "first",
+          "blocked": [
+            "MutableGreeting"
+          ],
+          "actions": [
+            [
+              "CocoEast",
+              "en",
+              "6",
+              "true"
+            ],
+            [
+              "CocoOther",
+              "fr",
+              "2",
+              "true"
+            ],
+            [
+              "CocoWest",
+              "zh",
+              "1",
+              "true"
+            ]
+          ],
+          "messages": {
+            "CocoWest": [
+              "ping:Your ping|1|ms"
+            ],
+            "CocoEast": [
+              "ping:Your ping|6|ms"
+            ],
+            "CocoOther": [
+              "ping:Your ping|2|ms"
+            ]
+          },
+          "passed": true
+        }
+      ]
+    },
+    {
+      "sample": "simple-ping",
+      "plugins": {
+        "PingCommand": "47ce926324e8fc48794b2dfa897c573574675238e324897e34c60c7da0276148",
+        "MutableGreeting": "d48f2dc164044727f697964bb91adff653a4038ae5eec0053e23cb82a224d228"
+      },
+      "previous": [
+        "MutableGreeting",
+        "PingCommand"
+      ],
+      "official": [
+        "MutableGreeting",
+        "PingCommand"
+      ],
+      "now": [
+        {
+          "step": "first",
+          "blocked": [
+            "MutableGreeting"
+          ],
+          "actions": [
+            [
+              "CocoEast",
+              "en",
+              "2",
+              "true"
+            ],
+            [
+              "CocoOther",
+              "fr",
+              "9",
+              "true"
+            ],
+            [
+              "CocoWest",
+              "zh",
+              "2",
+              "true"
+            ]
+          ],
+          "messages": {
+            "CocoWest": [
+              "ping:Your ping|32|2|ms"
+            ],
+            "CocoEast": [
+              "ping:Your ping|32|2|ms"
+            ],
+            "CocoOther": [
+              "ping:Your ping|32|9|ms"
+            ]
+          },
+          "passed": true
+        }
+      ]
+    },
+    {
+      "sample": "pingviewer",
+      "plugins": {
+        "PingView": "8d11f4eecb31919fddc1925f639d0740c5b9d67017d70b5553badef065941d45",
+        "MutableGreeting": "d48f2dc164044727f697964bb91adff653a4038ae5eec0053e23cb82a224d228"
+      },
+      "previous": [
+        "MutableGreeting",
+        "PingView"
+      ],
+      "official": [
+        "MutableGreeting",
+        "PingView"
+      ],
+      "now": [
+        {
+          "step": "first",
+          "blocked": [
+            "MutableGreeting"
+          ],
+          "actions": [
+            [
+              "CocoEast",
+              "en",
+              "3",
+              "true"
+            ],
+            [
+              "CocoOther",
+              "fr",
+              "13",
+              "true"
+            ],
+            [
+              "CocoWest",
+              "zh",
+              "8",
+              "true"
+            ]
+          ],
+          "messages": {
+            "CocoWest": [
+              "ping:Your ping|8|ms"
+            ],
+            "CocoEast": [
+              "ping:Your ping|3|ms"
+            ],
+            "CocoOther": [
+              "ping:Your ping|13|ms"
+            ]
+          },
+          "passed": true
+        }
+      ]
+    },
+    {
+      "sample": "languages",
+      "plugins": {
+        "LocalizedGreeting": "b4f4f138558b074ef734f06bf8e2d7a83efda9ca4ccad1aacab45dd5ed042c98",
+        "MutableGreeting": "d48f2dc164044727f697964bb91adff653a4038ae5eec0053e23cb82a224d228"
+      },
+      "previous": [
+        "LocalizedGreeting",
+        "MutableGreeting"
+      ],
+      "official": [
+        "LocalizedGreeting",
+        "MutableGreeting"
+      ],
+      "now": [
+        {
+          "step": "first",
+          "blocked": [
+            "MutableGreeting"
+          ],
+          "actions": [
+            [
+              "CocoEast",
+              "en",
+              "121",
+              "true"
+            ],
+            [
+              "CocoOther",
+              "fr",
+              "116",
+              "true"
+            ],
+            [
+              "CocoWest",
+              "zh",
+              "147",
+              "true"
+            ]
+          ],
+          "messages": {
+            "CocoWest": [
+              "欢迎来访-CocoWest"
+            ],
+            "CocoEast": [
+              "HelloGuest-CocoEast"
+            ],
+            "CocoOther": [
+              "HelloGuest-CocoOther"
+            ]
+          },
+          "passed": true
+        },
+        {
+          "step": "edited",
+          "blocked": [
+            "MutableGreeting"
+          ],
+          "actions": [
+            [
+              "CocoEast",
+              "en",
+              "6",
+              "true"
+            ],
+            [
+              "CocoOther",
+              "fr",
+              "1",
+              "true"
+            ],
+            [
+              "CocoWest",
+              "zh",
+              "1",
+              "true"
+            ]
+          ],
+          "messages": {
+            "CocoWest": [
+              "热可可-CocoWest"
+            ],
+            "CocoEast": [
+              "WelcomeBack-CocoEast"
+            ],
+            "CocoOther": [
+              "WelcomeBack-CocoOther"
+            ]
+          },
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
