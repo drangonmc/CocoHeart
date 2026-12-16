@@ -267,6 +267,7 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 | 两种公开插件描述、Folia 运行环境、Spigot 配置、区块读写 | `world_trial.py --case api` 和 `--case paperapi`，可用 `--official` 对照 |
 | 合成器切格、讲台直接放书与取书、熔炉配方的撤权、取消与换窗口 | `living_trial.py --case special` |
 | 窗口打开时车船越线、试验箱锁停用、正常重开同一世界 | `living_trial.py --case haul` |
+| 两个实际地区、假人、辅助入口、慢规则、连续拒绝和漏斗两端 | `living_trial.py --case fair`，预期有一次 `isolated slow rule` 警告 |
 | 熔炉配方填料后只保存角色或只保存区块，分别中断测试进程 | `item_trial.py --mode recipe-player --repeat` 和 `item_trial.py --mode recipe-chunk --repeat` |
 | 讲台放书、取书、满背包掉落，先存玩家或先存区块 | `item_trial.py --mode book-player --repeat` 和 `item_trial.py --mode book-chunk --repeat` |
 

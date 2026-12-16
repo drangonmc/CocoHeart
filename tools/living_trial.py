@@ -50,7 +50,7 @@ def observe_pair(log, port, process, marker, names):
                 for name in names:
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
-                    client_type = GuardClient if "guard" in marker or "boundary" in marker else player_trial.LocalPlayer
+                    client_type = GuardClient if any(k in marker for k in ("guard", "boundary", "fair")) else player_trial.LocalPlayer
                     client = client_type(conn, port, name=name, player_id=item_trial.profile(name))
                     clients[conn] = (client, stream)
             if "boundary" in marker and not drag_sent:
@@ -79,7 +79,7 @@ def run(args):
     home = root / "test"
     world_trial.prepare(home, args.case)
     port = player_trial.configure_port(home)
-    names = ("CocoWest", "CocoEast") if args.case in ("ecology", "guard", "boundary") else (player_trial.NAME,)
+    names = ("CocoWest", "CocoEast") if args.case in ("ecology", "guard", "boundary", "fair") else (player_trial.NAME,)
     profile = [{"name": name, "uuid": str(item_trial.profile(name))} for name in names]
     (home / "whitelist.json").write_text(json.dumps(profile), encoding="utf-8")
     marker = "WORLD_TRIAL_DONE " + args.case + " "
@@ -120,7 +120,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["tracking", "guard", "boundary", "special", "haul", "pet", "remote", "ecology", "village", "farm"], required=True)
+    parser.add_argument("--case", choices=["tracking", "guard", "boundary", "special", "haul", "fair", "pet", "remote", "ecology", "village", "farm"], required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--safety", action="store_true")
     mode.add_argument("--natural", action="store_true")
@@ -131,7 +131,7 @@ if __name__ == "__main__":
         parser.error("需要先确认 Minecraft 使用协议")
     if (options.safety or options.natural) and options.case != "remote":
         parser.error("--safety 和 --natural 只用于远距离跟随")
-    if options.official and options.case in ("guard", "boundary", "special", "haul"):
+    if options.official and options.case in ("guard", "boundary", "special", "haul", "fair"):
         parser.error("该试验需要 CocoHeart 的保护服务，请指定 --candidate")
     if options.deny and options.case != "village":
         parser.error("--deny 只用于村民繁殖")
