@@ -265,6 +265,7 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 | 双人撤权、插件异常、告警与重新注册 | `living_trial.py --case guard` |
 | 两个试验插件不一致、启动缺少必需服务、移物中途换规则、载具与拖动 | `living_trial.py --case boundary` |
 | 合成器切格、讲台、熔炉配方的撤权、取消与换窗口 | `living_trial.py --case special` |
+| 窗口打开时车船越线、试验箱锁停用、正常重开同一世界 | `living_trial.py --case haul` |
 | 熔炉配方填料后只保存角色或只保存区块，分别中断测试进程 | `item_trial.py --mode recipe-player --repeat` 和 `item_trial.py --mode recipe-chunk --repeat` |
 
 第一处保护场地会主动制造一次标记为 `isolated policy outage` 的警告。第二处会在回答期间撤下或替换规则。两位接收端都要收到拒绝提示，核对物品后重新开放。见[首批验收](docs/stage9.md)和[更换保护规则](docs/guard-recheck.md)。Linux 权限对照只操作托管测试机上的临时文件。恢复文件的最后一批不完整和内容校验失败必须分开验证。

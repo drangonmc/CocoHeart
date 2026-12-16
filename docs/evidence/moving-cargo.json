@@ -1,0 +1,94 @@
+{
+  "platform": "Windows, Folia 26.3 build 31, Java 25, scripted player, two local test plugins",
+  "programs": {
+    "80": "e57191e83638e498b9299fcdbfa3fd63e3d63752866c31fcacf335f73ab44b23",
+    "81": "686facdde00f05791e65a9246075a72393b492b85644326f3cbe6fb4c859d7a8"
+  },
+  "bothVersions": [
+    "haul boat from=15 to=16 blockedAt=16 deniedHeld=9 authorizedTaken=9",
+    "haul cart from=15 to=16 blockedAt=16 deniedHeld=9 authorizedTaken=9",
+    "_DONE haul PASS disabled=true registered=0 closed=true barrel=13",
+    "_DONE haul PASS restarted=true boatSlot5=2 cartSlot5=3 quartz=9 amethyst=9 emerald=13",
+    "haul boat sameVehicle=true bagSlot=8",
+    "haul cart sameVehicle=true bagSlot=7"
+  ],
+  "additionalTestsOn81": {
+    "shutdown": {
+      "seed": [
+        [
+          "CHEST_MINECART",
+          "NORMAL",
+          "0",
+          "EMERALD",
+          "23"
+        ],
+        [
+          "OAK_CHEST_BOAT",
+          "NORMAL",
+          "0",
+          "DIAMOND",
+          "17"
+        ]
+      ],
+      "read": [
+        [
+          "CHEST_MINECART",
+          "NORMAL",
+          "0",
+          "EMERALD",
+          "23"
+        ],
+        [
+          "OAK_CHEST_BOAT",
+          "THE_END",
+          "8",
+          "DIAMOND",
+          "17"
+        ]
+      ],
+      "identitiesPreserved": true
+    },
+    "flight": {
+      "seed": [
+        [
+          "CHEST_MINECART",
+          "NORMAL",
+          "0",
+          "EMERALD",
+          "23"
+        ],
+        [
+          "OAK_CHEST_BOAT",
+          "NORMAL",
+          "0",
+          "DIAMOND",
+          "17"
+        ]
+      ],
+      "read": [
+        [
+          "CHEST_MINECART",
+          "NORMAL",
+          "0",
+          "EMERALD",
+          "23"
+        ],
+        [
+          "OAK_CHEST_BOAT",
+          "NORMAL",
+          "0",
+          "DIAMOND",
+          "17"
+        ]
+      ],
+      "identitiesPreserved": true
+    }
+  },
+  "controls": {
+    "special": true,
+    "guard": true,
+    "boundary": true
+  },
+  "realPlugins": false,
+  "productionLinux": false
+}

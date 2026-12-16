@@ -2,7 +2,7 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
 
-**第九阶段继续核对容器保护。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[移物途中更换保护规则](docs/guard-recheck.md)、[首批复审结果](docs/stage9.md)和[领地、箱锁接入说明](docs/container-access.md)。当前开发包仅供隔离测试，正式服未切换。
+**第九阶段继续核对容器保护。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[特殊菜单](docs/special-menus.md)、[熔炉配方中断恢复](docs/furnace-recovery.md)和[移动中的车船](docs/moving-cargo.md)。当前开发包仅供隔离测试，正式服未切换。
 
 先看[核心路线图](ROADMAP.md)和[接手卡](docs/handoff.md)。[第七阶段记录](docs/stability.md)保留上一版的对照数据。[性能实测](docs/performance.md)记录仓库优化前后的结果、短测中遇到的停顿和仍需验证的内容。上一阶段的[红石、自动化机械和农场验收](docs/automation.md)是本轮性能修改的正确性对照。
 
@@ -18,7 +18,7 @@
 | 新箱子、车船、掉落物和弱网是否能放心使用 | [第八阶段验收单](docs/acceptance-8.md) |
 | 要改某处代码，该找哪一份补丁 | [19 个主题、旧编号与删除条件](patches/26.3/README.md) |
 | 哪些补丁该保留，什么情况下才做性能优化 | [补丁检查清单](docs/patch-policy.md) |
-| 第九阶段的修复、权限与回退 | [验收报告](docs/stage9.md) · [保护接入](docs/container-access.md) |
+| 第九阶段的修复、权限与回退 | [首批验收](docs/stage9.md) · [中途换规则](docs/guard-recheck.md) · [保护接入](docs/container-access.md) |
 | 为什么选 26.3，哪些能力自己做 | [开发基线与选版依据](docs/baseline.md) |
 | 这批修复一起运行时，能保住哪些数据 | [保存、卸载与跨区验收](docs/reliability.md) |
 | 第一项修复解决了什么，哪些还没测 | [地区交接与更新顺序](docs/region-tick-priority.md) |

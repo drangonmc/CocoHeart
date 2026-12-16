@@ -93,14 +93,26 @@ def run(args):
 
     phase = args.deny or ("safety" if args.safety else "natural" if args.natural else args.case)
     lines = region_trial.launch(home, server, brand, phase, False, marker=marker, session=session)
+    if args.case == "haul" and marker + "PASS" in lines:
+        # 第一次运行停用试验箱锁。正常关服，重新启动同一个世界并核对货物归属。
+        port = player_trial.configure_port(home)
+        lines += "\n" + region_trial.launch(home, server, brand, "haul-read", False, marker=marker, session=session)
+        moved = re.findall(r"HAUL_ID depart (boat|cart) ([0-9a-f-]{36}) ([0-9]+)", lines)
+        loaded = re.findall(r"HAUL_ID read (boat|cart) ([0-9a-f-]{36}) ([0-9]+)", lines)
+        if (len(moved) != 2 or {asset for asset, _, _ in moved} != {"boat", "cart"}
+                or sorted(moved) != sorted(loaded)):
+            raise ValueError("车船编号或领取货物的背包格位发生变化")
+        for asset, _, slot in moved:
+            lines += f"\nWORLD_TRIAL haul {asset} sameVehicle=true bagSlot={slot}"
     evidence = [line.split("WORLD_TRIAL", 1)[1] for line in lines.splitlines() if "WORLD_TRIAL" in line]
     for line in evidence:
         print("WORLD_TRIAL" + line)
-    if lines.count(marker) != 1:
-        raise ValueError("没有唯一的完成记录")
+    expected = 2 if args.case == "haul" and marker + "PASS" in lines else 1
+    if lines.count(marker) != expected:
+        raise ValueError("测试完成记录数量不符")
     (root / "report.json").write_text(json.dumps(dict(case=args.case, phase=phase, server=brand, evidence=evidence),
                                                  indent=2) + "\n", encoding="utf-8")
-    return 0 if marker + "PASS" in lines else 2
+    return 0 if lines.count(marker + "PASS") == expected else 2
 
 
 if __name__ == "__main__":
@@ -108,7 +120,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["tracking", "guard", "boundary", "special", "pet", "remote", "ecology", "village", "farm"], required=True)
+    parser.add_argument("--case", choices=["tracking", "guard", "boundary", "special", "haul", "pet", "remote", "ecology", "village", "farm"], required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--safety", action="store_true")
     mode.add_argument("--natural", action="store_true")
@@ -119,7 +131,7 @@ if __name__ == "__main__":
         parser.error("需要先确认 Minecraft 使用协议")
     if (options.safety or options.natural) and options.case != "remote":
         parser.error("--safety 和 --natural 只用于远距离跟随")
-    if options.official and options.case in ("guard", "boundary", "special"):
+    if options.official and options.case in ("guard", "boundary", "special", "haul"):
         parser.error("该试验需要 CocoHeart 的保护服务，请指定 --candidate")
     if options.deny and options.case != "village":
         parser.error("--deny 只用于村民繁殖")
