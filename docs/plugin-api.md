@@ -13,7 +13,7 @@ Folia 已有红石、存档、容器、插件和多地区运行能力。我们�
 
 面向整个 Bukkit、Spigot、Paper 插件生态。16 件自研插件只是样本。先核对同版本公开接口，再看启动、实际操作和停用。某个插件能启动，不能证明其定时任务、传送、经济或存档流程都正常。
 
-[Paper 的 Folia 接入说明](https://docs.papermc.io/paper/dev/folia-support/)介绍了插件声明和识别方法。[Folia 的地区运行说明](https://docs.papermc.io/folia/reference/overview/)解释了为什么不能假定全服共用一条游戏线程。部分旧插件调用的 Bukkit 任务入口仍能编译，在本版 [Folia 调度器实现](https://github.com/PaperMC/Folia/tree/78a3f6279967dbc6dc26f7683e29ab7c35106861)中不支持原先的执行方式。
+[Paper 的 Folia 接入说明](https://docs.papermc.io/paper/dev/folia-support/)介绍了插件声明和识别方法。[Folia 的地区运行说明](https://docs.papermc.io/folia/reference/overview/)解释了为什么不能假定全服共用一条游戏线程。[玩家消息定时适配](player-messages.md)只覆盖已确认的具体写法。部分旧插件调用的 Bukkit 任务入口仍能编译，在本版 [Folia 调度器实现](https://github.com/PaperMC/Folia/tree/78a3f6279967dbc6dc26f7683e29ab7c35106861)中不支持原先的执行方式。
 
 - 保留 Bukkit、Spigot、Paper 在锁定 Folia 中随包提供的接口。以后每次构建自检逐个对照官方版本的接口类文件，缺少、增加或不同都会指出。
 - 传统 `plugin.yml` 和 `paper-plugin.yml` 分别用真实试验插件运行。原生路径仍需作者声明 `folia-supported: true` 并正确处理地区归属。缺少声明的简单消息插件另有[默认关闭的兼容试验](legacy-messages.md)，不会代替作者填写声明。

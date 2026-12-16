@@ -200,7 +200,15 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
          ServerStatsCounter stats = player.getStats(); // CraftBukkit
          if (stats != null) {
              stats.save();
-@@ -1049,9 +1058,11 @@ public abstract class PlayerList {
+@@ -513,6 +522,7 @@ public abstract class PlayerList {
+         }
+
+         org.bukkit.event.player.PlayerQuitEvent playerQuitEvent = new org.bukkit.event.player.PlayerQuitEvent(player.getBukkitEntity(), leaveMessage, player.quitReason); // Paper - Adventure & Add API for quit reason
++        cn.hotcoco.cocoheart.compatibility.MessageTasks.depart(player.getBukkitEntity());
+         this.cserver.getPluginManager().callEvent(playerQuitEvent);
+         player.getBukkitEntity().disconnect();
+
+@@ -1049,9 +1059,11 @@ public abstract class PlayerList {
                  continue;
              }
              // Folia end - region threading

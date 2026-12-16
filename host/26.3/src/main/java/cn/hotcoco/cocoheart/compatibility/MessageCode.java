@@ -39,7 +39,7 @@ final class MessageCode {
 
     private MessageCode() {}
 
-    static void verify(byte[] bytes, String owner) {
+    static boolean verify(byte[] bytes, String owner) {
         var model = ClassFile.of().parse(bytes);
         require(model.thisClass().asInternalName().equals(owner)
                 && model.superclass().orElseThrow().asInternalName().equals(BASE), "入口不是普通 JavaPlugin");
@@ -51,27 +51,48 @@ final class MessageCode {
                         || i.asInternalName().equals("org/bukkit/command/CommandExecutor")),
                 "额外接口或旧定时任务需要适配");
         boolean hasMessageEntry = false;
+        Set<String> callbacks = new HashSet<>();
+        for (var method : model.methods()) {
+            if (method.flags().has(AccessFlag.STATIC) && method.flags().has(AccessFlag.PRIVATE)
+                    && method.flags().has(AccessFlag.SYNTHETIC) && method.methodName().stringValue().startsWith("lambda$")
+                    && method.methodType().equalsString(MessageTimers.BODY)) {
+                callbacks.add(method.methodName().stringValue());
+            }
+        }
+        boolean timers = false;
         for (var method : model.methods()) {
             String name = method.methodName().stringValue();
             String signature = method.methodType().stringValue();
-            require(!method.flags().has(AccessFlag.SYNCHRONIZED) && !method.flags().has(AccessFlag.STATIC)
+            boolean callback = callbacks.contains(name) && signature.equals(MessageTimers.BODY);
+            require(!method.flags().has(AccessFlag.SYNCHRONIZED) && (callback || !method.flags().has(AccessFlag.STATIC))
                     && method.code().isPresent(), "不支持共享锁、静态初始化或外部实现");
             boolean init = name.equals("<init>") && signature.equals("()V");
             boolean enable = name.equals("onEnable") && signature.equals("()V");
             boolean entry = name.equals("onCommand") && signature.equals(COMMAND) || signature.equals(JOIN);
             boolean disable = name.equals("onDisable") && signature.equals("()V");
-            require(init || enable || disable || entry, "尚未支持的插件方法 " + name);
-            verifyBody(method.code().orElseThrow(), owner, init, enable, disable);
+            require(init || enable || disable || entry || callback, "尚未支持的插件方法 " + name);
+            timers |= verifyBody(method.code().orElseThrow(), owner, init, enable, disable,
+                    entry ? callbacks : Set.of(), signature.equals(JOIN));
             hasMessageEntry |= entry;
         }
         require(hasMessageEntry, "没有可识别的消息入口");
+        return timers;
     }
 
-    private static void verifyBody(CodeModel code, String owner, boolean init, boolean enable, boolean disable) {
+    private static boolean verifyBody(CodeModel code, String owner, boolean init, boolean enable, boolean disable,
+                                      Set<String> callbacks, boolean join) {
+        var body = code.elementStream().filter(Instruction.class::isInstance).map(Instruction.class::cast).toList();
+        int offset = -1;
+        int through = -1;
         Set<Label> visited = new HashSet<>();
         for (var element : code) {
             if (element instanceof LabelTarget mark) visited.add(mark.label());
             if (!(element instanceof Instruction instruction)) continue;
+            if (++offset <= through) continue;
+            if (!callbacks.isEmpty() && MessageTimers.scheduler(instruction)) {
+                through = MessageTimers.endOfCall(body, offset, owner, callbacks, join);
+                continue;
+            }
             if (instruction instanceof LoadInstruction || instruction instanceof StoreInstruction
                     || instruction instanceof ReturnInstruction || instruction.opcode() == Opcode.POP) continue;
             if (instruction instanceof ConstantInstruction value
@@ -99,6 +120,7 @@ final class MessageCode {
             throw new IllegalArgumentException("未验证的插件操作 " + instruction.opcode());
         }
         require(code.exceptionHandlers().isEmpty(), "包含未验证的异常处理");
+        return through >= 0;
     }
 
     // 常见的加号拼接也会生成动态调用。只认编译器生成的文本拼接，不能放开任意回调。

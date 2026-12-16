@@ -1,0 +1,506 @@
+{
+  "scope": "Windows 26.3 Folia #31, Java 25, synthetic Java 17 timers, scripted sessions",
+  "sha256": {
+    "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "previous": "0a5542089359145aa55a04803420118b3a2b95f1a3d8254a68013dea25cc6209",
+    "release": "c642079c5f2d696818cc5bc4ea7240ad67bf422bc3616bc22f26473102c839c6"
+  },
+  "before": [
+    "ClassicDelay",
+    "ClockGift",
+    "NoAudience",
+    "PaperTicker",
+    "TaskHandle"
+  ],
+  "life": [
+    {
+      "program": "c642079c5f2d696818cc5bc4ea7240ad67bf422bc3616bc22f26473102c839c6",
+      "samples": {
+        "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+        "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc",
+        "NoAudience": "425852fb9c86a3410b7f8739d3bdfd9f71ee19522ec9939abff6cade5006aa85",
+        "ClockGift": "17cac580a43fe3267669ae6935e1daa88b22664dafff36fd436e11f0a9130ec0",
+        "TaskHandle": "75d7a9f2f0bcbf1c6a76cade5afa2bd88721b9f7ead453435fce7ffb82437a9a"
+      },
+      "refused": [
+        "ClockGift",
+        "NoAudience",
+        "TaskHandle"
+      ],
+      "messages": [
+        [
+          "CYCLE-10",
+          "SOON-10",
+          "CYCLE-10"
+        ],
+        [
+          "CYCLE-1",
+          "CYCLE-1",
+          "SOON-1",
+          "CYCLE-1",
+          "CYCLE-2",
+          "CYCLE-2",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "LATER-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-4",
+          "SOON-4",
+          "STOP-MARK"
+        ]
+      ],
+      "passed": true,
+      "events": [
+        "CLOCK_READY active=true",
+        "CLOCK_LEAVE pending=2",
+        "CLOCK_QUIT pending=0 queued=0",
+        "CLOCK_GONE pending=0",
+        "CLOCK_DONE teleports=3 login=2 quitPending=0 disablePending=0 listeners=0 queuedBefore=2 queuedAfter=0 wait=85"
+      ]
+    },
+    {
+      "program": "c642079c5f2d696818cc5bc4ea7240ad67bf422bc3616bc22f26473102c839c6",
+      "samples": {
+        "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+        "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc",
+        "NoAudience": "425852fb9c86a3410b7f8739d3bdfd9f71ee19522ec9939abff6cade5006aa85",
+        "ClockGift": "17cac580a43fe3267669ae6935e1daa88b22664dafff36fd436e11f0a9130ec0",
+        "TaskHandle": "75d7a9f2f0bcbf1c6a76cade5afa2bd88721b9f7ead453435fce7ffb82437a9a"
+      },
+      "refused": [
+        "ClockGift",
+        "NoAudience",
+        "TaskHandle"
+      ],
+      "messages": [
+        [
+          "CYCLE-10",
+          "SOON-10",
+          "CYCLE-10"
+        ],
+        [
+          "CYCLE-1",
+          "CYCLE-1",
+          "SOON-1",
+          "CYCLE-1",
+          "CYCLE-2",
+          "CYCLE-2",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "LATER-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-4",
+          "SOON-4",
+          "STOP-MARK"
+        ]
+      ],
+      "passed": true,
+      "events": [
+        "CLOCK_READY active=true",
+        "CLOCK_LEAVE pending=2",
+        "CLOCK_QUIT pending=0 queued=0",
+        "CLOCK_GONE pending=0",
+        "CLOCK_DONE teleports=3 login=2 quitPending=0 disablePending=0 listeners=0 queuedBefore=2 queuedAfter=0 wait=85"
+      ]
+    },
+    {
+      "program": "c642079c5f2d696818cc5bc4ea7240ad67bf422bc3616bc22f26473102c839c6",
+      "samples": {
+        "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+        "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc",
+        "NoAudience": "425852fb9c86a3410b7f8739d3bdfd9f71ee19522ec9939abff6cade5006aa85",
+        "ClockGift": "17cac580a43fe3267669ae6935e1daa88b22664dafff36fd436e11f0a9130ec0",
+        "TaskHandle": "75d7a9f2f0bcbf1c6a76cade5afa2bd88721b9f7ead453435fce7ffb82437a9a"
+      },
+      "refused": [
+        "ClockGift",
+        "NoAudience",
+        "TaskHandle"
+      ],
+      "messages": [
+        [
+          "CYCLE-10",
+          "SOON-10",
+          "CYCLE-10"
+        ],
+        [
+          "CYCLE-1",
+          "CYCLE-1",
+          "SOON-1",
+          "CYCLE-1",
+          "CYCLE-2",
+          "CYCLE-2",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "LATER-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-3",
+          "CYCLE-4",
+          "SOON-4",
+          "STOP-MARK"
+        ]
+      ],
+      "passed": true,
+      "events": [
+        "CLOCK_READY active=true",
+        "CLOCK_LEAVE pending=2",
+        "CLOCK_QUIT pending=0 queued=0",
+        "CLOCK_GONE pending=0",
+        "CLOCK_DONE teleports=3 login=2 quitPending=0 disablePending=0 listeners=0 queuedBefore=2 queuedAfter=0 wait=85"
+      ]
+    }
+  ],
+  "regression": {
+    "simple-ping-command": [
+      {
+        "step": "first",
+        "blocked": [
+          "MutableGreeting"
+        ],
+        "actions": [
+          [
+            "CocoEast",
+            "en",
+            "3",
+            "true"
+          ],
+          [
+            "CocoOther",
+            "fr",
+            "9",
+            "true"
+          ],
+          [
+            "CocoWest",
+            "zh",
+            "3",
+            "true"
+          ]
+        ],
+        "messages": {
+          "CocoWest": [
+            "ping:Your ping|3|ms"
+          ],
+          "CocoEast": [
+            "ping:Your ping|3|ms"
+          ],
+          "CocoOther": [
+            "ping:Your ping|9|ms"
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "simple-ping": [
+      {
+        "step": "first",
+        "blocked": [
+          "MutableGreeting"
+        ],
+        "actions": [
+          [
+            "CocoEast",
+            "en",
+            "2",
+            "true"
+          ],
+          [
+            "CocoOther",
+            "fr",
+            "2",
+            "true"
+          ],
+          [
+            "CocoWest",
+            "zh",
+            "10",
+            "true"
+          ]
+        ],
+        "messages": {
+          "CocoWest": [
+            "ping:Your ping|32|10|ms"
+          ],
+          "CocoEast": [
+            "ping:Your ping|32|2|ms"
+          ],
+          "CocoOther": [
+            "ping:Your ping|32|2|ms"
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "pingviewer": [
+      {
+        "step": "first",
+        "blocked": [
+          "MutableGreeting"
+        ],
+        "actions": [
+          [
+            "CocoEast",
+            "en",
+            "2",
+            "true"
+          ],
+          [
+            "CocoOther",
+            "fr",
+            "2",
+            "true"
+          ],
+          [
+            "CocoWest",
+            "zh",
+            "7",
+            "true"
+          ]
+        ],
+        "messages": {
+          "CocoWest": [
+            "ping:Your ping|7|ms"
+          ],
+          "CocoEast": [
+            "ping:Your ping|2|ms"
+          ],
+          "CocoOther": [
+            "ping:Your ping|2|ms"
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "languages": [
+      {
+        "step": "first",
+        "blocked": [
+          "MutableGreeting"
+        ],
+        "actions": [
+          [
+            "CocoEast",
+            "en",
+            "1",
+            "true"
+          ],
+          [
+            "CocoOther",
+            "fr",
+            "8",
+            "true"
+          ],
+          [
+            "CocoWest",
+            "zh",
+            "2",
+            "true"
+          ]
+        ],
+        "messages": {
+          "CocoWest": [
+            "欢迎来访-CocoWest"
+          ],
+          "CocoEast": [
+            "HelloGuest-CocoEast"
+          ],
+          "CocoOther": [
+            "HelloGuest-CocoOther"
+          ]
+        },
+        "passed": true
+      },
+      {
+        "step": "edited",
+        "blocked": [
+          "MutableGreeting"
+        ],
+        "actions": [
+          [
+            "CocoEast",
+            "en",
+            "3",
+            "true"
+          ],
+          [
+            "CocoOther",
+            "fr",
+            "9",
+            "true"
+          ],
+          [
+            "CocoWest",
+            "zh",
+            "1",
+            "true"
+          ]
+        ],
+        "messages": {
+          "CocoWest": [
+            "热可可-CocoWest"
+          ],
+          "CocoEast": [
+            "WelcomeBack-CocoEast"
+          ],
+          "CocoOther": [
+            "WelcomeBack-CocoOther"
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "api": "_DONE api PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true",
+    "paper": "_DONE paperapi PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true",
+    "outage": {
+      "scenario": "free",
+      "workers": 3,
+      "sha256": "c642079c5f2d696818cc5bc4ea7240ad67bf422bc3616bc22f26473102c839c6",
+      "messages": {
+        "ClassicRules": "d7382256eac4b06aee08d01b7f3dfc04554271f6e4288c41e4382617c3ae5c77",
+        "ClassicPing": "0d333f98100c38a3d9680c0f9a3976f849fd4cdf3acee758c9a3ec6c99e2ea87",
+        "ClassicLevel": "01d83c727a15a871509593a680ec8f69a2494e168f01033e58e155ec14f0085e",
+        "PaperWelcome": "87f176ea6fe6153dfed9f344f093f58ef95d16cd42d48316e3413b4ba91a6a54"
+      },
+      "outage-free": {
+        "CocoWest": [
+          "WELCOME-CocoWest",
+          "PING-CocoWest-1",
+          "RULES-DENIED"
+        ],
+        "CocoEast": [
+          "WELCOME-CocoEast",
+          "PING-CocoEast-1",
+          "RULES-DENIED"
+        ],
+        "CocoOther": [
+          "WELCOME-CocoOther",
+          "LEVEL-CocoOther-0",
+          "PING-CocoOther-6",
+          "RULES-CocoOther"
+        ]
+      },
+      "during": 9,
+      "waited": false,
+      "slot": "8",
+      "failed": [
+        "east",
+        "west"
+      ],
+      "outage-read": {
+        "CocoWest": [
+          "WELCOME-CocoWest",
+          "PING-CocoWest-6",
+          "RULES-DENIED"
+        ],
+        "CocoEast": [
+          "WELCOME-CocoEast",
+          "PING-CocoEast-6",
+          "RULES-DENIED"
+        ],
+        "CocoOther": [
+          "WELCOME-CocoOther",
+          "PING-CocoOther-10",
+          "RULES-CocoOther"
+        ]
+      },
+      "reopened": true
+    },
+    "superseded": {
+      "sha256": "38d855ab053d56e9d2d3ce37626a8db695bf07c4ac9047b0d202a5da25f99108",
+      "failedAfterSixTicks": true,
+      "atQuit": {
+        "registered": 2,
+        "queued": 2
+      },
+      "delivered": false
+    },
+    "gates": [
+      {
+        "mode": "strict",
+        "opened": []
+      },
+      {
+        "mode": "inspect",
+        "opened": []
+      },
+      {
+        "mode": "reviewed",
+        "opened": [
+          "ClassicLevel",
+          "ClassicPing",
+          "ClassicRules",
+          "PaperWelcome"
+        ]
+      },
+      {
+        "mode": "withdraw",
+        "opened": []
+      }
+    ],
+    "special": "_DONE special PASS callbacks=15 errors=[]",
+    "excluded": [
+      "One rerun failed before startup due to a missing test path. All cases repeated from the explicit release folder.",
+      "One completed movement case logged a Minecraft Services key retrieval timeout and was excluded from the three passing runs."
+    ],
+    "pair": {
+      "program": "c642079c5f2d696818cc5bc4ea7240ad67bf422bc3616bc22f26473102c839c6",
+      "samples": {
+        "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+        "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc"
+      },
+      "received": {
+        "CocoWest": [
+          "CYCLE-21",
+          "CYCLE-21",
+          "SOON-21",
+          "CYCLE-21"
+        ],
+        "CocoEast": [
+          "CYCLE-42",
+          "CYCLE-42",
+          "SOON-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "LATER-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "CYCLE-42",
+          "CYCLE-42"
+        ]
+      },
+      "passed": true,
+      "events": [
+        "TWIN_READY",
+        "TWIN_DROP tasks=4",
+        "TWIN_QUIT tasks=2",
+        "TWIN_DONE delayed=0 repeating=1"
+      ]
+    }
+  }
+}
