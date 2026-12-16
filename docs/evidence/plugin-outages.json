@@ -1,0 +1,210 @@
+{
+  "environment": "Windows, Folia 26.3 #31, three real regions, scripted localhost players, 450ms per injected failure",
+  "baseline": "a0001ccc5bbac87f08e7e6aa595ab8e2aa8008569c8c6f9038db85a23497ae70",
+  "release": "0a5542089359145aa55a04803420118b3a2b95f1a3d8254a68013dea25cc6209",
+  "plugins": {
+    "ClassicRules": "d7382256eac4b06aee08d01b7f3dfc04554271f6e4288c41e4382617c3ae5c77",
+    "ClassicPing": "0d333f98100c38a3d9680c0f9a3976f849fd4cdf3acee758c9a3ec6c99e2ea87",
+    "ClassicLevel": "01d83c727a15a871509593a680ec8f69a2494e168f01033e58e155ec14f0085e",
+    "PaperWelcome": "87f176ea6fe6153dfed9f344f093f58ef95d16cd42d48316e3413b4ba91a6a54"
+  },
+  "scenarios": {
+    "free": {
+      "workers": 3,
+      "baselineOpens": 9,
+      "deliveredOpens": 9,
+      "blockedBySharedLock": false,
+      "failedRegions": [
+        "east",
+        "west"
+      ],
+      "reopened": true,
+      "saved": {
+        "westBarrel0": 13,
+        "eastBarrel0": 17,
+        "otherInventory8": 9
+      },
+      "before": {
+        "CocoWest": [
+          "WELCOME-CocoWest",
+          "PING-CocoWest-2",
+          "RULES-DENIED"
+        ],
+        "CocoEast": [
+          "WELCOME-CocoEast",
+          "PING-CocoEast-2",
+          "RULES-DENIED"
+        ],
+        "CocoOther": [
+          "WELCOME-CocoOther",
+          "LEVEL-CocoOther-0",
+          "PING-CocoOther-6",
+          "RULES-CocoOther"
+        ]
+      },
+      "after": {
+        "CocoWest": [
+          "WELCOME-CocoWest",
+          "PING-CocoWest-0",
+          "RULES-DENIED"
+        ],
+        "CocoEast": [
+          "WELCOME-CocoEast",
+          "PING-CocoEast-0",
+          "RULES-DENIED"
+        ],
+        "CocoOther": [
+          "WELCOME-CocoOther",
+          "PING-CocoOther-0",
+          "RULES-CocoOther"
+        ]
+      }
+    },
+    "full": {
+      "workers": 2,
+      "baselineOpens": 0,
+      "deliveredOpens": 0,
+      "blockedBySharedLock": false,
+      "failedRegions": [
+        "east",
+        "west"
+      ],
+      "reopened": true,
+      "saved": {
+        "westBarrel0": 13,
+        "eastBarrel0": 17,
+        "otherInventory8": 9
+      },
+      "before": {
+        "CocoWest": [
+          "WELCOME-CocoWest",
+          "PING-CocoWest-5",
+          "RULES-DENIED"
+        ],
+        "CocoEast": [
+          "WELCOME-CocoEast",
+          "PING-CocoEast-1",
+          "RULES-DENIED"
+        ],
+        "CocoOther": [
+          "WELCOME-CocoOther",
+          "PING-CocoOther-1",
+          "RULES-CocoOther"
+        ]
+      },
+      "after": {
+        "CocoWest": [
+          "WELCOME-CocoWest",
+          "PING-CocoWest-2",
+          "RULES-DENIED"
+        ],
+        "CocoEast": [
+          "WELCOME-CocoEast",
+          "PING-CocoEast-1",
+          "RULES-DENIED"
+        ],
+        "CocoOther": [
+          "WELCOME-CocoOther",
+          "PING-CocoOther-3",
+          "RULES-CocoOther"
+        ]
+      }
+    },
+    "shared": {
+      "workers": 3,
+      "baselineOpens": 0,
+      "deliveredOpens": 0,
+      "blockedBySharedLock": true,
+      "failedRegions": [
+        "east",
+        "west"
+      ],
+      "reopened": true,
+      "saved": {
+        "westBarrel0": 13,
+        "eastBarrel0": 17,
+        "otherInventory8": 9
+      },
+      "before": {
+        "CocoWest": [
+          "WELCOME-CocoWest",
+          "PING-CocoWest-5",
+          "RULES-DENIED"
+        ],
+        "CocoEast": [
+          "WELCOME-CocoEast",
+          "PING-CocoEast-1",
+          "RULES-DENIED"
+        ],
+        "CocoOther": [
+          "WELCOME-CocoOther",
+          "PING-CocoOther-1",
+          "RULES-CocoOther"
+        ]
+      },
+      "after": {
+        "CocoWest": [
+          "WELCOME-CocoWest",
+          "PING-CocoWest-1",
+          "RULES-DENIED"
+        ],
+        "CocoEast": [
+          "WELCOME-CocoEast",
+          "PING-CocoEast-0",
+          "RULES-DENIED"
+        ],
+        "CocoOther": [
+          "WELCOME-CocoOther",
+          "PING-CocoOther-0",
+          "RULES-CocoOther"
+        ]
+      }
+    }
+  },
+  "excludedAttempts": [
+    "Trial enabled before PaperWelcome; readiness check moved to join",
+    "Third rule recipient was not included in the original two-user matcher. Free case also logged Minecraft Services key timeout. Repeated all three cases in new worlds."
+  ],
+  "repeatOnRelease": {
+    "legacySequence": [
+      {
+        "mode": "strict",
+        "opened": [],
+        "passed": true
+      },
+      {
+        "mode": "inspect",
+        "opened": [],
+        "passed": true
+      },
+      {
+        "mode": "reviewed",
+        "opened": [
+          "ClassicLevel",
+          "ClassicPing",
+          "ClassicRules",
+          "PaperWelcome"
+        ],
+        "passed": true
+      },
+      {
+        "mode": "withdraw",
+        "opened": [],
+        "passed": true
+      }
+    ],
+    "withoutMessages": {
+      "scenario": "free",
+      "workers": 3,
+      "sha256": "0a5542089359145aa55a04803420118b3a2b95f1a3d8254a68013dea25cc6209",
+      "during": 9,
+      "waited": false,
+      "slot": "8",
+      "failed": [
+        "east",
+        "west"
+      ],
+      "reopened": true
+    }
+  }
+}
