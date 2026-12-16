@@ -93,6 +93,8 @@ public final class MessageTimers implements CodeTransform {
     /** 类加载时只调整内存中的已核对入口，插件原件和原生 Folia 类保持原样。 */
     public static byte[] adapt(io.papermc.paper.plugin.configuration.PluginMeta plugin, byte[] bytes) {
         if (plugin.isFoliaSupported()) return bytes;
+        byte[] announcement = SimpleAnnouncerAdapter.adapt(plugin, bytes);
+        if (announcement != null) return announcement;
         var classFile = ClassFile.of();
         var model = classFile.parse(bytes);
         String owner = plugin.getMainClass().replace('.', '/');

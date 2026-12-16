@@ -92,7 +92,7 @@
 | 9.2 保护故障隔离 | 必需服务缺失、双方意见相反、规则抛错、反复登记、回答中撤下或换成同名服务、箱锁停用后重启、连续拒绝和[两地同时报错、共享锁与线程占满](docs/plugin-outages.md) | 真实业务插件依赖的外部服务变慢、恢复与插件停用边界 |
 | 9.3 物品与恢复回访 | 传送后后台写入、共享记录追加与校验、同一物品先存再移动、[熔炉配方双向交接](docs/furnace-recovery.md)、[讲台取放书](docs/lectern.md) | Linux 高峰压力和中断的整服复查，保留旧账本升级和完整退回演练 |
 | 9.4 公平玩法扩展 | 未联网的游戏假人、辅助查询、漏斗来源及目标授权与拒绝，详见[试验](docs/region-fairness.md) | 检查真实的破坏、放置、跨区机械与辅助操作，不给假人隐含特权 |
-| 9.5 [旧插件兼容](docs/legacy-messages.md) | 已验证[三份公开发行插件和多语言配置](docs/public-plugins.md)，保留原文件，可撤回 | 见[限于玩家消息的旧定时任务](docs/player-messages.md)。已验证[多文件与主动取消](docs/cancel-messages.md)。补齐[默认权限和广播订阅](docs/broadcast-permissions.md)。继续验证真实公告、多人传送和长跑资源释放，不自动接管不明确的调度 |
+| 9.5 [旧插件兼容](docs/legacy-messages.md) | 已验证[三份公开发行插件和多语言配置](docs/public-plugins.md)，保留原文件，可撤回 | 见[限于玩家消息的旧定时任务](docs/player-messages.md)。已验证[多文件与主动取消](docs/cancel-messages.md)。补齐[默认权限和广播订阅](docs/broadcast-permissions.md)。见[定时公告、回城与仍待解决的冷却问题](docs/publishers.md)。继续验证更多传送、长期资源释放，不自动接管不明确的调度 |
 
 ## 后续阶段
 
