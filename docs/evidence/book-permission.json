@@ -1,0 +1,28 @@
+{
+  "environment": "Windows, Java 25, isolated players and two test plugins",
+  "programs": {
+    "82": "686facdde00f05791e65a9246075a72393b492b85644326f3cbe6fb4c859d7a8",
+    "84": "a2e9196f48b87facc09edf6f7fb06fcf1361c2480ab90ada17235f52ef4e1854",
+    "85candidate": "a0001ccc5bbac87f08e7e6aa595ab8e2aa8008569c8c6f9038db85a23497ae70"
+  },
+  "testClassSource": "ac8a9b3c1aa079c4c3b17911d9e539f96eb6eb075a5637aa618c4ca8c2368f6b",
+  "previous": [
+    " special insert ALLOW held=0 desk=1 ok=true",
+    " special insert VIEW_ONLY held=0 desk=1 ok=false",
+    " special insert REVOKE held=0 desk=1 ok=false",
+    " special insert CANCEL held=1 desk=0 ok=true"
+  ],
+  "repaired": [
+    " special insert ALLOW held=0 desk=1 ok=true",
+    " special insert VIEW_ONLY held=1 desk=0 ok=true",
+    " special insert REVOKE held=1 desk=0 ok=true",
+    " special insert CANCEL held=1 desk=0 ok=true"
+  ],
+  "unchangedControls": 18,
+  "otherChecks": {
+    "guard": "_DONE guard PASS players=2 owner=13 visitor=0 double=true revocation=true helper=true hopper=true cancellation=true outage=true reRegister=true checks=23",
+    "boundary": "_DONE boundary PASS plugins=2 missing=true vetoes=2 reinstalls=5 vehicles=2 changes=3 barrel=13 visitor=0 hopper=17 target=0 ownerBricks=8 dragLeft=0 dragRight=0 recovered=true",
+    "api": "_DONE api PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true",
+    "paperapi": "_DONE paperapi PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true"
+  }
+}

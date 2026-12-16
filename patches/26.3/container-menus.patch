@@ -123,7 +123,23 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/Lecte
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/LecternBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/LecternBlock.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/LecternBlock.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/LecternBlock.java
-@@ -154,6 +154,9 @@ public class LecternBlock extends BaseEntityBlock {
+@@ -138,12 +138,14 @@ public class LecternBlock extends BaseEntityBlock {
+             // Paper start - Add PlayerInsertLecternBookEvent
+             ItemStack eventSourcedBookStack = null;
+             if (sourceEntity instanceof final net.minecraft.server.level.ServerPlayer serverPlayer) {
++                if (!cn.hotcoco.cocoheart.protection.ContainerAccess.canPlaceBook(lectern, serverPlayer)) return;
+                 final io.papermc.paper.event.player.PlayerInsertLecternBookEvent event = new io.papermc.paper.event.player.PlayerInsertLecternBookEvent(
+                     serverPlayer.getBukkitEntity(),
+                     org.bukkit.craftbukkit.block.CraftBlock.at(level, pos),
+                     org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(book.copyWithCount(1))
+                 );
+-                if (!event.callEvent()) return;
++                if (!event.callEvent()
++                        || !cn.hotcoco.cocoheart.protection.ContainerAccess.canPlaceBook(lectern, serverPlayer)) return;
+                 eventSourcedBookStack = org.bukkit.craftbukkit.inventory.CraftItemStack.unwrap(event.getBook());
+             }
+             if (eventSourcedBookStack == null) {
+@@ -154,6 +156,9 @@ public class LecternBlock extends BaseEntityBlock {
              lectern.setBook(eventSourcedBookStack);
              // Paper end - Add PlayerInsertLecternBookEvent
              resetBookState(sourceEntity, level, pos, state, true);
