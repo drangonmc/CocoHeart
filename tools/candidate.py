@@ -82,12 +82,37 @@ def verified_jar(folder):
     return jar, data
 
 
+def verify_plugin_api(official, assembled):
+    """逐个核对锁定 Folia 公开给插件的编译文件。包版本号等构建信息另计。"""
+    def entries(home):
+        path, = (home / "libraries/dev/folia/folia-api").glob("*/*.jar")
+        with ZipFile(path) as archive:
+            classes = {}
+            for entry in archive.infolist():
+                name = entry.filename
+                if not name.endswith(".class"):
+                    continue
+                if name in classes:
+                    raise ValueError(f"插件接口类重复 {name}")
+                classes[name] = hashlib.sha256(archive.read(entry)).digest()
+        if "org/bukkit/Bukkit.class" not in classes or "io/papermc/paper/ServerBuildInfo.class" not in classes:
+            raise ValueError("没有找到完整的插件接口包")
+        return classes
+
+    expected, current = entries(official), entries(assembled)
+    if current != expected:
+        changed = sorted(n for n in current.keys() | expected.keys() if current.get(n) != expected.get(n))
+        raise ValueError(f"与本版本官方 Folia 的插件接口类不同，请核对 {len(changed)} 项，前五项为 {changed[:5]}")
+    print(f"PLUGIN_API_OK identical={len(current)}", flush=True)
+
+
 def test(folder):
     jar, data = verified_jar(folder)
     reference.compile_checks()
     home = folder.resolve() / "verification"
     jars = reference.unpack_classpath(jar, home, data["serverSha256"], "CocoHeart")
     # 与官方对照共用同一份测试类。运行时只给候选包自身的库，避免混入官方实现。
+    verify_plugin_api(reference.WORK / "official", home)
     cp = os.pathsep.join([str(reference.CLASSES), jars])
     checks = ("TickOrderCheck", "MergeQueueCheck", "ChunkSaveClockCheck",
               "WorldSaveCheck", "ChunkFileCheck", "LevelFileCheck")

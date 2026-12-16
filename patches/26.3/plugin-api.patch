@@ -1,0 +1,13 @@
+diff --git a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java b/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
+--- a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
++++ b/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
+@@ -61,7 +61,8 @@ public record ServerBuildInfoImpl(
+
+     @Override
+     public boolean isBrandCompatible(final @NotNull Key brandId) {
+-        return brandId.equals(this.brandId);
++        // Plugins use the Folia key to select region scheduling even on a branded downstream.
++        return brandId.equals(this.brandId) || brandId.equals(Key.key("papermc", "folia"));
+     }
+
+     @Override
