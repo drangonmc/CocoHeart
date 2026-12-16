@@ -66,7 +66,7 @@ class Client(player_trial.LocalPlayer):
                 packet.getvalue()))
 
 
-def observe(log, process, port, *, actors=ACTORS, ready="LEGACY_READY count=", done="LEGACY_DONE "):
+def observe(log, process, port, *, actors=ACTORS, client_type=Client, ready="LEGACY_READY count=", done="LEGACY_DONE "):
     end = time.monotonic() + 120
     with ExitStack() as stack:
         clients = {}
@@ -84,7 +84,7 @@ def observe(log, process, port, *, actors=ACTORS, ready="LEGACY_READY count=", d
                 for who in actors:
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
-                    clients[conn] = (who, Client(conn, port, who), stream)
+                    clients[conn] = (who, client_type(conn, port, who), stream)
             for conn in select.select(list(clients), [], [], .05)[0]:
                 who, client, stream = clients[conn]
                 client.receive(stream)

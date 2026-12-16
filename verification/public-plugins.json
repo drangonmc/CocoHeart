@@ -1,0 +1,68 @@
+[
+  {
+    "slug": "simple-ping-command",
+    "version": "1.0",
+    "versionId": "zVMXzmZ5",
+    "sha512": "d217aa0949f93c90f0bcf3e13830b35342d8cca7810d4937fb42620ac300494bee8d3248415a9cd7bf74a26fd704d9c8172acb5f099a1b55650729351b422684",
+    "sha256": "d4dc8b1de5464c48d8a4d05446c4bfdfad1bbd3750aab27bd18b168ad2bb8ed9",
+    "name": "SimplePing",
+    "classes": 1,
+    "declaresFolia": false,
+    "license": "MIT"
+  },
+  {
+    "slug": "simple-ping",
+    "version": "1.0-SNAPSHOT",
+    "versionId": "oU882pCp",
+    "sha512": "7da61cb434d78882cef7d2c3007c37ce9959b5ea8040f0098da015fcf7385d370fa4c2e8106acc0c06ad220aa7675e14eaaaa33bc84d0d208b151dba38b5acb9",
+    "sha256": "47ce926324e8fc48794b2dfa897c573574675238e324897e34c60c7da0276148",
+    "name": "PingCommand",
+    "classes": 1,
+    "declaresFolia": false,
+    "license": "LicenseRef-All-Rights-Reserved"
+  },
+  {
+    "slug": "pingviewer",
+    "version": "1.0",
+    "versionId": "uB4OvO4b",
+    "sha512": "f3994961d578ff1bcd15a6a77f8e44bf04731ba95857babb033eb02163645b4adae585f994d10a81c41c709fffd3e0392e77ae1a9ad6709bde611d28aa8d3329",
+    "sha256": "8d11f4eecb31919fddc1925f639d0740c5b9d67017d70b5553badef065941d45",
+    "name": "PingView",
+    "classes": 1,
+    "declaresFolia": false,
+    "license": "LicenseRef-All-Rights-Reserved"
+  },
+  {
+    "slug": "easyping",
+    "version": "1.0.0",
+    "versionId": "PIdmzI15",
+    "sha512": "0e3b19f65db877078c213a02c060c4fa659d73dbdbcfcbeff90c938b099b0e5f544fe465c44e903a15538c26bf1808e944d0eee96b23f9eb00be06e4ee16036d",
+    "sha256": "7dede677ab1b6d0ced849f94d1971f26909eac05fa4a5e2651b8b04fa5ce9c4a",
+    "name": "HamsiPing",
+    "classes": 2,
+    "declaresFolia": false,
+    "license": "Apache-2.0"
+  },
+  {
+    "slug": "ping-command-mahinbro001238",
+    "version": "v1.0.1",
+    "versionId": "GH657OFn",
+    "sha512": "d00aea3b9b92da616a9ec413c09e88a40e442e4fad43e23f7330808a2f8f6cbc63b644b4849b4e90a657aa71ad5747543182c8453a5c0fb9f1adc9ab87737b36",
+    "sha256": "7af3906fa71e6c6512fa586032b89180ca133da11172118a490b0c37a6723cdc",
+    "name": "PingCommand",
+    "classes": 14,
+    "declaresFolia": false,
+    "license": "Apache-2.0"
+  },
+  {
+    "slug": "ping-players",
+    "version": "1.2.1",
+    "versionId": "15nDXKON",
+    "sha512": "f2143bebf9837db0bc7e9f9b4315de832a75b7c6995bc09a202dd245fd71fba679de0a8be46e2dfa1ce4e57305b2160e8880439d2cb022756585c01c7545510e",
+    "sha256": "b7eb97df24db5b78e0d3d63b7487976d0b38963e6da1d43116eb63f201c74fb4",
+    "name": "PingPlayer",
+    "classes": 9,
+    "declaresFolia": true,
+    "license": "GPL-3.0-only"
+  }
+]
