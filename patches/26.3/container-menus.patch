@@ -69,3 +69,43 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventF
              container.transferTo(player.containerMenu, craftPlayer);
              return com.mojang.datafixers.util.Pair.of(null, null); // Paper - Add titleOverride to InventoryOpenEvent
          }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/LecternMenu.java b/folia-server/src/minecraft/java/net/minecraft/world/inventory/LecternMenu.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/inventory/LecternMenu.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/inventory/LecternMenu.java
+@@ -56,6 +56,7 @@ public class LecternMenu extends AbstractContainerMenu {
+
+     @Override
+     public boolean clickMenuButton(final Player player, final int buttonId) {
++        if (!cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(this, player)) return false;
+         io.papermc.paper.event.player.PlayerLecternPageChangeEvent playerLecternPageChangeEvent; org.bukkit.craftbukkit.inventory.CraftInventoryLectern bukkitView; // Paper - Add PlayerLecternPageChangeEvent
+         if (buttonId >= 100) {
+             int pageToSet = buttonId - 100;
+@@ -69,7 +70,8 @@ public class LecternMenu extends AbstractContainerMenu {
+                 // Paper start - Add PlayerLecternPageChangeEvent
+                 bukkitView = (org.bukkit.craftbukkit.inventory.CraftInventoryLectern) getBukkitView().getTopInventory();
+                 playerLecternPageChangeEvent = new io.papermc.paper.event.player.PlayerLecternPageChangeEvent((org.bukkit.entity.Player) player.getBukkitEntity(), bukkitView, bukkitView.getHolder(), bukkitView.getBook(), io.papermc.paper.event.player.PlayerLecternPageChangeEvent.PageChangeDirection.LEFT, currentPage, currentPage - 1);
+-                if (!playerLecternPageChangeEvent.callEvent()) {
++                if (!playerLecternPageChangeEvent.callEvent()
++                        || !cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(this, player)) {
+                     return false;
+                 }
+                 this.setData(0, playerLecternPageChangeEvent.getNewPage());
+@@ -81,7 +83,8 @@ public class LecternMenu extends AbstractContainerMenu {
+                 // Paper start - Add PlayerLecternPageChangeEvent
+                 bukkitView = (org.bukkit.craftbukkit.inventory.CraftInventoryLectern) getBukkitView().getTopInventory();
+                 playerLecternPageChangeEvent = new io.papermc.paper.event.player.PlayerLecternPageChangeEvent((org.bukkit.entity.Player) player.getBukkitEntity(), bukkitView, bukkitView.getHolder(), bukkitView.getBook(), io.papermc.paper.event.player.PlayerLecternPageChangeEvent.PageChangeDirection.RIGHT, currentPage, currentPage + 1);
+-                if (!playerLecternPageChangeEvent.callEvent()) {
++                if (!playerLecternPageChangeEvent.callEvent()
++                        || !cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(this, player)) {
+                     return false;
+                 }
+                 this.setData(0, playerLecternPageChangeEvent.getNewPage());
+@@ -95,7 +98,7 @@ public class LecternMenu extends AbstractContainerMenu {
+
+                 // CraftBukkit start - Event for taking the book
+                 org.bukkit.event.player.PlayerTakeLecternBookEvent event = new org.bukkit.event.player.PlayerTakeLecternBookEvent(this.player, this.getBukkitView().getTopInventory(), this.getBukkitView().getTopInventory().getHolder());
+-                if (!event.callEvent()) {
++                if (!event.callEvent() || !cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(this, player)) {
+                     return false;
+                 }
+                 // CraftBukkit end

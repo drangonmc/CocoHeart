@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicePriority;
@@ -121,7 +122,13 @@ public final class ContainerAccess {
             return first == Result.ALLOW ? check(both.container2, action, actor) : first;
         }
         UUID player = actor == null ? null : actor.getUUID();
-        if (container instanceof BlockEntity block) {
+        // 讲台把书放在单独的容器里。虚拟讲台没有对应的世界方块，沿用原来的菜单事件。
+        BlockEntity block = null;
+        if (container instanceof BlockEntity storage) block = storage;
+        if (container instanceof LecternBlockEntity.LecternInventory books && books.getLectern().real) {
+            block = books.getLectern();
+        }
+        if (block != null) {
             var pos = block.getBlockPos();
             if (!(block.getLevel() instanceof ServerLevel world) || block.isRemoved()
                     || !TickThread.isTickThreadFor(world, pos) || actor != null && actor.level() != world) {
@@ -160,6 +167,16 @@ public final class ContainerAccess {
             user.sendSystemMessage(Component.literal(message), true);
         }
         return false;
+    }
+
+    /** 只用于已打开的菜单。插件处理事件时可能换了窗口，不能继续写旧窗口或关闭新窗口。 */
+    public static boolean canChange(AbstractContainerMenu expected, Player player) {
+        if (player.containerMenu != expected) return false;
+        if (!active()) return true;
+        boolean allowed = menu(expected, player, true);
+        if (player.containerMenu != expected) return false;
+        if (!allowed && player instanceof ServerPlayer user) user.closeContainer();
+        return allowed;
     }
 
     public static boolean transfer(Container from, Container to) {

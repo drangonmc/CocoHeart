@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-更新于 2026-12-16。**第九阶段已复现并处理保护规则中途撤下、同名替换导致的越权。** 正式服未切换。先读[本轮报告](guard-recheck.md)、[脱敏实测](evidence/guard-recheck.json)和[容器保护接入](container-access.md)。先前结果见[第九阶段首批记录](stage9.md)及[第八阶段收尾](stage8-closeout.md)。
+更新于 2026-12-16。**第九阶段继续检查权限和物品归属。** 正式服未切换。先读[特殊菜单实测](special-menus.md)、[规则变更实测](guard-recheck.md)及[接入说明](container-access.md)。先前结果见[首批记录](stage9.md)与[第八阶段收尾](stage8-closeout.md)。
 
 先看[补丁检查清单](patch-policy.md)。当前没有满足新规则的目标机前三名证据，不新增性能优化。[主题索引](../patches/26.3/README.md)列出 19 份当前补丁和旧编号。合批使用 `.work/candidate-h63wljj9` 验证，旧包的清单不能用于新源码核验。
 
@@ -8,8 +8,8 @@
 
 1. 先核对用户最新要求、当前分支、本地未提交内容和远端主分支。若上次中断，先查对应拉取请求、运行中的任务和测试日志。不要重复推送、覆盖半成品或拿上一次的成功日志顶替本次结果。
 2. 读[路线图](../ROADMAP.md)中的当前编号，按需打开[复测入口](../CONTRIBUTING.md)。版本与上游来源只以 [baseline.json](../baseline.json) 为准，当前为 26.3、Folia 第 31 版、Java 25。
-3. 本轮从 [#78](https://github.com/drangonmc/CocoHeart/pull/78) 合并点 `cf0066d` 继续，只改自研的 `ContainerAccess.java` 及相应测试与文档。本机交付目录 `.work/delivery/26.3-guard-20261216`，构建目录 `.work/candidate-plktkedq`，程序校验值开头 `3ebdd9e9bb66e0a3`。回退用升级前同一时刻的整套世界、玩家档、配置和恢复文件。
-4. 继续第九阶段 9.1 和 9.2。用获准的真实领地与箱锁隔离副本接入规则，检查实际启停、特殊菜单、移动中载具和跨区操作。先复跑 `living_trial.py --case boundary` 与 `--case guard`，检查撤权和重新授权。两个试验插件不能代表 16 件正式插件。查 `.work/records/foldguard-*.log` 和 `foldpack-*.log`。
+3. 本轮以 [#79](https://github.com/drangonmc/CocoHeart/pull/79) 合并点 `7844969` 为对照，菜单复测目录 `.work/candidate-0scgr3_q`，程序校验值开头 `e57191e83638e498`。补丁仍为 19 份。回退用同一时刻的整套世界、玩家档、配置和恢复文件。
+4. 下一项先处理 9.3 的单边保存。旧版用配方把 7 个沙子装进熔炉，背包先存会丢沙子、复制原料和成品，区块先存则相反。见本机 `.work/records/nineB-rec-old-*.log`。分别中断、各重开两次核对数量和格位。9.1 和 9.2 继续验证移动中车船、插件启停、真实领地与箱锁。试验插件不能代表正式服。
 5. 另保留第八阶段跑图缺口。用 `--bend` 比较一个、两个、三个地形线程，记录每个角色当前区块及前方 1 至 3 区块的实际接收。首批交付包 `0bccc3f2` 单线程有 14 步脚下缺口，前方 1 至 3 块缺口的步数分别为单线程 160、两线程 47、三线程 0。三场都完整跑完，不要用重跑掩盖失败。继续在授权的目标机副本核对满盘、长跑、备份账号、真实公网和客户端画面。GitHub Ubuntu 已验普通账号替换外来文件。没有在正式服或真实玩家数据上测试。查 `.work/records/n9*.log` 和首批报告，未安排后台长测。
 
 ## 每次结束只更新必要信息

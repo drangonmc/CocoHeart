@@ -108,7 +108,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
-    parser.add_argument("--case", choices=["tracking", "guard", "boundary", "pet", "remote", "ecology", "village", "farm"], required=True)
+    parser.add_argument("--case", choices=["tracking", "guard", "boundary", "special", "pet", "remote", "ecology", "village", "farm"], required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--safety", action="store_true")
     mode.add_argument("--natural", action="store_true")
@@ -119,6 +119,8 @@ if __name__ == "__main__":
         parser.error("需要先确认 Minecraft 使用协议")
     if (options.safety or options.natural) and options.case != "remote":
         parser.error("--safety 和 --natural 只用于远距离跟随")
+    if options.official and options.case in ("guard", "boundary", "special"):
+        parser.error("该试验需要 CocoHeart 的保护服务，请指定 --candidate")
     if options.deny and options.case != "village":
         parser.error("--deny 只用于村民繁殖")
     raise SystemExit(run(options))
