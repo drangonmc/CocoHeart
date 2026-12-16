@@ -17,7 +17,7 @@ public final class BoxRule extends JavaPlugin {
     @Override
     public void onEnable() {
         if (!"127.0.0.1".equals(Bukkit.getIp()) ||
-                !java.util.Set.of("cocoheart_trial_boundary", "cocoheart_trial_special")
+                !java.util.Set.of("cocoheart_trial_boundary", "cocoheart_trial_special", "cocoheart_trial_haul")
                         .contains(Bukkit.getWorlds().getFirst().getName())) {
             throw new IllegalStateException("isolated test only");
         }
@@ -43,6 +43,15 @@ public final class BoxRule extends JavaPlugin {
 
     // 试验插件和其他试验一起对普通 Folia 编译，运行时才取得核心提供的规则类型。
     public static void register(Plugin owner, BiPredicate<String, UUID> policy) {
+        registerPosition(owner, (action, vehicle, x) -> policy.test(action, vehicle));
+    }
+
+    @FunctionalInterface
+    public interface PositionRule {
+        boolean allows(String action, UUID vehicle, int x);
+    }
+
+    public static void registerPosition(Plugin owner, PositionRule policy) {
         try {
             var api = Class.forName("cn.hotcoco.cocoheart.protection.ContainerAccess");
             var rule = Class.forName(api.getName() + "$Policy");
@@ -54,8 +63,8 @@ public final class BoxRule extends JavaPlugin {
                     case "allows" -> {
                         var request = args[0];
                         var type = request.getClass();
-                        yield policy.test(type.getMethod("action").invoke(request).toString(),
-                                (UUID) type.getMethod("vehicle").invoke(request));
+                        yield policy.allows(type.getMethod("action").invoke(request).toString(),
+                                (UUID) type.getMethod("vehicle").invoke(request), (int) type.getMethod("x").invoke(request));
                     }
                     default -> throw new UnsupportedOperationException(method.getName());
                 };
