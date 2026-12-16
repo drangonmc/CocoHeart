@@ -14,6 +14,7 @@
 
 | 我想了解 | 看哪里 |
 | --- | --- |
+| 有权限却收不到全服公告 | [普通玩家的默认权限与订阅](docs/broadcast-permissions.md) |
 | 旧插件能否带辅助类或自己停止提醒 | [多文件与主动取消](docs/cancel-messages.md) |
 | 旧提醒会不会跟错人、停用后还会不会发 | [定时任务、跨世界和停用清理](docs/player-messages.md) |
 | 哪些公开插件已实际运行 | [第三方版本清单与多语言配置](docs/public-plugins.md) |

@@ -56,6 +56,7 @@
 - 2026-12-16，[菜单](patches/26.3/container-menus.patch)补上讲台放书、取书以及满背包时掉落的物品交接。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 2026-12-16，沿用[菜单主题](patches/26.3/container-menus.patch)，在直接向讲台放书的插件事件前后复核权限。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 2026-12-16，沿用[插件主题](patches/26.3/plugin-api.patch)，为两种插件提供方及原有版本检查接入默认关闭的消息插件兼容判断。基于同一 Folia 及 Paper 版本，原作者及许可同上。
+- 2026-12-17，沿用[插件主题](patches/26.3/plugin-api.patch)，修正 PaperPermissionManager 登记所有人默认权限时遗漏普通玩家的处理。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 2026-12-16，沿用[插件主题](patches/26.3/plugin-api.patch)，在传统与 Paper 类加载、插件停用和玩家等待队列中接入限定的提醒兼容功能。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 2026-12-16，沿用[玩家保存主题](patches/26.3/save-players.patch)，在退出事件前释放本次连接的旧消息任务。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。

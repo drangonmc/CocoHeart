@@ -139,3 +139,109 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
      /**
       * Executes a tick for the scheduler.
       *
+diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
+--- a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
++++ b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
+@@ -54,29 +54,22 @@ abstract class PaperPermissionManager implements PermissionManager {
+     private void addPermission(@NotNull Permission perm, boolean dirty) {
+         String name = perm.getName().toLowerCase(java.util.Locale.ENGLISH);
+
+-        Boolean recalc; // Folia - synchronized
+-        synchronized (this) { // Folia - synchronized
+-        if (this.permissions().containsKey(name)) {
+-            throw new IllegalArgumentException("The permission " + name + " is already defined!");
+-        }
+-
+-        this.permissions().put(name, perm);
+-        recalc = this.calculatePermissionDefault(perm, dirty);
+-        } // Folia - synchronized
+-        // Folia start - synchronize this class - we hold a lock now, prevent deadlock by moving this out
+-        if (recalc != null) {
+-            if (recalc.booleanValue()) {
+-                this.dirtyPermissibles(true);
+-            } else {
+-                this.dirtyPermissibles(false);
++        final PermissionDefault defaults;
++        synchronized (this) {
++            if (this.permissions().containsKey(name)) {
++                throw new IllegalArgumentException("The permission " + name + " is already defined!");
+             }
++            this.permissions().put(name, perm);
++            defaults = this.calculatePermissionDefault(perm);
+         }
+-        // Folia end - synchronize this class - we hold a lock now, prevent deadlock by moving this out
++        // Do not call subscribers while holding the permission lock.
++        if (dirty && defaults.getValue(true)) this.dirtyPermissibles(true);
++        if (dirty && defaults.getValue(false)) this.dirtyPermissibles(false);
+     }
+
+     @Override
+     @NotNull
+-    public Set<Permission> getDefaultPermissions(boolean op) {
++    public synchronized Set<Permission> getDefaultPermissions(boolean op) {
+         return ImmutableSet.copyOf(this.defaultPerms().get(op));
+     }
+
+@@ -94,44 +87,29 @@ abstract class PaperPermissionManager implements PermissionManager {
+
+     @Override
+     public void recalculatePermissionDefaults(@NotNull Permission perm) {
+-        Boolean recalc = null; // Folia - synchronized
+-        synchronized (this) { // Folia - synchronized
+-        // we need a null check here because some plugins for some unknown reason pass null into this?
+-        if (perm != null && this.permissions().containsKey(perm.getName().toLowerCase(Locale.ROOT))) {
+-            this.defaultPerms().get(true).remove(perm);
+-            this.defaultPerms().get(false).remove(perm);
+-
+-            recalc = this.calculatePermissionDefault(perm, true); // Folia - synchronized
+-        }
+-        } // Folia - synchronized
+-        // Folia start - synchronize this class - we hold a lock now, prevent deadlock by moving this out
+-        if (recalc != null) {
+-            if (recalc.booleanValue()) {
+-                this.dirtyPermissibles(true);
+-            } else {
+-                this.dirtyPermissibles(false);
+-            }
++        final boolean refreshOps;
++        final boolean refreshPlayers;
++        synchronized (this) {
++            if (perm == null || this.permissions().get(perm.getName().toLowerCase(Locale.ROOT)) != perm) return;
++            boolean oldOps = this.defaultPerms().get(true).remove(perm);
++            boolean oldPlayers = this.defaultPerms().get(false).remove(perm);
++            PermissionDefault defaults = this.calculatePermissionDefault(perm);
++            refreshOps = oldOps || defaults.getValue(true);
++            refreshPlayers = oldPlayers || defaults.getValue(false);
+         }
+-        // Folia end - synchronize this class - we hold a lock now, prevent deadlock by moving this out
++        // Removing a default also invalidates previously calculated permissions.
++        if (refreshOps) this.dirtyPermissibles(true);
++        if (refreshPlayers) this.dirtyPermissibles(false);
+     }
+
+-    private Boolean calculatePermissionDefault(@NotNull Permission perm, boolean dirty) { // Folia - synchronize this class
+-        if ((perm.getDefault() == PermissionDefault.OP) || (perm.getDefault() == PermissionDefault.TRUE)) {
+-            this.defaultPerms().get(true).add(perm);
+-            if (dirty) {
+-                return Boolean.TRUE; // Folia - synchronize this class - we hold a lock now, prevent deadlock by moving this out
+-            }
+-        }
+-        if ((perm.getDefault() == PermissionDefault.NOT_OP) || (perm.getDefault() == PermissionDefault.TRUE)) {
+-            this.defaultPerms().get(false).add(perm);
+-            if (dirty) {
+-                return Boolean.FALSE; // Folia - synchronize this class - we hold a lock now, prevent deadlock by moving this out
+-            }
+-        }
+-        return null; // Folia - synchronize this class
++    private PermissionDefault calculatePermissionDefault(@NotNull Permission perm) {
++        // TRUE applies to both groups. Complete both registrations before invoking either callback.
++        PermissionDefault defaults = perm.getDefault();
++        if (defaults.getValue(true)) this.defaultPerms().get(true).add(perm);
++        if (defaults.getValue(false)) this.defaultPerms().get(false).add(perm);
++        return defaults;
+     }
+
+-
+     @Override
+     public void subscribeToPermission(@NotNull String permission, @NotNull Permissible permissible) {
+         synchronized (this) { // Folia - synchronized
