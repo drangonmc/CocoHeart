@@ -36,7 +36,7 @@ public final class MessagePlugins {
             require(Files.size(file) <= 1048576, "文件超过本批适用范围");
             String actual = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
             require(inspect || actual.equalsIgnoreCase(expected), "文件与服主确认的版本不同");
-            verify(jar, plugin);
+            verify(jar, plugin, actual);
             if (inspect) {
                 LOG.info("CocoHeart MESSAGE-CANDIDATE {} {}", name, actual);
                 return false;
@@ -67,7 +67,7 @@ public final class MessagePlugins {
         return selected;
     }
 
-    private static void verify(JarFile jar, PluginMeta plugin) throws IOException {
+    private static void verify(JarFile jar, PluginMeta plugin, String digest) throws IOException {
         String main = plugin.getMainClass().replace('.', '/') + ".class";
         String descriptor = jar.getJarEntry("paper-plugin.yml") != null ? "paper-plugin.yml" : "plugin.yml";
         int entriesFound = 0, descriptions = 0;
@@ -104,6 +104,8 @@ public final class MessagePlugins {
         var version = ApiVersion.getOrCreateVersion(plugin.getAPIVersion());
         require(!version.isOlderThan(ApiVersion.FLATTENING) && !version.isNewerThan(ApiVersion.CURRENT),
                 "需要本服支持的明确 API 版本");
+        // 此版本的全服公告已逐文件复核，仍需满足同一份服主清单和原有描述验证。
+        if (SimpleAnnouncerAdapter.reviewed(jar, plugin, digest, helpers)) return;
         String owner = plugin.getMainClass().replace('.', '/');
         Set<String> needed = new HashSet<>();
         MessageCode.verify(TextHelpers.read(jar, main), owner, needed);

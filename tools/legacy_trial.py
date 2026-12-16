@@ -66,8 +66,8 @@ class Client(player_trial.LocalPlayer):
                 packet.getvalue()))
 
 
-def observe(log, process, port, *, actors=ACTORS, client_type=Client, ready="LEGACY_READY count=", done="LEGACY_DONE "):
-    end = time.monotonic() + 120
+def observe(log, process, port, *, actors=ACTORS, client_type=Client, ready="LEGACY_READY count=", done="LEGACY_DONE ", timeout=120):
+    end = time.monotonic() + timeout
     with ExitStack() as stack:
         clients = {}
         completed = None

@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "tp-spawn",
+    "name": "TPspawn",
+    "version": "1.3.1",
+    "versionId": "1aRowlqk",
+    "sha256": "c84354ca611442a1e0856b608ef6b61cf6ef9aa504869646110a7934ab4d104d",
+    "sha512": "8e1c118b3ef1bec46b627f2a8dea9863be946684ab402918b3ebd01eae3bd7faf1ec5d81b28717db4f5e546c4c306a0b7414572422f1aec0ab1ceb288768a1e2",
+    "classes": 6,
+    "declaresFolia": true,
+    "license": "GPL-3.0-only"
+  },
+  {
+    "slug": "mintautobroadcast",
+    "name": "MintAutoBroadcast",
+    "version": "1.1.0",
+    "versionId": "2Xbz65YI",
+    "sha256": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5",
+    "sha512": "4a0676934356c94747a86af4c4cc0cd691e756ad1d7bec0a928ef40e4751a7190c1a2998794dd0ccf7d22555e4205c5e9686a09447de58323fe63f27bbd6e2d0",
+    "classes": 5,
+    "declaresFolia": true,
+    "license": "LicenseRef-All-Rights-Reserved"
+  },
+  {
+    "slug": "simpleannouncer",
+    "name": "SimpleAnnouncer",
+    "version": "1.0.0",
+    "versionId": "7Z0yI8l0",
+    "sha256": "dfe759a70b5eeb212d9ead719180b9840a359712b1eb2d80f989068fce592802",
+    "sha512": "de0fb5bc5927dbe336d721cb9b7afab768f37a2e5f35e6b7fead3d2d3d524316ae758311b91f0bde17de16f72184cc1837dadbe03d1cb4de3629960cfed8da2d",
+    "classes": 3,
+    "declaresFolia": false,
+    "license": "MIT"
+  },
+  {
+    "slug": "simplebroadcasterplugin",
+    "name": "SimpleBroadcaster",
+    "version": "1.0.3",
+    "versionId": "geHKT5tL",
+    "sha256": "562ab6e06691ff00ddc48b214f7ecfca45b7191a2d51a82254239cc6188837b4",
+    "sha512": "856830555195db76ac9703d8c446ff62c449259cc3692980b66ebb145e691c847b794a6670d39c11e2243764566e541bd60c2b660551e12d750814912722baea",
+    "classes": 2,
+    "declaresFolia": false,
+    "license": "MIT"
+  },
+  {
+    "slug": "auto-broadcaster",
+    "name": "AutoBroadcaster",
+    "version": "1.4.0",
+    "versionId": "2cXXgXcm",
+    "sha256": "883e31b4606534fa69cfb5f796e6f010c12e4d1992ec4227c06744eaa1d89543",
+    "sha512": "730369deb0c7033d4bb041b4277ebe24a8878593c9a492aeb4c9351b48073517ad0e8227685943448e10aff93f1feefb4f76c74039533c6d1630885c4259dda8",
+    "classes": 18,
+    "declaresFolia": false,
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "slug": "titleannouncer",
+    "name": "TitleAnnouncer",
+    "version": "3.1.0",
+    "versionId": "I5MfkYBv",
+    "sha256": "b36b960c538aaf4514489385e7f6a03e0d2e53582ee845e733a4cded122d020a",
+    "sha512": "614d7d3f57c02bda7f04fd5cef791d9ff9fa13963e02a4be04284db30e5a4ac26dac51faf311044f5c3140f69f1cfef15a15cb94e331c83d662a37371f21b59a",
+    "classes": 53,
+    "declaresFolia": false,
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "slug": "spawn",
+    "name": "Spawn",
+    "version": "2.4.4",
+    "versionId": "uVfDtViu",
+    "sha256": "d11d8aee0521d1cdf2a9d364aa4cee2bf9de8b1d054bb72165b8c54176fbc168",
+    "sha512": "5e8e64587f6f22221c247b0044a866d0de24d37acdfd983b15b33584b617725e35f650e0a77156ff64972226cb05bea0e02a6eaeb4eb4f80dcc316e9c658149b",
+    "classes": 30,
+    "declaresFolia": true,
+    "license": "MIT"
+  },
+  {
+    "slug": "spawnlite",
+    "name": "Spawn",
+    "version": "1.1.2-Release",
+    "versionId": "NZDPnmIX",
+    "sha256": "2adb638e30d6e92b8e1fdb2ae8a17b0474f289347b4b4b44d3e51abdc9a0e657",
+    "sha512": "7366cd6eaefd12a4301baa337949068ca90b1b5ccaa4537f8d6f5310aeef7811d1580e555c608f9437d26cf0f305b47327a952bcd3eaed196f3b4ddd00710678",
+    "classes": 3,
+    "declaresFolia": true,
+    "license": "LicenseRef-All-Rights-Reserved"
+  },
+  {
+    "slug": "zautobroadcast",
+    "name": "ZAutoBroadcast",
+    "version": "1.3",
+    "versionId": "QzF7Yy6J",
+    "sha256": "918d5ab367357c4e8af30f1f84616db909fcf1b618e65098045df071e6dc3914",
+    "sha512": "b5614bd13db808bf275f4f81bdacab689bf402eecce0926c9adc87d79360e066d285c3f488aa3422f0d7329e99aa1f3d72b88231f0aaeca2504859daac704cd0",
+    "classes": 39,
+    "declaresFolia": true,
+    "license": "MIT"
+  },
+  {
+    "slug": "yeths-tpa",
+    "name": "YethsTPA",
+    "version": "1.2.0+bukkit",
+    "versionId": "x7l5ySx8",
+    "sha256": "18e08fddd59f9cee92648400b84c16e9e79d235e8095db6d06a940ed0d2c25cf",
+    "sha512": "47e0055994aae22649047e40abc86144d690c4cdcd97f0eabc89ff280ecc9268bd64fe41aabc25f05c78b9115f82f9e3178a33307c8ab6a291cc54618b10b6fb",
+    "classes": 18,
+    "declaresFolia": true,
+    "license": "CC-BY-NC-4.0"
+  }
+]

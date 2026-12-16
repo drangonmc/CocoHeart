@@ -1,0 +1,435 @@
+{
+  "programs": {
+    "92": "2921285f3107dd8b381c5d2320fea4971a257556c24bb9740a6116ceecd30a78",
+    "93": "3c52bd76041a863d2fade0a90d77b01937893606e642d509b9faaccc4266019b",
+    "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "release": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94"
+  },
+  "simpleAnnouncer": {
+    "92": {
+      "passed": false,
+      "reviewed": true,
+      "seen": {},
+      "refused": [
+        "SimpleAnnouncer"
+      ],
+      "events": [
+        "BULLETIN_READY active=false"
+      ]
+    },
+    "93": {
+      "passed": false,
+      "reviewed": true,
+      "seen": {},
+      "refused": [
+        "SimpleAnnouncer"
+      ],
+      "events": [
+        "BULLETIN_READY active=false"
+      ]
+    },
+    "official": {
+      "passed": false,
+      "reviewed": true,
+      "seen": {},
+      "refused": [
+        "SimpleAnnouncer"
+      ],
+      "events": [
+        "BULLETIN_READY active=false"
+      ]
+    },
+    "strict": {
+      "altered": false,
+      "passed": true,
+      "reviewed": false,
+      "seen": {},
+      "refused": [
+        "SimpleAnnouncer"
+      ],
+      "events": [
+        "BULLETIN_READY active=false"
+      ]
+    },
+    "timer": {
+      "altered": false,
+      "passed": true,
+      "reviewed": true,
+      "seen": {
+        "CocoWest": [
+          "BULLETIN-START",
+          "REAL-NOTICE",
+          "REAL-NOTICE",
+          "BULLETIN-STOP"
+        ],
+        "CocoEast": [
+          "BULLETIN-START",
+          "REAL-NOTICE",
+          "REAL-NOTICE",
+          "BULLETIN-STOP"
+        ]
+      },
+      "refused": [],
+      "events": [
+        "BULLETIN_TARGETS [] cancelled=false",
+        "BULLETIN_READY active=true",
+        "BULLETIN_ACCESS CocoWest true",
+        "BULLETIN_ACCESS CocoEast true",
+        "BULLETIN_TARGETS [CocoEast, CocoWest] cancelled=false",
+        "BULLETIN_TARGETS [CocoEast, CocoWest] cancelled=false",
+        "BULLETIN_DONE disabled=true waited=1240"
+      ]
+    },
+    "changedCopy": {
+      "program": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+      "plugin": "a1a86a6b363b5f78e594c6f2adca36a2c977cb1ddc2228ae65a25aae81db7283",
+      "altered": true,
+      "passed": true,
+      "reviewed": true,
+      "seen": {},
+      "refused": [
+        "SimpleAnnouncer"
+      ],
+      "events": [
+        "BULLETIN_READY active=false"
+      ]
+    },
+    "beforeAudienceFix": {
+      "received": {
+        "CocoWest": [
+          "BULLETIN-START",
+          "BULLETIN-STOP"
+        ],
+        "CocoEast": [
+          "BULLETIN-START",
+          "BULLETIN-STOP"
+        ]
+      },
+      "emptyRecipientList": true
+    }
+  },
+  "mint": {
+    "92": {
+      "server": "CocoHeart",
+      "messages": {
+        "CocoWest": [
+          "COCO-NOTICE",
+          "CHECK-START",
+          "CHECK-ON",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-STOP"
+        ],
+        "CocoEast": [
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-START",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-ON",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-STOP"
+        ]
+      },
+      "events": [
+        "PUBLISH_READY MintAutoBroadcast",
+        "PUBLISH_DONE MintAutoBroadcast players=2 regions=2 items=9,7"
+      ],
+      "passed": true
+    },
+    "93": {
+      "server": "CocoHeart",
+      "messages": {
+        "CocoWest": [
+          "COCO-NOTICE",
+          "CHECK-START",
+          "CHECK-ON",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-STOP"
+        ],
+        "CocoEast": [
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-START",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-ON",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-STOP"
+        ]
+      },
+      "events": [
+        "PUBLISH_READY MintAutoBroadcast",
+        "PUBLISH_DONE MintAutoBroadcast players=2 regions=2 items=9,7"
+      ],
+      "passed": true
+    },
+    "official": {
+      "server": "Folia",
+      "messages": {
+        "CocoWest": [
+          "COCO-NOTICE",
+          "CHECK-START",
+          "CHECK-ON",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-STOP"
+        ],
+        "CocoEast": [
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-START",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-ON",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-STOP"
+        ]
+      },
+      "events": [
+        "PUBLISH_READY MintAutoBroadcast",
+        "PUBLISH_DONE MintAutoBroadcast players=2 regions=2 items=9,7"
+      ],
+      "passed": true
+    },
+    "release": {
+      "server": "CocoHeart",
+      "messages": {
+        "CocoWest": [
+          "COCO-NOTICE",
+          "CHECK-START",
+          "CHECK-ON",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-STOP"
+        ],
+        "CocoEast": [
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-START",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-ON",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "COCO-NOTICE",
+          "CHECK-STOP"
+        ]
+      },
+      "events": [
+        "PUBLISH_READY MintAutoBroadcast",
+        "PUBLISH_DONE MintAutoBroadcast players=2 regions=2 items=9,7"
+      ],
+      "passed": true
+    }
+  },
+  "spawn": {
+    "92": [
+      {
+        "server": "CocoHeart",
+        "messages": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "events": [
+          "PUBLISH_READY TPspawn",
+          "PUBLISH_SPAWN CocoEast denied=true arrived=true cooldown=true",
+          "PUBLISH_SPAWN CocoWest denied=true arrived=true cooldown=true",
+          "PUBLISH_DONE TPspawn players=2 regions=2 items=9,7"
+        ],
+        "passed": true
+      },
+      {
+        "server": "CocoHeart",
+        "messages": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "events": [
+          "PUBLISH_READY TPspawn",
+          "PUBLISH_SPAWN CocoEast denied=true arrived=true cooldown=true",
+          "PUBLISH_SPAWN CocoWest denied=true arrived=true cooldown=true",
+          "PUBLISH_DONE TPspawn players=2 regions=2 items=9,7"
+        ],
+        "passed": true
+      },
+      {
+        "passed": false,
+        "reason": "excluded, Minecraft Services public key request timed out"
+      },
+      {
+        "server": "CocoHeart",
+        "messages": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "events": [
+          "PUBLISH_READY TPspawn",
+          "PUBLISH_SPAWN CocoEast denied=true arrived=true cooldown=true",
+          "PUBLISH_SPAWN CocoWest denied=true arrived=true cooldown=true",
+          "PUBLISH_DONE TPspawn players=2 regions=2 items=9,7"
+        ],
+        "passed": true
+      }
+    ],
+    "93": [
+      {
+        "server": "CocoHeart",
+        "messages": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "events": [
+          "PUBLISH_READY TPspawn",
+          "PUBLISH_SPAWN CocoEast denied=true arrived=true cooldown=true",
+          "PUBLISH_SPAWN CocoWest denied=true arrived=true cooldown=true",
+          "PUBLISH_DONE TPspawn players=2 regions=2 items=9,7"
+        ],
+        "passed": true
+      }
+    ],
+    "official": [
+      {
+        "passed": false,
+        "reason": "cooldown mismatch on one player"
+      },
+      {
+        "server": "Folia",
+        "messages": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "events": [
+          "PUBLISH_READY TPspawn",
+          "PUBLISH_SPAWN CocoEast denied=true arrived=true cooldown=true",
+          "PUBLISH_SPAWN CocoWest denied=true arrived=true cooldown=true",
+          "PUBLISH_DONE TPspawn players=2 regions=2 items=9,7"
+        ],
+        "passed": true
+      },
+      {
+        "server": "Folia",
+        "messages": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "events": [
+          "PUBLISH_READY TPspawn",
+          "PUBLISH_SPAWN CocoWest denied=true arrived=true cooldown=true",
+          "PUBLISH_SPAWN CocoEast denied=true arrived=true cooldown=true",
+          "PUBLISH_DONE TPspawn players=2 regions=2 items=9,7"
+        ],
+        "passed": true
+      }
+    ],
+    "release": [
+      {
+        "server": "CocoHeart",
+        "messages": {
+          "CocoWest": [],
+          "CocoEast": []
+        },
+        "events": [
+          "PUBLISH_READY TPspawn",
+          "PUBLISH_SPAWN CocoEast denied=true arrived=true cooldown=true",
+          "PUBLISH_SPAWN CocoWest denied=true arrived=true cooldown=true",
+          "PUBLISH_DONE TPspawn players=2 regions=2 items=9,7"
+        ],
+        "passed": true
+      }
+    ],
+    "beforeAudienceFix": [
+      {
+        "passed": false,
+        "reason": "cooldown mismatch on one player"
+      }
+    ]
+  },
+  "releaseChecks": {
+    "audience": {
+      "CocoWest": [
+        "AUD-FIRST",
+        "AUD-LAST"
+      ],
+      "CocoEast": [
+        "AUD-FIRST",
+        "AUD-SECOND",
+        "AUD-LAST"
+      ]
+    },
+    "cancel": [
+      "CANCEL_READY clock=true pair=true",
+      "CANCEL_DONE pending=2,1,0 regions=2"
+    ],
+    "clock": [
+      "CLOCK_READY active=true",
+      "CLOCK_LEAVE pending=2",
+      "CLOCK_QUIT pending=0 queued=0",
+      "CLOCK_GONE pending=0",
+      "CLOCK_DONE teleports=3 login=2 quitPending=0 disablePending=0 listeners=0 queuedBefore=2 queuedAfter=0 wait=85"
+    ],
+    "twins": [
+      "TWIN_READY",
+      "TWIN_DROP tasks=4",
+      "TWIN_QUIT tasks=2",
+      "TWIN_DONE delayed=0 repeating=1"
+    ],
+    "legacyOpened": {
+      "strict": [],
+      "inspect": [],
+      "reviewed": [
+        "ClassicLevel",
+        "ClassicPing",
+        "ClassicRules",
+        "PaperWelcome"
+      ],
+      "withdraw": []
+    },
+    "api": "_DONE api PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true",
+    "paperapi": "_DONE paperapi PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true",
+    "special": "_DONE special PASS callbacks=15 errors=[]",
+    "twoRegionFaults": {
+      "scenario": "free",
+      "workers": 3,
+      "failed": [
+        "east",
+        "west"
+      ],
+      "during": 9,
+      "slot": "8",
+      "reopened": true
+    },
+    "initialRecovery": {
+      "mode": "recipe-player",
+      "passed": false,
+      "matchedGroups": 14,
+      "players": 3,
+      "issue": "Folia watchdog during disconnect after read, waiting for disk flush",
+      "regionSeconds": 5.3786031,
+      "savedAllWorlds": true
+    },
+    "repeatedRecovery": {
+      "mode": "recipe-player",
+      "passed": true,
+      "matchedGroups": 14,
+      "players": 3,
+      "reopens": 2,
+      "errors": []
+    }
+  }
+}
