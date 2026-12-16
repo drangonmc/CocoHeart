@@ -36,7 +36,15 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/Server
          }
      }
 
-@@ -3233,6 +3248,11 @@ public class ServerGamePacketListenerImpl
+@@ -1505,6 +1520,7 @@ public class ServerGamePacketListenerImpl
+         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
+         if (!this.player.isSpectator() && packet.containerId() == this.player.containerMenu.containerId) {
+             if (this.player.containerMenu instanceof CrafterMenu crafterMenu && crafterMenu.getContainer() instanceof CrafterBlockEntity crafterBlockEntity) {
++                if (!cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(crafterMenu, this.player)) return;
+                 crafterBlockEntity.setSlotState(packet.slotId(), packet.newState());
+             }
+         }
+@@ -3233,6 +3249,11 @@ public class ServerGamePacketListenerImpl
                          this.player.containerMenu.slots.size()
                      );
                  } else {
@@ -48,7 +56,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/Server
                      boolean fullResyncNeeded = packet.stateId() != this.player.containerMenu.getStateId();
                      this.player.containerMenu.suppressRemoteUpdates();
                      // CraftBukkit start - Call InventoryClickEvent
-@@ -3528,6 +3548,12 @@ public class ServerGamePacketListenerImpl
+@@ -3528,6 +3549,12 @@ public class ServerGamePacketListenerImpl
                      }
                      // CraftBukkit end
 
@@ -61,3 +69,21 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/Server
                      for (Entry<HashedStack> e : Int2ObjectMaps.fastIterable(packet.changedSlots())) {
                          this.player.containerMenu.setRemoteSlotUnsafe(e.getIntKey(), e.getValue());
                      }
+@@ -3572,6 +3599,8 @@ public class ServerGamePacketListenerImpl
+                                 return;
+                             }
+
++                            if (recipeBookMenu instanceof net.minecraft.world.inventory.AbstractFurnaceMenu
++                                    && !cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(recipeBookMenu, this.player)) return;
+                             // Paper start - Add PlayerRecipeBookClickEvent
+                             NamespacedKey recipeName = org.bukkit.craftbukkit.util.CraftNamespacedKey.fromMinecraft(recipe.id().identifier());
+                             boolean makeAll = packet.useMaxItems();
+@@ -3606,6 +3635,8 @@ public class ServerGamePacketListenerImpl
+                                 return;
+                             }
+
++                            if (recipeBookMenu instanceof net.minecraft.world.inventory.AbstractFurnaceMenu
++                                    && !cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(recipeBookMenu, this.player)) return;
+                             RecipeBookMenu.PostPlaceAction postPlaceAction = recipeBookMenu.handlePlacement(
+                                 makeAll, this.player.isCreative(), recipe, this.player.level(), this.player.getInventory()
+                             );
