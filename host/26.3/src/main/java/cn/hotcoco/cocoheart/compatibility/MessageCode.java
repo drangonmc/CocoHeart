@@ -39,7 +39,7 @@ final class MessageCode {
 
     private MessageCode() {}
 
-    static boolean verify(byte[] bytes, String owner) {
+    static boolean verify(byte[] bytes, String owner, Set<String> helpers) {
         var model = ClassFile.of().parse(bytes);
         require(model.thisClass().asInternalName().equals(owner)
                 && model.superclass().orElseThrow().asInternalName().equals(BASE), "入口不是普通 JavaPlugin");
@@ -55,15 +55,15 @@ final class MessageCode {
         for (var method : model.methods()) {
             if (method.flags().has(AccessFlag.STATIC) && method.flags().has(AccessFlag.PRIVATE)
                     && method.flags().has(AccessFlag.SYNTHETIC) && method.methodName().stringValue().startsWith("lambda$")
-                    && method.methodType().equalsString(MessageTimers.BODY)) {
-                callbacks.add(method.methodName().stringValue());
+                    && MessageTimers.isBody(method.methodType().stringValue())) {
+                callbacks.add(method.methodName().stringValue() + method.methodType().stringValue());
             }
         }
         boolean timers = false;
         for (var method : model.methods()) {
             String name = method.methodName().stringValue();
             String signature = method.methodType().stringValue();
-            boolean callback = callbacks.contains(name) && signature.equals(MessageTimers.BODY);
+            boolean callback = callbacks.contains(name + signature);
             require(!method.flags().has(AccessFlag.SYNCHRONIZED) && (callback || !method.flags().has(AccessFlag.STATIC))
                     && method.code().isPresent(), "不支持共享锁、静态初始化或外部实现");
             boolean init = name.equals("<init>") && signature.equals("()V");
@@ -72,7 +72,8 @@ final class MessageCode {
             boolean disable = name.equals("onDisable") && signature.equals("()V");
             require(init || enable || disable || entry || callback, "尚未支持的插件方法 " + name);
             timers |= verifyBody(method.code().orElseThrow(), owner, init, enable, disable,
-                    entry ? callbacks : Set.of(), signature.equals(JOIN));
+                    entry ? callbacks : Set.of(), signature.equals(JOIN), helpers,
+                    callback && signature.equals(MessageTimers.CANCELLABLE_BODY));
             hasMessageEntry |= entry;
         }
         require(hasMessageEntry, "没有可识别的消息入口");
@@ -80,7 +81,7 @@ final class MessageCode {
     }
 
     private static boolean verifyBody(CodeModel code, String owner, boolean init, boolean enable, boolean disable,
-                                      Set<String> callbacks, boolean join) {
+                                      Set<String> callbacks, boolean join, Set<String> helpers, boolean cancellable) {
         var body = code.elementStream().filter(Instruction.class::isInstance).map(Instruction.class::cast).toList();
         int offset = -1;
         int through = -1;
@@ -113,6 +114,9 @@ final class MessageCode {
             if (instruction instanceof InvokeInstruction call) {
                 String type = call.owner().asInternalName();
                 String method = call.name().stringValue() + call.type().stringValue();
+                if (cancellable && type.equals("org/bukkit/scheduler/BukkitTask")
+                        && (method.equals("cancel()V") || method.equals("isCancelled()Z"))) continue;
+                if (!init && !enable && !disable && TextHelpers.reference(call, owner, helpers)) continue;
                 require(supported(type, method, owner, init, enable, disable),
                         "需要插件适配 " + type + "." + call.name().stringValue());
                 continue;
@@ -124,7 +128,7 @@ final class MessageCode {
     }
 
     // 常见的加号拼接也会生成动态调用。只认编译器生成的文本拼接，不能放开任意回调。
-    private static boolean plainText(InvokeDynamicInstruction call) {
+    static boolean plainText(InvokeDynamicInstruction call) {
         var factory = call.bootstrapMethod();
         if (!factory.owner().descriptorString().equals("Ljava/lang/invoke/StringConcatFactory;")
                 || !factory.methodName().equals("makeConcatWithConstants")

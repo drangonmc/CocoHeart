@@ -12,6 +12,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
+import org.bukkit.scheduler.BukkitTask;
 
 /** 只给核对过的消息调用使用。等待和跨区交接都由 Folia 原来的玩家调度器负责。 */
 public final class MessageTasks {
@@ -22,25 +23,32 @@ public final class MessageTasks {
     private MessageTasks() {}
 
     public static void runTask(BukkitScheduler scheduler, Plugin plugin, Player actor, Runnable message) {
-        submit(plugin, actor, message, 1, 0);
+        submit(plugin, actor, message, null, 1, 0);
     }
 
     public static void runTaskLater(BukkitScheduler scheduler, Plugin plugin, Player actor, Runnable message, long delay) {
-        submit(plugin, actor, message, Math.max(1, delay), 0);
+        submit(plugin, actor, message, null, Math.max(1, delay), 0);
     }
 
     public static void runTaskTimer(BukkitScheduler scheduler, Plugin plugin, Player actor, Runnable message,
                                     long delay, long period) {
         if (period < 1) throw new IllegalArgumentException("Expected positive message interval");
-        submit(plugin, actor, message, Math.max(1, delay), period);
+        submit(plugin, actor, message, null, Math.max(1, delay), period);
     }
 
-    private static void submit(Plugin plugin, Player actor, Runnable message, long delay, long period) {
+    public static void repeat(BukkitScheduler scheduler, Plugin plugin, Player actor, Consumer<BukkitTask> reminder,
+                              long delay, long period) {
+        if (period < 1) throw new IllegalArgumentException("Expected positive message interval");
+        submit(plugin, actor, null, reminder, Math.max(1, delay), period);
+    }
+
+    private static void submit(Plugin plugin, Player actor, Runnable message, Consumer<BukkitTask> reminder,
+                               long delay, long period) {
         if (!(actor instanceof CraftPlayer user) || !Bukkit.isOwnedByCurrentRegion(user) || !user.isOnline()) {
             throw new IllegalStateException("Message must start on the current player's region");
         }
         if (user.getHandle().connection == null || user.getHandle().connection.isDisconnected()) return;
-        Job job = new Job(new Delivery(plugin, user, message), period);
+        Job job = new Job(new Delivery(plugin, user, message, reminder), period);
         synchronized (ACTIVE) {
             if (!plugin.isEnabled()) return;
             ACTIVE.computeIfAbsent(plugin, ignored -> new HashSet<>()).add(job);
@@ -79,7 +87,16 @@ public final class MessageTasks {
         if (jobs != null && jobs.remove(job) && jobs.isEmpty()) index.remove(owner);
     }
 
-    private record Delivery(Plugin plugin, CraftPlayer player, Runnable action) {}
+    private record Delivery(Plugin plugin, CraftPlayer player, Runnable action, Consumer<BukkitTask> reminder) {}
+
+    /** 只交给正在执行的那次回调。检查器只接受 cancel 和 isCancelled，不伪造全服任务编号。 */
+    private record OwnTask(Job job, Plugin owner) implements BukkitTask {
+        @Override public void cancel() { job.finish(); }
+        @Override public boolean isCancelled() { return job.delivery == null; }
+        @Override public Plugin getOwner() { return owner; }
+        @Override public boolean isSync() { return true; }
+        @Override public int getTaskId() { throw new UnsupportedOperationException("No global Bukkit task id"); }
+    }
 
     private static final class Job implements Consumer<Entity> {
         private volatile Delivery delivery;
@@ -131,8 +148,9 @@ public final class MessageTasks {
                         || !user.isOnline() || user.getHandle().connection.isDisconnected() || user.getHandle() != entity || Bukkit.getPlayer(user.getUniqueId()) != user) {
                     return;
                 }
-                current.action().run();
-                repeat = period > 0;
+                if (current.reminder() == null) current.action().run();
+                else current.reminder().accept(new OwnTask(this, current.plugin()));
+                repeat = period > 0 && delivery != null;
             } catch (RuntimeException | LinkageError failure) {
                 current.plugin().getLogger().log(Level.WARNING, "CocoHeart stopped a player message task", failure);
             } finally {

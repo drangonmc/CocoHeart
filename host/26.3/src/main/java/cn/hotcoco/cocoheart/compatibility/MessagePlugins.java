@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.Set;
@@ -69,17 +70,18 @@ public final class MessagePlugins {
     private static void verify(JarFile jar, PluginMeta plugin) throws IOException {
         String main = plugin.getMainClass().replace('.', '/') + ".class";
         String descriptor = jar.getJarEntry("paper-plugin.yml") != null ? "paper-plugin.yml" : "plugin.yml";
-        int classes = 0, descriptions = 0;
+        int entriesFound = 0, descriptions = 0;
+        Set<String> helpers = new HashSet<>();
         for (var entries = jar.entries(); entries.hasMoreElements();) {
             var entry = entries.nextElement();
             String path = entry.getName();
             if (path.endsWith(".class")) {
-                require(path.equals(main), "仅支持单个入口类");
-                classes++;
+                if (path.equals(main)) entriesFound++;
+                else require(helpers.add(path) && helpers.size() <= 8, "辅助类重复或超过 8 个");
             }
             if (path.equals("plugin.yml") || path.equals("paper-plugin.yml")) descriptions++;
         }
-        require(classes == 1 && descriptions == 1, "插件入口不唯一");
+        require(entriesFound == 1 && descriptions == 1, "插件入口不唯一");
         var manifest = jar.getManifest();
         require(manifest == null || manifest.getMainAttributes().getValue(Attributes.Name.CLASS_PATH) == null,
                 "另有外部类路径");
@@ -102,11 +104,10 @@ public final class MessagePlugins {
         var version = ApiVersion.getOrCreateVersion(plugin.getAPIVersion());
         require(!version.isOlderThan(ApiVersion.FLATTENING) && !version.isNewerThan(ApiVersion.CURRENT),
                 "需要本服支持的明确 API 版本");
-        try (var in = jar.getInputStream(jar.getJarEntry(main))) {
-            byte[] bytes = in.readNBytes(65537);
-            require(bytes.length <= 65536, "入口类超过本批适用范围");
-            MessageCode.verify(bytes, plugin.getMainClass().replace('.', '/'));
-        }
+        String owner = plugin.getMainClass().replace('.', '/');
+        Set<String> needed = new HashSet<>();
+        MessageCode.verify(TextHelpers.read(jar, main), owner, needed);
+        TextHelpers.check(jar, owner, helpers, needed);
     }
 
     static void require(boolean ok, String reason) {
