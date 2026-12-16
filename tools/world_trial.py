@@ -39,7 +39,7 @@ def prepare(home, case, *, cooldown=None):
     if not files:
         raise ValueError("找不到测试插件")
     dependency = ""
-    if case in ("boundary", "special", "haul"):
+    if case in ("boundary", "special", "haul", "fair"):
         dependency = "depend: [CocoHeartBoxRule]\n"
         with ZipFile(plugins / "box-rule.jar", "w") as jar:
             jar.writestr("plugin.yml", "name: CocoHeartBoxRule\nversion: '1'\n"

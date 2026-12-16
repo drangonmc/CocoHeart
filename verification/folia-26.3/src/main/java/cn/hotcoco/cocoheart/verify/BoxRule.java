@@ -17,7 +17,7 @@ public final class BoxRule extends JavaPlugin {
     @Override
     public void onEnable() {
         if (!"127.0.0.1".equals(Bukkit.getIp()) ||
-                !java.util.Set.of("cocoheart_trial_boundary", "cocoheart_trial_special", "cocoheart_trial_haul")
+                !java.util.Set.of("cocoheart_trial_boundary", "cocoheart_trial_special", "cocoheart_trial_haul", "cocoheart_trial_fair")
                         .contains(Bukkit.getWorlds().getFirst().getName())) {
             throw new IllegalStateException("isolated test only");
         }
@@ -52,6 +52,15 @@ public final class BoxRule extends JavaPlugin {
     }
 
     public static void registerPosition(Plugin owner, PositionRule policy) {
+        registerActor(owner, (action, vehicle, x, player) -> policy.allows(action, vehicle, x));
+    }
+
+    @FunctionalInterface
+    public interface ActorRule {
+        boolean allows(String action, UUID vehicle, int x, UUID player);
+    }
+
+    public static void registerActor(Plugin owner, ActorRule policy) {
         try {
             var api = Class.forName("cn.hotcoco.cocoheart.protection.ContainerAccess");
             var rule = Class.forName(api.getName() + "$Policy");
@@ -64,7 +73,8 @@ public final class BoxRule extends JavaPlugin {
                         var request = args[0];
                         var type = request.getClass();
                         yield policy.allows(type.getMethod("action").invoke(request).toString(),
-                                (UUID) type.getMethod("vehicle").invoke(request), (int) type.getMethod("x").invoke(request));
+                                (UUID) type.getMethod("vehicle").invoke(request), (int) type.getMethod("x").invoke(request),
+                                (UUID) type.getMethod("player").invoke(request));
                     }
                     default -> throw new UnsupportedOperationException(method.getName());
                 };

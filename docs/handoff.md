@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-更新于 2026-12-16。**第九阶段继续检查权限和物品归属。** 正式服未切换。先读[讲台物品恢复](lectern.md)、[插件兼容](plugin-api.md)、[移动中的车船](moving-cargo.md)、[配方双向恢复](furnace-recovery.md)、[特殊菜单实测](special-menus.md)、[规则变更实测](guard-recheck.md)及[接入说明](container-access.md)。先前结果见[首批记录](stage9.md)与[第八阶段收尾](stage8-closeout.md)。
+更新于 2026-12-16。**第九阶段继续检查权限和物品归属。** 正式服未切换。先读[跨地区复测](region-fairness.md)、[讲台物品恢复](lectern.md)、[插件兼容](plugin-api.md)、[移动中的车船](moving-cargo.md)、[配方双向恢复](furnace-recovery.md)、[特殊菜单实测](special-menus.md)、[规则变更实测](guard-recheck.md)及[接入说明](container-access.md)。先前结果见[首批记录](stage9.md)与[第八阶段收尾](stage8-closeout.md)。
 
 先看[补丁检查清单](patch-policy.md)。当前没有满足新规则的目标机前三名证据，不新增性能优化。[主题索引](../patches/26.3/README.md)列出 20 份当前补丁和旧编号。合批使用 `.work/candidate-h63wljj9` 验证，旧包的清单不能用于新源码核验。
 
@@ -8,8 +8,8 @@
 
 1. 先核对用户最新要求、当前分支、本地未提交内容和远端主分支。若上次中断，先查对应拉取请求、运行中的任务和测试日志。不要重复推送、覆盖半成品或拿上一次的成功日志顶替本次结果。
 2. 读[路线图](../ROADMAP.md)中的当前编号，按需打开[复测入口](../CONTRIBUTING.md)。版本与上游来源只以 [baseline.json](../baseline.json) 为准，当前为 26.3、Folia 第 31 版、Java 25。
-3. 在 [#84](https://github.com/drangonmc/CocoHeart/pull/84) 的存档修复基础上补齐放书权限。候选 `.work/candidate-ok1ov0yj`，交付目录 `.work/delivery/26.3-stage9-fair-20261216`，程序指纹开头 `a0001ccc5bbac87f`。20 份补丁覆盖 40 个上游文件。恢复需同一时刻的整套备份。
-4. 9.1 至 9.3 已验特殊菜单权限、普通熔炉双向交接、车船越过相邻区块和停用试验箱锁后重开。日志 `.work/records/nineC-*.log`，复跑用 `--case special`、`--case haul`、`--mode recipe-player --repeat` 和 `--mode recipe-chunk --repeat`，见[复测入口](../CONTRIBUTING.md)。下一步继续用独立试验插件，优先核对假人、慢响应与跨运行地区操作。按服主决定，真实领地与箱锁联调待提供副本。
+3. [#85](https://github.com/drangonmc/CocoHeart/pull/85) 为本轮核心改动终点。构建目录 `.work/candidate-ok1ov0yj`，交付目录 `.work/delivery/26.3-stage9-fair-20261216`，指纹开头 `a0001ccc5bbac87f`。20 个主题，40 个上游文件，35 份输入。回退需同一时刻的整套备份。
+4. 9.1 至 9.4 新增讲台双向恢复与放书许可、假人、辅助查询、两端漏斗、慢规则和同世界车船跨地区交接试验，日志 `.work/records/nineC-*.log`。复测入口 `--case fair`、`--case special`、`--mode book-player --repeat` 和 `--mode book-chunk --repeat`。接下来核对多地区同时等待、跨世界权限和旧插件对传统调度的实际需求。按服主决定，真实联调等提供插件副本。
 5. 另保留第八阶段跑图缺口。用 `--bend` 比较一个、两个、三个地形线程，记录每个角色当前区块及前方 1 至 3 区块的实际接收。首批交付包 `0bccc3f2` 单线程有 14 步脚下缺口，前方 1 至 3 块缺口的步数分别为单线程 160、两线程 47、三线程 0。三场都完整跑完，不要用重跑掩盖失败。继续在授权的目标机副本核对满盘、长跑、备份账号、真实公网和客户端画面。GitHub Ubuntu 已验普通账号替换外来文件。没有在正式服或真实玩家数据上测试。查 `.work/records/n9*.log` 和首批报告，未安排后台长测。
 
 ## 每次结束只更新必要信息

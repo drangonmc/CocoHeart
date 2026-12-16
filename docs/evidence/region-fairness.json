@@ -1,0 +1,61 @@
+{
+  "environment": "Windows 26.3 Java 25, 2 separate regions, two scripted players and a test NPC",
+  "platforms": [
+    "4d3070bced54f5d87a620f1e47a55ce51179e3b442ad226a827eb3c15fbd098c",
+    "a0001ccc5bbac87f08e7e6aa595ab8e2aa8008569c8c6f9038db85a23497ae70",
+    "a0001ccc5bbac87f08e7e6aa595ab8e2aa8008569c8c6f9038db85a23497ae70"
+  ],
+  "runs": [
+    {
+      "eastOpens": 7,
+      "deniedOpens": 128,
+      "helperDenial": 1,
+      "slowFaults": 1,
+      "results": [
+        " fair regionsDifferent=true eastOpens=7 rejected=129 retained=13 helper=true fake=true hopper=true",
+        " fair boat staleClosed=true denied=9 taken=9",
+        " fair cart staleClosed=true denied=9 taken=9",
+        "_DONE fair PASS distance=3072 vehicles=2 helper=true npc=true hopper=true"
+      ]
+    },
+    {
+      "eastOpens": 7,
+      "deniedOpens": 128,
+      "helperDenial": 1,
+      "slowFaults": 1,
+      "results": [
+        " fair regionsDifferent=true eastOpens=7 rejected=129 retained=13 helper=true fake=true hopper=true",
+        " fair boat staleClosed=true denied=9 taken=9",
+        " fair cart staleClosed=true denied=9 taken=9",
+        "_DONE fair PASS distance=3072 vehicles=2 helper=true npc=true hopper=true"
+      ]
+    },
+    {
+      "eastOpens": 7,
+      "deniedOpens": 128,
+      "helperDenial": 1,
+      "slowFaults": 1,
+      "results": [
+        " fair regionsDifferent=true eastOpens=7 rejected=129 retained=13 helper=true fake=true hopper=true",
+        " fair boat staleClosed=true denied=9 taken=9",
+        " fair cart staleClosed=true denied=9 taken=9",
+        "_DONE fair PASS distance=3072 vehicles=2 helper=true npc=true hopper=true"
+      ]
+    }
+  ],
+  "hopperPassed": 14,
+  "otherChecks": {
+    "piston": [
+      "_DONE retraction PASS lanes=6 failures=0"
+    ],
+    "auto": [
+      "_DONE automation PASS checked=624 failures=0"
+    ],
+    "move": [
+      "_DONE haul PASS disabled=true registered=0 closed=true barrel=13",
+      "_DONE haul PASS restarted=true boatSlot5=2 cartSlot5=3 quartz=9 amethyst=9 emerald=13"
+    ],
+    "bag": "14 groups matching after both restarts",
+    "desk": "14 groups matching after both restarts"
+  }
+}
