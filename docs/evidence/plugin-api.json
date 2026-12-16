@@ -1,0 +1,29 @@
+{
+  "builds": {
+    "before": "686facdde00f05791e65a9246075a72393b492b85644326f3cbe6fb4c859d7a8",
+    "after": "4d3070bced54f5d87a620f1e47a55ce51179e3b442ad226a827eb3c15fbd098c",
+    "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e"
+  },
+  "apiClassFiles": 2435,
+  "prefixes": {
+    "co/aikar": 38,
+    "com/destroystokyo": 147,
+    "io/papermc": 724,
+    "org/bukkit": 1522,
+    "org/spigotmc": 4
+  },
+  "results": {
+    "official": [
+      "_DONE api PASS brand=papermc:folia folia=true paper=false identity=true spigot=true global=true region=true data=true",
+      "_DONE paperapi PASS brand=papermc:folia folia=true paper=false identity=true spigot=true global=true region=true data=true"
+    ],
+    "before": [
+      "_DONE api FAIL brand=hotcoco:cocoheart folia=false paper=false identity=true spigot=true global=true region=true data=true",
+      "_DONE paperapi FAIL brand=hotcoco:cocoheart folia=false paper=false identity=true spigot=true global=true region=true data=true"
+    ],
+    "after": [
+      "_DONE api PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true",
+      "_DONE paperapi PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true"
+    ]
+  }
+}
