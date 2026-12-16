@@ -83,3 +83,59 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNu
              throw new InvalidPluginException("Plugin " + descriptionFile.getFullName() + " is not marked as supporting regionised multithreading");
          }
          // Folia end - block plugins not marked as supported
+@@ -404,6 +409,7 @@ public final class CraftMagicNumbers implements UnsafeValues {
+
+     @Override
+     public byte[] processClass(PluginDescriptionFile pdf, String path, byte[] clazz) {
++        clazz = cn.hotcoco.cocoheart.compatibility.MessageTimers.adapt(pdf, clazz);
+         // Paper start
+         if (DISABLE_OLD_API_SUPPORT) {
+             return clazz;
+diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperClassloaderBytecodeModifier.java b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperClassloaderBytecodeModifier.java
+--- a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperClassloaderBytecodeModifier.java
++++ b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperClassloaderBytecodeModifier.java
+@@ -7,6 +7,6 @@ public class PaperClassloaderBytecodeModifier implements ClassloaderBytecodeModi
+
+     @Override
+     public byte[] modify(PluginMeta configuration, byte[] bytecode) {
+-        return bytecode;
++        return cn.hotcoco.cocoheart.compatibility.MessageTimers.adapt(configuration, bytecode);
+     }
+ }
+diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
+--- a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
++++ b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
+@@ -238,6 +238,8 @@ class PaperPluginInstanceManager {
+                 this.server.getLogger().log(Level.SEVERE, "Error occurred while disabling " + pluginName, ex);
+             }
+
++            cn.hotcoco.cocoheart.compatibility.MessageTasks.release(plugin);
++
+             // Flush async appender before unloading, avoids issues when a log message with class context
+             // tries to print after its source has unloaded (i.e., Guice enhanced errors)
+             FeatureHooks.flushAsyncAppenders();
+diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java b/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
+--- a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
++++ b/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
+@@ -227,6 +227,21 @@ public final class EntityScheduler {
+         return true;
+     }
+
++    // Only remove the exact pending callback. Already dequeued work is disarmed by its owner.
++    public void cocoheart$removeMessage(final Consumer<? extends Entity> message) {
++        synchronized (this.stateLock) {
++            if (this.tickCount == RETIRED_TICK_COUNT) return;
++            var batches = this.oneTimeDelayed.values().iterator();
++            while (batches.hasNext()) {
++                var batch = batches.next();
++                if (batch.removeIf(task -> task.run() == message)) {
++                    if (batch.isEmpty()) batches.remove();
++                    return;
++                }
++            }
++        }
++    }
++
+     /**
+      * Executes a tick for the scheduler.
+      *
