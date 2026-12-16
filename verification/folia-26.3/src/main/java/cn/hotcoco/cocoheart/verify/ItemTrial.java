@@ -1,13 +1,19 @@
 package cn.hotcoco.cocoheart.verify;
 
 import ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
@@ -51,13 +57,14 @@ public final class ItemTrial extends JavaPlugin implements Listener {
     private World world;
     private int step;
     private int deathCount;
+    private final boolean recipe = java.nio.file.Files.exists(java.nio.file.Path.of("recipe.trial"));
 
     @Override
     public void onEnable() {
         world = Bukkit.getWorlds().getFirst();
         phase = System.getProperty("cocoheart.items", "");
         require(world.getName().equals("cocoheart_trial_items") && Bukkit.getIp().equals("127.0.0.1")
-                && Set.of("seed", "players", "chunks", "leave", "read", "transit", "contest", "hopper").contains(phase),
+                && Set.of("seed", "players", "chunks", "leave", "read", "transit", "contest", "hopper", "recipe-player", "recipe-chunk").contains(phase),
                 "wrong fixture");
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getGlobalRegionScheduler().execute(this, () -> {
@@ -143,7 +150,40 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         }
     }
 
+    private void fillFurnace() {
+        require(recipe, "missing recipe fixture");
+        var actor = player("CocoA");
+        var user = ((CraftPlayer) actor).getHandle();
+        var recipes = level().getServer().getRecipeManager();
+        var glass = recipes.byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse("minecraft:glass"))).orElseThrow();
+        user.awardRecipes(List.of(glass));
+        var displays = new ArrayList<RecipeDisplayEntry>();
+        recipes.listDisplaysForRecipe(glass.id(), displays::add);
+        var furnace = level().getBlockEntity(new BlockPos(12, -60, 9));
+        require(user.openMenu((MenuProvider) furnace).isPresent(), "recipe window");
+        user.connection.handlePlaceRecipe(new ServerboundPlaceRecipePacket(
+                user.containerMenu.containerId, displays.getFirst().id(), true));
+        actor.closeInventory();
+        inspectWorld();
+        for (String name : NAMES) inspectPlayer(player(name));
+        if (phase.equals("recipe-player")) {
+            actor.saveData();
+        } else {
+            level().moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(0, 0).save(false);
+            MoonriseRegionFileIO.flush(level());
+        }
+        interruptHere(phase);
+    }
+
     private void setup() {
+        if (recipe) {
+            // 无燃料，自动填入沙子时原料和成品都须回到操作者背包。
+            world.getBlockAt(12, -60, 9).setType(Material.FURNACE, false);
+            var furnace = container(12, 9);
+            furnace.setItem(0, parcel(Material.RAW_COPPER, 4, "returnInput"));
+            furnace.setItem(2, parcel(Material.STONE, 3, "output"));
+            player("CocoA").getInventory().setItem(2, parcel(Material.SAND, 7, "load"));
+        }
         if (Boolean.getBoolean("cocoheart.stations")) {
             for (int i = 0; i < STATIONS.size(); i++) {
                 world.getBlockAt(3 + i, -60, 12).setType(STATIONS.get(i), false);
@@ -227,6 +267,8 @@ public final class ItemTrial extends JavaPlugin implements Listener {
             } else if (phase.equals("read")) {
                 inspectWorld();
                 done();
+            } else if (phase.equals("recipe-player") || phase.equals("recipe-chunk")) {
+                fillFurnace();
             } else if (phase.equals("hopper")) {
                 moveCopper();
             } else {
@@ -512,6 +554,7 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         if (Boolean.getBoolean("cocoheart.stations")) {
             for (int i = 0; i < STATIONS.size(); i++) inventory("station" + i, container(3 + i, 12));
         }
+        if (recipe) inventory("furnace", container(12, 9));
         inventory("chest", container(12, 8));
         inventory("source", container(31, 8));
         inventory("target", container(32, 8));

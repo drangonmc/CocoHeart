@@ -51,5 +51,6 @@
 - 2026-12-16，[`0044`](https://github.com/drangonmc/CocoHeart/blob/233fda9cb48721cb690f6e2756c91b50e4cae2f0e1fa90d0211083cc5bbc2b88/patches/26.3/0044-container-access.patch)在物理容器、菜单事件和漏斗提交前接入保护服务。上游版权与许可同上。
 - 2026-12-16，[`0045`](https://github.com/drangonmc/CocoHeart/blob/233fda9cb48721cb690f6e2756c91b50e4cae2f0e1fa90d0211083cc5bbc2b88/patches/26.3/0045-remember-stored-drop.patch)在区块捕获实体前核对已落盘的掉落物原位置。上游版权与许可同上。
 - 2026-12-16，CocoHeart 在 [菜单](patches/26.3/container-menus.patch)和[玩家操作](patches/26.3/network-movement.patch)内补充合成器、讲台与熔炉菜单的权限复核。基于同一 Folia 及 Paper 版本，原作者及许可同上。
+- 2026-12-16，CocoHeart 在[玩家操作](patches/26.3/network-movement.patch)中接入熔炉配方的物品交接记录。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。

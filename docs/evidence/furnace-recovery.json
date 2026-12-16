@@ -1,0 +1,242 @@
+{
+  "platform": "Windows 26.3 Folia #31 Java 25",
+  "sha256": {
+    "79": "3ebdd9e9bb66e0a34e34593f4f6e9fda4f7ba56d9c7ab097ad8a347a4f814da2",
+    "80": "e57191e83638e498b9299fcdbfa3fd63e3d63752866c31fcacf335f73ab44b23",
+    "Folia31": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "repaired": "686facdde00f05791e65a9246075a72393b492b85644326f3cbe6fb4c859d7a8"
+  },
+  "runs": [
+    {
+      "mode": "recipe-player",
+      "seed": {
+        "load": [
+          [
+            "CocoA",
+            2,
+            "SAND",
+            7
+          ]
+        ],
+        "returnInput": [
+          [
+            "furnace",
+            0,
+            "RAW_COPPER",
+            4
+          ]
+        ],
+        "output": [
+          [
+            "furnace",
+            2,
+            "STONE",
+            3
+          ]
+        ]
+      },
+      "action": {
+        "load": [
+          [
+            "furnace",
+            0,
+            "SAND",
+            7
+          ]
+        ],
+        "returnInput": [
+          [
+            "CocoA",
+            0,
+            "RAW_COPPER",
+            4
+          ]
+        ],
+        "output": [
+          [
+            "CocoA",
+            1,
+            "STONE",
+            3
+          ]
+        ]
+      },
+      "beforeFoliaAndBothVersions": {
+        "load": [],
+        "returnInput": [
+          [
+            "CocoA",
+            0,
+            "RAW_COPPER",
+            4
+          ],
+          [
+            "furnace",
+            0,
+            "RAW_COPPER",
+            4
+          ]
+        ],
+        "output": [
+          [
+            "CocoA",
+            1,
+            "STONE",
+            3
+          ],
+          [
+            "furnace",
+            2,
+            "STONE",
+            3
+          ]
+        ]
+      },
+      "afterFix": {
+        "load": [
+          [
+            "furnace",
+            0,
+            "SAND",
+            7
+          ]
+        ],
+        "returnInput": [
+          [
+            "CocoA",
+            0,
+            "RAW_COPPER",
+            4
+          ]
+        ],
+        "output": [
+          [
+            "CocoA",
+            1,
+            "STONE",
+            3
+          ]
+        ]
+      },
+      "bothReadsIdentical": true,
+      "groupsChecked": 14
+    },
+    {
+      "mode": "recipe-chunk",
+      "seed": {
+        "load": [
+          [
+            "CocoA",
+            2,
+            "SAND",
+            7
+          ]
+        ],
+        "returnInput": [
+          [
+            "furnace",
+            0,
+            "RAW_COPPER",
+            4
+          ]
+        ],
+        "output": [
+          [
+            "furnace",
+            2,
+            "STONE",
+            3
+          ]
+        ]
+      },
+      "action": {
+        "load": [
+          [
+            "furnace",
+            0,
+            "SAND",
+            7
+          ]
+        ],
+        "returnInput": [
+          [
+            "CocoA",
+            0,
+            "RAW_COPPER",
+            4
+          ]
+        ],
+        "output": [
+          [
+            "CocoA",
+            1,
+            "STONE",
+            3
+          ]
+        ]
+      },
+      "beforeFoliaAndBothVersions": {
+        "load": [
+          [
+            "CocoA",
+            2,
+            "SAND",
+            7
+          ],
+          [
+            "furnace",
+            0,
+            "SAND",
+            7
+          ]
+        ],
+        "returnInput": [],
+        "output": []
+      },
+      "afterFix": {
+        "load": [
+          [
+            "furnace",
+            0,
+            "SAND",
+            7
+          ]
+        ],
+        "returnInput": [
+          [
+            "CocoA",
+            0,
+            "RAW_COPPER",
+            4
+          ]
+        ],
+        "output": [
+          [
+            "CocoA",
+            1,
+            "STONE",
+            3
+          ]
+        ]
+      },
+      "bothReadsIdentical": true,
+      "groupsChecked": 14
+    }
+  ],
+  "attempts": [
+    "Pack recipe-player seed did not reach the action due to a Minecraft Services key timeout. Repeated from fresh worlds.",
+    "Original pack recipe-chunk passed. Both modes repeated from fresh worlds."
+  ],
+  "control": {
+    "special": "_DONE special PASS callbacks=12 errors=[]",
+    "guard": "_DONE guard PASS players=2 owner=13 visitor=0 double=true revocation=true helper=true hopper=true cancellation=true outage=true reRegister=true checks=23",
+    "boundary": "_DONE boundary PASS plugins=2 missing=true vetoes=2 reinstalls=5 vehicles=2 changes=3 barrel=13 visitor=0 hopper=17 target=0 ownerBricks=8 dragLeft=0 dragRight=0 recovered=true"
+  },
+  "hopperCases": 14,
+  "stations": {
+    "caseCount": 7,
+    "emptyClicks": 10000,
+    "bothReadsIdentical": true,
+    "checkedGroups": 18
+  }
+}
