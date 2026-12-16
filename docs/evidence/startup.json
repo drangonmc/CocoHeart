@@ -1,0 +1,57 @@
+{
+  "windows": {
+    "old": {
+      "firstExitForEula": true,
+      "confirmedBoot": true,
+      "normalStop": true,
+      "logs": 2,
+      "paused": true
+    },
+    "new": {
+      "firstExitForEula": true,
+      "confirmedBoot": true,
+      "normalStop": true,
+      "logs": 2,
+      "paused": true
+    }
+  },
+  "previous": "c642079c5f2d696818cc5bc4ea7240ad67bf422bc3616bc22f26473102c839c6",
+  "trial": "2921285f3107dd8b381c5d2320fea4971a257556c24bb9740a6116ceecd30a78",
+  "launcherInputs": {
+    "cn/hotcoco/cocoheart/launch/Console.java": "1c077090a9143da525ba3be184d62543583b814067a37b5779c799efddb1f9ea",
+    "cn/hotcoco/cocoheart/launch/Download.java": "52f389ab6c4a957b413f9d5a76b3cdeb165c0bb38c96223c8e9da09f029dcc06",
+    "cn/hotcoco/cocoheart/launch/Launcher.java": "d3c25ecceb1097d313ae0337d513e3185255cd166bd2ac3bc3b59b0333cfa4f3"
+  },
+  "changedOriginalEntries": [
+    "META-INF/MANIFEST.MF"
+  ],
+  "libraries": 105,
+  "mojang": {
+    "size": 62294556,
+    "sha256": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "progress": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+    ],
+    "cachedDownloadCount": 0
+  },
+  "earlierAttempt": "Premature EOF after half of the file. No 100% line. Added bounded byte ranges.",
+  "localCheck": {
+    "resumeFrom": 8200,
+    "partialRefused": true,
+    "wrongOffsetRefused": true,
+    "wrongDigestRefused": true,
+    "badCacheUnchanged": true,
+    "unknownLength": true
+  },
+  "api": "_DONE api PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true"
+}

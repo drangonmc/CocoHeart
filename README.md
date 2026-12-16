@@ -19,6 +19,7 @@
 | 如何试用没有声明 Folia 支持的旧消息插件 | [试用范围、确认清单与撤销](docs/legacy-messages.md) |
 | 插件能否运行，哪些能力还需适配 | [插件接口与验收](docs/plugin-api.md) |
 | 数据库访问是否内置，之后如何迁移 | [共享数据库服务规划与已完成的驱动试验](docs/shared-database.md) |
+| 下载进度、启动窗口退出或调整标题 | [首次开服和诊断](docs/startup.md) |
 | 冰道为何会拉回、保存时谁在等、前方地形还缺多少 | [专项复查](docs/stage8-closeout.md) |
 | 新箱子、车船、掉落物和弱网是否能放心使用 | [第八阶段验收单](docs/acceptance-8.md) |
 | 要改某处代码，该找哪一份补丁 | [按主题查入口与删除条件](patches/26.3/README.md) |

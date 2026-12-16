@@ -10,6 +10,7 @@ import tempfile
 from zipfile import ZipFile
 
 import reference
+import launcher
 import patch_review
 import upstream
 
@@ -77,6 +78,8 @@ def verified_jar(folder):
         patches[relative.as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
     if patches != data["patches"]:
         raise ValueError("修复内容有变化，请重新构建")
+    if data.get("launcher") != launcher.inputs():
+        raise ValueError("启动代码有变化，请重新构建")
     jar = folder.resolve() / f"CocoHeart-{reference.VERSION}-dev.jar"
     reference.check_file(jar, data["sha256"])
     return jar, data
@@ -113,6 +116,7 @@ def test(folder):
     jars = reference.unpack_classpath(jar, home, data["serverSha256"], "CocoHeart")
     # 与官方对照共用同一份测试类。运行时只给候选包自身的库，避免混入官方实现。
     verify_plugin_api(reference.WORK / "official", home)
+    launcher.test(jar, home)
     cp = os.pathsep.join([str(reference.CLASSES), jars])
     checks = ("TickOrderCheck", "MergeQueueCheck", "ChunkSaveClockCheck",
               "WorldSaveCheck", "ChunkFileCheck", "LevelFileCheck")
@@ -153,12 +157,12 @@ def build():
     upstream.run_gradle(target, [":folia-server:createPaperclipJar"], offline=True)
     jar, = (target / "folia-server/build/libs").glob("folia-paperclip-*.jar")
     output = root / f"CocoHeart-{reference.VERSION}-dev.jar"
-    shutil.copyfile(jar, output)
+    boot = launcher.add(jar, output)
     with ZipFile(output) as archive:
         inner, version, _ = archive.read("META-INF/versions.list").decode().strip().split("\t")
     if version != reference.VERSION or inner == reference.FOLIA["serverSha256"]:
         raise ValueError("生成文件版本不符或混入官方原件")
-    manifest = {"file": output.name, "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+    manifest = {"file": output.name, "launcher": boot, "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
                 "serverSha256": inner, "base": reference.FOLIA["commit"], "patches": patches}
     (root / "candidate.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(output, flush=True)

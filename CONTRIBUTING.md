@@ -282,3 +282,7 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 ### 分支交付
 
 独立分支先写复现，再做最小修改，最后附结果与撤回方法。合并前检查是否意外带入游戏文件、玩家信息、真实配置或本地绝对路径。涉及上游的部分核对[来源说明](NOTICE.md)。程序可以按提交撤回，已经升级的存档必须使用对应版本备份恢复。
+
+## 启动器验证
+
+`tools/candidate.py` 会在 Paperclip 程序中加入独立启动入口。使用 `python tools/candidate.py --test "<候选目录>"` 对照接口、检查启动源码并在回环地址验证下载过程。首次开服、标题选项与脚本见[启动说明](docs/startup.md)。
