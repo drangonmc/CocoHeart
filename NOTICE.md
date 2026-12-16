@@ -54,5 +54,6 @@
 - 2026-12-16，CocoHeart 在[玩家操作](patches/26.3/network-movement.patch)中接入熔炉配方的物品交接记录。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 2026-12-16，[插件运行环境识别](patches/26.3/plugin-api.patch)保留 Folia 的兼容判断。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 2026-12-16，[菜单](patches/26.3/container-menus.patch)补上讲台放书、取书以及满背包时掉落的物品交接。基于同一 Folia 及 Paper 版本，原作者及许可同上。
+- 2026-12-16，沿用[菜单主题](patches/26.3/container-menus.patch)，在直接向讲台放书的插件事件前后复核权限。基于同一 Folia 及 Paper 版本，原作者及许可同上。
 - 游戏文件由使用者从官方取得。使用前请阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。测试脚本只在调用者明确同意后，才会为新建的临时测试服写入确认。
 - Lophine、Hotcoco 插件和客户端仅用于本地对照。这里不附带游戏服务端、反编译源码、第三方插件、正式服配置或玩家数据。发行前再次核对实际归档、源码提供方式和署名。

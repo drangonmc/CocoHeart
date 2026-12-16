@@ -1,6 +1,7 @@
 package cn.hotcoco.cocoheart.verify;
 
 import com.destroystokyo.paper.event.player.PlayerRecipeBookClickEvent;
+import io.papermc.paper.event.player.PlayerInsertLecternBookEvent;
 import io.papermc.paper.event.player.PlayerLecternPageChangeEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +71,12 @@ public final class SpecialTrial extends JavaPlugin implements Listener {
     }
 
     @EventHandler
+    public void insert(PlayerInsertLecternBookEvent event) {
+        if (mode == Mode.CANCEL) event.setCancelled(true);
+        revoke();
+    }
+
+    @EventHandler
     public void page(PlayerLecternPageChangeEvent event) {
         if (mode == Mode.CANCEL) event.setCancelled(true);
         revoke();
@@ -97,11 +104,28 @@ public final class SpecialTrial extends JavaPlugin implements Listener {
         var start = new BlockPos(48, -60, 9);
         level.setBlock(start.east(2), Blocks.FURNACE.defaultBlockState(), 2);
         alternative = (MenuProvider) level.getBlockEntity(start.east(2));
+        insertBooks(level, start.north());
         crafter(level, start);
         lectern(level, start.east());
         furnace(level, start.west());
         getLogger().info("WORLD_TRIAL_DONE special " + (errors.isEmpty() ? "PASS" : "FAIL")
                 + " callbacks=" + callbacks + " errors=" + errors);
+    }
+
+    private void insertBooks(ServerLevel level, BlockPos pos) {
+        level.setBlock(pos, Blocks.LECTERN.defaultBlockState(), 2);
+        var desk = (LecternBlockEntity) level.getBlockEntity(pos);
+        for (Mode step : List.of(Mode.ALLOW, Mode.VIEW_ONLY, Mode.REVOKE, Mode.CANCEL)) {
+            mode = step;
+            desk.bookAccess.setItem(0, ItemStack.EMPTY);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.WRITABLE_BOOK));
+            LecternBlock.tryPlaceBook(player, level, pos, level.getBlockState(pos), player.getMainHandItem());
+            int held = player.getMainHandItem().getCount();
+            record("insert", step, "held=" + held + " desk=" + desk.getBook().getCount(),
+                    desk.hasBook() == (step == Mode.ALLOW) && held + desk.getBook().getCount() == 1);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
+        mode = Mode.ALLOW;
     }
 
     private void crafter(ServerLevel level, BlockPos pos) {

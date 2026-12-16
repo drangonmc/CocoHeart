@@ -153,7 +153,15 @@ public final class ContainerAccess {
     public static boolean menu(AbstractContainerMenu menu, Player player, boolean change) {
         if (!active() || menu.slots.isEmpty()) return true;
         if (!(player instanceof ServerPlayer user)) return false;
-        var storage = menu.slots.getFirst().container;
+        return access(menu.slots.getFirst().container, user, change);
+    }
+
+    /** 放书通过方块交互直接完成，不会先打开讲台窗口。 */
+    public static boolean canPlaceBook(LecternBlockEntity desk, ServerPlayer user) {
+        return !active() || !desk.real || (!desk.hasBook() && access(desk.bookAccess, user, true));
+    }
+
+    private static boolean access(Container storage, ServerPlayer user, boolean change) {
         var result = check(storage, Action.OPEN, user);
         if (result == Result.ALLOW && change) result = check(storage, Action.CHANGE, user);
         if (result == Result.ALLOW) return true;
