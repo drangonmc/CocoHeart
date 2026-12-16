@@ -1,0 +1,81 @@
+{
+  "platform": "Windows 26.3 Java 25, Java 17 test plugins, two scripted players",
+  "official": {
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "samples": {
+      "PersonalClock": "8df74c908786d4737858eb7bb502611c09bee59184478828f2a6da44de1c4ec3",
+      "TwoPart": "b369c9224302a3f5989cb859075a5846258604422b055bd64544eb107d2604bd",
+      "HiddenCount": "b92f14a695051159d06c5420275fe33b76b2adb9f96ddfac9b9ca84a5236319f"
+    },
+    "passed": false,
+    "refused": [
+      "HiddenCount",
+      "PersonalClock",
+      "TwoPart"
+    ],
+    "messages": {},
+    "events": [
+      "CANCEL_READY clock=false pair=false"
+    ]
+  },
+  "previous": {
+    "program": "2921285f3107dd8b381c5d2320fea4971a257556c24bb9740a6116ceecd30a78",
+    "samples": {
+      "PersonalClock": "8df74c908786d4737858eb7bb502611c09bee59184478828f2a6da44de1c4ec3",
+      "TwoPart": "b369c9224302a3f5989cb859075a5846258604422b055bd64544eb107d2604bd",
+      "HiddenCount": "b92f14a695051159d06c5420275fe33b76b2adb9f96ddfac9b9ca84a5236319f"
+    },
+    "passed": false,
+    "refused": [
+      "HiddenCount",
+      "PersonalClock",
+      "TwoPart"
+    ],
+    "messages": {},
+    "events": [
+      "CANCEL_READY clock=false pair=false"
+    ]
+  },
+  "repaired": {
+    "program": "3c52bd76041a863d2fade0a90d77b01937893606e642d509b9faaccc4266019b",
+    "samples": {
+      "PersonalClock": "8df74c908786d4737858eb7bb502611c09bee59184478828f2a6da44de1c4ec3",
+      "TwoPart": "b369c9224302a3f5989cb859075a5846258604422b055bd64544eb107d2604bd",
+      "HiddenCount": "b92f14a695051159d06c5420275fe33b76b2adb9f96ddfac9b9ca84a5236319f"
+    },
+    "passed": true,
+    "refused": [
+      "HiddenCount"
+    ],
+    "messages": {
+      "CocoWest": [
+        "LIVE-11",
+        "LIVE-11",
+        "LIVE-11",
+        "LIVE-11",
+        "PAIR-11",
+        "STOP-31"
+      ],
+      "CocoEast": [
+        "LIVE-22",
+        "LIVE-22",
+        "LIVE-22",
+        "LIVE-22",
+        "PAIR-22",
+        "LIVE-22",
+        "LIVE-22",
+        "LIVE-22",
+        "EAST-ONLY",
+        "LIVE-22",
+        "LIVE-22",
+        "LIVE-22",
+        "LIVE-22",
+        "STOP-42"
+      ]
+    },
+    "events": [
+      "CANCEL_READY clock=true pair=true",
+      "CANCEL_DONE pending=2,1,0 regions=2"
+    ]
+  }
+}

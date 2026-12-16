@@ -24,12 +24,19 @@ public final class MessageTimers implements CodeTransform {
     private static final String SCHEDULER = "org/bukkit/scheduler/BukkitScheduler";
     private static final String CAPTURE = "(Lorg/bukkit/entity/Player;)Ljava/lang/Runnable;";
     static final String BODY = "(Lorg/bukkit/entity/Player;)V";
+    private static final String CONSUMER = "(Lorg/bukkit/entity/Player;)Ljava/util/function/Consumer;";
+    static final String CANCELLABLE_BODY = "(Lorg/bukkit/entity/Player;Lorg/bukkit/scheduler/BukkitTask;)V";
+    private static final String CANCEL_TIMER = "(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;JJ)V";
     private static final String RETURN = ")Lorg/bukkit/scheduler/BukkitTask;";
     private static final String PARAMETERS = "(Lorg/bukkit/plugin/Plugin;Ljava/lang/Runnable;";
     private static final ClassDesc BRIDGE = ClassDesc.of("cn.hotcoco.cocoheart.compatibility.MessageTasks");
     private boolean skipPop;
 
     private MessageTimers() {}
+
+    static boolean isBody(String signature) {
+        return signature.equals(BODY) || signature.equals(CANCELLABLE_BODY);
+    }
 
     static boolean scheduler(Instruction insn) {
         return insn instanceof InvokeInstruction call && call.opcode() == Opcode.INVOKESTATIC
@@ -43,13 +50,15 @@ public final class MessageTimers implements CodeTransform {
                 && body.get(i + 3) instanceof InvokeDynamicInstruction, "任务必须直接绑定一位玩家");
         var capture = (InvokeDynamicInstruction) body.get(i + 3);
         var args = capture.bootstrapArgs();
-        require(capture.type().equalsString(CAPTURE) && capture.name().equalsString("run")
+        boolean consumer = capture.type().equalsString(CONSUMER) && capture.name().equalsString("accept");
+        String signature = consumer ? CANCELLABLE_BODY : BODY;
+        require((consumer || capture.type().equalsString(CAPTURE) && capture.name().equalsString("run"))
                 && capture.bootstrapMethod().owner().descriptorString().equals("Ljava/lang/invoke/LambdaMetafactory;")
                 && capture.bootstrapMethod().methodName().equals("metafactory")
                 && args.size() == 3 && args.get(1) instanceof DirectMethodHandleDesc target
                 && target.kind() == DirectMethodHandleDesc.Kind.STATIC
                 && target.owner().descriptorString().equals("L" + owner + ";")
-                && target.invocationType().descriptorString().equals(BODY) && callbacks.contains(target.methodName()),
+                && target.invocationType().descriptorString().equals(signature) && callbacks.contains(target.methodName() + signature),
                 "只支持捕获本次玩家的消息回调");
         int next = i + 4;
         while (next < body.size() && body.get(next) instanceof ConstantInstruction constant
@@ -58,6 +67,13 @@ public final class MessageTimers implements CodeTransform {
             next++;
         }
         int times = next - i - 4;
+        if (consumer) {
+            require(join && times == 2 && next < body.size() && body.get(next) instanceof InvokeInstruction timer
+                    && timer.opcode() == Opcode.INVOKEINTERFACE && timer.owner().asInternalName().equals(SCHEDULER)
+                    && timer.name().equalsString("runTaskTimer") && timer.type().equalsString(CANCEL_TIMER),
+                    "仅允许在入服周期提醒内取消自身");
+            return next;
+        }
         require(next + 1 < body.size() && body.get(next) instanceof InvokeInstruction
                 && body.get(next + 1).opcode() == Opcode.POP, "不接管保存或操作任务句柄的插件");
         var call = (InvokeInstruction) body.get(next);
@@ -80,7 +96,7 @@ public final class MessageTimers implements CodeTransform {
         var classFile = ClassFile.of();
         var model = classFile.parse(bytes);
         String owner = plugin.getMainClass().replace('.', '/');
-        if (!model.thisClass().asInternalName().equals(owner) || !MessageCode.verify(bytes, owner)) return bytes;
+        if (!model.thisClass().asInternalName().equals(owner) || !MessageCode.verify(bytes, owner, new java.util.HashSet<>())) return bytes;
         return classFile.transformClass(model, ClassTransform.transformingMethodBodies(
                 CodeTransform.ofStateful(MessageTimers::new)));
     }
@@ -92,9 +108,15 @@ public final class MessageTimers implements CodeTransform {
             skipPop = false;
             return;
         }
-        if (element instanceof InvokeDynamicInstruction capture && capture.type().equalsString(CAPTURE)) {
+        if (element instanceof InvokeDynamicInstruction capture
+                && (capture.type().equalsString(CAPTURE) || capture.type().equalsString(CONSUMER))) {
             builder.dup(); // 保留原玩家引用，不能根据名字找重新上线的另一位角色。
         } else if (element instanceof InvokeInstruction call && call.owner().asInternalName().equals(SCHEDULER)) {
+            if (call.type().equalsString(CANCEL_TIMER)) {
+                builder.invokestatic(BRIDGE, "repeat", MethodTypeDesc.ofDescriptor(
+                        "(L" + SCHEDULER + ";Lorg/bukkit/plugin/Plugin;Lorg/bukkit/entity/Player;Ljava/util/function/Consumer;JJ)V"));
+                return;
+            }
             String descriptor = call.type().stringValue().replace(PARAMETERS,
                     "(L" + SCHEDULER + ";Lorg/bukkit/plugin/Plugin;Lorg/bukkit/entity/Player;Ljava/lang/Runnable;")
                     .replace(RETURN, ")V");

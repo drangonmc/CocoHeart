@@ -14,6 +14,7 @@
 
 | 我想了解 | 看哪里 |
 | --- | --- |
+| 旧插件能否带辅助类或自己停止提醒 | [多文件与主动取消](docs/cancel-messages.md) |
 | 旧提醒会不会跟错人、停用后还会不会发 | [定时任务、跨世界和停用清理](docs/player-messages.md) |
 | 哪些公开插件已实际运行 | [第三方版本清单与多语言配置](docs/public-plugins.md) |
 | 如何试用没有声明 Folia 支持的旧消息插件 | [试用范围、确认清单与撤销](docs/legacy-messages.md) |
