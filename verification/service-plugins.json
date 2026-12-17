@@ -68,5 +68,35 @@
     "license": "Apache-2.0",
     "sha512": "682691360f7f0460986167fad3f322b7ab6dea381553a2ae2b9f56837929ef7a773b635a8477fb5a903cfaa119b279dd58b48351bf492a6469fbd4ec2c77af96",
     "sha256": "509cd5f969d0f02910c041e39707adf605230333e9b439f1b3b672e586ab5fc2"
+  },
+  {
+    "slug": "quick-enderchest",
+    "name": "Quick-EnderChest",
+    "version": "1.6.0",
+    "versionId": "U6kl4fOL",
+    "project": "cYuIjE5t",
+    "license": "LicenseRef-All-Rights-Reserved",
+    "sha512": "90ccecc288d81164dea55b989a2053963b3a447503ff891db0c96cb2eb27086f0a94d3d0677a7bc080e0a2159ebdce730fcd44839f1fd0618ff0e56ad634304b",
+    "sha256": "b6128525738b9144a01b70897a9154c6a3c25f9411b3c9ced5a38261d4735605"
+  },
+  {
+    "slug": "ender-link",
+    "name": "enderlink",
+    "version": "0.2.0+mc26.3",
+    "versionId": "KwytWE7a",
+    "project": "DPzC2G41",
+    "license": "AGPL-3.0-only",
+    "sha512": "7456db0ac3d272c127b17af23bf42dd69ce29eff4b43eeba4fe6d46847d61f26aade006a1f17abdb831fe0907b24da5cd80b29ab18be1568a88c6262a063e2e5",
+    "sha256": "1bbb99e28cd2bf22304cf7a51cf469a056d272e1c245436a1648504204c4554e"
+  },
+  {
+    "slug": "enhancedechest",
+    "name": "EnhancedEchest",
+    "version": "1.3.0",
+    "versionId": "kXemBT70",
+    "project": "xgEWccga",
+    "license": "GPL-3.0-only",
+    "sha512": "dd39f847ded835293806815d1b7e5cd35b28cc5067e3335b2d337f72c02cc9f30207f7e031093d0cbc2c3c80b23b8beff3f2f5d7f6eea442cae1f2b68d6a599d",
+    "sha256": "ddaaeb5808cb00c9a520e3857eb706df037aede4511cc8a25d6ebc66ad0b132a"
   }
 ]

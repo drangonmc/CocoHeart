@@ -33,6 +33,32 @@ final class AxoProfile {
                 || !HASH.equals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(archive))))) {
             throw new IOException("插件文件与已核对的 AxoVaults 2.0.4 不同");
         }
+        checkConfig();
+    }
+
+    // 只在全局地区核对已经校验过文件的 2.0.4。它没有公开当前仓库目录的接口。
+    // 仅凭磁盘配置会把尚未生效的修改当成现状。结构不符时拒绝维护。
+    boolean usesLocalVaults(Plugin plugin) {
+        try {
+            Object storage = field(plugin, "storage");
+            if (storage == null || storage.getClass().getClassLoader() != loader) return false;
+            Object backend = call(storage, "backend");
+            return backend != null && backend.getClass().getClassLoader() == loader
+                    && backend.getClass().getName().equals("org.axostudio.axovaults.storage.backend.YamlStorageBackend")
+                    && field(backend, "vaultRoot") instanceof java.io.File root
+                    && folder.resolve("vaults").equals(root.toPath().toAbsolutePath().normalize());
+        } catch (ReflectiveOperationException | RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    private static Object field(Object receiver, String name) throws ReflectiveOperationException {
+        var field = receiver.getClass().getDeclaredField(name);
+        if (!field.trySetAccessible()) throw new IllegalAccessException(name);
+        return field.get(receiver);
+    }
+
+    void checkConfig() throws Exception {
         var config = load(folder.resolve("config.yml"));
         if (!"YAML".equals(config.getString("storage.type"))
                 || !config.getBoolean("storage.backends.YAML.enabled")
@@ -46,7 +72,15 @@ final class AxoProfile {
         return holder != null && holder.getClass().getClassLoader() == loader;
     }
 
-    record Page(UUID player, int number, int size, String items) {}
+    record Key(UUID player, int number) {}
+    record Page(UUID player, int number, int size, String items, long revision, Object vault) {
+        Key key() { return new Key(player, number); }
+    }
+
+    boolean isVault(Inventory top) throws Exception {
+        var holder = top.getHolder(false);
+        return holder != null && holder.getClass().getName().equals(HOLDER) && "VAULT".equals(call(holder, "type").toString());
+    }
 
     Page snapshot(Player player, Inventory top) throws Exception {
         Object holder = top.getHolder(false);
@@ -73,18 +107,26 @@ final class AxoProfile {
             }
             contents[slot] = top.getItem(slot);
         }
-        String encoded = Base64.getEncoder().encodeToString(ItemStack.serializeItemsAsBytes(contents));
-        return new Page(player.getUniqueId(), number, size, encoded);
+        String hash = contentHash(ItemStack.serializeItemsAsBytes(contents));
+        return new Page(player.getUniqueId(), number, size, hash, (long) call(data, "revision"), data);
+    }
+
+    private static String contentHash(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
     }
 
     boolean matches(Page page) throws Exception {
         Path store = folder.resolve("vaults");
         Path owner = store.resolve(page.player().toString());
         if (Files.isSymbolicLink(store) || Files.isSymbolicLink(owner)) throw new IOException("仓库目录不能是链接");
+        long current = (long) call(page.vault(), "revision");
+        if (current < page.revision() || (boolean) call(page.vault(), "isDirty")) return false;
         var saved = load(owner.resolve(page.number() + ".yml"));
         return saved.getInt("version") == 2 && page.player().toString().equals(saved.getString("owner"))
                 && saved.getInt("number") == page.number() && saved.getInt("size") == page.size()
-                && page.items().equals(saved.getString("contents-data"));
+                && current == saved.getLong("revision", -1)
+                && page.items().equals(contentHash(Base64.getDecoder().decode(saved.getString("contents-data", ""))))
+                && current == (long) call(page.vault(), "revision") && !(boolean) call(page.vault(), "isDirty");
     }
 
     private static Object call(Object receiver, String method) throws ReflectiveOperationException {

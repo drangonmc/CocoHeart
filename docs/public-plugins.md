@@ -1,12 +1,24 @@
 # 第九阶段 · 真实第三方插件兼容清单
 
-只对表中版本和动作负责。每次在独立世界测试一款公开插件，核对命令实际属于该插件，再由三个分处不同地区的脚本角色执行命令并接收回复。没有同时安装多个同名命令插件。检测与启用使用[旧消息插件说明](legacy-messages.md)的逐份确认机制，默认关闭。
+只对表中版本和动作负责。下方公开查询类的试验每次在独立世界测试一款公开插件，核对命令实际属于该插件，再由三个分处不同地区的脚本角色执行命令并接收回复。没有同时安装多个同名命令插件。检测与启用使用[旧消息插件说明](legacy-messages.md)的逐份确认机制，默认关闭。
 
 [新增真实公告及回城实测](publishers.md)单独记载原生插件和旧版专门适配，使用同一文件的准确版本进行判断。
 
 [个人仓库、设家和经济插件](services.md)包括不同存储方式与停用复测。AxoVaults 2.0.4 使用 YAML 时，仓库开着就停用会丢物。请先读该页的限制。
 
 [五插件同服](combination.md)验证两款仓库分别搭配经济、设家与公告。AxoVaults 只在已核验的[维护入口](maintenance.md)下通过开窗维护。
+
+## 个人末影箱
+
+两名脚本玩家相隔 3,072 格。每款插件分别在官方 Folia 第 31 版与本轮交付包上各跑一组。每组从空白世界开始，实际执行插件命令、从第 7 格快捷移物、重开服务器后重新打开核对。两个角色的第 0 格分别为 9 颗绿宝石与 7 颗钻石，背包都没有副本。见[两端实测](evidence/ender-storage.json)和[发行文件指纹](../verification/service-plugins.json)。
+
+| 官方发行文件 | 玩家命令 | 验证结果 |
+| --- | --- | --- |
+| [Quick-EnderChest 1.6.0](https://modrinth.com/plugin/quick-enderchest/version/U6kl4fOL) | `/ec` | 两端通过 |
+| [Ender Link 0.2.0+mc26.3](https://modrinth.com/plugin/ender-link/version/KwytWE7a) | `/enderlink` | 两端通过 |
+| [EnhancedEchest 1.3.0](https://modrinth.com/plugin/enhancedechest/version/kXemBT70) | `/enderchest` | 两端通过，另授予本人打开权限 `enhancedechest.command.open` |
+
+未把有同名命令的样本同时安装，未验证查看他人背包、崩服中断或每个扩展选项。上述三款直接用原文件，不经过旧消息插件的转换。复测使用 `tools/service_trial.py`，参数为 `--case quick-enderchest`、`--case ender-link` 或 `--case enhancedechest`，加 `--plugins "<样本目录>"`、`--candidate "<候选目录>"` 和确认协议后的 `--accept-eula`。将候选参数换为 `--official` 测官方。样本文件名为相应的 `--case` 值加 `.jar`。
 
 ## 已实际运行
 

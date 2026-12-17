@@ -22,7 +22,8 @@ import region_trial
 import world_trial
 from zipfile import ZipFile
 
-SAMPLES = ("pvaults", "serverhomes", "simplehomes1", "haieconomy", "axovaults")
+ENDERS = ("quick-enderchest", "ender-link", "enhancedechest")
+SAMPLES = ENDERS + ("pvaults", "serverhomes", "simplehomes1", "haieconomy", "axovaults")
 CATALOG = json.loads((reference.ROOT / "verification/service-plugins.json").read_text("utf8"))
 
 
@@ -58,6 +59,13 @@ def interact(log, proc, port):
     clients = {}
     sent = set()
     requests = set()
+    cancel_sent = repeated = False
+    trial = log.parent / "test"
+    retry = (trial / "retry.trial").exists()
+    partial = (trial / "partial.trial").exists()
+    mismatch = (partial or (trial / "stale.trial").exists()) and log.name == "write.log"
+    restored = False
+    withheld = None
     deadline = time.monotonic() + 125
     with ExitStack() as stack:
         while time.monotonic() < deadline and proc.poll() is None:
@@ -90,6 +98,35 @@ def interact(log, proc, port):
                     proc.stdin.write(b"cocoheartmaintain AxoVaults\n")
                     proc.stdin.flush()
                     requests.add(request)
+            if retry and not repeated:
+                lines = console_text(log)
+                if not cancel_sent and "已关闭并等待核对" in lines:
+                    proc.stdin.write(b"cocoheartmaintain cancel\n")
+                    proc.stdin.flush()
+                    cancel_sent = True
+                if cancel_sent and "服主取消" in lines:
+                    proc.stdin.write(b"cocoheartmaintain AxoVaults\n")
+                    proc.stdin.flush()
+                    repeated = True
+            if mismatch and not restored and "已关闭并等待核对" in console_text(log):
+                # 仅在新建的试验目录中，用内容相同、版本过旧的页面验证不能提前放行。
+                if withheld is None:
+                    files = sorted((trial / "plugins/AxoVaults/vaults").glob("*/1.yml"))
+                    if len(files) == 2:
+                        file = files[0]
+                        data = file.read_bytes()
+                        stale = b"contents-data: [" if partial else re.sub(rb"(?m)^revision: [0-9]+", b"revision: 0", data)
+                        if data != stale and len(data) > 800:
+                            file.write_bytes(stale)
+                            withheld = (file, data, stale, time.monotonic())
+                elif time.monotonic() - withheld[3] > 2.3:
+                    file, data, stale, _ = withheld
+                    if file.read_bytes() != stale or "SERVICE_STOPPED " in text:
+                        raise ValueError("版本变化或过早停用")
+                    file.write_bytes(data)
+                    restored = True
+            if mismatch and "SERVICE_DONE " in text and not restored:
+                raise ValueError("没有观察到陈旧文件等待")
             if "SERVICE_DONE " in text and all(c.confirmations for _, c, _ in clients.values()):
                 return sorted(sent), {name: c.seen for name, c, _ in clients.values()}
     raise TimeoutError(f"业务未完成 {log}")
@@ -115,6 +152,8 @@ def run(args):
         if args.case not in ("pvaults", "axovaults", "haieconomy"):
             raise ValueError("停用组只验证仓库与经济服务")
         (home / "stop.trial").touch()
+    if args.probe and (not args.maintain or args.busy or args.reopen):
+        raise ValueError("单独选择一个维护复查场景")
     if args.reopen and not args.maintain:
         raise ValueError("重开试验需要维护组件")
     if args.busy and not args.maintain:
@@ -123,6 +162,8 @@ def run(args):
         if not args.stop or args.close_first or not args.yaml or args.case != "axovaults":
             raise ValueError("维护组件只用于已验证仓库的 YAML 开窗停用")
         (home / "maintain.trial").touch()
+        if args.probe:
+            (home / (args.probe + ".trial")).touch()
         if args.busy:
             (home / "busy.trial").touch()
         if args.reopen:
@@ -192,13 +233,17 @@ def run(args):
             raise ValueError("没有完成停用")
         if phase == "write" and args.maintain:
             console = console_text(root / "write.log")
-            if (console.count("已核对 2 个仓库并停用 AxoVaults") != 1 or console.count("维护中止") != int(args.busy)
+            if (console.count("已核对 2 个仓库并停用 AxoVaults") != 1 or console.count("维护中止") != int(args.busy or args.probe == "retry")
                     or (args.busy and "请先放下鼠标上的物品" not in console)):
                 raise ValueError("未完成指定的关窗和文件复核步骤")
             if args.reopen and "SERVICE_REOPEN_BLOCKED" not in lines:
                 raise ValueError("没有确认维护期间的重开被拒绝")
-            result.update(checkedPages=2, refusedBusy=args.busy, blockedReopen=args.reopen)
-        if args.case in ("pvaults", "axovaults"):
+            if args.probe == "recent" and ("SERVICE_RECENT CocoWest" not in lines or "已关闭并等待核对 1 个仓库" not in console):
+                raise ValueError("未核对刚关窗口")
+            if args.probe == "retry" and ("服主取消" not in console or "已关闭并等待核对 0 个仓库" not in console):
+                raise ValueError("未验证全部关闭后重试")
+            result.update(probe=args.probe, checkedPages=2, refusedBusy=args.busy, blockedReopen=args.reopen)
+        if args.case in ("pvaults", "axovaults") + ENDERS:
             if clicks != (sorted(legacy_trial.ACTORS) if phase == "write" else []):
                 raise ValueError("点击次数不符")
             slots.append(sorted(re.findall(r"SERVICE_ACTOR (\w+) vaultSlot=(\d+)", lines)))
@@ -221,6 +266,7 @@ if __name__ == "__main__":
     parser.add_argument("--reopen", action="store_true", help="关窗后再次尝试打开")
     parser.add_argument("--together", action="store_true", help="五件业务插件同服")
     parser.add_argument("--notices", type=Path, default=reference.WORK / "nineF-catalog")
+    parser.add_argument("--probe", choices=("recent", "retry", "stale", "partial"), help="维护时刚关窗、中止重试、旧版本内容相同、半写文件")
     parser.add_argument("--maintain", action="store_true", help="由维护组件关窗核对后停用")
     parser.add_argument("--busy", action="store_true", help="第一次维护时让一人拿着物品")
     parser.add_argument("--yaml", action="store_true", help="AxoVaults 使用插件自带的本地文件选项")

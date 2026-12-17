@@ -40,7 +40,7 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
     public void onEnable() {
         require(Bukkit.getIp().equals("127.0.0.1") && Bukkit.getWorlds().getFirst().getName()
                 .equals("cocoheart_trial_service"), "isolation");
-        require(Set.of("pVaults", "ServerHomes", "SimpleHomes", "HaiEconomy", "AxoVaults").contains(kind), "sample");
+        require(Set.of("pVaults", "ServerHomes", "SimpleHomes", "HaiEconomy", "AxoVaults", "Quick-EnderChest", "enderlink", "EnhancedEchest").contains(kind), "sample");
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getGlobalRegionScheduler().runDelayed(this, tick -> {
             sample = Bukkit.getPluginManager().getPlugin(kind);
@@ -181,9 +181,24 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
 
     private void open(Player p) {
         if (kind.equals("pVaults")) expectCommand("vault");
-        require(p.performCommand("vault 1"), "vault command");
-        later(p, 20, () -> {
+        String cmd = switch (kind) {
+            case "Quick-EnderChest" -> "ec";
+            case "enderlink" -> "enderlink";
+            case "EnhancedEchest" -> "enderchest";
+            default -> "vault 1";
+        };
+        if (kind.equals("EnhancedEchest")) p.addAttachment(this, "enhancedechest.command.open", true);
+        require(p.performCommand(cmd), "vault command");
+        awaitWindow(p, 20, 10);
+    }
+
+    private void awaitWindow(Player p, int ticks, int attempts) {
+        later(p, ticks, () -> {
             Inventory top = p.getOpenInventory().getTopInventory();
+            if (top.getSize() < 9 && attempts > 0) {
+                awaitWindow(p, 5, attempts - 1);
+                return;
+            }
             require(top.getSize() >= 9, "vault not open");
             if (read) {
                 verifyVault(p, top);
@@ -223,7 +238,10 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
                 });
             } else {
                 if (west(p) && Files.exists(Path.of("busy.trial"))) p.setItemOnCursor(new ItemStack(Material.FEATHER));
-                getLogger().info("SERVICE_OPEN " + p.getName());
+                if (west(p) && Files.exists(Path.of("recent.trial"))) {
+                    p.closeInventory();
+                    getLogger().info("SERVICE_RECENT " + p.getName());
+                } else getLogger().info("SERVICE_OPEN " + p.getName());
                 stopBeforeClose();
             }
             return;
@@ -354,7 +372,7 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
         }, null, ticks);
     }
 
-    private boolean vault() { return kind.equals("pVaults") || kind.equals("AxoVaults"); }
+    private boolean vault() { return Set.of("pVaults", "AxoVaults", "Quick-EnderChest", "enderlink", "EnhancedEchest").contains(kind); }
     private static boolean west(Player p) { return p.getName().equals("CocoWest"); }
     private static int home(Player p) { return west(p) ? -1536 : 1536; }
     private static int away(Player p) { return west(p) ? -512 : 512; }
