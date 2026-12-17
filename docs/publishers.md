@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [SimpleAnnouncer](https://modrinth.com/mod/simpleannouncer) 1.0，发行号 `7Z0yI8l0` | 没有 Folia 声明，需服主确认这一份原文件 | 测试真实的定时文字公告和插件停用。只为这份人工核对过的版本提供单独适配 |
 | [MintAutoBroadcast](https://modrinth.com/plugin/mintautobroadcast) 1.1.0 | 已声明支持 Folia，走原有入口 | 分别确认两个玩家的公告开关和插件停用效果 |
-| [TP Spawn](https://modrinth.com/plugin/tp-spawn) 1.3.1 | 已声明支持 Folia，走原有入口 | 权限拒绝和实际回城有通过记录，双人冷却出现过异常，暂不列为稳定通过 |
+| [TP Spawn](https://modrinth.com/plugin/tp-spawn) 1.3.1 | 已声明支持 Folia，走原有入口 | 权限拒绝和实际回城有通过记录，双人冷却可漏记。[后续独立修订版与原版对照](cooldown.md) |
 
 另有 7 份文件只做版本和描述清点。SimpleBroadcaster、Auto Broadcaster 和 TitleAnnouncer 没有在所测描述中读到支持声明，本轮未给它们额外许可。Spawn、SpawnLite、ZAutoBroadcast 与 Yeth's TPA 本轮没有做业务验收。下载页的分类只用于挑选样本。
 
