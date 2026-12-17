@@ -1,0 +1,418 @@
+{
+  "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+  "groups": {
+    "group-axo": {
+      "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd",
+        "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1",
+        "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+        "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3",
+        "MintAutoBroadcast": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5",
+        "CocoHeartMaintenance": "68cd48900b4558de4ca0b82cff9dde310232fb835725f8abce2826ae40e5a099"
+      },
+      "events": [
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_MAINTAIN ready",
+        "SERVICE_REOPEN_BLOCKED",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=false",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_HOME CocoEast 1536",
+        "TEAM_HOME CocoWest -1536",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=true"
+      ],
+      "notices": {
+        "write": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        },
+        "read": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        }
+      },
+      "checkedPages": 2,
+      "refusedBusy": false,
+      "blockedReopen": true
+    },
+    "group-pv": {
+      "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+      "sample": "pvaults",
+      "yaml": false,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "pVaults": "1b1535bd46dde1864604dd63a4ecf3388aa1fc26ef516a988d96a77ab981c6df",
+        "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1",
+        "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+        "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3",
+        "MintAutoBroadcast": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5"
+      },
+      "events": [
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "SERVICE_READY pVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_STOPPED pVaults",
+        "SERVICE_MENU CocoWest size=5",
+        "SERVICE_MENU CocoEast size=5",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE pVaults read=false",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_HOME CocoWest -1536",
+        "TEAM_HOME CocoEast 1536",
+        "SERVICE_READY pVaults",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE pVaults read=true"
+      ],
+      "notices": {
+        "write": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        },
+        "read": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        }
+      }
+    },
+    "replay-axo": {
+      "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd",
+        "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1",
+        "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+        "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3",
+        "MintAutoBroadcast": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5",
+        "CocoHeartMaintenance": "68cd48900b4558de4ca0b82cff9dde310232fb835725f8abce2826ae40e5a099"
+      },
+      "events": [
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_MAINTAIN busy",
+        "SERVICE_MAINTAIN ready",
+        "SERVICE_REOPEN_BLOCKED",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=false",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_HOME CocoWest -1536",
+        "TEAM_HOME CocoEast 1536",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=true"
+      ],
+      "notices": {
+        "write": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        },
+        "read": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        }
+      },
+      "checkedPages": 2,
+      "refusedBusy": true,
+      "blockedReopen": true
+    },
+    "replay-pv": {
+      "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+      "sample": "pvaults",
+      "yaml": false,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "pVaults": "1b1535bd46dde1864604dd63a4ecf3388aa1fc26ef516a988d96a77ab981c6df",
+        "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1",
+        "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+        "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3",
+        "MintAutoBroadcast": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5"
+      },
+      "events": [
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_MONEY CocoEast 112.5",
+        "SERVICE_READY pVaults",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_STOPPED pVaults",
+        "SERVICE_MENU CocoEast size=5",
+        "SERVICE_MENU CocoWest size=5",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE pVaults read=false",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_HOME CocoEast 1536",
+        "TEAM_HOME CocoWest -1536",
+        "SERVICE_READY pVaults",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE pVaults read=true"
+      ],
+      "notices": {
+        "write": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        },
+        "read": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        }
+      }
+    }
+  },
+  "patchReview": {
+    "start": "185176ae393b90bf409a81665e927b3bb93ad07e12b026048779a5604a1d4b21",
+    "oldPatches": 20,
+    "oldFiles": 52,
+    "newPatches": 20,
+    "newFiles": 52,
+    "sameThemes": 20,
+    "changedThemes": [],
+    "extraFiles": [],
+    "changedFiles": [],
+    "duplicateOwners": 0,
+    "forwardMatchesReverse": true,
+    "sourceMatchesBuild": true
+  },
+  "regressions": {
+    "partial": {
+      "hash": "295bac14f64fd0caa615539ce75b08c56e04e46f9f691d0bdf71e871cd3a0dfc",
+      "events": [
+        "14 groups matched after partial file and two reads"
+      ]
+    },
+    "rejoin": {
+      "hash": "676be140587dcd729f7cdf81170a33c1af692e94a893c0e43c30f0c3f31d1f00",
+      "events": [
+        "REJOIN_LEAVE",
+        "REJOIN_QUIT saved=13 final=17",
+        "REJOIN_REJECTED previous",
+        "REJOIN_SAVED onDisk=29 bothFilesUnchanged=true",
+        "REJOIN_READ level=29 inventory=29 ender=30"
+      ]
+    },
+    "handover": {
+      "hash": "0d44af69ea8339882f15ca833003eab82de02dfed70a58eaf509a5e89a6c6001",
+      "events": [
+        "TRANSIT_READY",
+        "TRANSIT_CROSSED worlds=4 held=true delayed=0 recurring=2",
+        "TRANSIT_LEAVE",
+        "TRANSIT_QUIT pending=true recurring=1",
+        "TRANSIT_RELEASE requests=2 joined=1 peerTicks=10 recurring=0",
+        "TRANSIT_DONE level=43 queued=0",
+        "TRANSIT_READY",
+        "TRANSIT_READ main=43 peer=57"
+      ]
+    },
+    "release": {
+      "hash": "a1acf9541201e7c0b2b9dfb3e6b85cbf71981ef039209069ae8578c4a6240292",
+      "events": [
+        "RELEASE_READY",
+        "RELEASE_STOP payloads=320 handles=256",
+        "RELEASE_RETIRED callbacks=2 retained=0",
+        "RELEASE_DONE cancelled=256 retained=0 holds=0 controls=2"
+      ]
+    },
+    "switch": {
+      "hash": "741dbf5e606f789be90a26623baeb23b8e2872bc529904bbaf7e15bea1208e76",
+      "events": [
+        "ACTIVATION_STOP resumed=true",
+        "ACTIVATION_END stale=none states=CANCELLED,CANCELLED,CANCELLED,CANCELLED",
+        "ACTIVATION_READ stale=none"
+      ]
+    }
+  }
+}
