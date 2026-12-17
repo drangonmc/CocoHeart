@@ -98,6 +98,7 @@ public final class TradeTrial extends JavaPlugin implements Listener {
                 book.addAccount(order.seller(), 10000);
                 book.addAccount(order.buyer(), 10000);
                 book.offer(order.offer(), order.seller(), order.price(), escrow);
+                if (Boolean.getBoolean("trial.busy")) busy(book, order, file);
             }
             var receipt = book.buy(order);
             require(receipt.result() == TradeBook.Result.PAID && receipt.replay() == !first(), "duplicate purchase");
@@ -111,6 +112,51 @@ public final class TradeTrial extends JavaPlugin implements Listener {
             later(buyer, 1, () -> request(book));
         } catch (Exception e) {
             throw new IllegalStateException("trade failed", e);
+        }
+    }
+
+    private void busy(TradeBook book, TradeBook.Order order, Path file) throws Exception {
+        var started = new java.util.concurrent.CountDownLatch(2);
+        var measuring = new java.util.concurrent.atomic.AtomicBoolean();
+        var finished = new java.util.concurrent.atomic.AtomicBoolean();
+        AtomicInteger east = new AtomicInteger(), west = new AtomicInteger();
+        try (var connection = java.sql.DriverManager.getConnection("jdbc:sqlite:" + file.toUri().toASCIIString() + "?mode=rw");
+             var sql = connection.createStatement()) {
+            sql.execute("BEGIN IMMEDIATE");
+            try {
+                for (var p : java.util.List.of(buyer, seller)) {
+                    var first = new java.util.concurrent.atomic.AtomicBoolean(true);
+                    p.getScheduler().runAtFixedRate(this, task -> {
+                        require(Bukkit.isOwnedByCurrentRegion(p), "tick ownership");
+                        if (finished.get()) {
+                            task.cancel();
+                            return;
+                        }
+                        if (first.getAndSet(false)) started.countDown();
+                        if (measuring.get()) (p == buyer ? east : west).incrementAndGet();
+                    }, null, 1, 1);
+                }
+                require(started.await(5, java.util.concurrent.TimeUnit.SECONDS), "both regions");
+                measuring.set(true);
+                long start = System.nanoTime();
+                try {
+                    book.buy(order);
+                    throw new IllegalStateException("payment accepted while busy");
+                } catch (java.sql.SQLException expected) {
+                    require(expected.getErrorCode() == 5, "expected SQLite busy");
+                } finally {
+                    measuring.set(false);
+                }
+                long elapsed = (System.nanoTime() - start) / 1_000_000;
+                require(east.get() > 0 && west.get() > 0, "region progress");
+                require(book.balance(order.buyer()) == 10000 && book.balance(order.seller()) == 10000
+                        && book.lookup(order).isEmpty() && book.itemFor(order.id(), order.buyer()).isEmpty(), "busy changed data");
+                getLogger().info("TRADE_BUSY elapsedMs=" + elapsed + " east=" + east.get() + " west=" + west.get()
+                        + " buyer=10000 seller=10000 receipts=0");
+            } finally {
+                finished.set(true);
+                sql.execute("ROLLBACK");
+            }
         }
     }
 
