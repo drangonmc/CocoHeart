@@ -268,6 +268,7 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 | 原始旧消息插件的默认、仅检查、逐个选择、撤销 | `legacy_trial.py --sequence`，详见[对照与限制](docs/legacy-messages.md) |
 | 三款公开查询插件、中文与默认语言、配置重开 | `plugin_trial.py --plugins "<样本目录>"`，见[版本指纹与试验](docs/public-plugins.md) |
 | 玩家提醒跨区、离线重登、插件停用时实际队列和消息 | `clock_trial.py`，见[试验说明](docs/player-messages.md) |
+| 重登后旧对象迟到保存、非所属地区保存 | [重登存档试验](docs/rejoin.md)，执行 `rejoin_trial.py` 及 `--global-save` 两组 |
 | 两个地区使用同一插件，一人离线时另一人的提醒仍正常 | `twin_trial.py` |
 | 辅助类与旧消息插件主动停止自身提醒 | `cancel_trial.py`，见[两人独立取消](docs/cancel-messages.md) |
 | 默认权限、普通玩家收公告、明确拒绝和取消事件 | `audience_trial.py`，可用 `--official` 做相同对照 |

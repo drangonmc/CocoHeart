@@ -1,0 +1,105 @@
+{
+  "cases": {
+    "previous": [
+      {
+        "server": "Folia",
+        "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+        "passed": false,
+        "events": [
+          "REJOIN_LEAVE",
+          "REJOIN_QUIT saved=13 final=17",
+          "REJOIN_SAVED onDisk=17 bothFilesUnchanged=false",
+          "REJOIN_READ level=17 inventory=17 ender=18"
+        ]
+      },
+      {
+        "server": "CocoHeart",
+        "program": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+        "passed": false,
+        "events": [
+          "REJOIN_LEAVE",
+          "REJOIN_QUIT saved=13 final=17",
+          "REJOIN_SAVED onDisk=17 bothFilesUnchanged=false",
+          "REJOIN_READ level=17 inventory=17 ender=18"
+        ]
+      },
+      {
+        "server": "CocoHeart",
+        "mode": "previous",
+        "program": "fbdcc51bd12010f802c4a986910568a88c6d148dabdfd00459155e37b7e8762d",
+        "passed": true,
+        "events": [
+          "REJOIN_LEAVE",
+          "REJOIN_QUIT saved=13 final=17",
+          "REJOIN_REJECTED previous",
+          "REJOIN_SAVED onDisk=29 bothFilesUnchanged=true",
+          "REJOIN_READ level=29 inventory=29 ender=30"
+        ]
+      }
+    ],
+    "global": [
+      {
+        "server": "Folia",
+        "mode": "global",
+        "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+        "passed": false,
+        "events": [
+          "REJOIN_LEAVE",
+          "REJOIN_QUIT saved=13 final=17",
+          "REJOIN_SAVED onDisk=31 bothFilesUnchanged=false",
+          "REJOIN_READ level=31 inventory=31 ender=32"
+        ]
+      },
+      {
+        "server": "CocoHeart",
+        "mode": "global",
+        "program": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+        "passed": false,
+        "events": [
+          "REJOIN_LEAVE",
+          "REJOIN_QUIT saved=13 final=17",
+          "REJOIN_SAVED onDisk=31 bothFilesUnchanged=false",
+          "REJOIN_READ level=31 inventory=31 ender=32"
+        ]
+      },
+      {
+        "server": "CocoHeart",
+        "mode": "global",
+        "program": "fbdcc51bd12010f802c4a986910568a88c6d148dabdfd00459155e37b7e8762d",
+        "passed": true,
+        "events": [
+          "REJOIN_LEAVE",
+          "REJOIN_QUIT saved=13 final=17",
+          "REJOIN_REJECTED global",
+          "REJOIN_SAVED onDisk=29 bothFilesUnchanged=true",
+          "REJOIN_READ level=29 inventory=29 ender=30"
+        ]
+      }
+    ]
+  },
+  "existingSaveTest": {
+    "server": "CocoHeart-26.3-dev.jar",
+    "write": {
+      "positionConfirmations": 2,
+      "logSha256": "f112fb11b7353b94872255d0bd7cfbe130a7ba7e059fe41585c17bd3a7dd53cc",
+      "receipts": [
+        "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+        "RETRY_OK elapsedMs=2536"
+      ]
+    },
+    "read": {
+      "positionConfirmations": 1,
+      "logSha256": "b1dd2a5907913b97c5726dc18534325217724df24e4534de7042bd404aa3b993",
+      "receipts": [
+        "READ_OK"
+      ]
+    }
+  },
+  "clock": [
+    "CLOCK_READY active=true",
+    "CLOCK_LEAVE pending=2",
+    "CLOCK_QUIT pending=0 queued=0",
+    "CLOCK_GONE pending=0",
+    "CLOCK_DONE teleports=3 login=2 quitPending=0 disablePending=0 listeners=0 queuedBefore=2 queuedAfter=0 wait=85"
+  ]
+}
