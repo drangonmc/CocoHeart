@@ -1,0 +1,384 @@
+{
+  "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+  "success": {
+    "real-pvaults": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "pvaults",
+      "plugins": {
+        "pVaults": "1b1535bd46dde1864604dd63a4ecf3388aa1fc26ef516a988d96a77ab981c6df"
+      },
+      "events": [
+        "SERVICE_READY pVaults",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE pVaults read=false",
+        "SERVICE_READY pVaults",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE pVaults read=true"
+      ]
+    },
+    "real-haieconomy": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "haieconomy",
+      "plugins": {
+        "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+        "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3"
+      },
+      "events": [
+        "SERVICE_READY HaiEconomy",
+        "SERVICE_BALANCE CocoEast 112.5",
+        "SERVICE_ACTOR CocoEast paid=112.5 items=7",
+        "SERVICE_BALANCE CocoWest 87.5",
+        "SERVICE_ACTOR CocoWest paid=87.5 items=9",
+        "SERVICE_DONE HaiEconomy read=false",
+        "SERVICE_READY HaiEconomy",
+        "SERVICE_BALANCE CocoWest 87.5",
+        "SERVICE_BALANCE CocoEast 112.5",
+        "SERVICE_ACTOR CocoWest paid=87.5 items=9",
+        "SERVICE_ACTOR CocoEast paid=112.5 items=7",
+        "SERVICE_DONE HaiEconomy read=true"
+      ]
+    },
+    "real-serverhomes": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "serverhomes",
+      "plugins": {
+        "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1"
+      },
+      "events": [
+        "SERVICE_READY ServerHomes",
+        "SERVICE_ACTOR CocoWest away=-512 items=9",
+        "SERVICE_ACTOR CocoEast away=512 items=7",
+        "SERVICE_DONE ServerHomes read=false",
+        "SERVICE_READY ServerHomes",
+        "SERVICE_ACTOR CocoWest home=-1536 items=9",
+        "SERVICE_ACTOR CocoEast home=1536 items=7",
+        "SERVICE_DONE ServerHomes read=true"
+      ]
+    },
+    "real-simplehomes1": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "simplehomes1",
+      "plugins": {
+        "SimpleHomes": "e67f0ec3a4e3758ed09d8d87ef5625fe6855c0121b3272a6117a480f987223ce"
+      },
+      "events": [
+        "SERVICE_READY SimpleHomes",
+        "SERVICE_ACTOR CocoEast away=512 items=7",
+        "SERVICE_ACTOR CocoWest away=-512 items=9",
+        "SERVICE_DONE SimpleHomes read=false",
+        "SERVICE_READY SimpleHomes",
+        "SERVICE_ACTOR CocoWest home=-1536 items=9",
+        "SERVICE_ACTOR CocoEast home=1536 items=7",
+        "SERVICE_DONE SimpleHomes read=true"
+      ]
+    },
+    "axo-yaml": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "axovaults",
+      "yaml": true,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd"
+      },
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=true"
+      ]
+    },
+    "axo-upfile": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "sample": "axovaults",
+      "yaml": true,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd"
+      },
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=true"
+      ]
+    },
+    "stop-pvaults": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "pvaults",
+      "yaml": false,
+      "stop": true,
+      "plugins": {
+        "pVaults": "1b1535bd46dde1864604dd63a4ecf3388aa1fc26ef516a988d96a77ab981c6df"
+      },
+      "events": [
+        "SERVICE_READY pVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_STOPPED pVaults",
+        "SERVICE_MENU CocoWest size=5",
+        "SERVICE_MENU CocoEast size=5",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE pVaults read=false",
+        "SERVICE_READY pVaults",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE pVaults read=true"
+      ]
+    },
+    "stop-haieconomy": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "haieconomy",
+      "yaml": false,
+      "stop": true,
+      "plugins": {
+        "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+        "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3"
+      },
+      "events": [
+        "SERVICE_READY HaiEconomy",
+        "SERVICE_BALANCE CocoEast 112.5",
+        "SERVICE_BALANCE CocoWest 87.5",
+        "SERVICE_STOPPED HaiEconomy",
+        "SERVICE_ACTOR CocoEast providerRemoved=true items=7",
+        "SERVICE_ACTOR CocoWest providerRemoved=true items=9",
+        "SERVICE_DONE HaiEconomy read=false",
+        "SERVICE_READY HaiEconomy",
+        "SERVICE_BALANCE CocoWest 87.5",
+        "SERVICE_BALANCE CocoEast 112.5",
+        "SERVICE_ACTOR CocoWest paid=87.5 items=9",
+        "SERVICE_ACTOR CocoEast paid=112.5 items=7",
+        "SERVICE_DONE HaiEconomy read=true"
+      ]
+    },
+    "edge-wait": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": true,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd"
+      },
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_CLOSED CocoWest",
+        "SERVICE_CLOSED CocoEast",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_MENU CocoEast size=5",
+        "SERVICE_MENU CocoWest size=5",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=true"
+      ]
+    },
+    "edge-upwait": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": true,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd"
+      },
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_CLOSED CocoWest",
+        "SERVICE_CLOSED CocoEast",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_MENU CocoEast size=5",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_MENU CocoWest size=5",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=true"
+      ]
+    },
+    "verify-safe": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": true,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd"
+      },
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_CLOSED CocoWest",
+        "SERVICE_CLOSED CocoEast",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_MENU CocoWest size=5",
+        "SERVICE_MENU CocoEast size=5",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=true"
+      ]
+    },
+    "verify-personal": {
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "sample": "pvaults",
+      "yaml": false,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "pVaults": "1b1535bd46dde1864604dd63a4ecf3388aa1fc26ef516a988d96a77ab981c6df"
+      },
+      "events": [
+        "SERVICE_READY pVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_STOPPED pVaults",
+        "SERVICE_MENU CocoWest size=5",
+        "SERVICE_MENU CocoEast size=5",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE pVaults read=false",
+        "SERVICE_READY pVaults",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE pVaults read=true"
+      ]
+    }
+  },
+  "failed": {
+    "real-axovaults": {
+      "server": "CocoHeart",
+      "passed": false,
+      "writeLog": "40ca0184382afd24dc3b88ffa70f69678b6b2d3e013c13246975ae896f09ca3b",
+      "configuration": "SQLite",
+      "error": "HikariConfig missing"
+    },
+    "axo-up": {
+      "server": "Folia",
+      "passed": false,
+      "writeLog": "214db6e1cad8619c4d021aa316ef4342aa3150a5003ba62a6116952798ddde56",
+      "configuration": "SQLite",
+      "error": "HikariConfig missing"
+    },
+    "stop-axovaults": {
+      "server": "CocoHeart",
+      "passed": false,
+      "writeLog": "63606f45b7d95d8fd59bc3ef34a8f8df09e11db1b1212401ceee5b4aa9ae6d6c",
+      "configuration": "YAML",
+      "readLog": "2e0f91a1d169d8869da158f00bd683fb96912f9c29ef332abf554b804214eacc",
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_MENU CocoWest size=54",
+        "SERVICE_MENU CocoEast size=54",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults"
+      ],
+      "error": "expected personal vault items missing after open-window disable"
+    },
+    "edge-official": {
+      "server": "Folia",
+      "passed": false,
+      "writeLog": "58240566b03836fdb300b52bb582a604b3242820d63512dbeba14f7369d0d377",
+      "configuration": "YAML",
+      "readLog": "1dc92b43c57f839d45c2aef831b5d82e35542bb68cd347c6fc96757bc6aea9c2",
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_MENU CocoEast size=54",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_MENU CocoWest size=54",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoEast stacks=0 player=0",
+        "SERVICE_COUNT CocoWest stacks=0 player=0"
+      ],
+      "error": "expected personal vault items missing after open-window disable"
+    },
+    "verify-open": {
+      "server": "CocoHeart",
+      "passed": false,
+      "writeLog": "90e373a3ba6680179cacc93883e62d0ab1d1f8db0012810de0ec8b11e45da5f6",
+      "configuration": "YAML",
+      "readLog": "004fb9210d574f078df879dfe8799d1b2bebd64cbf28aa0d29ac0cd70e4b4211",
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_MENU CocoEast size=54",
+        "SERVICE_MENU CocoWest size=54",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoEast stacks=0 player=0",
+        "SERVICE_COUNT CocoWest stacks=0 player=0"
+      ],
+      "error": "expected personal vault items missing after open-window disable"
+    }
+  },
+  "notRun": [
+    "openeco"
+  ]
+}

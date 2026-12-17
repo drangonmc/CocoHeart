@@ -1,0 +1,152 @@
+"""在全新的本地白名单服上逐份验证真实插件。仅使用指定指纹文件与本地数据。"""
+import argparse
+from contextlib import ExitStack
+import hashlib
+import json
+from pathlib import Path
+import re
+import select
+import shutil
+import socket
+import struct
+import tempfile
+import time
+
+import item_trial
+import legacy_trial
+import player_trial
+import plugin_trial
+import reference
+import region_trial
+import world_trial
+from zipfile import ZipFile
+
+SAMPLES = ("pvaults", "serverhomes", "simplehomes1", "haieconomy", "axovaults")
+CATALOG = json.loads((reference.ROOT / "verification/service-plugins.json").read_text("utf8"))
+
+
+def install(home, plugins, slug):
+    entry = next(e for e in CATALOG if e["slug"] == slug)
+    path = home / "plugins" / (entry["name"] + ".jar")
+    shutil.copyfile(plugins / (slug + ".jar"), path)
+    if (hashlib.sha512(path.read_bytes()).hexdigest() != entry["sha512"]
+            or legacy_trial.sha(path) != entry["sha256"]):
+        raise ValueError("插件指纹不符 " + slug)
+    if slug == "simplehomes1":
+        folder = path.with_suffix("")
+        folder.mkdir()
+        (folder / "config.yml").write_text("Update:\n  enabled: false\n  notify-on-join: false\n", "utf8")
+    return entry["name"], path, entry["sha256"]
+
+
+def interact(log, proc, port):
+    clients = {}
+    sent = set()
+    deadline = time.monotonic() + 125
+    with ExitStack() as stack:
+        while time.monotonic() < deadline and proc.poll() is None:
+            text = log.read_text("utf8", errors="replace")
+            if any(x in text for x in (" ERROR]", "FATAL]", "generated an exception", "Could not pass event")):
+                raise RuntimeError(f"试验异常 {log}")
+            if "SERVICE_READY " not in text or "Done (" not in text:
+                time.sleep(.1)
+                continue
+            if not clients:
+                if f"Starting Minecraft server on 127.0.0.1:{port}" not in text:
+                    raise ValueError("未确认回环地址")
+                for who in legacy_trial.ACTORS:
+                    conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
+                    stream = stack.enter_context(conn.makefile("rb", buffering=0))
+                    clients[conn] = (who, legacy_trial.Client(conn, port, who), stream)
+            for conn in select.select(list(clients), [], [], .04)[0]:
+                _, client, stream = clients[conn]
+                client.receive(stream)
+            for who, menu, state, slot in re.findall(r"SERVICE_CLICK (\w+) (\d+) (\d+) (\d+)", text):
+                if who not in sent:
+                    client = next(c for name, c, _ in clients.values() if name == who)
+                    packet = player_trial.number(int(menu)) + player_trial.number(int(state))
+                    client.send(18, packet + struct.pack(">hb", int(slot), 0) + player_trial.number(1) + bytes([0, 0]))
+                    sent.add(who)
+            if "SERVICE_DONE " in text and all(c.confirmations for _, c, _ in clients.values()):
+                return sorted(sent)
+    raise TimeoutError(f"业务未完成 {log}")
+
+
+def run(args):
+    server, brand = region_trial.select_server(args.candidate)
+    reference.compile_checks()
+    root = Path(tempfile.mkdtemp(prefix="service-" + args.case + "-", dir=reference.WORK))
+    print(root, flush=True)
+    home = root / "test"
+    world_trial.prepare(home, "service")
+    actors = [dict(name=p, uuid=str(item_trial.profile(p))) for p in legacy_trial.ACTORS]
+    (home / "whitelist.json").write_text(json.dumps(actors), "utf8")
+    metrics = home / "plugins/bStats"
+    metrics.mkdir()
+    (metrics / "config.yml").write_text("enabled: false\n", "utf8")
+    if args.close_first:
+        if not args.stop or args.case not in ("pvaults", "axovaults"):
+            raise ValueError("先关窗组仅用于停用个人仓库")
+        (home / "close-first.trial").touch()
+    if args.stop:
+        if args.case not in ("pvaults", "axovaults", "haieconomy"):
+            raise ValueError("停用组只验证仓库与经济服务")
+        (home / "stop.trial").touch()
+    files = [install(home, args.plugins, args.case)]
+    if args.case == "haieconomy":
+        files.append(install(home, args.plugins, "vaultunlocked"))
+    if args.yaml:
+        if args.case != "axovaults":
+            raise ValueError("仅 AxoVaults 提供这组本地文件对照")
+        with ZipFile(files[0][1]) as archive:
+            config = archive.read("config.yml").decode("utf8")
+        for before, after in (("  type: SQLITE", "  type: YAML"),
+                              ("    YAML:\n      enabled: false", "    YAML:\n      enabled: true"),
+                              ("    SQLITE:\n      enabled: true", "    SQLITE:\n      enabled: false")):
+            if config.count(before) != 1:
+                raise ValueError("仓库存储选项位置变化")
+            config = config.replace(before, after)
+        target = home / "plugins/AxoVaults"
+        target.mkdir()
+        (target / "config.yml").write_text(config, "utf8")
+    kind = files[0][0]
+    result = dict(program=legacy_trial.sha(server), sample=args.case, yaml=args.yaml, stop=args.stop, closeFirst=args.close_first,
+                  plugins={n: digest for n, _, digest in files}, events=[])
+    slots = []
+    for phase in ("write", "read"):
+        if phase == "read":
+            (home / "read.trial").touch()
+        clicks, lines, _ = plugin_trial.session(home, server, brand, phase, ["-Dtrial.service=" + kind], interact, set())
+        if any(legacy_trial.sha(f) != digest for _, f, digest in files):
+            raise ValueError("插件文件变化")
+        expected = f"SERVICE_DONE {kind} read={str(phase == 'read').lower()}"
+        if lines.count(expected) != 1 or sorted(re.findall(r"SERVICE_ACTOR (\w+)", lines)) != sorted(legacy_trial.ACTORS):
+            raise ValueError("没有完成两人业务")
+        if phase == "write" and args.stop and lines.count("SERVICE_STOPPED " + kind) != 1:
+            raise ValueError("没有完成停用")
+        if args.case in ("pvaults", "axovaults"):
+            if clicks != (sorted(legacy_trial.ACTORS) if phase == "write" else []):
+                raise ValueError("点击次数不符")
+            slots.append(sorted(re.findall(r"SERVICE_ACTOR (\w+) vaultSlot=(\d+)", lines)))
+        result["events"].extend(re.findall(r"SERVICE_[^\r\n]+", lines))
+    if slots and (len(slots[0]) != 2 or slots[0] != slots[1]):
+        raise ValueError("重开后存放格位不符")
+    (root / "report.json").write_text(json.dumps(result, indent=2) + "\n", "utf8")
+    print("SERVICE_RESULT", args.case, result["events"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    src = parser.add_mutually_exclusive_group(required=True)
+    src.add_argument("--candidate", type=Path)
+    src.add_argument("--official", action="store_true")
+    parser.add_argument("--plugins", type=Path, default=reference.WORK / "nineI-catalog")
+    parser.add_argument("--case", choices=SAMPLES, required=True)
+    parser.add_argument("--stop", action="store_true", help="在仓库打开时或付款完成后主动停用插件")
+    parser.add_argument("--close-first", action="store_true", help="确认两人关闭个人仓库后再停用")
+    parser.add_argument("--yaml", action="store_true", help="AxoVaults 使用插件自带的本地文件选项")
+    parser.add_argument("--accept-eula", action="store_true")
+    args = parser.parse_args()
+    if not args.accept_eula:
+        parser.error("需要先确认游戏协议")
+    run(args)
