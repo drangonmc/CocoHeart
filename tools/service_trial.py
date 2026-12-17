@@ -48,6 +48,12 @@ def console_text(log):
         return raw.decode("gb18030", errors="replace")
 
 
+class Observer(legacy_trial.Client):
+    def observe_play(self, kind, packet):
+        if kind == 124:
+            self.seen.extend(x.decode() for x in re.findall(rb"TEAM-AFTER|TEAM-NOTICE", packet.getvalue()))
+
+
 def interact(log, proc, port):
     clients = {}
     sent = set()
@@ -67,7 +73,7 @@ def interact(log, proc, port):
                 for who in legacy_trial.ACTORS:
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
-                    clients[conn] = (who, legacy_trial.Client(conn, port, who), stream)
+                    clients[conn] = (who, Observer(conn, port, who), stream)
             for conn in select.select(list(clients), [], [], .04)[0]:
                 _, client, stream = clients[conn]
                 client.receive(stream)
@@ -85,7 +91,7 @@ def interact(log, proc, port):
                     proc.stdin.flush()
                     requests.add(request)
             if "SERVICE_DONE " in text and all(c.confirmations for _, c, _ in clients.values()):
-                return sorted(sent)
+                return sorted(sent), {name: c.seen for name, c, _ in clients.values()}
     raise TimeoutError(f"业务未完成 {log}")
 
 
@@ -122,6 +128,23 @@ def run(args):
         if args.reopen:
             (home / "reopen.trial").touch()
     files = [install(home, args.plugins, args.case)]
+    if args.together:
+        if not args.stop or args.case not in ("pvaults", "axovaults"):
+            raise ValueError("同服试验需要运行个人仓库停用组")
+        (home / "together.trial").touch()
+        for name in ("serverhomes", "haieconomy", "vaultunlocked"):
+            files.append(install(home, args.plugins, name))
+        catalog = json.loads((reference.ROOT / "verification/publisher-plugins.json").read_text("utf8"))
+        notice = next(e for e in catalog if e["slug"] == "mintautobroadcast")
+        jar = home / "plugins/MintAutoBroadcast.jar"
+        shutil.copyfile(args.notices / "mintautobroadcast.jar", jar)
+        if (hashlib.sha512(jar.read_bytes()).hexdigest() != notice["sha512"]
+                or legacy_trial.sha(jar) != notice["sha256"]):
+            raise ValueError("公告样本文件不符")
+        files.append(("MintAutoBroadcast", jar, notice["sha256"]))
+        jar.with_suffix("").mkdir()
+        (jar.with_suffix("") / "config.yml").write_text(
+            "interval-seconds: 1\nannouncement-sound:\n  enabled: false\nannouncements:\n  '1':\n    - 'TEAM-NOTICE'\n", "utf8")
     if args.maintain:
         guard = maintenance_build.build(cp, root)
         target = home / "plugins" / guard.name
@@ -150,7 +173,16 @@ def run(args):
     for phase in ("write", "read"):
         if phase == "read":
             (home / "read.trial").touch()
-        clicks, lines, _ = plugin_trial.session(home, server, brand, phase, ["-Dtrial.service=" + kind], interact, set())
+        (clicks, notices), lines, _ = plugin_trial.session(home, server, brand, phase, ["-Dtrial.service=" + kind], interact, set())
+        if args.together:
+            if phase == "write":
+                for seen in notices.values():
+                    if "TEAM-AFTER" not in seen or "TEAM-NOTICE" not in seen[seen.index("TEAM-AFTER")+1:]:
+                        raise ValueError("停用后缺少公告")
+            if phase == "read" and ("TEAM_HOME CocoWest -1536" not in lines or "TEAM_HOME CocoEast 1536" not in lines):
+                raise ValueError("回家位置不符")
+            result.setdefault("notices", {})[phase] = notices
+            result["events"].extend(re.findall(r"TEAM_[^\r\n]+", lines))
         if any(legacy_trial.sha(f) != digest for _, f, digest in files):
             raise ValueError("插件文件变化")
         expected = f"SERVICE_DONE {kind} read={str(phase == 'read').lower()}"
@@ -187,6 +219,8 @@ if __name__ == "__main__":
     parser.add_argument("--stop", action="store_true", help="在仓库打开时或付款完成后主动停用插件")
     parser.add_argument("--close-first", action="store_true", help="确认两人关闭个人仓库后再停用")
     parser.add_argument("--reopen", action="store_true", help="关窗后再次尝试打开")
+    parser.add_argument("--together", action="store_true", help="五件业务插件同服")
+    parser.add_argument("--notices", type=Path, default=reference.WORK / "nineF-catalog")
     parser.add_argument("--maintain", action="store_true", help="由维护组件关窗核对后停用")
     parser.add_argument("--busy", action="store_true", help="第一次维护时让一人拿着物品")
     parser.add_argument("--yaml", action="store_true", help="AxoVaults 使用插件自带的本地文件选项")

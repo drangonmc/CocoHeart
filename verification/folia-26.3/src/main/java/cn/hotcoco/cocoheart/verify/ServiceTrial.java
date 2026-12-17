@@ -22,6 +22,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** 每个世界只装一个真实业务插件及其所需服务。用实际命令和客户端背包操作验收。 */
 public final class ServiceTrial extends JavaPlugin implements Listener {
+    private final boolean together = Files.exists(Path.of("together.trial"));
     private final boolean closeFirst = Files.exists(Path.of("close-first.trial"));
     private final boolean stop = Files.exists(Path.of("stop.trial"));
     private final AtomicInteger waiting = new AtomicInteger();
@@ -44,13 +45,18 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
         Bukkit.getGlobalRegionScheduler().runDelayed(this, tick -> {
             sample = Bukkit.getPluginManager().getPlugin(kind);
             require(sample != null && sample.isEnabled() && sample.getPluginMeta().isFoliaSupported(), "inactive");
-            if (kind.equals("HaiEconomy")) {
+            if (together) {
+                require(vault() && enabled("MintAutoBroadcast") && enabled("ServerHomes"), "missing plugins");
+            }
+            if (together || kind.equals("HaiEconomy")) {
+                Plugin economy = Bukkit.getPluginManager().getPlugin("HaiEconomy");
+                require(economy != null && economy.isEnabled(), "economy");
                 Plugin vault = Bukkit.getPluginManager().getPlugin("Vault");
                 require(vault != null && vault.isEnabled(), "missing Vault");
                 try {
                     currency = Class.forName("net.milkbowl.vault.economy.Economy", true, vault.getClass().getClassLoader());
                     provider = Bukkit.getServicesManager().load(currency);
-                    require(provider != null && provider.getClass().getClassLoader() == sample.getClass().getClassLoader(), "provider");
+                    require(provider != null && provider.getClass().getClassLoader() == economy.getClass().getClassLoader(), "provider");
                 } catch (ReflectiveOperationException error) {
                     throw new IllegalStateException(error);
                 }
@@ -68,7 +74,12 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
             if (read) {
                 if (vault()) {
                     require(p.getInventory().all(material(p)).isEmpty(), "duplicate in bag");
-                    open(p);
+                    if (together) {
+                        require(p.getLocation().getBlockX() == away(p), "not away");
+                        checkPayment(p);
+                        require(p.performCommand("home base"), "home command");
+                        awaitHome(p, 240);
+                    } else open(p);
                 } else {
                     verifyBag(p);
                     if (kind.equals("HaiEconomy")) balances(p);
@@ -94,13 +105,19 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
     }
 
     private void begin(Player p) {
-        if (kind.equals("HaiEconomy")) {
+        if (together || kind.equals("HaiEconomy")) {
+            if (together) require(p.performCommand("sethome base"), "sethome");
             expectCommand("pay");
             if (west(p)) {
                 require(balance(p) == 100.0, "initial balance");
                 require(p.performCommand("pay CocoEast 12.50"), "pay command");
             }
-            later(p, 40, () -> balances(p));
+            later(p, 40, () -> {
+                if (together) {
+                    checkPayment(p);
+                    open(p);
+                } else balances(p);
+            });
         } else if (vault()) {
             open(p);
         } else {
@@ -115,7 +132,8 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
 
     private void expectCommand(String command) {
         var cmd = Bukkit.getPluginCommand(command);
-        require(cmd != null && cmd.getPlugin() == sample, "unexpected command owner");
+        Plugin expected = command.equals("pay") ? Bukkit.getPluginManager().getPlugin("HaiEconomy") : sample;
+        require(cmd != null && cmd.getPlugin() == expected, "unexpected command owner");
     }
 
     private double balance(Player p) {
@@ -124,6 +142,19 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException(error);
         }
+    }
+
+    private boolean enabled(String name) {
+        return Bukkit.getPluginManager().isPluginEnabled(name);
+    }
+
+    private void checkPayment(Player p) {
+        require(enabled("HaiEconomy") && enabled("Vault") && Bukkit.getServicesManager().load(currency) == provider,
+                "payment service changed");
+        require(enabled("ServerHomes") && enabled("MintAutoBroadcast"), "unrelated plugins stopped");
+        double amount = balance(p);
+        require(amount == (west(p) ? 87.5 : 112.5), "wrong balance");
+        getLogger().info("TEAM_MONEY " + p.getName() + " " + amount);
     }
 
     private void balances(Player p) {
@@ -140,7 +171,10 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
             if (p.getLocation().getBlockX() != home(p)) awaitHome(p, left - 4);
             else {
                 require(p.getWorld() == Bukkit.getWorlds().getFirst() && p.getLocation().getBlockZ() == 8, "home");
-                finish(p, "home=" + home(p));
+                if (together) {
+                    getLogger().info("TEAM_HOME " + p.getName() + " " + home(p));
+                    open(p);
+                } else finish(p, "home=" + home(p));
             }
         });
     }
@@ -284,6 +318,18 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
 
     private void finish(Player p, String result) {
         if (!vault()) verifyBag(p);
+        if (together && !read) {
+            require(!sample.isEnabled(), "target not disabled");
+            p.sendMessage("TEAM-AFTER");
+            move(p, away(p), () -> later(p, 41, () -> {
+                checkPayment(p);
+                p.saveData();
+                record(p, result);
+            }));
+        } else record(p, result);
+    }
+
+    private void record(Player p, String result) {
         getLogger().info("SERVICE_ACTOR " + p.getName() + " " + result + " items=" + amount(p));
         if (complete.incrementAndGet() == 2) {
             require(read || regions.size() == 2, "region count");
