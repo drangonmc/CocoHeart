@@ -118,7 +118,39 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPlu
 diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java b/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
 --- a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
 +++ b/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
-@@ -227,6 +227,21 @@ public final class EntityScheduler {
+@@ -1,5 +1,7 @@
+ package io.papermc.paper.threadedregions;
+
++import io.papermc.paper.plugin.lifecycle.event.PaperLifecycleEventManager;
++import io.papermc.paper.threadedregions.scheduler.FoliaEntityScheduler;
+ import ca.spottedleaf.moonrise.common.list.ReferenceList;
+ import ca.spottedleaf.moonrise.common.util.TickThread;
+ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+@@ -42,6 +44,7 @@
+
+     private static final record ScheduledTask(Consumer<? extends Entity> run, Consumer<? extends Entity> retired) {}
+
++    private Object lastStop = PaperLifecycleEventManager.cocoheart$lastStop();
+     private long tickCount = 0L;
+     private static final long RETIRED_TICK_COUNT = -1L;
+     private final Object stateLock = new Object();
+@@ -151,6 +154,7 @@
+                 retireTask.accept(thisEntity);
+             }
+         }
++        this.oneTimeDelayed.clear();
+     }
+
+     /**
+@@ -214,6 +218,7 @@
+             if (this.tickCount == RETIRED_TICK_COUNT) {
+                 return false;
+             }
++            if (FoliaEntityScheduler.cocoheart$discardEnded(run)) return false;
+             this.oneTimeDelayed.computeIfAbsent(this.tickCount + Math.max(1L, delay), (final long keyInMap) -> {
+                 return new ArrayList<>();
+             }).add(task);
+@@ -227,6 +232,21 @@
          return true;
      }
 
@@ -140,6 +172,21 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
      /**
       * Executes a tick for the scheduler.
       *
+@@ -242,6 +262,14 @@
+                 throw new IllegalStateException("Ticking retired scheduler");
+             }
+             ++this.tickCount;
++            final Object stop = PaperLifecycleEventManager.cocoheart$lastStop();
++            if (this.lastStop != stop) {
++                this.lastStop = stop;
++                this.oneTimeDelayed.values().removeIf(batch -> {
++                    batch.removeIf(entry -> FoliaEntityScheduler.cocoheart$discardEnded(entry.run()));
++                    return batch.isEmpty();
++                });
++            }
+
+             if (this.scheduledList != null && !this.hasTasks()) {
+                 this.scheduledList.remove(this);
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
@@ -249,14 +296,25 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPer
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
-@@ -13,6 +13,36 @@
+@@ -13,6 +13,48 @@
      private final O owner;
      public final BooleanSupplier registrationCheck;
 
++    // One notification per stop. No references to plugins or to other regions.
++    private static volatile Object lastStop = new Object();
++
++    public static Object cocoheart$lastStop() {
++        return lastStop;
++    }
++
 +    // One lifetime per enable, shared by the pending tasks of just this plugin.
 +    // A new enable must never make a callback from a previous lifetime eligible again.
 +    public static final class PluginRun {
 +        private volatile boolean ended;
++
++        public boolean ended() {
++            return this.ended;
++        }
 +
 +        public boolean active(final org.bukkit.plugin.Plugin plugin) {
 +            return !this.ended && plugin.isEnabled();
@@ -280,6 +338,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/
 +        if (plugin.getLifecycleManager() instanceof PaperLifecycleEventManager<?> manager) {
 +            manager.currentRun.ended = true;
 +            manager.currentRun = new PluginRun();
++            lastStop = new Object();
 +        }
 +    }
 +
@@ -297,34 +356,61 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
  import net.minecraft.world.entity.Entity;
  import org.bukkit.craftbukkit.entity.CraftEntity;
  import org.bukkit.plugin.IllegalPluginAccessException;
-@@ -19,12 +20,12 @@
+@@ -19,28 +20,38 @@
          this.entity = entity;
      }
 
 -    private static Consumer<? extends Entity> wrap(final Plugin plugin, final Runnable runnable) {
-+    private static Consumer<? extends Entity> wrap(final Plugin plugin, final PaperLifecycleEventManager.PluginRun pluginRun, final Runnable runnable) {
-         Objects.requireNonNull(plugin, "Plugin may not be null");
-         Objects.requireNonNull(runnable, "Runnable may not be null");
-
-         return (final Entity nmsEntity) -> {
+-        Objects.requireNonNull(plugin, "Plugin may not be null");
+-        Objects.requireNonNull(runnable, "Runnable may not be null");
+-
+-        return (final Entity nmsEntity) -> {
 -            if (!plugin.isEnabled()) {
-+            if (!pluginRun.active(plugin)) {
-                 // don't execute if the plugin is disabled
-                 return;
-             }
-@@ -39,8 +40,9 @@
+-                // don't execute if the plugin is disabled
+-                return;
+-            }
++    private record Action(Plugin plugin, PaperLifecycleEventManager.PluginRun pluginRun, Runnable runnable)
++            implements Consumer<Entity> {
++        @Override
++        public void accept(final Entity entity) {
++            if (!this.pluginRun.active(this.plugin)) return;
+             try {
+-                runnable.run();
++                this.runnable.run();
+             } catch (final Throwable throwable) {
+-                plugin.getLogger().log(Level.WARNING, "Entity task for " + plugin.getDescription().getFullName() + " generated an exception", throwable);
+-            }
+-        };
++                this.plugin.getLogger().log(Level.WARNING, "Entity task for " + this.plugin.getDescription().getFullName()
++                        + " generated an exception", throwable);
++            }
++        }
++    }
++
++    // Only inspect our own queue entries. No plugin code under the entity queue lock.
++    public static boolean cocoheart$discardEnded(final Consumer<?> action) {
++        if (action instanceof Action plain) return plain.pluginRun.ended();
++        if (action instanceof EntityScheduledTask job && job.pluginRun.ended()) {
++            job.cancel();
++            return true;
++        }
++        return false;
+     }
+
      @Override
      public boolean execute(final Plugin plugin, final Runnable run, final Runnable retired,
                             final long delay) {
 -        final Consumer<? extends Entity> runNMS = wrap(plugin, run);
 -        final Consumer<? extends Entity> runRetired = retired == null ? null : wrap(plugin, retired);
++        Objects.requireNonNull(plugin, "Plugin may not be null");
++        Objects.requireNonNull(run, "Runnable may not be null");
 +        final var pluginRun = PaperLifecycleEventManager.cocoheart$capture(plugin);
-+        final Consumer<? extends Entity> runNMS = wrap(plugin, pluginRun, run);
-+        final Consumer<? extends Entity> runRetired = retired == null ? null : wrap(plugin, pluginRun, retired);
++        final Consumer<? extends Entity> runNMS = new Action(plugin, pluginRun, run);
++        final Consumer<? extends Entity> runRetired = retired == null ? null : new Action(plugin, pluginRun, retired);
 
          return this.entity.taskScheduler.schedule(runNMS, runRetired, delay);
      }
-@@ -120,6 +122,7 @@
+@@ -120,6 +131,7 @@
          private static final int STATE_CANCELLED           = 4;
 
          private final Plugin plugin;
@@ -332,7 +418,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          private final long repeatDelay; // in ticks
          private Consumer<ScheduledTask> run;
          private Runnable retired;
-@@ -129,6 +132,7 @@
+@@ -129,6 +141,7 @@
 
          private EntityScheduledTask(final Plugin plugin, final long repeatDelay, final Consumer<ScheduledTask> run, final Runnable retired) {
              this.plugin = plugin;
@@ -340,7 +426,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
              this.repeatDelay = repeatDelay;
              this.run = run;
              this.retired = retired;
-@@ -148,9 +152,8 @@
+@@ -148,9 +161,8 @@
 
          @Override
          public void accept(final Entity entity) {
@@ -352,7 +438,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
                  return;
              }
 
-@@ -176,7 +179,7 @@
+@@ -176,7 +188,7 @@
                  boolean reschedule = false;
                  if (!repeating && !retired) {
                      this.setStateVolatile(STATE_FINISHED);
@@ -382,7 +468,71 @@ diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/sc
              try {
                  run.run();
              } catch (final Throwable throwable) {
-@@ -286,6 +289,7 @@
+@@ -149,6 +152,8 @@
+         private static final RegionizedData.RegioniserCallback<Scheduler> REGIONISER_CALLBACK = new RegionizedData.RegioniserCallback<>() {
+             @Override
+             public void merge(final Scheduler from, final Scheduler into, final long fromTickOffset) {
++                // A section can arrive from a region that has not seen the last stop yet.
++                if (from.lastStop != into.lastStop) into.lastStop = null;
+                 for (final Iterator<Long2ObjectMap.Entry<Long2ObjectOpenHashMap<List<LocationScheduledTask>>>> sectionIterator = from.tasksByDeadlineBySection.long2ObjectEntrySet().fastIterator();
+                      sectionIterator.hasNext();) {
+                     final Long2ObjectMap.Entry<Long2ObjectOpenHashMap<List<LocationScheduledTask>>> entry = sectionIterator.next();
+@@ -174,6 +179,7 @@
+             public void split(final Scheduler from, final int chunkToRegionShift, final Long2ReferenceOpenHashMap<Scheduler> regionToData,
+                               final ReferenceOpenHashSet<Scheduler> dataSet) {
+                 for (final Scheduler into : dataSet) {
++                    into.lastStop = from.lastStop;
+                     into.tickCount = from.tickCount;
+                 }
+
+@@ -190,6 +196,7 @@
+             }
+         };
+
++        private Object lastStop = PaperLifecycleEventManager.cocoheart$lastStop();
+         private long tickCount = 0L;
+         // map of region section -> map of deadline -> list of tasks
+         private final Long2ObjectOpenHashMap<Long2ObjectOpenHashMap<List<LocationScheduledTask>>> tasksByDeadlineBySection = new Long2ObjectOpenHashMap<>();
+@@ -219,6 +226,7 @@
+         private void queueTask(final LocationScheduledTask task, final long delay) {
+             // note: must be on the thread that owns this scheduler
+             // note: delay > 0
++            if (task.discardEnded()) return;
+
+             final World world = task.world;
+             if (world == null) {
+@@ -248,6 +256,9 @@
+
+         public void tick() {
+             ++this.tickCount;
++            final Object stop = PaperLifecycleEventManager.cocoheart$lastStop();
++            final boolean cleanup = this.lastStop != stop;
++            this.lastStop = stop;
+
+             final List<LocationScheduledTask> run = new ArrayList<>();
+
+@@ -257,13 +268,14 @@
+                 final long sectionKey = entry.getLongKey();
+                 final Long2ObjectOpenHashMap<List<LocationScheduledTask>> section = entry.getValue();
+
++                if (cleanup) {
++                    section.values().removeIf(batch -> {
++                        batch.removeIf(LocationScheduledTask::discardEnded);
++                        return batch.isEmpty();
++                    });
++                }
+                 final List<LocationScheduledTask> tasks = section.remove(this.tickCount);
+-
+-                if (tasks == null) {
+-                    continue;
+-                }
+-
+-                run.addAll(tasks);
++                if (tasks != null) run.addAll(tasks);
+
+                 if (section.isEmpty()) {
+                     this.removeTicket(sectionKey);
+@@ -286,6 +298,7 @@
          private static final int STATE_CANCELLED           = 4;
 
          private final Plugin plugin;
@@ -390,7 +540,7 @@ diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/sc
          private final int chunkX;
          private final int chunkZ;
          private final long repeatDelay; // in ticks
-@@ -298,6 +302,7 @@
+@@ -298,6 +311,7 @@
          private LocationScheduledTask(final Plugin plugin, final World world, final int chunkX, final int chunkZ,
                                        final long repeatDelay, final Consumer<ScheduledTask> run) {
              this.plugin = plugin;
@@ -398,8 +548,16 @@ diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/sc
              this.world = world;
              this.chunkX = chunkX;
              this.chunkZ = chunkZ;
-@@ -319,8 +324,8 @@
+@@ -317,10 +331,16 @@
+             STATE_HANDLE.setVolatile(this, value);
+         }
 
++        private boolean discardEnded() {
++            if (!this.pluginRun.ended()) return false;
++            this.cancel();
++            return true;
++        }
++
          @Override
          public void run() {
 -            if (!this.plugin.isEnabled()) {
@@ -409,7 +567,7 @@ diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/sc
                  return;
              }
 
-@@ -339,7 +344,7 @@
+@@ -339,7 +359,7 @@
                  boolean reschedule = false;
                   if (!repeating) {
                      this.setStateVolatile(STATE_FINISHED);
