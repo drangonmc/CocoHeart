@@ -1,0 +1,61 @@
+"""离线记录的归组和计时不能把别的线程或嵌套方法重复加进来。"""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from logout_report import LEAVE, SAVE, TICK, Span, parse, summarize
+
+
+def samples():
+    events = [Span(TICK, 7, 0, 40_000_000), Span(TICK, 9, 0, 40_000_000)]
+    for i in range(3):
+        base = i * 10_000_000
+        events += [Span(LEAVE, 7, base, base + 9_000_000), Span(SAVE, 7, base, base + 8_000_000),
+                   Span("playerForce", 7, base + 5_000_000, base + 8_000_000),
+                   Span("playerForce", 9, base, base + 7_000_000)]
+    return events
+
+
+class LogoutTiming(unittest.TestCase):
+    def test_same_thread_and_outermost_encoding(self):
+        events = samples() + [Span("NbtIo.writeCompressed", 7, 0, 4_000_000),
+                              Span("NbtIo.writeCompressed", 7, 500_000, 3_000_000)]
+        group, = summarize(events, True)
+        self.assertEqual(40, group["connectionMs"])
+        self.assertEqual([3, 3, 3], [p["forceMs"] for p in group["players"]])
+        self.assertEqual(4, group["players"][0]["encodeWriteMs"])
+
+    def test_missing_or_double_confirmation(self):
+        for events in [samples()[:-2], samples() + [samples()[4]]]:
+            with self.assertRaises(ValueError):
+                summarize(events, True)
+
+    def test_simulated_latency_and_overlapping_pause_are_not_disk_io(self):
+        group, = summarize(samples() + [Span("SaveFile.trialWait", 7, 0, 2_000_000),
+                                        Span("jdk.GCPhasePause", -1, 39_000_000, 42_000_000)], True)
+        self.assertEqual(1, group["gcOverlapMs"])
+        self.assertEqual(2, group["players"][0]["simulatedMs"])
+        self.assertEqual(3, group["players"][0]["forceMs"])
+
+    def test_partial_recording_never_passes_as_zero(self):
+        with self.assertRaises(ValueError):
+            summarize([], False, expected=None)
+        with self.assertRaises(ValueError):
+            summarize(samples()[2:], True)
+
+    def test_distinct_rounds(self):
+        events = [e for e in samples() if e.name != TICK]
+        events.extend(Span(TICK, 7, base, base + 10_000_000) for base in range(0, 30_000_000, 10_000_000))
+        self.assertEqual([1, 1, 1], [len(g["players"]) for g in summarize(events, True)])
+
+    def test_distinguish_recovery_ledger_from_player_file(self):
+        for path, expected in [("w/players/data/.cocoheart-1.tmp", "playerForce"),
+                               (r"w\players\data\.cocoheart-2.tmp", "playerForce"),
+                               ("w/data/.cocoheart-3.tmp", "jdk.FileForce")]:
+            call = parse({"type": "jdk.FileForce", "values": {
+                "path": path, "startTime": "2026-12-17T19:36:44.000000123+08:00",
+                "duration": "PT0.000000456S", "eventThread": {"javaThreadId": 2}}})
+            self.assertEqual(expected, call.name)
+            self.assertEqual(123, call.start % 1000000000)
+            self.assertEqual(456, call.end - call.start)

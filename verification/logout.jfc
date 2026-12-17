@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration version="2.0" label="Logout" description="Local standalone save trial" provider="CocoHeart">
+  <event name="jdk.MethodTrace">
+    <setting name="enabled">true</setting>
+    <setting name="filter">io.papermc.paper.threadedregions.RegionizedWorldData::tickConnections;net.minecraft.server.network.ServerGamePacketListenerImpl::removePlayerFromWorld;net.minecraft.server.players.PlayerList::save;net.minecraft.world.level.storage.PlayerDataStorage::save;net.minecraft.world.level.storage.PlayerDataStorage::cocoheart$collect;net.minecraft.world.level.storage.PlayerDataStorage::cocoheart$snapshot;cn.hotcoco.cocoheart.items.ItemHandoffs::beforePlayer;cn.hotcoco.cocoheart.items.ItemHandoffs::completePlayer;cn.hotcoco.cocoheart.storage.SaveFile::replaceKeepingBackup;cn.hotcoco.cocoheart.storage.SaveFile::rotate;net.minecraft.nbt.NbtIo::writeCompressed</setting>
+    <setting name="threshold">0 ms</setting>
+    <setting name="stackTrace">false</setting>
+  </event>
+  <event name="jdk.FileForce">
+    <setting name="enabled">true</setting>
+    <setting name="threshold">0 ms</setting>
+    <setting name="stackTrace">false</setting>
+  </event>
+  <event name="jdk.GCPhasePause">
+    <setting name="enabled">true</setting>
+    <setting name="threshold">0 ms</setting>
+  </event>
+</configuration>

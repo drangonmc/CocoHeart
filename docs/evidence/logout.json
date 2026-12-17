@@ -1,0 +1,406 @@
+{
+  "historical": {
+    "noResponseSeconds": 5.3786031,
+    "readDone": true,
+    "matchedGroups": 14,
+    "stack": "FileChannel.force during logout",
+    "perPlayerTimings": null
+  },
+  "excluded": {
+    "reason": "Minecraft Services public key request failed before measurements",
+    "logHash": "0325ca124fe78dd22e8629580d5a84d79c6fb9c74e9670d838ac59f41aae3f71"
+  },
+  "runs": {
+    "upstream": {
+      "server": "Folia",
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "recovered": false,
+      "order": [
+        "together",
+        "apart"
+      ],
+      "groups": 14,
+      "logs": {
+        "together": "7cd80ee69326c23e087b1fd1292f9a5c02ab49b7865fba14cb6cfafe3b0fc4e5",
+        "apart": "3b3ce9f422bb4070ce5ab7e3fecaed6c1d3781758d9daf73f37b27dca6161a69",
+        "reopen": "0a35f23e7c3676535f40082217ea3c6e7fca55ae6bff54ed47db4f6b84bf025d"
+      },
+      "measurements": {
+        "seed": {
+          "recording": "3ad979c7cb5506908859fa3fd3f8dc2ec15ea40654cbcea1da327eacc064ceb6",
+          "groups": [
+            {
+              "connectionMs": 64.8055,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":31.0117,"saveMs":15.7446,"playerForces":0,"forceMs":0,"encodeWriteMs":8.2844,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":15.1044,"saveMs":8.1716,"playerForces":0,"forceMs":0,"encodeWriteMs":6.3512,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":17.7876,"saveMs":10.0645,"playerForces":0,"forceMs":0,"encodeWriteMs":8.6517,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "together": {
+          "recording": "a2ee27e41bbbf6853bfd2484985a23494470eb1f952f56996b2970ba7b0a090c",
+          "groups": [
+            {
+              "connectionMs": 56.7587,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":26.9319,"saveMs":13.2449,"playerForces":0,"forceMs":0,"encodeWriteMs":7.1324,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":16.1954,"saveMs":10.6635,"playerForces":0,"forceMs":0,"encodeWriteMs":8.536,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":12.7756,"saveMs":7.2114,"playerForces":0,"forceMs":0,"encodeWriteMs":5.4937,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "apart": {
+          "recording": "476d60df6f91cb09d851d08cb1de284b54d33ab74b7ca87969b323ded1ef0e18",
+          "groups": [
+            {
+              "connectionMs": 32.1962,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":30.5789,"saveMs":15.5817,"playerForces":0,"forceMs":0,"encodeWriteMs":9.9046,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0}
+              ]
+            },
+            {
+              "connectionMs": 15.8758,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":15.3848,"saveMs":10.1417,"playerForces":0,"forceMs":0,"encodeWriteMs":7.8888,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0}
+              ]
+            },
+            {
+              "connectionMs": 16.8798,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":16.7435,"saveMs":10.2251,"playerForces":0,"forceMs":0,"encodeWriteMs":8.0649,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "reopen": {
+          "recording": "af8e304ea8b2726b86adbb18164476cefc72b588e5e106948e2faf0c75000acd",
+          "groups": [
+            {
+              "connectionMs": 55.6889,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":25.565,"saveMs":11.3851,"playerForces":0,"forceMs":0,"encodeWriteMs":8.239,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":15.0426,"saveMs":10.1806,"playerForces":0,"forceMs":0,"encodeWriteMs":8.0262,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":14.1726,"saveMs":8.3967,"playerForces":0,"forceMs":0,"encodeWriteMs":6.3719,"collectMs":0,"snapshotMs":0,"receiptsMs":0,"rotateMs":0,"otherForceMs":0}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "standard": {
+      "server": "CocoHeart",
+      "program": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+      "recovered": false,
+      "order": [
+        "together",
+        "apart"
+      ],
+      "groups": 14,
+      "logs": {
+        "together": "d03ee5109ae6cb3b12ff923662a0b7aa53eb36246dadf4c1b8eb45fb823dae30",
+        "apart": "b3bc55947d512ba24d464e038e2b85422b8675302cfff592e717a5d2f068f1cf",
+        "reopen": "e9eeb3bdbce1ba942f6eb3aaab8ddac325c3d4d8d05457dde4cad3e2b0fe40e4"
+      },
+      "measurements": {
+        "seed": {
+          "recording": "af66a63778371eecc045759a4b32d20985f7c327475308b68296c4e36d5a40e4",
+          "groups": [
+            {
+              "connectionMs": 213.0799,
+              "gcOverlapMs": 12.2394,
+              "players": [
+                {"leaveMs":76.8107,"saveMs":58.8582,"playerForces":1,"forceMs":39.9915,"encodeWriteMs":9.6401,"collectMs":0.0005,"snapshotMs":7.2854,"receiptsMs":0.1026,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":68.9373,"saveMs":60.1904,"playerForces":1,"forceMs":51.656,"encodeWriteMs":6.5199,"collectMs":0.0004,"snapshotMs":0.4286,"receiptsMs":0.0323,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":66.3881,"saveMs":46.5251,"playerForces":1,"forceMs":39.3782,"encodeWriteMs":5.3915,"collectMs":0.0003,"snapshotMs":0.3309,"receiptsMs":0.0073,"rotateMs":0,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "together": {
+          "recording": "1400ab2a1716c4cfc4844dd766a882525065d45066c47037f4333ff1fd8a20c6",
+          "groups": [
+            {
+              "connectionMs": 186.5872,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":70.2754,"saveMs":53.7625,"playerForces":1,"forceMs":40.5949,"encodeWriteMs":8.2008,"collectMs":0.0006,"snapshotMs":1.681,"receiptsMs":0.1626,"rotateMs":1.7712,"otherForceMs":0},
+                {"leaveMs":66.4128,"saveMs":59.9413,"playerForces":1,"forceMs":51.2751,"encodeWriteMs":6.1242,"collectMs":0.0001,"snapshotMs":0.6295,"receiptsMs":0.0095,"rotateMs":0.7704,"otherForceMs":0},
+                {"leaveMs":48.8407,"saveMs":43.7111,"playerForces":1,"forceMs":35.216,"encodeWriteMs":6.3946,"collectMs":0.0008,"snapshotMs":0.2559,"receiptsMs":0.0095,"rotateMs":0.7486,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "apart": {
+          "recording": "3fb94dbf516452365a55386da450b47d73a49fb72c3ecf0a80d3873e065ae349",
+          "groups": [
+            {
+              "connectionMs": 85.3494,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":83.5633,"saveMs":60.261,"playerForces":1,"forceMs":32.2495,"encodeWriteMs":14.4813,"collectMs":0.0005,"snapshotMs":1.5677,"receiptsMs":0.1769,"rotateMs":7.0217,"otherForceMs":0}
+              ]
+            },
+            {
+              "connectionMs": 68.1904,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":67.6029,"saveMs":61.6507,"playerForces":1,"forceMs":51.4133,"encodeWriteMs":7.5023,"collectMs":0.0002,"snapshotMs":0.4573,"receiptsMs":0.0122,"rotateMs":0.7329,"otherForceMs":0}
+              ]
+            },
+            {
+              "connectionMs": 54.3033,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":54.1548,"saveMs":48.276,"playerForces":1,"forceMs":39.5902,"encodeWriteMs":6.2707,"collectMs":0.0004,"snapshotMs":0.5128,"receiptsMs":0.0107,"rotateMs":0.7586,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "reopen": {
+          "recording": "0686d42b86dec8ef2a09a17fb86a06e2f86795d9877fe9ef2f2b08af3d79a0e5",
+          "groups": [
+            {
+              "connectionMs": 179.715,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":73.26,"saveMs":54.9543,"playerForces":1,"forceMs":41.6921,"encodeWriteMs":9.1069,"collectMs":0.0005,"snapshotMs":1.565,"receiptsMs":0.1613,"rotateMs":0.9378,"otherForceMs":0},
+                {"leaveMs":42.6631,"saveMs":36.9806,"playerForces":1,"forceMs":27.0344,"encodeWriteMs":7.4984,"collectMs":0.0015,"snapshotMs":0.4649,"receiptsMs":0.011,"rotateMs":0.7637,"otherForceMs":0},
+                {"leaveMs":62.7756,"saveMs":56.0198,"playerForces":1,"forceMs":47.1419,"encodeWriteMs":6.4749,"collectMs":0.0002,"snapshotMs":0.5045,"receiptsMs":0.0108,"rotateMs":0.8249,"otherForceMs":0}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "reverse": {
+      "server": "CocoHeart",
+      "program": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+      "recovered": false,
+      "order": [
+        "apart",
+        "together"
+      ],
+      "groups": 14,
+      "logs": {
+        "apart": "ef3dd1d8730eaa1f7aeff1a458b36fe310be7133a83189e17d81a86a9e1964ee",
+        "together": "ab5ac9a3dbd409ecaf13238057010c894d6ee031639dcafa8975b73d812b65ac",
+        "reopen": "ac4edf5b6b5abdc47f581523a1e8426bf6c2da05c581af73f61a84f88242de6b"
+      },
+      "measurements": {
+        "seed": {
+          "recording": "0363a654d3fe27e2462ade179bfea50e179fb19933c6ff0d1b1955ed5d9e61db",
+          "groups": [
+            {
+              "connectionMs": 233.0708,
+              "gcOverlapMs": 6.4682,
+              "players": [
+                {"leaveMs":103.7262,"saveMs":88.4824,"playerForces":1,"forceMs":62.5261,"encodeWriteMs":19.1753,"collectMs":0.001,"snapshotMs":5.0518,"receiptsMs":0.0678,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":82.3198,"saveMs":65.4697,"playerForces":1,"forceMs":55.3902,"encodeWriteMs":7.959,"collectMs":0.0002,"snapshotMs":0.4705,"receiptsMs":0.0088,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":45.9397,"saveMs":37.5015,"playerForces":1,"forceMs":28.6003,"encodeWriteMs":6.3763,"collectMs":0.0003,"snapshotMs":0.7641,"receiptsMs":0.0273,"rotateMs":0,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "apart": {
+          "recording": "d8b6b797fdcacc98ecca945892df654f25147bc8d02c5c60154bbddb3552cf59",
+          "groups": [
+            {
+              "connectionMs": 75.7052,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":74.0609,"saveMs":57.4133,"playerForces":1,"forceMs":44.3252,"encodeWriteMs":7.4732,"collectMs":0.0006,"snapshotMs":2.0818,"receiptsMs":0.1764,"rotateMs":1.8298,"otherForceMs":0}
+              ]
+            },
+            {
+              "connectionMs": 61.5278,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":61.0474,"saveMs":55.5568,"playerForces":1,"forceMs":45.7642,"encodeWriteMs":7.4672,"collectMs":0.0003,"snapshotMs":0.329,"receiptsMs":0.0088,"rotateMs":0.8111,"otherForceMs":0}
+              ]
+            },
+            {
+              "connectionMs": 56.0794,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":55.9404,"saveMs":49.2583,"playerForces":1,"forceMs":39.4474,"encodeWriteMs":7.1576,"collectMs":0.0005,"snapshotMs":0.4101,"receiptsMs":0.0093,"rotateMs":0.9691,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "together": {
+          "recording": "7debceb4ed4f02c6d8e55df87997f50858d0d14597321083e165e63a8c22b023",
+          "groups": [
+            {
+              "connectionMs": 149.0331,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":62.0947,"saveMs":49.4898,"playerForces":1,"forceMs":35.3728,"encodeWriteMs":10.2518,"collectMs":0.0005,"snapshotMs":1.3975,"receiptsMs":0.1639,"rotateMs":0.8663,"otherForceMs":0},
+                {"leaveMs":37.9739,"saveMs":31.8514,"playerForces":1,"forceMs":22.2156,"encodeWriteMs":7.1545,"collectMs":0.0003,"snapshotMs":0.5158,"receiptsMs":0.0091,"rotateMs":0.8204,"otherForceMs":0},
+                {"leaveMs":48.1284,"saveMs":41.4638,"playerForces":1,"forceMs":32.7472,"encodeWriteMs":6.4611,"collectMs":0.0004,"snapshotMs":0.42,"receiptsMs":0.0093,"rotateMs":0.7822,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "reopen": {
+          "recording": "2479fcc7e1af5704fe42fc18246762a4c843dd6aa03e4883e8e3ba6e5eac6db9",
+          "groups": [
+            {
+              "connectionMs": 151.3279,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":49.7111,"saveMs":35.1011,"playerForces":1,"forceMs":23.8713,"encodeWriteMs":6.5407,"collectMs":0.0005,"snapshotMs":1.8026,"receiptsMs":0.2721,"rotateMs":0.8438,"otherForceMs":0},
+                {"leaveMs":46.4368,"saveMs":40.7324,"playerForces":1,"forceMs":30.327,"encodeWriteMs":7.4598,"collectMs":0.0002,"snapshotMs":0.5663,"receiptsMs":0.0102,"rotateMs":0.7982,"otherForceMs":0},
+                {"leaveMs":51.9267,"saveMs":45.4316,"playerForces":1,"forceMs":36.8706,"encodeWriteMs":6.1621,"collectMs":0.0003,"snapshotMs":0.4161,"receiptsMs":0.0114,"rotateMs":0.8337,"otherForceMs":0}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "recovery": {
+      "server": "CocoHeart",
+      "program": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+      "recovered": true,
+      "order": [
+        "together",
+        "apart"
+      ],
+      "groups": 14,
+      "logs": {
+        "together": "900b68230e7875f32d50a6907ee19c6477f97e48305e59ad50f38d8cd6b500c3",
+        "apart": "ac463827c435d5d25f34508d3fabc5c880d53e626bc7ad629684c75e542b5d70",
+        "reopen": "dfa90b817c8d9173fd8a17176d66285fe7557696fd102a4711f76b78413d2f20"
+      },
+      "measurements": {
+        "seed": {
+          "recording": "fe4385e3df55a76a0372f2651c78f73ce32b03f41257fd3a75f2cf0c91d43d0c",
+          "groups": [
+            {
+              "connectionMs": 171.7775,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":71.298,"saveMs":51.7199,"playerForces":1,"forceMs":34.3006,"encodeWriteMs":9.1683,"collectMs":0.0005,"snapshotMs":6.1472,"receiptsMs":0.0746,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":43.2765,"saveMs":36.3203,"playerForces":1,"forceMs":28.694,"encodeWriteMs":5.9607,"collectMs":0.0004,"snapshotMs":0.2576,"receiptsMs":0.007,"rotateMs":0,"otherForceMs":0},
+                {"leaveMs":56.138,"saveMs":48.094,"playerForces":1,"forceMs":40.3867,"encodeWriteMs":5.6741,"collectMs":0.0005,"snapshotMs":0.5716,"receiptsMs":0.0101,"rotateMs":0,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "together": {
+          "recording": "6939479cb4b2878bccb5daaeadb14da2c68786b983de8dc91d8b97e5197f630e",
+          "groups": [
+            {
+              "connectionMs": 159.0728,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":60.814,"saveMs":41.632,"playerForces":1,"forceMs":29.6112,"encodeWriteMs":7.0687,"collectMs":0.0006,"snapshotMs":2.1936,"receiptsMs":0.2348,"rotateMs":0.9773,"otherForceMs":0},
+                {"leaveMs":53.6679,"saveMs":47.3506,"playerForces":1,"forceMs":38.5606,"encodeWriteMs":6.3033,"collectMs":0.0002,"snapshotMs":0.4831,"receiptsMs":0.0111,"rotateMs":0.8158,"otherForceMs":0},
+                {"leaveMs":43.5495,"saveMs":38.1072,"playerForces":1,"forceMs":28.7439,"encodeWriteMs":7.0493,"collectMs":0.0003,"snapshotMs":0.2371,"receiptsMs":0.0109,"rotateMs":0.8968,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "apart": {
+          "recording": "87e4423f90bfee27309767e1cc52e0eaafe10caa2767e1681e46c808a92573de",
+          "groups": [
+            {
+              "connectionMs": 89.1679,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":87.5473,"saveMs":70.3318,"playerForces":1,"forceMs":54.933,"encodeWriteMs":10.0178,"collectMs":0.0008,"snapshotMs":2.6033,"receiptsMs":0.2942,"rotateMs":0.8357,"otherForceMs":0}
+              ]
+            },
+            {
+              "connectionMs": 63.9243,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":63.5015,"saveMs":56.6973,"playerForces":1,"forceMs":46.5992,"encodeWriteMs":7.8831,"collectMs":0.0003,"snapshotMs":0.2545,"receiptsMs":0.0089,"rotateMs":0.7981,"otherForceMs":0}
+              ]
+            },
+            {
+              "connectionMs": 59.0989,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":58.9082,"saveMs":52.3353,"playerForces":1,"forceMs":39.6874,"encodeWriteMs":10.0011,"collectMs":0.0004,"snapshotMs":0.6782,"receiptsMs":0.0108,"rotateMs":0.7808,"otherForceMs":0}
+              ]
+            }
+          ]
+        },
+        "reopen": {
+          "recording": "5345d0fc66d508c5e367adf348a81ef19dc0d5d81a15c1497f13335b827ab252",
+          "groups": [
+            {
+              "connectionMs": 168.4038,
+              "gcOverlapMs": 0,
+              "players": [
+                {"leaveMs":66.6276,"saveMs":50.5223,"playerForces":1,"forceMs":39.3603,"encodeWriteMs":7.2808,"collectMs":0.0005,"snapshotMs":1.5481,"receiptsMs":0.1887,"rotateMs":0.8366,"otherForceMs":0},
+                {"leaveMs":56.4605,"saveMs":50.298,"playerForces":1,"forceMs":41.4867,"encodeWriteMs":6.1744,"collectMs":0.0003,"snapshotMs":0.6698,"receiptsMs":0.0086,"rotateMs":0.791,"otherForceMs":0},
+                {"leaveMs":44.4361,"saveMs":38.4774,"playerForces":1,"forceMs":29.9904,"encodeWriteMs":6.3358,"collectMs":0.0002,"snapshotMs":0.2445,"receiptsMs":0.0091,"rotateMs":0.7944,"otherForceMs":0}
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "slow": {
+    "base": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+    "simulation": true,
+    "waitPerPlayerMs": 1800,
+    "alertsSeconds": [
+      "5.1301202"
+    ],
+    "originalReopened": true,
+    "matchedGroups": 14,
+    "groups": [
+      {
+        "connectionMs": 5737.5404,
+        "gcOverlapMs": 0,
+        "players": [
+          {"leaveMs":1927.5301,"saveMs":1834.0145,"playerForces":1,"forceMs":19.0589,"encodeWriteMs":9.3032,"collectMs":0.0005,"snapshotMs":1.4636,"receiptsMs":0.1729,"rotateMs":1.9849,"otherForceMs":0,"simulatedMs":1800.443},
+          {"leaveMs":1906.2082,"saveMs":1847.9051,"playerForces":1,"forceMs":37.097,"encodeWriteMs":6.3939,"collectMs":0.0007,"snapshotMs":0.6253,"receiptsMs":0.0107,"rotateMs":0.7651,"otherForceMs":0,"simulatedMs":1801.7104},
+          {"leaveMs":1902.7075,"saveMs":1819.2706,"playerForces":1,"forceMs":8.9894,"encodeWriteMs":7.6703,"collectMs":0.0003,"snapshotMs":0.3892,"receiptsMs":0.0106,"rotateMs":0.8613,"otherForceMs":0,"simulatedMs":1800.1637}
+        ]
+      }
+    ],
+    "recording": "ebff8ba045b086ddb7a2784d8e6bd84a0af79dfceb50e6ae0d2c03d3e10386a2"
+  },
+  "repeatedSimulation": {
+    "base": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+    "simulation": true,
+    "waitPerPlayerMs": 1800,
+    "alertsSeconds": [
+      "5.249244"
+    ],
+    "originalReopened": true,
+    "matchedGroups": 14,
+    "groups": [
+      {
+        "connectionMs": 5774.8042,
+        "gcOverlapMs": 0,
+        "players": [
+          {"leaveMs":1952.5963,"saveMs":1845.4339,"playerForces":1,"forceMs":31.3958,"encodeWriteMs":8.8815,"collectMs":0.0004,"snapshotMs":1.8492,"receiptsMs":0.165,"rotateMs":1.5787,"otherForceMs":0,"simulatedMs":1800.1105},
+          {"leaveMs":1907.0188,"saveMs":1838.1765,"playerForces":1,"forceMs":27.9979,"encodeWriteMs":7.3399,"collectMs":0.0004,"snapshotMs":0.3892,"receiptsMs":0.0106,"rotateMs":0.9207,"otherForceMs":0,"simulatedMs":1800.2522},
+          {"leaveMs":1914.2664,"saveMs":1833.8303,"playerForces":1,"forceMs":23.2501,"encodeWriteMs":7.9388,"collectMs":0.0002,"snapshotMs":0.423,"receiptsMs":0.0118,"rotateMs":0.8399,"otherForceMs":0,"simulatedMs":1800.1268}
+        ]
+      }
+    ],
+    "recording": "023a2fe1327eec597de132be1d4cfd7f9397fd8e1aafeacb139b0d9935dc0f5f"
+  },
+  "unrecordedCheck": {
+    "mode": "recipe-player",
+    "restarts": 2,
+    "matchedGroups": 14,
+    "errors": [],
+    "sha256": "66b448c8ba890e13f323c0b73378c974bb27ac6fd9d42c536ac92a38ec6eef1a"
+  }
+}
