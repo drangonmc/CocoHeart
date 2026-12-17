@@ -19,7 +19,7 @@ import java.util.UUID;
  * 数额使用最小单位。调用者在后台使用，负责身份、权限、入库和出库。
  * 写入异常时必须沿用原订单编号核对或重试，不能另起一单。
  */
-public final class TradeBook {
+public final class TradeBook implements AutoCloseable {
     public record Order(UUID id, UUID offer, UUID buyer, UUID seller, long price) {
         public Order {
             Objects.requireNonNull(id);
@@ -35,6 +35,17 @@ public final class TradeBook {
 
     private final Path path;
     private final UUID bookId;
+    private volatile String identity;
+    private volatile boolean closed;
+    private final java.util.concurrent.locks.ReentrantReadWriteLock lifetime = new java.util.concurrent.locks.ReentrantReadWriteLock();
+
+    /** 仅后台调用。拒绝新写入，等待本对象已接受的写入结束。 */
+    @Override public void close() {
+        checkThread();
+        closed = true;
+        lifetime.writeLock().lock();
+        lifetime.writeLock().unlock();
+    }
 
     private TradeBook(Path path, UUID bookId) {
         this.path = path.toAbsolutePath().normalize();
@@ -43,10 +54,23 @@ public final class TradeBook {
 
     /** 只在服主明确创建时调用。不会覆盖已有文件，失败也不会自动重建。 */
     public static TradeBook create(Path path, UUID bookId) throws IOException, SQLException {
-        var book = new TradeBook(path, bookId);
         checkThread();
-        Files.createFile(book.path);
-        book.write(true, db -> {
+        Objects.requireNonNull(bookId);
+        Path target = path.toAbsolutePath().normalize();
+        if (!Files.notExists(target, LinkOption.NOFOLLOW_LINKS)) throw new java.nio.file.FileAlreadyExistsException(target.toString());
+        Path temporary = Files.createTempFile(target.getParent(), ".creating-trade-", ".sqlite");
+        try {
+            new TradeBook(temporary, bookId).initialize();
+            Files.move(temporary, target);
+            cn.hotcoco.cocoheart.storage.SaveFile.confirmDirectory(target.getParent());
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+        return open(target, bookId);
+    }
+
+    private void initialize() throws SQLException {
+        write(true, db -> {
             try (var sql = db.createStatement()) {
                 sql.executeUpdate("CREATE TABLE book (version INTEGER NOT NULL, id TEXT PRIMARY KEY) STRICT");
                 sql.executeUpdate("CREATE TABLE account (id TEXT PRIMARY KEY, balance INTEGER NOT NULL CHECK(balance >= 0)) STRICT");
@@ -67,16 +91,21 @@ public final class TradeBook {
                 sql.executeUpdate("CREATE UNIQUE INDEX sold_once ON receipt(offer) WHERE result='PAID'");
             }
             change(db, "INSERT INTO book VALUES (1,?)", bookId);
+            upgrade(db);
             return null;
         });
-        return book;
     }
 
     public static TradeBook open(Path path, UUID bookId) throws SQLException {
         var book = new TradeBook(path, bookId);
         try (var db = book.connect()) {
             book.verify(db);
+            if (exists(db, "SELECT 1 FROM sqlite_master WHERE type='table' AND name='ledger_id'")) {
+                book.identity = readIdentity(db);
+                return book;
+            }
         }
+        book.write(false, db -> { book.upgrade(db); return null; });
         return book;
     }
 
@@ -89,9 +118,12 @@ public final class TradeBook {
 
     /** 货物必须已经由调用者托管。同一份货物必须复用同一个编号。 */
     public boolean offer(UUID id, UUID seller, long price, byte[] item) throws SQLException {
-        if (price <= 0 || item.length == 0) throw new IllegalArgumentException("Invalid offer");
+        if (price <= 0 || item == null || item.length == 0 || item.length > MAX_ITEM) throw new IllegalArgumentException("Invalid offer");
         byte[] copy = item.clone();
+        checkThread();
+        validate(copy);
         return write(false, db -> {
+            if (exists(db, "SELECT 1 FROM intake WHERE id=?", id)) throw new IllegalStateException("Pending physical deposit");
             if (change(db, "INSERT INTO offer VALUES (?,?,?,?) ON CONFLICT(id) DO NOTHING",
                     id, seller, price, copy) == 1) return true;
             try (var query = statement(db, "SELECT item FROM offer WHERE id=? AND seller=? AND price=?", id, seller, price);
@@ -143,25 +175,153 @@ public final class TradeBook {
         }
     }
 
+    String instance() { return identity; }
+
+    private void upgrade(Connection db) throws SQLException {
+        try (var sql = db.createStatement()) {
+            sql.executeUpdate("CREATE TABLE IF NOT EXISTS ledger_id (slot INTEGER PRIMARY KEY CHECK(slot=1), id TEXT NOT NULL) STRICT");
+            sql.executeUpdate("CREATE TABLE IF NOT EXISTS intake (id TEXT PRIMARY KEY, seller TEXT NOT NULL REFERENCES account(id), price INTEGER NOT NULL, item BLOB NOT NULL) STRICT");
+            sql.executeUpdate("CREATE TABLE IF NOT EXISTS held (id TEXT PRIMARY KEY REFERENCES receipt(id)) STRICT");
+        }
+        change(db, "INSERT INTO ledger_id VALUES(1,?) ON CONFLICT DO NOTHING", UUID.randomUUID());
+        identity = readIdentity(db);
+    }
+
+    private static String readIdentity(Connection db) throws SQLException {
+        try (var sql = db.createStatement(); var rows = sql.executeQuery("SELECT id FROM ledger_id WHERE slot=1")) {
+            if (!rows.next()) throw new SQLException("Missing ledger identity");
+            return UUID.fromString(rows.getString(1)).toString();
+        }
+    }
+
+    void stage(UUID id, UUID seller, long price, byte[] item, UUID previous) throws SQLException {
+        checkThread();
+        validate(item);
+        write(false, db -> {
+            if (previous != null && exists(db, "SELECT 1 FROM intake WHERE id=?", previous)) {
+                throw new IllegalStateException("Complete the previous deposit first");
+            }
+            if (exists(db, "SELECT 1 FROM offer WHERE id=?", id)) throw new IllegalStateException("Already listed");
+            int created = change(db, "INSERT INTO intake VALUES (?,?,?,?) ON CONFLICT DO NOTHING", id, seller, price, item);
+            if (created == 0 && !exists(db, "SELECT 1 FROM intake WHERE id=? AND seller=? AND price=? AND item=?", id, seller, price, item)) {
+                throw new IllegalArgumentException("Staged listing conflict");
+            }
+            return null;
+        });
+    }
+
+    boolean publish(UUID seller, UUID id) throws SQLException {
+        return write(false, db -> {
+            if (exists(db, "SELECT 1 FROM offer WHERE id=? AND seller=?", id, seller)) return false;
+            changeOne(db, "INSERT INTO offer SELECT * FROM intake WHERE id=? AND seller=?", id, seller);
+            changeOne(db, "DELETE FROM intake WHERE id=? AND seller=?", id, seller);
+            return true;
+        });
+    }
+
+    /** 未售商品撤回后走原卖家的同一领取流程，绝不由调用者再手工发一份。 */
+    public boolean cancelOffer(UUID offer, UUID seller, UUID returnId) throws SQLException {
+        return write(false, db -> {
+            if (exists(db, "SELECT 1 FROM receipt WHERE id=? AND offer=? AND buyer=? AND result='RETURNED'", returnId, offer, seller)) return false;
+            if (exists(db, "SELECT 1 FROM receipt WHERE offer=? AND result IN ('PAID','RETURNED')", offer)) {
+                throw new IllegalStateException("Offer already settled");
+            }
+            changeOne(db, """
+                    INSERT INTO receipt(id,offer,buyer,seller,price,result)
+                    SELECT ?,id,seller,seller,price,'RETURNED' FROM offer WHERE id=? AND seller=?
+                    """, returnId, offer, seller);
+            return true;
+        });
+    }
+
+    private static boolean exists(Connection db, String text, Object... params) throws SQLException {
+        try (var sql = statement(db, text, params); var rows = sql.executeQuery()) { return rows.next(); }
+    }
+
+    /** 保存原始订单及货物，只隔离无法投递的旧记录。只有收件流程确认为无效后才能调用。 */
+    void hold(UUID order, UUID player) throws SQLException {
+        write(false, db -> {
+            change(db, "INSERT OR IGNORE INTO held SELECT id FROM receipt WHERE id=? AND buyer=? AND result IN ('PAID','RETURNED')", order, player);
+            return null;
+        });
+    }
+
+    public java.util.List<UUID> held(UUID player) throws SQLException {
+        try (var db = connect()) {
+            verify(db);
+            try (var q = statement(db, "SELECT id FROM receipt JOIN held USING(id) WHERE buyer=? ORDER BY sequence", player);
+                 var rows = q.executeQuery()) {
+                var ids = new java.util.ArrayList<UUID>();
+                while (rows.next()) ids.add(UUID.fromString(rows.getString(1)));
+                return java.util.List.copyOf(ids);
+            }
+        }
+    }
+
+    private static final int MAX_ITEM = 65536;
+
+    static void validate(byte[] bytes) {
+        if (bytes == null || bytes.length == 0 || bytes.length > MAX_ITEM) throw new IllegalArgumentException("Invalid item length");
+        try (var gzip = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(bytes))) {
+            byte[] plain = gzip.readNBytes(524289);
+            if (plain.length > 524288) throw new IllegalArgumentException("Item expands beyond limit");
+            var input = new java.io.DataInputStream(new java.io.ByteArrayInputStream(plain));
+            var tag = net.minecraft.nbt.NbtIo.read(input, net.minecraft.nbt.NbtAccounter.create(1048576L));
+            var id = tag.getStringOr("id", "");
+            int count = tag.getIntOr("count", 0);
+            if (input.available() != 0 || tag.getIntOr("DataVersion", 0) <= 0 || !id.startsWith("minecraft:")
+                    || id.equals("minecraft:air") || count < 1 || count > 99) throw new IllegalArgumentException("Invalid escrowed item");
+            int max = tag.getCompound("components").map(c -> c.getIntOr("minecraft:max_stack_size", 0)).orElse(0);
+            if (org.bukkit.Bukkit.getServer() != null) {
+                var type = org.bukkit.Material.matchMaterial(id);
+                if (type == null || !type.isItem() || type.isAir()) throw new IllegalArgumentException("Unknown item");
+                if (max == 0) max = type.getMaxStackSize();
+            }
+            if (max == 0) max = 64;
+            if (max < 1 || max > 99 || count > max) throw new IllegalArgumentException("Too many items");
+        } catch (IOException | RuntimeException failure) {
+            throw new IllegalArgumentException("Cannot validate escrowed item", failure);
+        }
+    }
+
     UUID id() { return bookId; }
 
     record Delivery(UUID order, byte[] data) {}
 
     // 游标使用订单编号。若数据库被换成较早的备份，不能悄悄从第一单重发。
     Optional<Delivery> next(UUID buyer, UUID previous) throws SQLException {
+        for (int attempt = 0; attempt < 32; attempt++) {
+            var result = readNext(buyer, previous);
+            if (result.isEmpty()) return result;
+            var delivery = result.orElseThrow();
+            try {
+                validate(delivery.data());
+                return result;
+            } catch (IllegalArgumentException invalid) {
+                hold(delivery.order(), buyer);
+                System.getLogger(TradeBook.class.getName()).log(System.Logger.Level.WARNING,
+                        "CocoHeart: invalid stored item held for review " + delivery.order());
+            }
+        }
+        throw new SQLException("Too many invalid deliveries, check held orders");
+    }
+
+    private Optional<Delivery> readNext(UUID buyer, UUID previous) throws SQLException {
         try (var db = connect()) {
+            db.setAutoCommit(false);
             verify(db);
             long after = 0;
             if (previous != null) {
-                try (var query = statement(db, "SELECT sequence FROM receipt WHERE id=? AND buyer=? AND result='PAID'",
+                try (var query = statement(db, "SELECT sequence FROM receipt WHERE id=? AND buyer=? AND result IN ('PAID','RETURNED')",
                         previous, buyer); var rows = query.executeQuery()) {
                     if (!rows.next()) throw new SQLException("Player receipt is missing from trade history");
                     after = rows.getLong(1);
                 }
             }
             try (var query = statement(db, """
-                    SELECT r.id,o.item FROM receipt r JOIN offer o ON o.id=r.offer AND o.seller=r.seller AND o.price=r.price
-                    WHERE r.buyer=? AND r.result='PAID' AND r.sequence>? ORDER BY r.sequence LIMIT 1
+                    SELECT r.id,CASE WHEN length(o.item) <= 65536 THEN o.item ELSE X'' END FROM receipt r JOIN offer o ON o.id=r.offer AND o.seller=r.seller AND o.price=r.price
+                    WHERE r.buyer=? AND r.result IN ('PAID','RETURNED') AND r.sequence>?
+                    AND NOT EXISTS (SELECT 1 FROM held WHERE id=r.id) ORDER BY r.sequence LIMIT 1
                     """, buyer, after); var rows = query.executeQuery()) {
                 return rows.next() ? Optional.of(new Delivery(UUID.fromString(rows.getString(1)), rows.getBytes(2)))
                         : Optional.empty();
@@ -171,7 +331,7 @@ public final class TradeBook {
 
     private static Result transfer(Connection db, Order order) throws SQLException {
         try (var query = statement(db, """
-                SELECT EXISTS(SELECT 1 FROM receipt WHERE offer=? AND result='PAID')
+                SELECT EXISTS(SELECT 1 FROM receipt WHERE offer=? AND result IN ('PAID','RETURNED'))
                 FROM offer WHERE id=? AND seller=? AND price=?
                 """, order.offer, order.offer, order.seller, order.price); var rows = query.executeQuery()) {
             if (!rows.next()) return Result.BAD_OFFER;
@@ -211,14 +371,33 @@ public final class TradeBook {
 
     private Connection connect() throws SQLException {
         checkThread();
+        if (closed) throw new SQLException("Trade book closed");
         if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) throw new SQLException("Trade file missing");
-        var db = DriverManager.getConnection("jdbc:sqlite:" + path.toUri().toASCIIString() + "?mode=rw");
+        String url = "jdbc:sqlite:" + path.toUri().toASCIIString() + "?mode=rw";
+        java.sql.Driver driver = loadDriver(url);
+        var db = driver.connect(url, new java.util.Properties());
+        if (db == null) throw new SQLException("Cannot open trade file");
+        return configure(db);
+    }
+
+    private static java.sql.Driver loadDriver(String url) throws SQLException {
+        try {
+            Class<?> expected = Class.forName("org.sqlite.JDBC", true, TradeBook.class.getClassLoader());
+            var driver = DriverManager.getDriver(url);
+            if (!expected.isInstance(driver)) throw new SQLException("Unexpected trade driver");
+            return driver;
+        } catch (ClassNotFoundException missing) {
+            throw new SQLException("SQLite driver unavailable", missing);
+        }
+    }
+
+    private static Connection configure(Connection db) throws SQLException {
         try (var statement = db.createStatement()) {
             statement.execute("PRAGMA busy_timeout=750");
             statement.execute("PRAGMA foreign_keys=ON");
             statement.execute("PRAGMA synchronous=FULL");
             return db;
-        } catch (SQLException failure) {
+        } catch (SQLException | RuntimeException | Error failure) {
             try { db.close(); } catch (SQLException close) { failure.addSuppressed(close); }
             throw failure;
         }
@@ -230,12 +409,15 @@ public final class TradeBook {
                 throw new SQLException("Wrong trade file or version");
             }
         }
+        if (identity != null && !identity.equals(readIdentity(db))) throw new SQLException("Trade file changed");
     }
 
     @FunctionalInterface
     private interface Write<T> { T run(Connection db) throws SQLException; }
 
     private <T> T write(boolean creating, Write<T> action) throws SQLException {
+        checkThread();
+        lifetime.readLock().lock();
         try (var db = connect(); var sql = db.createStatement()) {
             // 取得写入权之后才核对订单和余额，避免两个地区都看到同一件未售的货物。
             sql.execute("BEGIN IMMEDIATE");
@@ -248,18 +430,26 @@ public final class TradeBook {
                 try { sql.execute("ROLLBACK"); } catch (SQLException rollback) { failure.addSuppressed(rollback); }
                 throw failure;
             }
+        } finally {
+            lifetime.readLock().unlock();
         }
     }
 
     private static PreparedStatement statement(Connection db, String sql, Object... parameters) throws SQLException {
+        for (Object parameter : parameters) Objects.requireNonNull(parameter);
         var query = db.prepareStatement(sql);
-        for (int i = 0; i < parameters.length; i++) {
-            Object value = Objects.requireNonNull(parameters[i]);
-            if (value instanceof byte[] bytes) query.setBytes(i + 1, bytes);
-            else if (value instanceof Long amount) query.setLong(i + 1, amount);
-            else query.setString(i + 1, value.toString());
+        try {
+            for (int i = 0; i < parameters.length; i++) {
+                Object value = parameters[i];
+                if (value instanceof byte[] bytes) query.setBytes(i + 1, bytes);
+                else if (value instanceof Long amount) query.setLong(i + 1, amount);
+                else query.setString(i + 1, value.toString());
+            }
+            return query;
+        } catch (SQLException | RuntimeException | Error failure) {
+            try { query.close(); } catch (SQLException close) { failure.addSuppressed(close); }
+            throw failure;
         }
-        return query;
     }
 
     private static int change(Connection db, String sql, Object... parameters) throws SQLException {

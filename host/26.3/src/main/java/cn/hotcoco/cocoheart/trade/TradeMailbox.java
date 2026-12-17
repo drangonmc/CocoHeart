@@ -18,7 +18,7 @@ import org.bukkit.inventory.ItemStack;
 public final class TradeMailbox {
     private TradeMailbox() {}
 
-    public enum Outcome { INSERTED, FULL, OLD_LOGIN, CHANGED }
+    public enum Outcome { INSERTED, FULL, OLD_LOGIN, CHANGED, INVALID }
 
     public static final class Request {
         private final WeakReference<Player> session;
@@ -32,7 +32,7 @@ public final class TradeMailbox {
             this.book = book;
             this.buyer = player.getUniqueId();
             this.key = book.id().toString();
-            this.previous = cursor(player, key);
+            this.previous = cursor(player, book, key);
         }
 
         /** 只能在后台调用，不接触在线玩家。 */
@@ -44,6 +44,7 @@ public final class TradeMailbox {
     public static final class Parcel {
         private final Request request;
         private final TradeBook.Delivery delivery;
+        private volatile boolean invalid;
 
         private Parcel(Request request, TradeBook.Delivery delivery) {
             this.request = request;
@@ -52,45 +53,55 @@ public final class TradeMailbox {
 
         public UUID order() { return delivery.order(); }
 
-        /** INSERTED 表示本次背包已放入。仍需在玩家所属地区保存，不能把此结果当作磁盘确认。 */
+        /** 只在判定旧货物无法解码后，调用者才可在后台将其单独隔离。原始订单保留供核对。 */
+        public void holdInvalid() throws SQLException {
+            if (!invalid) throw new IllegalStateException("Not an invalid item");
+            request.book.hold(delivery.order(), request.buyer);
+        }
+
+        /** 存档异常会向上抛出。结果不明确时重新核对本次领取，不能手动再发一份。 */
         public Outcome deliver() {
             Player player = request.session.get();
             if (player == null || Bukkit.getPlayer(request.buyer) != player) return Outcome.OLD_LOGIN;
             checkOwner(player);
-            if (!player.isConnected()) return Outcome.OLD_LOGIN;
-            UUID current = cursor(player, request.key);
+            if (!player.isConnected() || player.isDead() || !player.isValid()
+                    || ((CraftPlayer) player).getHandle().isRemoved()) return Outcome.OLD_LOGIN;
+            if (invalid) return Outcome.INVALID;
+            UUID current = cursor(player, request.book, request.key);
             if (!java.util.Objects.equals(request.previous, current)) return Outcome.CHANGED;
-            ItemStack item = ItemStack.deserializeBytes(delivery.data());
-            if (item.isEmpty() || item.getAmount() > item.getMaxStackSize()) {
-                throw new IllegalStateException("Invalid escrowed stack");
+            ItemStack item;
+            try {
+                item = ItemStack.deserializeBytes(delivery.data());
+                if (item.isEmpty() || item.getAmount() > item.getMaxStackSize()) throw new IllegalArgumentException("Invalid stack");
+            } catch (RuntimeException error) {
+                invalid = true;
+                System.getLogger(TradeMailbox.class.getName()).log(System.Logger.Level.WARNING,
+                        "CocoHeart: invalid delivery, hold this order for review " + order(), error);
+                return Outcome.INVALID;
             }
             var bag = player.getInventory();
             int slot = bag.firstEmpty();
             if (slot < 0) return Outcome.FULL;
             var user = (CraftPlayer) player;
-            var data = user.getPersistentDataContainer().getRaw();
-            CompoundTag old = receipts(user);
-            CompoundTag updated = old == null ? new CompoundTag() : old.copy();
+            CompoundTag old = TradeIntake.state(player, request.book);
+            CompoundTag updated = TradeIntake.bound(old, request.book);
             updated.putString(request.key, delivery.order().toString());
             bag.setItem(slot, item);
             try {
-                data.put(ItemHandoffs.TRADE_RECEIPTS, updated);
+                user.getHandle().cocoheart$tradeState = updated;
                 ItemHandoffs.trade(user.getHandle());
-            } catch (RuntimeException failure) {
+            } catch (RuntimeException | Error failure) {
                 bag.setItem(slot, null);
-                if (old == null) data.remove(ItemHandoffs.TRADE_RECEIPTS);
-                else data.put(ItemHandoffs.TRADE_RECEIPTS, old);
+                user.getHandle().cocoheart$tradeState = old;
                 throw failure;
             }
+            player.saveData();
             return Outcome.INSERTED;
         }
     }
 
     public static Request begin(TradeBook book, Player player) {
-        checkOwner(player);
-        if (!player.isConnected() || Bukkit.getPlayer(player.getUniqueId()) != player) {
-            throw new IllegalStateException("Inactive trade recipient");
-        }
+        TradeIntake.requireOwner(player);
         return new Request(book, player);
     }
 
@@ -98,15 +109,8 @@ public final class TradeMailbox {
         if (!Bukkit.isOwnedByCurrentRegion(player)) throw new IllegalStateException("Wrong player region");
     }
 
-    private static CompoundTag receipts(CraftPlayer user) {
-        var value = user.getPersistentDataContainer().getRaw().get(ItemHandoffs.TRADE_RECEIPTS);
-        if (value == null) return null;
-        if (value instanceof CompoundTag tag) return tag;
-        throw new IllegalStateException("Unreadable player trade receipt");
-    }
-
-    private static UUID cursor(Player player, String key) {
-        CompoundTag data = receipts((CraftPlayer) player);
+    private static UUID cursor(Player player, TradeBook book, String key) {
+        CompoundTag data = TradeIntake.state(player, book);
         if (data == null || !data.contains(key)) return null;
         return UUID.fromString(data.getString(key).orElseThrow());
     }

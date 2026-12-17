@@ -1,0 +1,124 @@
+{
+  "program": "30d5786a99a18fa9c36a2998c8c06f88c74a25d6f0dcb8201e9c6269ad77259f",
+  "cases": {
+    "staged": [
+      [
+        "TRADE_READY",
+        "TRADE_DONE write staged"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_DONE read delivered"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ],
+    "stock": [
+      [
+        "TRADE_READY",
+        "TRADE_DONE write debited"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_DONE read delivered"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ],
+    "death": [
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_DONE write dead"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE read delivered"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ],
+    "barrel": [
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_CLICK 1 1 54",
+        "TRADE_DONE write barrel"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE read already"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ],
+    "payment": [
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_DONE write pending"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE read delivered"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ]
+  },
+  "database": {
+    "program": "30d5786a99a18fa9c36a2998c8c06f88c74a25d6f0dcb8201e9c6269ad77259f",
+    "checks": [
+      {
+        "step": "prepare",
+        "exit": 0,
+        "events": [
+          "TRADE_GUARD invalid oversized cancel closed ok",
+          "TRADE_ERRORS busy rollback restart conflict insufficient overflow missing wrongBook ok",
+          "TRADE_RACE same=true charges=1 sold=1",
+          "TRADE_RACE same=false charges=1 sold=1"
+        ]
+      },
+      {
+        "step": "debit",
+        "exit": 71,
+        "events": []
+      },
+      {
+        "step": "commit",
+        "exit": 72,
+        "events": [
+          "TRADE_RECOVER buyer=10000 seller=10000 paid=0"
+        ]
+      },
+      {
+        "step": "read",
+        "exit": 0,
+        "events": [
+          "TRADE_FINAL buyer=8750 seller=11250 receipts=1 replay=true"
+        ]
+      }
+    ],
+    "verifiedFiles": 4
+  }
+}

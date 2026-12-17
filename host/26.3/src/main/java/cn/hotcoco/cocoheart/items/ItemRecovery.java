@@ -107,11 +107,10 @@ final class ItemRecovery {
         for (String name : List.of("Inventory", "EnderItems", "equipment", ItemHandoffs.CURSOR)) {
             replaceField(target, data, name);
         }
-        if (data.contains(ItemHandoffs.TRADE_RECEIPTS)) {
-            // 只合并核心的领取进度，绝不覆盖其他插件的持久数据。
-            var custom = target.contains("BukkitValues") ? target.getCompound("BukkitValues").orElseThrow() : new CompoundTag();
-            custom.put(ItemHandoffs.TRADE_RECEIPTS, data.getCompound(ItemHandoffs.TRADE_RECEIPTS).orElseThrow().copy());
-            target.put("BukkitValues", custom);
+        if (data.contains(TradeState.KEY)) {
+            target.put(TradeState.KEY, data.getCompound(TradeState.KEY).orElseThrow().copy());
+        } else if (data.contains(ItemHandoffs.TRADE_RECEIPTS) && !target.contains(TradeState.KEY)) {
+            target.put(TradeState.KEY, TradeState.convert(data));
         }
         if (data.contains("CargoRider")) {
             if (data.getBoolean("CargoRider").orElseThrow()) {
