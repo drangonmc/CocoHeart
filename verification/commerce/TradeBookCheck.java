@@ -20,7 +20,21 @@ import org.sqlite.SQLiteConnection;
 public final class TradeBookCheck {
     private static final UUID BOOK = key(1), BUYER = key(2), SELLER = key(3), OTHER = key(4);
     private static final Order ORDER = new Order(key(5), key(6), BUYER, SELLER, 1250);
-    private static final byte[] ITEM = {9, 7, 12, 33};
+    private static final byte[] ITEM = stack();
+
+    private static byte[] stack() {
+        try {
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("id", "minecraft:diamond");
+            tag.putInt("count", 7);
+            tag.putInt("DataVersion", 5023);
+            var out = new java.io.ByteArrayOutputStream();
+            net.minecraft.nbt.NbtIo.writeCompressed(tag, out);
+            return out.toByteArray();
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException(error);
+        }
+    }
     private static UUID key(int n) { return new UUID(1, n); }
     private static void require(boolean ok) {
         if (!ok) throw new IllegalStateException("trade check failed");
@@ -97,6 +111,15 @@ public final class TradeBookCheck {
         require(book.buy(new Order(key(14), key(12), BUYER, SELLER, 1)).result() == Result.BAD_OFFER);
         require(book.buy(new Order(key(15), key(12), key(42), SELLER, 9000)).result() == Result.NO_ACCOUNT);
         paid(book);
+        reject(() -> book.offer(key(88), SELLER, 250, new byte[]{1, 2, 3}), IllegalArgumentException.class);
+        reject(() -> book.offer(key(89), SELLER, 250, new byte[65537]), IllegalArgumentException.class);
+        require(book.cancelOffer(key(12), SELLER, key(55)));
+        require(!book.cancelOffer(key(12), SELLER, key(55)));
+        require(book.buy(new Order(key(56), key(12), OTHER, SELLER, 9000)).result() == Result.SOLD);
+        reject(() -> book.cancelOffer(ORDER.offer(), SELLER, key(52)), IllegalStateException.class);
+        book.close();
+        reject(() -> book.balance(BUYER), SQLException.class);
+        System.out.println("TRADE_GUARD invalid oversized cancel closed ok");
         System.out.println("TRADE_ERRORS busy rollback restart conflict insufficient overflow missing wrongBook ok");
     }
 

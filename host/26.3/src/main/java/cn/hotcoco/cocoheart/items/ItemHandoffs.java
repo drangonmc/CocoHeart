@@ -572,8 +572,7 @@ public final class ItemHandoffs {
             saveCursor(player, out);
             CompoundTag data = out.buildResult();
             data.putString("Player", player.getStringUUID());
-            var receipts = player.getBukkitEntity().getPersistentDataContainer().getRaw().get(TRADE_RECEIPTS);
-            if (receipts != null) data.put(TRADE_RECEIPTS, receipts.copy());
+            if (player.cocoheart$tradeState != null) data.put(TradeState.KEY, player.cocoheart$tradeState.copy());
             if (!player.cocoheart$hasPlayerFile) {
                 var folder = level.getServer().getPlayerList().playerIo.getPlayerDir().toPath();
                 var path = folder.resolve(player.getStringUUID() + ".dat");

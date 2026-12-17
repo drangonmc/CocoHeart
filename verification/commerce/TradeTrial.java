@@ -2,6 +2,7 @@ package cn.hotcoco.cocoheart.verify;
 
 import ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO;
 import cn.hotcoco.cocoheart.trade.TradeBook;
+import cn.hotcoco.cocoheart.trade.TradeIntake;
 import cn.hotcoco.cocoheart.trade.TradeMailbox;
 import io.papermc.paper.threadedregions.TickRegionScheduler;
 import java.nio.file.Path;
@@ -69,11 +70,13 @@ public final class TradeTrial extends JavaPlugin implements Listener {
             seller = p;
             if (first()) {
                 // 模拟插件自有的库存。没有从玩家背包扣除又单独上架。
-                escrow = item().serializeAsBytes();
+                if (physical()) p.getInventory().setItem(4, item());
+                else escrow = item().serializeAsBytes();
                 p.getInventory().setItem(7, new ItemStack(Material.EMERALD, 9));
                 p.saveData();
             }
-            require(p.getInventory().all(Material.DIAMOND).isEmpty()
+            boolean inBag = physical() && (first() || phase.equals("read") && cut.equals("staged"));
+            require(p.getInventory().all(Material.DIAMOND).size() == (inBag ? 1 : 0)
                     && new ItemStack(Material.EMERALD, 9).equals(p.getInventory().getItem(7)), "seller");
         } else {
             buyer = p;
@@ -97,22 +100,77 @@ public final class TradeTrial extends JavaPlugin implements Listener {
             if (first()) {
                 book.addAccount(order.seller(), 10000);
                 book.addAccount(order.buyer(), 10000);
-                book.offer(order.offer(), order.seller(), order.price(), escrow);
+                if (!physical()) book.offer(order.offer(), order.seller(), order.price(), escrow);
                 if (Boolean.getBoolean("trial.busy")) busy(book, order, file);
             }
-            var receipt = book.buy(order);
-            require(receipt.result() == TradeBook.Result.PAID && receipt.replay() == !first(), "duplicate purchase");
-            require(book.balance(order.buyer()) == 8750 && book.balance(order.seller()) == 11250
-                    && book.itemFor(order.id(), order.seller()).isEmpty(), "balances");
-            getLogger().info("TRADE_PAID buyer=8750 seller=11250 replay=" + receipt.replay());
-            if (first() && cut.equals("payment")) {
-                done("pending");
-                return;
-            }
-            later(buyer, 1, () -> request(book));
+            if (physical()) later(seller, 1, () -> intake(book, order));
+            else buy(book, order);
         } catch (Exception e) {
             throw new IllegalStateException("trade failed", e);
         }
+    }
+
+    private boolean physical() { return cut.equals("stock") || cut.equals("staged"); }
+
+    private void intake(TradeBook book, TradeBook.Order order) {
+        if (!first() && (!phase.equals("read") || cut.equals("stock"))) {
+            require(seller.getInventory().all(Material.DIAMOND).isEmpty(), "debit was lost");
+            activate(book, order, TradeIntake.resume(book, seller));
+            return;
+        }
+        require(item().equals(seller.getInventory().getItem(4)), "deposit source");
+        var draft = TradeIntake.begin(book, seller, 4, order.offer(), order.price());
+        Bukkit.getAsyncScheduler().runNow(this, task -> {
+            try {
+                draft.stage();
+                draft.stage();
+                if (first() && cut.equals("staged")) {
+                    done("staged");
+                    return;
+                }
+                later(seller, 1, () -> {
+                    var publication = draft.removeAndSave();
+                    require(seller.getInventory().all(Material.DIAMOND).isEmpty(), "debit");
+                    try {
+                        draft.removeAndSave();
+                        throw new AssertionError("second debit");
+                    } catch (IllegalStateException expected) {
+                        require(expected.getMessage().startsWith("Listing changed"), "different failure");
+                    }
+                    if (first()) done("debited");
+                    else activate(book, order, publication);
+                });
+            } catch (Exception e) {
+                throw new IllegalStateException("stage failed", e);
+            }
+        });
+    }
+
+    private void activate(TradeBook book, TradeBook.Order order, TradeIntake.Publication permission) {
+        Bukkit.getAsyncScheduler().runNow(this, task -> {
+            try {
+                require(permission.offer().equals(order.offer()), "deposit identity");
+                require(permission.publish() == phase.equals("read"), "publication count");
+                require(!permission.publish(), "duplicate listing");
+                buy(book, order);
+            } catch (Exception e) {
+                throw new IllegalStateException("publish failed", e);
+            }
+        });
+    }
+
+    private void buy(TradeBook book, TradeBook.Order order) throws Exception {
+        var receipt = book.buy(order);
+        boolean retry = physical() ? phase.equals("again") : !first();
+        require(receipt.result() == TradeBook.Result.PAID && receipt.replay() == retry, "duplicate purchase");
+        require(book.balance(order.buyer()) == 8750 && book.balance(order.seller()) == 11250
+                && book.itemFor(order.id(), order.seller()).isEmpty(), "balances");
+        getLogger().info("TRADE_PAID buyer=8750 seller=11250 replay=" + receipt.replay());
+        if (first() && cut.equals("payment")) {
+            done("pending");
+            return;
+        }
+        later(buyer, 1, () -> request(book));
     }
 
     private void busy(TradeBook book, TradeBook.Order order, Path file) throws Exception {
@@ -178,7 +236,7 @@ public final class TradeTrial extends JavaPlugin implements Listener {
                     var duplicate = request.fetch().orElseThrow();
                     later(buyer, 1, () -> receive(parcel, duplicate));
                 } else later(buyer, 1, () -> {
-                    require(!first() && !(cut.equals("payment") && phase.equals("read")), "missing parcel");
+                    require(!first() && !((cut.equals("payment") || cut.equals("death") || physical()) && phase.equals("read")), "missing parcel");
                     verify();
                     done("already");
                 });
@@ -189,7 +247,14 @@ public final class TradeTrial extends JavaPlugin implements Listener {
     }
 
     private void receive(TradeMailbox.Parcel parcel, TradeMailbox.Parcel duplicate) {
-        require(first() || (cut.equals("payment") && phase.equals("read")), "unexpected redelivery");
+        require(first() || ((cut.equals("payment") || cut.equals("death") || physical()) && phase.equals("read")), "unexpected redelivery");
+        if (first() && cut.equals("death")) {
+            buyer.setHealth(0);
+            require(buyer.isDead() && parcel.deliver() == TradeMailbox.Outcome.OLD_LOGIN, "death screen");
+            require(buyer.getInventory().all(Material.DIAMOND).isEmpty(), "dead inventory");
+            done("dead");
+            return;
+        }
         var bag = buyer.getInventory();
         require(bag.isEmpty(), "bag not empty");
         for (int i = 0; i < 36; i++) bag.setItem(i, new ItemStack(Material.DIRT, 64));
@@ -198,6 +263,7 @@ public final class TradeTrial extends JavaPlugin implements Listener {
         require(parcel.deliver() == TradeMailbox.Outcome.INSERTED
                 && duplicate.deliver() == TradeMailbox.Outcome.CHANGED, "delivery count");
         require(item().equals(bag.getItem(0)) && bag.all(Material.DIAMOND).size() == 1, "one parcel");
+        buyer.getPersistentDataContainer().remove(NamespacedKey.fromString("cocoheart:trade_receipts"));
         if (cut.equals("barrel")) {
             world.getBlockAt(1537, -60, 8).setType(Material.BARREL, false);
             buyer.openInventory(barrel().getInventory());

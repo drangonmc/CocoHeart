@@ -112,7 +112,7 @@ def run(folder, cut, busy):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
-    parser.add_argument("--cut", required=True, choices=("payment", "saved", "barrel"))
+    parser.add_argument("--cut", required=True, choices=("payment", "saved", "barrel", "stock", "staged", "death"))
     parser.add_argument("--busy", action="store_true", help="用另一个本地连接暂时持有写入权，检查两地进度和恢复")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
