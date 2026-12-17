@@ -1,7 +1,7 @@
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/SavedDataStorage.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/SavedDataStorage.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/SavedDataStorage.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/SavedDataStorage.java
-@@ -44,7 +44,7 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -44,7 +44,7 @@
      private final DataFixer fixerUpper;
      private final HolderLookup.Provider registries;
      private final Path dataFolder;
@@ -10,7 +10,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
      private boolean closed;
 
      public SavedDataStorage(final Path dataFolder, final DataFixer fixerUpper, final HolderLookup.Provider registries) {
-@@ -166,90 +166,59 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -166,90 +166,59 @@
 
      // Folia start - region threading
      public CompletableFuture<?> saveMaps() {
@@ -44,25 +44,25 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
 -                );
 -            return this.pendingWriteFuture;
 -        }
-+        return this.queueSave(true);
-     }
+-    }
 -    // Folia end - region threading
-
-     public CompletableFuture<?> scheduleSave() {
--        if (this.closed) {
--            throw new IllegalStateException("Trying to schedule save when SavedDataStorage is already closed");
--        }
-+        return this.queueSave(false);
++        return this.queueSave(true);
 +    }
 
+     public CompletableFuture<?> scheduleSave() {
++        return this.queueSave(false);
++    }
++
++    // CocoHeart: serialize snapshot creation, never wait for disk while holding this monitor.
++    private synchronized CompletableFuture<?> queueSave(final boolean mapsOnly) {
+         if (this.closed) {
+-            throw new IllegalStateException("Trying to schedule save when SavedDataStorage is already closed");
+-        }
+-
 -        Map<SavedDataType<?>, CompoundTag> tagsToSave = this.collectDirtyTagsToSave();
 -        if (tagsToSave.isEmpty()) {
 -            return CompletableFuture.completedFuture(null);
-+    // CocoHeart: serialize snapshot creation, never wait for disk while holding this monitor.
-+    private synchronized CompletableFuture<?> queueSave(final boolean mapsOnly) {
-+        if (this.closed) {
-+            throw new IllegalStateException("SavedDataStorage is closed");
-         }
+-        }
 -
 -        int threads = Util.maxAllowedExecutorThreads();
 -        int taskCount = tagsToSave.size();
@@ -77,6 +77,8 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
 -                            this.tryWrite(entry.getKey(), entry.getValue());
 -                        }
 -                    }, Util.ioPool()));
++            throw new IllegalStateException("SavedDataStorage is closed");
++        }
 +        final CompletableFuture<?> previous = this.pendingWriteFuture;
 +        final boolean retry = previous.isCompletedExceptionally();
 +        final Map<SavedDataType<?>, CompoundTag> tags = new HashMap<>();
@@ -100,6 +102,20 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
 -                            .toArray(CompletableFuture[]::new)
 -                    )
 -                );
+-        }
+-
+-        return this.pendingWriteFuture;
+-    }
+-
+-    private Map<SavedDataType<?>, CompoundTag> collectDirtyTagsToSave() {
+-        Map<SavedDataType<?>, CompoundTag> tagsToSave = new Object2ObjectArrayMap<>();
+-        RegistryOps<Tag> ops = this.registries.createSerializationContext(NbtOps.INSTANCE);
+-        this.cache.forEach((type, optional) -> optional.filter(SavedData::isDirty).ifPresent(data -> {
+-            data.setDirty(false); // Folia - region threading - moved up
+-            tagsToSave.put(type, this.encodeUnchecked(type, data, ops));
+-            //data.setDirty(false); // Folia - region threading - move up
+-        }));
+-        return tagsToSave;
 +                // Clear before encoding: a later edit must remain dirty even on success.
 +                tags.put(type, null);
 +                data.setDirty(false);
@@ -108,9 +124,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
 +        } catch (RuntimeException | Error failure) {
 +            this.restoreDirty(tags);
 +            throw failure;
-         }
--
--        return this.pendingWriteFuture;
++        }
 +        if (tags.isEmpty()) {
 +            return previous.copy();
 +        }
@@ -127,17 +141,8 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
 +            }
 +        });
 +        return this.pendingWriteFuture.copy();
-     }
-
--    private Map<SavedDataType<?>, CompoundTag> collectDirtyTagsToSave() {
--        Map<SavedDataType<?>, CompoundTag> tagsToSave = new Object2ObjectArrayMap<>();
--        RegistryOps<Tag> ops = this.registries.createSerializationContext(NbtOps.INSTANCE);
--        this.cache.forEach((type, optional) -> optional.filter(SavedData::isDirty).ifPresent(data -> {
--            data.setDirty(false); // Folia - region threading - moved up
--            tagsToSave.put(type, this.encodeUnchecked(type, data, ops));
--            //data.setDirty(false); // Folia - region threading - move up
--        }));
--        return tagsToSave;
++    }
++
 +    private void restoreDirty(final Map<SavedDataType<?>, CompoundTag> tags) {
 +        for (SavedDataType<?> type : tags.keySet()) {
 +            this.cache.getOrDefault(type, Optional.empty()).ifPresent(SavedData::setDirty);
@@ -145,7 +150,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
      }
 
      private <T extends SavedData> CompoundTag encodeUnchecked(final SavedDataType<T> type, final SavedData data, final RegistryOps<Tag> ops) {
-@@ -267,9 +236,9 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -267,14 +236,14 @@
 
          try {
              FileUtil.createDirectoriesSafe(path.getParent());
@@ -157,12 +162,22 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
          }
      }
 
-@@ -285,11 +254,18 @@ public class SavedDataStorage implements AutoCloseable {
+     // Paper start - Unload unused map data
+-    public boolean hasPendingWrites() {
++    public synchronized boolean hasPendingWrites() {
+         return !this.pendingWriteFuture.isDone();
+     }
+     // Paper end - Unload unused map data
+@@ -285,11 +254,18 @@
 
      @Override
      public void close() {
 -        if (this.closed) {
 -            throw new IllegalStateException("Trying to close SavedDataStorage when it is already closed");
+-        }
+-
+-        this.saveAndJoin();
+-        this.closed = true;
 +        CompletableFuture<?> tail;
 +        synchronized (this) {
 +            tail = this.scheduleSave();
@@ -170,15 +185,12 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
 +        }
 +        try {
 +            tail.join();
-+        } catch (RuntimeException failure) {
++        } catch (RuntimeException | Error failure) {
 +            synchronized (this) {
 +                this.closed = false;
 +            }
 +            throw failure;
-         }
--
--        this.saveAndJoin();
--        this.closed = true;
++        }
      }
  }
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java

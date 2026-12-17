@@ -1,7 +1,7 @@
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
-@@ -103,14 +103,9 @@ public class RegionFileStorage implements AutoCloseable, ca.spottedleaf.moonrise
+@@ -103,14 +103,9 @@
          }
          // Paper start - implement RegionFileSizeException
          } catch (final RegionFileSizeException ex) {
@@ -19,7 +19,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/sto
          }
          // Paper end - implement RegionFileSizeException
 
-@@ -350,9 +345,8 @@ public class RegionFileStorage implements AutoCloseable, ca.spottedleaf.moonrise
+@@ -350,9 +345,8 @@
                      // Paper start - don't write garbage data to disk if writing serialization fails
                      output.close();
                  } catch (final RegionFileSizeException ex) {
@@ -31,10 +31,21 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/sto
                      // Paper end - don't write garbage data to disk if writing serialization fails
                  }
              }
+@@ -398,6 +392,10 @@
+         // Paper end - rewrite chunk system
+     }
+
++    public void cocoheart$confirmDirectory() throws IOException {
++        cn.hotcoco.cocoheart.storage.SaveFile.confirmDirectory(this.folder);
++    }
++
+     public RegionStorageInfo info() {
+         return this.info;
+     }
 diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
 --- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
 +++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
-@@ -154,13 +154,63 @@ public final class MoonriseRegionFileIO {
+@@ -154,13 +154,63 @@
      }
 
      public static void flushRegionStorages(final ServerLevel world) throws IOException {
@@ -100,7 +111,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
      }
 
      public static void flush(final MinecraftServer server) {
-@@ -491,12 +541,32 @@ public final class MoonriseRegionFileIO {
+@@ -491,12 +541,32 @@
 
      private static void scheduleSave(final ServerLevel world, final int chunkX, final int chunkZ, final Consumer<BiConsumer<CompoundTag, Throwable>> scheduler,
                                       final PrioritisedExecutor.PrioritisedTask writeTask, final RegionFileType type, final Priority priority) {
@@ -133,7 +144,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                  if (taskRunning == null || taskRunning.failedWrite) {
                      // no task is scheduled or the previous write failed - meaning we need to overwrite it
 
-@@ -518,6 +588,9 @@ public final class MoonriseRegionFileIO {
+@@ -518,6 +588,9 @@
              }
          );
 
@@ -143,7 +154,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          write.schedule(task, scheduler);
 
          if (created[0]) {
-@@ -965,7 +1038,8 @@ public final class MoonriseRegionFileIO {
+@@ -965,7 +1038,8 @@
 
          private RegionDataController.ReadData readData;
          private RegionDataController.WriteData writeData;
@@ -153,7 +164,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 
          public ChunkIOTask(final ServerLevel world, final RegionDataController regionDataController,
                             final int chunkX, final int chunkZ, final Priority priority, final InProgressRead inProgressRead) {
-@@ -1258,6 +1332,7 @@ public final class MoonriseRegionFileIO {
+@@ -1258,6 +1332,7 @@
              RegionDataController.WriteData writeData = null;
              boolean failedWrite = false;
 
@@ -161,7 +172,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              if (inProgressWrite.throwable != null) {
                  LOGGER.error("Serialization task for chunk data failed: " + this.toString(), inProgressWrite.throwable);
              } else {
-@@ -1265,6 +1340,7 @@ public final class MoonriseRegionFileIO {
+@@ -1265,6 +1340,7 @@
                      writeData = this.regionDataController.startWrite(this.chunkX, this.chunkZ, inProgressWrite.value);
                  } catch (final Throwable thr) {
                      failedWrite = thr instanceof IOException;
@@ -169,10 +180,20 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                      LOGGER.error("Failed to write chunk data for task: " + this.toString(), thr);
                  }
              }
-@@ -1317,6 +1393,15 @@ public final class MoonriseRegionFileIO {
+@@ -1310,13 +1386,24 @@
+             try {
+                 this.regionDataController.finishWrite(this.chunkX, this.chunkZ, writeData);
+                 // Paper start - flush regionfiles on save
+-                if (this.world.paperConfig().chunks.flushRegionsOnSave) {
++                final boolean transfer = inProgressWrite.value != null && inProgressWrite.value.contains("cocoheart:items_revision");
++                if (transfer || this.world.paperConfig().chunks.flushRegionsOnSave) {
+                     final RegionFile regionFile = this.regionDataController.getCache().moonrise$getRegionFileIfLoaded(this.chunkX, this.chunkZ);
+                     if (regionFile != null) {
+                         regionFile.flush();
                      } // else: evicted from cache, which should have called flush
                  }
                  // Paper end - flush regionfiles on save
++                if (transfer) this.regionDataController.getCache().cocoheart$confirmDirectory();
 +                // Only this exact instance has a durable base. Failed and superseded writes never reach here.
 +                if (inProgressWrite.cocoheart$newTerrain != null && inProgressWrite.value != null) {
 +                    var saved = inProgressWrite.cocoheart$newTerrain.get();
@@ -185,12 +206,10 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              } catch (final Throwable thr) {
                  failedWrite = thr instanceof IOException;
                  LOGGER.error("Failed to write chunk data for task: " + this.toString(), thr);
-@@ -1428,6 +1513,7 @@ public final class MoonriseRegionFileIO {
+@@ -1428,5 +1515,6 @@
          }
 
          private static final class InProgressWrite {
 +            private java.lang.ref.WeakReference<net.minecraft.world.level.chunk.LevelChunk> cocoheart$newTerrain;
 
              private static final Logger LOGGER = LoggerFactory.getLogger(InProgressWrite.class);
-
---

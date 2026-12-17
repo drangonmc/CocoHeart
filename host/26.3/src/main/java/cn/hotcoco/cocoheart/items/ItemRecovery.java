@@ -53,10 +53,25 @@ final class ItemRecovery {
         SaveFile.replace(file, tmp -> NbtIo.writeCompressed(root, tmp));
     }
 
+    // 仅在已取得存档独占锁时遍历数据目录。跳过区块文件目录和符号链接。
+    private static void clearData(Path root, boolean inside) throws IOException {
+        if (!Files.isDirectory(root, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        boolean data = inside || root.getFileName().toString().equals("data");
+        if (data) SaveFile.clearInterrupted(root);
+        try (var children = Files.newDirectoryStream(root)) {
+            for (Path path : children) {
+                if (!data && java.util.Set.of("region", "entities", "poi").contains(path.getFileName().toString())) continue;
+                if (Files.isDirectory(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) clearData(path, data);
+            }
+        }
+    }
+
     void recover() {
         try {
             SaveFile.clearInterrupted(file.getParent());
             SaveFile.clearInterrupted(storage.getLevelPath(LevelResource.PLAYER_DATA_DIR));
+            clearData(file.getParent().resolve("data"), true);
+            clearData(file.getParent().resolve("dimensions"), false);
             if (Files.notExists(file)) return;
             var root = ItemJournal.read(file);
             if (root.getIntOr("Format", 0) != FORMAT) throw new IOException("Unknown inventory recovery format");
@@ -138,7 +153,8 @@ final class ItemRecovery {
             }
             if (version.equals(state.getStringOr(ItemHandoffs.STAMP, ""))) return;
             String listName = entity ? "Entities" : "block_entities";
-            ListTag targets = state.getList(listName).orElseThrow();
+            if (!state.contains(listName)) state.put(listName, new ListTag());
+            ListTag targets = state.getList(listName).orElseThrow(() -> new IOException("Invalid list " + listName));
             var changes = data.getCompound("Edits").orElseThrow();
             for (String id : changes.keySet()) {
                 var change = changes.getCompound(id).orElseThrow();
@@ -149,6 +165,7 @@ final class ItemRecovery {
             if (write) {
                 region.write(pos, state);
                 region.flush();
+                SaveFile.confirmDirectory(storage.getDimensionPath(world).resolve(folder));
             }
         }
     }

@@ -28,6 +28,21 @@ public final class LinuxSaveCheck {
                 throw new AssertionError("wrong owner, group, mode or contents for " + name);
             }
         }
+        Path readonly = dir.resolve("restored.dat");
+        Files.writeString(readonly, "old");
+        Files.setPosixFilePermissions(readonly, PosixFilePermissions.fromString("r--r-----"));
+        SaveFile.replace(readonly, tmp -> Files.writeString(tmp, "new"));
+        if (!Files.readString(readonly).equals("new") || Files.isWritable(readonly)) throw new AssertionError("read-only restore");
+        Path link = dir.resolve("previous-link.dat");
+        Files.createSymbolicLink(link, readonly.getFileName());
+        try {
+            SaveFile.replaceKeepingBackup(readonly, link, tmp -> Files.writeString(tmp, "wrong"));
+            throw new AssertionError("symlink backup accepted");
+        } catch (java.io.IOException expected) {
+            if (!Files.isSymbolicLink(link) || !Files.readString(readonly).equals("new")) throw expected;
+        }
+        SaveFile.confirmDirectory(dir);
+        System.out.println("LINUX_DIRECTORY_OK readonly=true backupRejected=true");
         System.out.println("LINUX_SAVE_OK foreignOwner=4 sharedGroup=3 unavailableGroup=1");
     }
 }

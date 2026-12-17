@@ -39,8 +39,8 @@ final class ItemJournal implements SaveGroups.Writer<CompoundTag> {
 
     @Override
     public void publish(Map<String, SaveGroups.Image<CompoundTag>> all) throws IOException {
-        recovery.publish(all);
         offset = baseSize = frames = 0;
+        recovery.publish(all);
     }
 
     @Override
@@ -51,7 +51,9 @@ final class ItemJournal implements SaveGroups.Writer<CompoundTag> {
             return;
         }
         // 压缩时整体原子替换。出错时旧账仍可重放，不能先截掉旧账再写新账。
-        if (offset == 0 || frames >= 256 || (offset > 16L * 1024 * 1024 && offset > baseSize * 3)) {
+        if (offset == 0 || !Files.isWritable(file) || frames >= 256 || (offset > 16L * 1024 * 1024 && offset > baseSize * 3)) {
+            // 若替换已发生但目录确认失败，下一次仍需整体重建，不能向旧偏移追加。
+            offset = 0;
             byte[] frame = encode(all, Set.of());
             SaveFile.replace(file, temp -> {
                 try (var output = new java.io.DataOutputStream(Files.newOutputStream(temp))) {
@@ -65,10 +67,12 @@ final class ItemJournal implements SaveGroups.Writer<CompoundTag> {
         }
 
         byte[] frame = encode(changed, removed);
+        boolean started = false;
         try (var channel = FileChannel.open(file, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             if (channel.size() != offset) throw new IOException("Inventory journal length changed: " + file);
             try {
                 channel.position(offset);
+                started = true;
                 var buffer = ByteBuffer.wrap(frame);
                 while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
@@ -81,6 +85,10 @@ final class ItemJournal implements SaveGroups.Writer<CompoundTag> {
                 }
                 throw failure;
             }
+        } catch (IOException failure) {
+            // 写入、截断、关闭任一步未确认，下一次由完整状态替换。不忽略外部改写。
+            if (started) offset = 0;
+            throw failure;
         }
         offset += frame.length;
         ++frames;
@@ -122,6 +130,13 @@ final class ItemJournal implements SaveGroups.Writer<CompoundTag> {
                 int length = input.readInt();
                 int inverted = input.readInt();
                 int expected = input.readInt();
+                if (count > 0 && (signature | length | inverted | expected) == 0) {
+                    // 已确认的完整批次后面只有零填充。任何非零字节都不能按空白丢弃。
+                    for (int value; (value = input.read()) != -1;) {
+                        if (value != 0) throw new IOException("Non-zero data after empty journal header " + count);
+                    }
+                    break;
+                }
                 if (signature != FRAME || length <= 0 || inverted != ~length) {
                     throw new IOException("Invalid inventory journal header " + count);
                 }
