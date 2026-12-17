@@ -105,10 +105,11 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/class
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
-@@ -238,6 +238,8 @@ class PaperPluginInstanceManager {
+@@ -238,6 +238,9 @@ class PaperPluginInstanceManager {
                  this.server.getLogger().log(Level.SEVERE, "Error occurred while disabling " + pluginName, ex);
              }
 
++            io.papermc.paper.plugin.lifecycle.event.PaperLifecycleEventManager.cocoheart$endRun(javaPlugin);
 +            cn.hotcoco.cocoheart.compatibility.MessageTasks.release(plugin);
 +
              // Flush async appender before unloading, avoids issues when a log message with class context
@@ -245,3 +246,175 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPer
      @Override
      public void subscribeToPermission(@NotNull String permission, @NotNull Permissible permissible) {
          synchronized (this) { // Folia - synchronized
+diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
+--- a/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
++++ b/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
+@@ -13,6 +13,36 @@
+     private final O owner;
+     public final BooleanSupplier registrationCheck;
+
++    // One lifetime per enable, shared by the pending tasks of just this plugin.
++    // A new enable must never make a callback from a previous lifetime eligible again.
++    public static final class PluginRun {
++        private volatile boolean ended;
++
++        public boolean active(final org.bukkit.plugin.Plugin plugin) {
++            return !this.ended && plugin.isEnabled();
++        }
++    }
++
++    private static final PluginRun EXTERNAL = new PluginRun();
++    private volatile PluginRun currentRun = new PluginRun();
++
++    public static PluginRun cocoheart$capture(final org.bukkit.plugin.Plugin plugin) {
++        final PluginRun run = plugin instanceof org.bukkit.plugin.java.JavaPlugin javaPlugin
++            && javaPlugin.getLifecycleManager() instanceof PaperLifecycleEventManager<?> manager ? manager.currentRun : EXTERNAL;
++        if (!run.active(plugin)) {
++            throw new org.bukkit.plugin.IllegalPluginAccessException("Plugin attempted to register task while disabled");
++        }
++        return run;
++    }
++
++    // Called by the plugin manager while enable and disable are mutually exclusive.
++    public static void cocoheart$endRun(final org.bukkit.plugin.java.JavaPlugin plugin) {
++        if (plugin.getLifecycleManager() instanceof PaperLifecycleEventManager<?> manager) {
++            manager.currentRun.ended = true;
++            manager.currentRun = new PluginRun();
++        }
++    }
++
+     public PaperLifecycleEventManager(final O owner, final BooleanSupplier registrationCheck) {
+         this.owner = owner;
+         this.registrationCheck = registrationCheck;
+diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java b/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
+--- a/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
++++ b/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
+@@ -1,6 +1,7 @@
+ package io.papermc.paper.threadedregions.scheduler;
+
+ import ca.spottedleaf.concurrentutil.util.ConcurrentUtil;
++import io.papermc.paper.plugin.lifecycle.event.PaperLifecycleEventManager;
+ import net.minecraft.world.entity.Entity;
+ import org.bukkit.craftbukkit.entity.CraftEntity;
+ import org.bukkit.plugin.IllegalPluginAccessException;
+@@ -19,12 +20,12 @@
+         this.entity = entity;
+     }
+
+-    private static Consumer<? extends Entity> wrap(final Plugin plugin, final Runnable runnable) {
++    private static Consumer<? extends Entity> wrap(final Plugin plugin, final PaperLifecycleEventManager.PluginRun pluginRun, final Runnable runnable) {
+         Objects.requireNonNull(plugin, "Plugin may not be null");
+         Objects.requireNonNull(runnable, "Runnable may not be null");
+
+         return (final Entity nmsEntity) -> {
+-            if (!plugin.isEnabled()) {
++            if (!pluginRun.active(plugin)) {
+                 // don't execute if the plugin is disabled
+                 return;
+             }
+@@ -39,8 +40,9 @@
+     @Override
+     public boolean execute(final Plugin plugin, final Runnable run, final Runnable retired,
+                            final long delay) {
+-        final Consumer<? extends Entity> runNMS = wrap(plugin, run);
+-        final Consumer<? extends Entity> runRetired = retired == null ? null : wrap(plugin, retired);
++        final var pluginRun = PaperLifecycleEventManager.cocoheart$capture(plugin);
++        final Consumer<? extends Entity> runNMS = wrap(plugin, pluginRun, run);
++        final Consumer<? extends Entity> runRetired = retired == null ? null : wrap(plugin, pluginRun, retired);
+
+         return this.entity.taskScheduler.schedule(runNMS, runRetired, delay);
+     }
+@@ -120,6 +122,7 @@
+         private static final int STATE_CANCELLED           = 4;
+
+         private final Plugin plugin;
++        private final PaperLifecycleEventManager.PluginRun pluginRun;
+         private final long repeatDelay; // in ticks
+         private Consumer<ScheduledTask> run;
+         private Runnable retired;
+@@ -129,6 +132,7 @@
+
+         private EntityScheduledTask(final Plugin plugin, final long repeatDelay, final Consumer<ScheduledTask> run, final Runnable retired) {
+             this.plugin = plugin;
++            this.pluginRun = PaperLifecycleEventManager.cocoheart$capture(plugin);
+             this.repeatDelay = repeatDelay;
+             this.run = run;
+             this.retired = retired;
+@@ -148,9 +152,8 @@
+
+         @Override
+         public void accept(final Entity entity) {
+-            if (!this.plugin.isEnabled()) {
+-                // don't execute if the plugin is disabled
+-                this.setStateVolatile(STATE_CANCELLED);
++            if (!this.pluginRun.active(this.plugin)) {
++                this.cancel();
+                 return;
+             }
+
+@@ -176,7 +179,7 @@
+                 boolean reschedule = false;
+                 if (!repeating && !retired) {
+                     this.setStateVolatile(STATE_FINISHED);
+-                } else if (retired || !this.plugin.isEnabled()) {
++                } else if (retired || !this.pluginRun.active(this.plugin)) {
+                     this.setStateVolatile(STATE_CANCELLED);
+                 } else {
+                     final int previousState = this.compareAndExchangeStateVolatile(STATE_EXECUTING, STATE_IDLE);
+diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java
+--- a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java
++++ b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java
+@@ -1,6 +1,7 @@
+ package io.papermc.paper.threadedregions.scheduler;
+
+ import ca.spottedleaf.concurrentutil.util.ConcurrentUtil;
++import io.papermc.paper.plugin.lifecycle.event.PaperLifecycleEventManager;
+ import ca.spottedleaf.moonrise.common.util.CoordinateUtils;
+ import ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager;
+ import io.papermc.paper.threadedregions.RegionizedData;
+@@ -29,7 +30,9 @@
+ public final class FoliaRegionScheduler implements RegionScheduler {
+
+     private static Runnable wrap(final Plugin plugin, final World world, final int chunkX, final int chunkZ, final Runnable run) {
++        final var pluginRun = PaperLifecycleEventManager.cocoheart$capture(plugin);
+         return () -> {
++            if (!pluginRun.active(plugin)) return;
+             try {
+                 run.run();
+             } catch (final Throwable throwable) {
+@@ -286,6 +289,7 @@
+         private static final int STATE_CANCELLED           = 4;
+
+         private final Plugin plugin;
++        private final PaperLifecycleEventManager.PluginRun pluginRun;
+         private final int chunkX;
+         private final int chunkZ;
+         private final long repeatDelay; // in ticks
+@@ -298,6 +302,7 @@
+         private LocationScheduledTask(final Plugin plugin, final World world, final int chunkX, final int chunkZ,
+                                       final long repeatDelay, final Consumer<ScheduledTask> run) {
+             this.plugin = plugin;
++            this.pluginRun = PaperLifecycleEventManager.cocoheart$capture(plugin);
+             this.world = world;
+             this.chunkX = chunkX;
+             this.chunkZ = chunkZ;
+@@ -319,8 +324,8 @@
+
+         @Override
+         public void run() {
+-            if (!this.plugin.isEnabled()) {
+-                // don't execute if the plugin is disabled
++            if (!this.pluginRun.active(this.plugin)) {
++                this.cancel();
+                 return;
+             }
+
+@@ -339,7 +344,7 @@
+                 boolean reschedule = false;
+                  if (!repeating) {
+                     this.setStateVolatile(STATE_FINISHED);
+-                } else if (!this.plugin.isEnabled()) {
++                } else if (!this.pluginRun.active(this.plugin)) {
+                      this.setStateVolatile(STATE_CANCELLED);
+                 } else if (STATE_EXECUTING == this.compareAndExchangeStateVolatile(STATE_EXECUTING, STATE_IDLE)) {
+                     reschedule = true;

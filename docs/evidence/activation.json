@@ -1,0 +1,298 @@
+{
+  "release": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+  "controls": {
+    "coco": {
+      "program": "fbdcc51bd12010f802c4a986910568a88c6d148dabdfd00459155e37b7e8762d",
+      "server": "CocoHeart",
+      "resume": false,
+      "events": [
+        "ACTIVATION_STOP resumed=false",
+        "ACTIVATION_OLD slot=0",
+        "ACTIVATION_END stale=0 states=IDLE,IDLE,CANCELLED,CANCELLED",
+        "ACTIVATION_READ stale=0"
+      ],
+      "passed": false
+    },
+    "up": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "server": "Folia",
+      "resume": false,
+      "events": [
+        "ACTIVATION_STOP resumed=false",
+        "ACTIVATION_OLD slot=0",
+        "ACTIVATION_END stale=0 states=IDLE,IDLE,CANCELLED,CANCELLED",
+        "ACTIVATION_READ stale=0"
+      ],
+      "passed": false
+    },
+    "cocoon": {
+      "program": "fbdcc51bd12010f802c4a986910568a88c6d148dabdfd00459155e37b7e8762d",
+      "server": "CocoHeart",
+      "resume": true,
+      "events": [
+        "ACTIVATION_STOP resumed=true",
+        "ACTIVATION_OLD slot=0",
+        "ACTIVATION_OLD slot=1",
+        "ACTIVATION_OLD slot=2",
+        "ACTIVATION_OLD slot=3",
+        "ACTIVATION_OLD slot=4",
+        "ACTIVATION_OLD slot=5",
+        "ACTIVATION_OLD slot=2",
+        "ACTIVATION_OLD slot=5",
+        "ACTIVATION_OLD slot=2",
+        "ACTIVATION_OLD slot=5",
+        "ACTIVATION_OLD slot=2",
+        "ACTIVATION_END stale=012345 states=FINISHED,IDLE,FINISHED,IDLE",
+        "ACTIVATION_READ stale=012345"
+      ],
+      "passed": false
+    },
+    "upon": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "server": "Folia",
+      "resume": true,
+      "events": [
+        "ACTIVATION_STOP resumed=true",
+        "ACTIVATION_OLD slot=0",
+        "ACTIVATION_OLD slot=1",
+        "ACTIVATION_OLD slot=2",
+        "ACTIVATION_OLD slot=3",
+        "ACTIVATION_OLD slot=4",
+        "ACTIVATION_OLD slot=5",
+        "ACTIVATION_OLD slot=2",
+        "ACTIVATION_OLD slot=5",
+        "ACTIVATION_OLD slot=2",
+        "ACTIVATION_OLD slot=5",
+        "ACTIVATION_OLD slot=2",
+        "ACTIVATION_END stale=012345 states=FINISHED,IDLE,FINISHED,IDLE",
+        "ACTIVATION_READ stale=012345"
+      ],
+      "passed": false
+    }
+  },
+  "final": {
+    "off": {
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "server": "CocoHeart",
+      "resume": false,
+      "events": [
+        "ACTIVATION_STOP resumed=false",
+        "ACTIVATION_END stale=none states=CANCELLED,CANCELLED,CANCELLED,CANCELLED",
+        "ACTIVATION_READ stale=none"
+      ],
+      "passed": true
+    },
+    "on": {
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "server": "CocoHeart",
+      "resume": true,
+      "events": [
+        "ACTIVATION_STOP resumed=true",
+        "ACTIVATION_END stale=none states=CANCELLED,CANCELLED,CANCELLED,CANCELLED",
+        "ACTIVATION_READ stale=none"
+      ],
+      "passed": true
+    },
+    "previous": {
+      "server": "CocoHeart",
+      "mode": "previous",
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": true,
+      "events": [
+        "REJOIN_LEAVE",
+        "REJOIN_QUIT saved=13 final=17",
+        "REJOIN_REJECTED previous",
+        "REJOIN_SAVED onDisk=29 bothFilesUnchanged=true",
+        "REJOIN_READ level=29 inventory=29 ender=30"
+      ]
+    },
+    "global": {
+      "server": "CocoHeart",
+      "mode": "global",
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": true,
+      "events": [
+        "REJOIN_LEAVE",
+        "REJOIN_QUIT saved=13 final=17",
+        "REJOIN_REJECTED global",
+        "REJOIN_SAVED onDisk=29 bothFilesUnchanged=true",
+        "REJOIN_READ level=29 inventory=29 ender=30"
+      ]
+    },
+    "fast": {
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": true,
+      "events": [
+        "TRANSIT_READY",
+        "TRANSIT_CROSSED worlds=4 held=true delayed=0 recurring=2",
+        "TRANSIT_LEAVE",
+        "TRANSIT_QUIT pending=true recurring=1",
+        "TRANSIT_RELEASE requests=2 joined=1 peerTicks=10 recurring=0",
+        "TRANSIT_DONE level=43 queued=0",
+        "TRANSIT_READY",
+        "TRANSIT_READ main=43 peer=57"
+      ],
+      "messages": [
+        [
+          "CYCLE-0",
+          "CYCLE-11",
+          "CYCLE-17",
+          "CYCLE-29",
+          "SOON-37"
+        ],
+        [
+          "CYCLE-0",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57"
+        ],
+        [
+          "FRESH-43"
+        ]
+      ]
+    },
+    "settle": {
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": true,
+      "events": [
+        "TRANSIT_READY",
+        "TRANSIT_CROSSED worlds=4 held=true delayed=0 recurring=2",
+        "TRANSIT_DONE level=37 queued=0",
+        "TRANSIT_READY",
+        "TRANSIT_READ main=37 peer=57"
+      ],
+      "messages": [
+        [
+          "CYCLE-0",
+          "CYCLE-11",
+          "CYCLE-17",
+          "CYCLE-29",
+          "SOON-37"
+        ],
+        [
+          "CYCLE-0",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57"
+        ]
+      ]
+    },
+    "cut": {
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": true,
+      "events": [
+        "TRANSIT_READY",
+        "TRANSIT_CROSSED worlds=4 held=true delayed=0 recurring=2",
+        "TRANSIT_CUT lastConfirmed=11",
+        "TRANSIT_READY",
+        "TRANSIT_READ main=11 peer=57"
+      ],
+      "messages": [
+        [
+          "CYCLE-0",
+          "CYCLE-11",
+          "CYCLE-21",
+          "CYCLE-29",
+          "SOON-37"
+        ],
+        [
+          "CYCLE-0",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57",
+          "CYCLE-57"
+        ]
+      ]
+    },
+    "mint": {
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": true,
+      "plugin": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5",
+      "events": [
+        "PUBLISH_READY MintAutoBroadcast",
+        "PUBLISH_DONE MintAutoBroadcast players=2 regions=2 items=9,7"
+      ],
+      "sample": "mintautobroadcast"
+    },
+    "clock": {
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": true,
+      "events": [
+        "CLOCK_READY active=true",
+        "CLOCK_LEAVE pending=2",
+        "CLOCK_QUIT pending=0 queued=0",
+        "CLOCK_GONE pending=0",
+        "CLOCK_DONE teleports=3 login=2 quitPending=0 disablePending=0 listeners=0 queuedBefore=2 queuedAfter=0 wait=85"
+      ]
+    },
+    "frames": {
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": true,
+      "plugin": "8a30b13843cae594f367e6b49e4e549e660682767728b6f109156567080f8ab1",
+      "rounds": 6,
+      "repeated": []
+    },
+    "furnace": {
+      "passed": true,
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "matched": 14,
+      "reopens": 2
+    },
+    "player": {
+      "passed": true,
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "receipts": [
+        "FAULT origin=0 owner=3 advanced=false oldLevel=7 leftovers=0",
+        "RETRY_OK elapsedMs=2788",
+        "READ_OK"
+      ]
+    }
+  },
+  "excluded": [
+    {
+      "test": "rejoin",
+      "reason": "Minecraft Services public key request failed on restart",
+      "log": "3e8077caa407a91392c7cec2fabb358362cf035116fd2e1969faac631582fa5e"
+    }
+  ],
+  "patchReview": {
+    "start": "67096d4a95c03d3e797f3dbfd1d27a21562869a2e9f9b095569af545c2ea4259",
+    "oldPatches": 20,
+    "oldFiles": 48,
+    "newPatches": 20,
+    "newFiles": 52,
+    "sameThemes": 18,
+    "changedThemes": [
+      "plugin-api.patch",
+      "save-players.patch"
+    ],
+    "extraFiles": [
+      "folia-server/src/minecraft/java/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java",
+      "paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java",
+      "paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java",
+      "paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java"
+    ],
+    "changedFiles": [
+      "folia-server/src/minecraft/java/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java",
+      "paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java",
+      "paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java",
+      "paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java",
+      "paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java"
+    ],
+    "duplicateOwners": 0,
+    "forwardMatchesReverse": true,
+    "sourceMatchesBuild": true
+  }
+}

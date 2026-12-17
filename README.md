@@ -23,6 +23,7 @@
 | 玩家离线时为什么会卡 | [离线保存时间与复测](docs/logout.md) |
 | 重登后旧插件还能用上次的玩家对象存档吗 | [重登和存档归属](docs/rejoin.md) |
 | 前一次存档还在排队时连续传送、退服和重登 | [四次换世界及恢复边界](docs/handover.md) |
+| 原生插件停用后，之前排队的奖励还会发吗 | [停用和再次启用](docs/activation.md) |
 | 哪些公开插件已实际运行 | [第三方版本清单与多语言配置](docs/public-plugins.md) |
 | 如何试用没有声明 Folia 支持的旧消息插件 | [试用范围、确认清单与撤销](docs/legacy-messages.md) |
 | 插件能否运行，哪些能力还需适配 | [插件接口与验收](docs/plugin-api.md) |
