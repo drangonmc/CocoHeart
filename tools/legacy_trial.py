@@ -66,7 +66,7 @@ class Client(player_trial.LocalPlayer):
                 packet.getvalue()))
 
 
-def observe(log, process, port, *, actors=ACTORS, client_type=Client, ready="LEGACY_READY count=", done="LEGACY_DONE ", timeout=120):
+def observe(log, process, port, *, actors=ACTORS, client_type=Client, ready="LEGACY_READY count=", done="LEGACY_DONE ", timeout=120, confirmations=2):
     end = time.monotonic() + timeout
     with ExitStack() as stack:
         clients = {}
@@ -88,7 +88,7 @@ def observe(log, process, port, *, actors=ACTORS, client_type=Client, ready="LEG
             for conn in select.select(list(clients), [], [], .05)[0]:
                 who, client, stream = clients[conn]
                 client.receive(stream)
-            if done in text and all(c.confirmations >= 2 for _, c, _ in clients.values()):
+            if done in text and all(c.confirmations >= confirmations for _, c, _ in clients.values()):
                 if completed is None:
                     completed = time.monotonic()
                 if time.monotonic() - completed > .7:
