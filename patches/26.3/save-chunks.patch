@@ -1,7 +1,7 @@
 diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 --- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 +++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-@@ -303,7 +303,10 @@ public final class ChunkHolderManager {
+@@ -303,7 +303,10 @@
          // Folia start - region threading
          final HolderManagerRegionData regionData = this.getCurrentRegionData();
          if (!regionData.autoSaveQueue.contains(holder)) {
@@ -13,7 +13,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              regionData.autoSaveQueue.add(holder);
              // Folia end - region threading
          }
-@@ -326,10 +329,10 @@ public final class ChunkHolderManager {
+@@ -326,10 +329,9 @@
 
              regionData.autoSaveQueue.remove(holder); // Folia - region threading
 
@@ -22,13 +22,12 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 -                ++autoSaved;
 -            }
 +            if (holder.cocoheart$saveAutomatic()) ++autoSaved;
-+            // No blocking fallback after four ticks. Outstanding snapshots stay at the head,
-+            // using the same per-tick budget. Each is captured once and keeps its own revision.
-+            if (!holder.cocoheart$waitingForSave()) holder.lastAutoSave = currentTick;
++            // Retry next tick behind older work. A blocked group must not monopolize every pass.
++            holder.lastAutoSave = holder.cocoheart$waitingForSave() ? maxSaveTime + 1L : currentTick;
 
              if (holder.getChunkStatus().isOrAfter(FullChunkStatus.FULL)) {
                  reschedule.add(holder);
-@@ -454,6 +457,7 @@ public final class ChunkHolderManager {
+@@ -454,6 +456,7 @@
                  MoonriseRegionFileIO.flushRegionStorages(this.world);
              } catch (final IOException ex) {
                  LOGGER.error("Exception when flushing regions in world '" + WorldUtil.getWorldName(this.world) + "'", ex);
@@ -39,7 +38,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
 --- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
 +++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
-@@ -828,6 +828,7 @@ public final class NewChunkHolder {
+@@ -828,6 +828,7 @@
 
      // holds schedule lock
      UnloadState unloadStage1() {
@@ -47,7 +46,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          // because we hold the scheduling lock, we cannot actually unload anything
          // so, what we do here instead is to null this chunk's state and setup the unload tasks
          // the unload tasks will ensure that any loads that take place after stage1 (i.e during stage2, in which
-@@ -883,7 +884,7 @@ public final class NewChunkHolder {
+@@ -883,7 +884,7 @@
 
              final Completable<CompoundTag>[] chunkWrite = new Completable[1];
              if (!shouldLevelChunkNotSave) {
@@ -56,11 +55,13 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              }
 
              if (chunk instanceof LevelChunk levelChunk) {
-@@ -896,12 +897,20 @@ public final class NewChunkHolder {
+@@ -896,12 +897,20 @@
          // unload entity data
          if (entityChunk != null) {
              final Completable<CompoundTag>[] entityWrite = new Completable[1];
 -            this.saveEntities(entityChunk, true, entityWrite);
+-
+-            if (entityChunk.unload()) {
 +            boolean retain = false;
 +            try {
 +                entityChunk.cocoheart$prepareMovedDrops();
@@ -70,8 +71,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 +                retain = true;
 +                LOGGER.error("CocoHeart: retaining entities for unload retry at {}, {}", this.chunkX, this.chunkZ, failure);
 +            }
-
--            if (entityChunk.unload()) {
++
 +            if (retain || entityChunk.unload()) {
                  final ReentrantAreaLock.Node schedulingLock = this.scheduler.schedulingLockArea.lock(this.chunkX, this.chunkZ);
                  try {
@@ -80,7 +80,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                      this.entityChunk = entityChunk;
                  } finally {
                      this.scheduler.schedulingLockArea.unlock(schedulingLock);
-@@ -1645,12 +1654,41 @@ public final class NewChunkHolder {
+@@ -1645,12 +1654,41 @@
      }
 
      public long lastAutoSave;
@@ -122,7 +122,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          TickThread.ensureTickThread(this.world, this.chunkX, this.chunkZ, "Cannot save data off-main");
          final ca.spottedleaf.leafprofiler.RegionizedProfiler.Handle profiler = io.papermc.paper.threadedregions.TickRegionScheduler.getProfiler(); // Folia - profiler
          profiler.startTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.CHUNK_SAVE); try { // Folia - profiler
-@@ -1692,14 +1730,14 @@ public final class NewChunkHolder {
+@@ -1692,14 +1730,14 @@
          boolean canSaveEntities = entities != null;
 
          if (canSaveChunk) {
@@ -139,7 +139,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          }
 
          return executedUnloadTask | canSaveChunk | canSaveEntities | canSavePOI ?
-@@ -1716,12 +1754,14 @@ public final class NewChunkHolder {
+@@ -1716,12 +1754,14 @@
          return Boolean.FALSE;
      });
 
@@ -155,7 +155,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 
              DO_NOT_COPY_SAVED_DATA.set(Boolean.valueOf(unloading));
              try {
-@@ -1731,14 +1771,30 @@ public final class NewChunkHolder {
+@@ -1731,14 +1771,30 @@
              }
              PlatformHooks.get().chunkSyncSave(this.world, chunk, chunkData);
 
@@ -165,6 +165,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 +                return true;
 +            }
              chunk.tryMarkSaved();
+-
 +            this.cocoheart$writeTerrain(chunk, chunkData, itemRevision, unloading, chunkSave);
 +        } catch (final Throwable thr) {
 +            LOGGER.error("Failed to capture chunk data at {}, {}", this.chunkX, this.chunkZ, thr);
@@ -172,7 +173,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 +        }
 +        return true;
 +    }
-
++
 +    private void cocoheart$writeTerrain(ChunkAccess chunk, SerializableChunkData chunkData, String itemRevision,
 +                                         boolean unloading, Completable<CompoundTag>[] chunkSave) {
 +        try {
@@ -186,7 +187,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                  } catch (final Throwable thr) {
                      LOGGER.error("Failed to save chunk data (" + NewChunkHolder.this.chunkX + "," + NewChunkHolder.this.chunkZ + ") in world '" + WorldUtil.getWorldName(NewChunkHolder.this.world) + "'", thr);
 
-@@ -1760,7 +1816,8 @@ public final class NewChunkHolder {
+@@ -1760,7 +1816,8 @@
              task.queue();
 
              MoonriseRegionFileIO.scheduleSave(
@@ -196,7 +197,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              );
              if (chunkSave != null) {
                  chunkSave[0] = completable;
-@@ -1769,11 +1826,10 @@ public final class NewChunkHolder {
+@@ -1769,11 +1826,10 @@
              LOGGER.error("Failed to save chunk data (" + this.chunkX + "," + this.chunkZ + ") in world '" + WorldUtil.getWorldName(this.world) + "'", thr);
          }
 
@@ -209,22 +210,23 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          try {
              if (entities.isTransient()) {
                  if (!unloading) {
-@@ -1781,11 +1837,13 @@ public final class NewChunkHolder {
+@@ -1781,11 +1837,14 @@
                      // result in double adding the entities
                      return false;
                  }
 -                final CompoundTag save = entities.save();
-+                final CompoundTag save = cn.hotcoco.cocoheart.items.ItemHandoffs.beforeEntities(
++                final var checkpoint = this.world.getServer().cocoheart$items.transientSave(
 +                    this.world, this.chunkX, this.chunkZ, entities.save());
++                final CompoundTag save = checkpoint.tag();
                  if (save == null) {
                      // we have no entities to add to the existing chunk
                      return false;
                  }
-+                final var edits = this.world.getServer().cocoheart$items.transientEdits(this.world, this.chunkX, this.chunkZ, save);
++                final var edits = checkpoint.edits();
                  final Completable<CompoundTag> mergeFrom = MoonriseRegionFileIO.loadDataAsync(
                      this.world, this.chunkX, this.chunkZ, MoonriseRegionFileIO.RegionFileType.ENTITY_DATA, false, Priority.NORMAL
                  );
-@@ -1796,6 +1854,7 @@ public final class NewChunkHolder {
+@@ -1796,6 +1855,7 @@
                          return save;
                      } else {
                          ChunkEntitySlices.copyEntities(onDisk, save);
@@ -232,7 +234,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                          return save;
                      }
                  });
-@@ -1811,7 +1870,23 @@ public final class NewChunkHolder {
+@@ -1811,7 +1871,23 @@
                  return true;
              }
 
@@ -257,7 +259,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              if (save == null && this.lastEntitySaveNull) {
                  return false;
              }
-@@ -1822,6 +1897,7 @@ public final class NewChunkHolder {
+@@ -1822,6 +1898,7 @@
                  entitySave[0] = Completable.completed(save);
              }
          } catch (final Throwable thr) {
