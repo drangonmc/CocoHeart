@@ -47,10 +47,14 @@ public final class MessageTasks {
         if (!(actor instanceof CraftPlayer user) || !Bukkit.isOwnedByCurrentRegion(user) || !user.isOnline()) {
             throw new IllegalStateException("Message must start on the current player's region");
         }
-        if (user.getHandle().connection == null || user.getHandle().connection.isDisconnected()) return;
+        if (user.getHandle().hasDisconnected() || user.getHandle().connection == null || user.getHandle().connection.isDisconnected()) return;
         Job job = new Job(new Delivery(plugin, user, message, reminder), period);
         synchronized (ACTIVE) {
             if (!plugin.isEnabled()) return;
+            if (ACTIVE.getOrDefault(plugin, Set.of()).size() >= 4096
+                    || SESSIONS.getOrDefault(user, Set.of()).size() >= 128) {
+                throw new IllegalStateException("CocoHeart: too many pending player reminders");
+            }
             ACTIVE.computeIfAbsent(plugin, ignored -> new HashSet<>()).add(job);
             SESSIONS.computeIfAbsent(user, ignored -> new HashSet<>()).add(job);
         }
@@ -145,7 +149,8 @@ public final class MessageTasks {
             try {
                 CraftPlayer user = current.player();
                 if (!current.plugin().isEnabled() || !Bukkit.isOwnedByCurrentRegion(user)
-                        || !user.isOnline() || user.getHandle().connection.isDisconnected() || user.getHandle() != entity || Bukkit.getPlayer(user.getUniqueId()) != user) {
+                        || !user.isOnline() || user.getHandle().connection == null
+                        || user.getHandle().hasDisconnected() || user.getHandle().connection.isDisconnected() || user.getHandle() != entity || Bukkit.getPlayer(user.getUniqueId()) != user) {
                     return;
                 }
                 if (current.reminder() == null) current.action().run();

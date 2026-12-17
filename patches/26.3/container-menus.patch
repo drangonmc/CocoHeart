@@ -61,7 +61,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/player/P
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-@@ -784,7 +784,8 @@ public class CraftEventFactory {
+@@ -784,7 +784,8 @@
                  for (Entity e : entities) {
                      if (e instanceof net.minecraft.world.entity.ExperienceOrb loopItem) {
                          // Paper start
@@ -71,7 +71,15 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventF
                              long newTotal = (long)xp.getValue() + (long)loopItem.getValue();
                              if ((int) newTotal < 0) continue; // Overflow
                              if (!mergeUnconditionally && newTotal > maxValue) {
-@@ -1420,7 +1421,7 @@ public class CraftEventFactory {
+@@ -1416,11 +1417,15 @@
+         CraftPlayer craftPlayer = player.getBukkitEntity();
+         player.containerMenu.transferTo(container, craftPlayer);
+
++        if (!cn.hotcoco.cocoheart.protection.ContainerAccess.menu(container, player, false)) {
++            container.transferTo(player.containerMenu, craftPlayer);
++            return com.mojang.datafixers.util.Pair.of(null, null);
++        }
+         InventoryOpenEvent event = new InventoryOpenEvent(container.getBukkitView());
          event.setCancelled(cancelled);
          server.getPluginManager().callEvent(event);
 

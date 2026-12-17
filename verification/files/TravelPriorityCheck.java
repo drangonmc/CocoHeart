@@ -33,7 +33,7 @@ public final class TravelPriorityCheck {
             require(queue.rank(-3, 0) == queue.rank(3, 0));
             require(!queue.onRoute(0, 0) && !queue.besideRoute(0, 0));
         }
-        for (double burst : new double[]{10.0, 10.9, 14.4}) {
+        for (double burst : new double[]{10.0, 10.9, 14.4, 18.2, 24.0}) {
             queue.sample(burst, 0);
             require(queue.onRoute(4, 0) && queue.rank(4, 0) < queue.rank(-4, 0));
             queue.sample(0, -burst);

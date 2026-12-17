@@ -85,9 +85,17 @@ final class MessageCode {
         var body = code.elementStream().filter(Instruction.class::isInstance).map(Instruction.class::cast).toList();
         int offset = -1;
         int through = -1;
+        Set<Label> targets = new HashSet<>();
+        for (var instruction : body) {
+            if (instruction instanceof BranchInstruction branch) targets.add(branch.target());
+        }
+        boolean registered = false;
         Set<Label> visited = new HashSet<>();
         for (var element : code) {
-            if (element instanceof LabelTarget mark) visited.add(mark.label());
+            if (element instanceof LabelTarget mark) {
+                require(offset >= through || !targets.contains(mark.label()), "不支持分支跳入任务登记中间");
+                visited.add(mark.label());
+            }
             if (!(element instanceof Instruction instruction)) continue;
             if (++offset <= through) continue;
             if (!callbacks.isEmpty() && MessageTimers.scheduler(instruction)) {
@@ -100,7 +108,9 @@ final class MessageCode {
                     && (value.constantValue() instanceof String || value.constantValue() instanceof Integer)) continue;
             if (instruction instanceof TypeCheckInstruction type && type.type().asInternalName().equals(PLAYER)) continue;
             if (instruction instanceof BranchInstruction branch && !visited.contains(branch.target())) continue;
+            if (instruction instanceof InvokeInstruction call && call.name().equalsString("registerEvents")) registered = true;
             if (instruction instanceof FieldInstruction field) {
+                require(!registered || field.opcode() != Opcode.PUTFIELD, "监听器登记后不允许再修改共享字段");
                 String type = field.owner().asInternalName();
                 if (field.opcode() == Opcode.GETSTATIC && type.equals("org/bukkit/ChatColor")
                         && field.type().stringValue().equals("Lorg/bukkit/ChatColor;")) continue;

@@ -1,0 +1,120 @@
+{
+  "program": "d0d55eea0086c19d7042f9158f6e85dadb7125af7bacd15f90677f559efe7d6a",
+  "tests": {
+    "session-clock": [
+      "CLOCK_READY active=true",
+      "CLOCK_LEAVE pending=2",
+      "CLOCK_QUIT pending=0 queued=0",
+      "CLOCK_GONE pending=0",
+      "CLOCK_DONE teleports=3 login=2 quitPending=0 disablePending=0 listeners=0 queuedBefore=2 queuedAfter=0 wait=85"
+    ],
+    "session-release": [
+      "RELEASE_READY",
+      "RELEASE_STOP payloads=320 handles=256",
+      "RELEASE_RETIRED callbacks=2 retained=0",
+      "RELEASE_DONE cancelled=256 retained=0 holds=0 controls=2"
+    ],
+    "session-ups": [
+      "ACTIVATION_STOP resumed=true",
+      "ACTIVATION_END stale=none states=CANCELLED,CANCELLED,CANCELLED,CANCELLED",
+      "ACTIVATION_READ stale=none"
+    ],
+    "extra-ownership": [
+      "OWN_DRAG normal box=8 bag=1",
+      "OWN_DRAG close box=0 bag=9",
+      "OWN_DRAG switch box=0 bag=9",
+      "OWN_DRAG deny box=0 bag=9",
+      "OWN_CUT boxes=27",
+      "OWN_READ boats=0 boxes=27"
+    ],
+    "extra-clock": [
+      "CLOCK_READY active=true",
+      "CLOCK_LEAVE pending=2",
+      "CLOCK_QUIT pending=0 queued=0",
+      "CLOCK_GONE pending=0",
+      "CLOCK_DONE teleports=3 login=2 quitPending=0 disablePending=0 listeners=0 queuedBefore=2 queuedAfter=0 wait=85"
+    ],
+    "special": "_DONE special PASS callbacks=15 errors=[]",
+    "bom": {
+      "opened": [
+        "ClassicLevel",
+        "ClassicPing",
+        "ClassicRules",
+        "PaperWelcome"
+      ],
+      "refused": [
+        "DifferentFile",
+        "ExplicitNo",
+        "InventoryGift",
+        "NewerApi",
+        "NotChosen",
+        "OldTimer",
+        "PaperNo",
+        "SharedCounter",
+        "TwoClasses"
+      ]
+    }
+  },
+  "flights": {
+    "session": {
+      "generated": 2349,
+      "received": 1883,
+      "missing": 88,
+      "ahead": 96,
+      "front3": 119,
+      "serverMissing": 21,
+      "serverAhead": 40,
+      "log": "b49310af43c6e595db054332f931daa939fcc0576be618df88b7107c53272f1c",
+      "batches": [
+        102,
+        246,
+        92,
+        228,
+        114,
+        222,
+        108,
+        130
+      ]
+    },
+    "quiet": {
+      "generated": 1596,
+      "received": 2528,
+      "missing": 60,
+      "ahead": 73,
+      "front3": 91,
+      "serverMissing": 0,
+      "serverAhead": 3,
+      "log": "65e98813bb09f6a8f3fa540071a9a6843b7fbe4f06d52245fa2af59a573029d9",
+      "batches": [
+        250,
+        361,
+        247,
+        360,
+        222,
+        359,
+        250,
+        287
+      ]
+    },
+    "prior": {
+      "generated": 1212,
+      "received": 988,
+      "missing": 161,
+      "ahead": 186,
+      "front3": 275,
+      "serverMissing": 0,
+      "serverAhead": 4,
+      "log": "8d08db9f074ac4b82f92dd8e183175591d5751f586ed83d2a04c7915eb29a102",
+      "batches": [
+        225,
+        239,
+        232,
+        239,
+        210,
+        215,
+        238,
+        242
+      ]
+    }
+  }
+}

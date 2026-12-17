@@ -1,7 +1,7 @@
 diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
 --- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
 +++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
-@@ -405,12 +405,24 @@ public final class RegionizedPlayerChunkLoader {
+@@ -405,12 +405,24 @@
                  (diff2X * diff2X) + (diff2Z * diff2Z)
              );
          };
@@ -31,7 +31,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 
          private volatile boolean removed;
 
-@@ -486,6 +498,7 @@ public final class RegionizedPlayerChunkLoader {
+@@ -486,6 +498,7 @@
              @Override
              protected void removeCallback(final PlayerChunkLoaderData parameter, final int chunkX, final int chunkZ) {
                  final long chunk = CoordinateUtils.getChunkKey(chunkX, chunkZ);
@@ -39,7 +39,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                  final byte ticketStage = parameter.chunkTicketStage.remove(chunk);
                  final int level = TICKET_STAGE_TO_LEVEL[ticketStage];
                  if (level > ChunkHolderManager.MAX_TICKET_LEVEL) {
-@@ -659,6 +672,99 @@ public final class RegionizedPlayerChunkLoader {
+@@ -659,6 +672,99 @@
              return true;
          }
 
@@ -139,7 +139,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          void updateQueues(final long time) {
              TickThread.ensureTickThread(this.player, "Cannot tick player chunk loader async");
              if (this.removed) {
-@@ -673,29 +779,7 @@ public final class RegionizedPlayerChunkLoader {
+@@ -673,29 +779,7 @@
              this.chunkGenerateTicketLimiter.tick(time, genRate, INITIAL_ALLOCATION_FACTOR);
              this.chunkSendLimiter.tick(time, sendRate, INITIAL_ALLOCATION_FACTOR);
 
@@ -170,7 +170,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 
              // try to push more chunk loads
              final long maxLoads = Math.max(0L, Math.min(MAX_RATE, Math.min(this.loadQueue.size(), this.getMaxChunkLoads())));
-@@ -735,7 +819,8 @@ public final class RegionizedPlayerChunkLoader {
+@@ -735,7 +819,8 @@
                      final int queuedChunkX = CoordinateUtils.getChunkX(queuedLoadChunk);
                      final int queuedChunkZ = CoordinateUtils.getChunkZ(queuedLoadChunk);
                      ((ChunkSystemServerLevel)this.world).moonrise$getChunkTaskScheduler().scheduleChunkLoad(
@@ -180,7 +180,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                      );
                      if (this.removed) {
                          return;
-@@ -743,34 +828,7 @@ public final class RegionizedPlayerChunkLoader {
+@@ -743,34 +828,7 @@
                  }
              }
 
@@ -216,7 +216,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 
              // try to push more chunk generations
              final long maxGens = Math.max(0L, Math.min(MAX_RATE, Math.min(this.genQueue.size(), this.getMaxChunkGenerates())));
-@@ -834,39 +892,62 @@ public final class RegionizedPlayerChunkLoader {
+@@ -834,39 +892,65 @@
                  }
              }
 
@@ -233,9 +233,28 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 -                    // nothing to do
 -                    // the target chunk may not be owned by this region, but this should be resolved in the future
 -                    break;
+-                }
+-                if (!((ChunkSystemLevelChunk)chunk).moonrise$isPostProcessingDone()) {
+-                    // not yet post-processed, need to do this so that tile entities can properly be sent to clients
+-                    chunk.postProcessGeneration(this.world);
+-                    // check if there was any recursive action
+-                    if (this.removed || this.sendQueue.isEmpty() || this.sendQueue.firstLong() != pendingSend) {
+-                        return;
+-                    } // else: good to dequeue and send, fall through
+-                }
+-                this.sendQueue.dequeueLong();
+-
+-                this.sendChunk(pendingSendX, pendingSendZ);
+-
+-                if (this.removed) {
+-                    // sendChunk may invoke plugin logic
+-                    return;
+-                }
+-            }
+-
 +            this.cocoheart$sendReady();
 +            if (this.removed) return;
-+            this.flushDelayedTicketOps();
+             this.flushDelayedTicketOps();
 +        }
 +
 +        private void cocoheart$sendReady() {
@@ -270,45 +289,32 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 +                        if (this.removed || this.cocoheart$queueRevision != revision
 +                                || this.sendQueue.isEmpty() || this.sendQueue.firstLong() != key) return;
 +                    }
-+                    this.sendQueue.dequeueLong();
-+                    if (sent == 0 && (framed = feedback.begin(System.nanoTime()))) {
++                    if (sent == 0) {
++                        if (!feedback.begin(System.nanoTime())) break;
++                        framed = true;
 +                        connection.send(net.minecraft.network.protocol.game.ClientboundChunkBatchStartPacket.INSTANCE);
 +                    }
++                    this.sendQueue.dequeueLong();
++                    --budget;
 +                    this.sendChunk(x, z);
 +                    ++sent;
 +                    if (this.removed || this.cocoheart$queueRevision != revision) return;
-+                    --budget;
-                 }
--                if (!((ChunkSystemLevelChunk)chunk).moonrise$isPostProcessingDone()) {
--                    // not yet post-processed, need to do this so that tile entities can properly be sent to clients
--                    chunk.postProcessGeneration(this.world);
--                    // check if there was any recursive action
--                    if (this.removed || this.sendQueue.isEmpty() || this.sendQueue.firstLong() != pendingSend) {
--                        return;
--                    } // else: good to dequeue and send, fall through
++                }
 +            } finally {
++                if (budget > 0) this.chunkSendLimiter.returnUnused(budget);
 +                if (framed) {
 +                    feedback.sent(sent);
 +                    connection.send(new net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket(sent));
-                 }
--                this.sendQueue.dequeueLong();
--
--                this.sendChunk(pendingSendX, pendingSendZ);
--
--                if (this.removed) {
--                    // sendChunk may invoke plugin logic
--                    return;
++                }
 +                // Callbacks may have rebuilt or removed this queue. Never restore an old view into a new one.
 +                if (!this.removed && this.cocoheart$queueRevision == revision) {
 +                    for (int i = 0; i < count; ++i) this.sendQueue.enqueue(deferred[i]);
-                 }
-             }
--
--            this.flushDelayedTicketOps();
++                }
++            }
          }
 
          void add() {
-@@ -941,6 +1022,20 @@ public final class RegionizedPlayerChunkLoader {
+@@ -941,6 +1025,20 @@
              final int currentChunkX = playerPos.x();
              final int currentChunkZ = playerPos.z();
 
@@ -329,7 +335,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              final int prevChunkX = this.lastChunkX;
              final int prevChunkZ = this.lastChunkZ;
 
-@@ -953,6 +1048,7 @@ public final class RegionizedPlayerChunkLoader {
+@@ -953,6 +1051,7 @@
                      // has our chunk stayed the same?
                      && prevChunkX == currentChunkX
                      && prevChunkZ == currentChunkZ
@@ -337,7 +343,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 
                      // can we still generate chunks?
                      && this.canGenerateChunks == canGenerateChunks
-@@ -985,6 +1081,8 @@ public final class RegionizedPlayerChunkLoader {
+@@ -985,6 +1084,8 @@
              this.loadingQueue.clear();
              this.loadQueue.clear();
 

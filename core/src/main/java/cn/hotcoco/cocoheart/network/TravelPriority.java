@@ -8,7 +8,7 @@ public final class TravelPriority {
     public void sample(double dx, double dz) {
         double squared = dx * dx + dz * dz;
         // 这里是已经被移动检查接受的位移，几个输入可能同刻到达。传送由调用方明确重置。
-        if (squared < 0.5625 || squared > 256 || !Double.isFinite(squared)) {
+        if (squared < 0.5625 || squared > 1024 || !Double.isFinite(squared)) {
             x = z = 0;
             return;
         }

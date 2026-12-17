@@ -101,7 +101,7 @@ def run_once(home, server, brand, mode, hashes):
     if mode in ("inspect", "reviewed"):
         rows = [name + " " + (hashes["ClassicRules"] if name == "DifferentFile" else digest)
                 for name, digest in hashes.items() if name != "NotChosen"]
-        listing.write_text("\n".join(rows) + "\n", "utf-8")
+        listing.write_text("\n".join(rows) + "\n", "utf-8-sig" if mode == "reviewed" else "utf-8")
     elif mode == "withdraw":
         listing.write_text("# no approvals\n", "utf-8")
     port = player_trial.configure_port(home)

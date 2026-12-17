@@ -98,7 +98,13 @@ public final class MessageTimers implements CodeTransform {
         var classFile = ClassFile.of();
         var model = classFile.parse(bytes);
         String owner = plugin.getMainClass().replace('.', '/');
-        if (!model.thisClass().asInternalName().equals(owner) || !MessageCode.verify(bytes, owner, new java.util.HashSet<>())) return bytes;
+        if (!model.thisClass().asInternalName().equals(owner)) return bytes;
+        try {
+            if (!MessageCode.verify(bytes, owner, new java.util.HashSet<>())) return bytes;
+        } catch (IllegalArgumentException outsideScope) {
+            // 直接调用类处理器不代表通过旧插件入口。未识别的类原样交回原有加载流程。
+            return bytes;
+        }
         return classFile.transformClass(model, ClassTransform.transformingMethodBodies(
                 CodeTransform.ofStateful(MessageTimers::new)));
     }

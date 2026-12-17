@@ -34,8 +34,11 @@ public final class MessagePlugins {
             if (!inspect && expected == null) return false;
             var file = Path.of(jar.getName());
             require(Files.size(file) <= 1048576, "文件超过本批适用范围");
-            String actual = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
+            byte[] archive = Files.readAllBytes(file);
+            require(archive.length <= 1048576, "文件大小发生变化");
+            String actual = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(archive));
             require(inspect || actual.equalsIgnoreCase(expected), "文件与服主确认的版本不同");
+            verifySource(jar, archive);
             verify(jar, plugin, actual);
             if (inspect) {
                 LOG.info("CocoHeart MESSAGE-CANDIDATE {} {}", name, actual);
@@ -48,20 +51,38 @@ public final class MessagePlugins {
         }
     }
 
+    // 路径可能在文件打开后被替换。清单对应的归档必须与加载器实际打开的内容一致。
+    private static void verifySource(JarFile opened, byte[] archive) throws IOException {
+        var seen = new HashSet<String>();
+        int remaining = 8 * 1024 * 1024;
+        try (var zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(archive))) {
+            for (var file = zip.getNextEntry(); file != null; file = zip.getNextEntry()) {
+                var entry = opened.getJarEntry(file.getName());
+                require(entry != null && seen.add(file.getName()), "归档条目已变化");
+                byte[] expected = zip.readNBytes(remaining + 1);
+                require(expected.length <= remaining && entry.getSize() == expected.length, "归档内容不符或过大");
+                remaining -= expected.length;
+                try (var in = opened.getInputStream(entry)) {
+                    require(java.util.Arrays.equals(expected, in.readNBytes(expected.length + 1)), "加载内容与确认版本不符");
+                }
+            }
+        }
+        require(seen.size() == opened.size(), "归档条目不一致");
+    }
+
     private static String selected(String name) throws IOException {
         require(Files.size(LIST) <= 65536, "兼容清单过大");
         String selected = null;
         int number = 0;
         for (String line : Files.readAllLines(LIST)) {
             number++;
-            String value = line.strip();
+            String value = (number == 1 && line.startsWith("\uFEFF") ? line.substring(1) : line).strip();
             if (value.isEmpty() || value.startsWith("#")) continue;
-            String[] parts = value.split("\\s+");
-            require(parts.length == 2 && parts[0].matches("[a-zA-Z0-9_.-]+") && parts[1].matches("[0-9A-Fa-f]{64}"),
-                    "检查兼容清单第 " + number + " 行");
-            if (parts[0].equals(name)) {
+            var row = java.util.regex.Pattern.compile("([a-zA-Z0-9_. -]+?)\\s+([0-9A-Fa-f]{64})").matcher(value);
+            require(row.matches(), "检查兼容清单第 " + number + " 行");
+            if (row.group(1).equals(name)) {
                 require(selected == null, "同一插件只能指定一个版本");
-                selected = parts[1];
+                selected = row.group(2);
             }
         }
         return selected;
