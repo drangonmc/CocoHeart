@@ -89,7 +89,7 @@
 | 项目 | 已验证的内容 | 进入下一批前还需做什么 |
 | --- | --- | --- |
 | 9.1 容器权限 | 双箱、撤权、快捷移物、漏斗、拖动包、辅助入口、[移动中的运输船和箱子矿车](docs/moving-cargo.md)、[合成器、讲台直接放书与取书、熔炉](docs/special-menus.md)的权限复核 | 真实领地与箱锁待提供副本。已验[同世界跨地区交接](docs/region-fairness.md)。继续检查跨世界权限、插件商店和其他特殊菜单 |
-| 9.2 保护故障隔离 | 必需服务缺失、双方意见相反、规则抛错、反复登记、回答中撤下或换成同名服务、箱锁停用后重启、连续拒绝和[两地同时报错、共享锁与线程占满](docs/plugin-outages.md) | 已复测[原生任务的停用和再启用边界](docs/activation.md)。已复测[长间隔任务释放](docs/release.md)。[操作中停用](docs/settlement.md)已核对三种安排。继续核对真实业务插件外部服务变慢及恢复 |
+| 9.2 保护故障隔离 | 必需服务缺失、双方意见相反、规则抛错、反复登记、回答中撤下或换成同名服务、箱锁停用后重启、连续拒绝和[两地同时报错、共享锁与线程占满](docs/plugin-outages.md) | 已复测[原生任务的停用和再启用边界](docs/activation.md)。已复测[长间隔任务释放](docs/release.md)。[操作中停用](docs/settlement.md)已核对三种安排。[仓库、余额与设家](docs/services.md)已记录开窗停用丢物等限制。继续核对真实业务插件外部服务变慢及恢复 |
 | 9.3 物品与恢复回访 | [重登入服与插件保存归属](docs/rejoin.md)、[四次换世界与等待保存](docs/handover.md)、共享记录追加与校验、同一物品先存再移动、[熔炉配方双向交接](docs/furnace-recovery.md)、[写入过程中断](docs/writing.md)、[讲台取放书](docs/lectern.md) | [三人离线存盘](docs/logout.md)已确认等待会累积，仍需 Linux 高峰压力和中断的整服复查，保留旧账本升级和完整退回演练 |
 | 9.4 公平玩法扩展 | 未联网的游戏假人、辅助查询、漏斗来源及目标授权与拒绝，详见[试验](docs/region-fairness.md) | 检查真实的破坏、放置、跨区机械与辅助操作，不给假人隐含特权 |
 | 9.5 [旧插件兼容](docs/legacy-messages.md) | 已验证[三份公开发行插件和多语言配置](docs/public-plugins.md)，保留原文件，可撤回 | 见[限于玩家消息的旧定时任务](docs/player-messages.md)。已验证[多文件与主动取消](docs/cancel-messages.md)。补齐[默认权限和广播订阅](docs/broadcast-permissions.md)。见[定时公告、回城与仍待解决的冷却问题](docs/publishers.md)。[持续上下线检查](docs/soak.md)已记录样本。已复现[回城插件漏记冷却](docs/cooldown.md)并单独验证修订版。继续验证长期资源释放，不自动接管不明确的调度 |

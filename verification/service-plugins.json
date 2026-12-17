@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "pvaults",
+    "name": "pVaults",
+    "version": "1.1.0",
+    "versionId": "KJMQWNED",
+    "project": "T4reBnyU",
+    "license": "GPL-3.0-only",
+    "sha512": "32f5fdfa07772dd78e75f829235a9f4929c8c6112e864426c6ba4c1a596fea346a56176e1b9aab2906c03c9b75da12e338c45e3004c7b0ec26af7e1c4b0c638b",
+    "sha256": "1b1535bd46dde1864604dd63a4ecf3388aa1fc26ef516a988d96a77ab981c6df"
+  },
+  {
+    "slug": "serverhomes",
+    "name": "ServerHomes",
+    "version": "1.2.2",
+    "versionId": "6DOlkqP3",
+    "project": "P7dzUyOJ",
+    "license": "GPL-3.0-only",
+    "sha512": "b6062f9c4de32e8562c304093d0cb3bc6bbc9f12739293a5167a21e53ac36241084e13a08fd11fc90f3b76e1da81df3e0e3bb5d6edccc1c0c4c57edab7b879ef",
+    "sha256": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1"
+  },
+  {
+    "slug": "simplehomes1",
+    "name": "SimpleHomes",
+    "version": "1.0.0",
+    "versionId": "h3p9A4xI",
+    "project": "KVwfjSAZ",
+    "license": "LicenseRef-All-Rights-Reserved",
+    "sha512": "1316f986d2a7e9325de9e3ca9f7654203241fc63ad16516485b55d5627aee93e02ea767a429c8758639796c999203788d8a7671c32e46ae7211f95b087772209",
+    "sha256": "e67f0ec3a4e3758ed09d8d87ef5625fe6855c0121b3272a6117a480f987223ce"
+  },
+  {
+    "slug": "haieconomy",
+    "name": "HaiEconomy",
+    "version": "1.0.0",
+    "versionId": "Go6eeUBi",
+    "project": "juacfP2t",
+    "license": "CC-BY-NC-ND-4.0",
+    "sha512": "6123e796aa0e39e680fb8238b55ec08b6c4b8ad66b27a7c556f609009a0e894a63c493cf56b54f21e64ce6f0689678adb1d8a8d31e126deeec13b9667d75b631",
+    "sha256": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f"
+  },
+  {
+    "slug": "vaultunlocked",
+    "name": "Vault",
+    "version": "2.21.0",
+    "versionId": "m3BBeOb5",
+    "project": "ayRaM8J7",
+    "license": "LGPL-3.0-or-later",
+    "sha512": "d8ddfaf782f07b1d77e27a0b7e3292f4e92c840915743e245eb7b44e850d6934f0cf0a4ceb2b3d372c65d5988c15cd2b60077677fc0ef1043d28b8804b1275df",
+    "sha256": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3"
+  },
+  {
+    "slug": "axovaults",
+    "name": "AxoVaults",
+    "version": "2.0.4",
+    "versionId": "vQh1e15C",
+    "project": "JyaEopfV",
+    "license": "LicenseRef-All-Rights-Reserved",
+    "sha512": "9e031e447801b5ed8798eda6762c374880faa3871ece0214fc0359f92740f8eeabbe10c877cbbd57f4680b8577efaf7b564563a4eb632262b326241966ad4611",
+    "sha256": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd"
+  },
+  {
+    "slug": "openeco",
+    "name": "openeco",
+    "version": "1.7.0",
+    "versionId": "Zreyu977",
+    "project": "ygCWx7VX",
+    "license": "Apache-2.0",
+    "sha512": "682691360f7f0460986167fad3f322b7ab6dea381553a2ae2b9f56837929ef7a773b635a8477fb5a903cfaa119b279dd58b48351bf492a6469fbd4ec2c77af96",
+    "sha256": "509cd5f969d0f02910c041e39707adf605230333e9b439f1b3b672e586ab5fc2"
+  }
+]

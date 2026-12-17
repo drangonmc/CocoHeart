@@ -1,0 +1,266 @@
+package cn.hotcoco.cocoheart.verify;
+
+import io.papermc.paper.threadedregions.TickRegionScheduler;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** 每个世界只装一个真实业务插件及其所需服务。用实际命令和客户端背包操作验收。 */
+public final class ServiceTrial extends JavaPlugin implements Listener {
+    private final boolean closeFirst = Files.exists(Path.of("close-first.trial"));
+    private final boolean stop = Files.exists(Path.of("stop.trial"));
+    private final AtomicInteger waiting = new AtomicInteger();
+    private final boolean read = Files.exists(Path.of("read.trial"));
+    private final String kind = System.getProperty("trial.service");
+    private final Set<Long> regions = ConcurrentHashMap.newKeySet();
+    private final Set<Player> actors = ConcurrentHashMap.newKeySet();
+    private final AtomicInteger ready = new AtomicInteger();
+    private final AtomicInteger complete = new AtomicInteger();
+    private volatile Plugin sample;
+    private volatile Class<?> currency;
+    private volatile Object provider;
+
+    @Override
+    public void onEnable() {
+        require(Bukkit.getIp().equals("127.0.0.1") && Bukkit.getWorlds().getFirst().getName()
+                .equals("cocoheart_trial_service"), "isolation");
+        require(Set.of("pVaults", "ServerHomes", "SimpleHomes", "HaiEconomy", "AxoVaults").contains(kind), "sample");
+        Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getGlobalRegionScheduler().runDelayed(this, tick -> {
+            sample = Bukkit.getPluginManager().getPlugin(kind);
+            require(sample != null && sample.isEnabled() && sample.getPluginMeta().isFoliaSupported(), "inactive");
+            if (kind.equals("HaiEconomy")) {
+                Plugin vault = Bukkit.getPluginManager().getPlugin("Vault");
+                require(vault != null && vault.isEnabled(), "missing Vault");
+                try {
+                    currency = Class.forName("net.milkbowl.vault.economy.Economy", true, vault.getClass().getClassLoader());
+                    provider = Bukkit.getServicesManager().load(currency);
+                    require(provider != null && provider.getClass().getClassLoader() == sample.getClass().getClassLoader(), "provider");
+                } catch (ReflectiveOperationException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+            getLogger().info("SERVICE_READY " + kind);
+        }, 15);
+    }
+
+    @EventHandler
+    public void join(PlayerJoinEvent event) {
+        Player p = event.getPlayer();
+        require(Set.of("CocoWest", "CocoEast").contains(p.getName()), "player");
+        p.setInvulnerable(true);
+        later(p, 10, () -> {
+            if (read) {
+                if (vault()) {
+                    require(p.getInventory().all(material(p)).isEmpty(), "duplicate in bag");
+                    open(p);
+                } else {
+                    verifyBag(p);
+                    if (kind.equals("HaiEconomy")) balances(p);
+                    else {
+                        require(p.getLocation().getBlockX() == away(p), "not away");
+                        require(p.performCommand("home base"), "home command");
+                        awaitHome(p, 240);
+                    }
+                }
+            } else {
+                move(p, home(p), () -> {
+                    require(regions.add(TickRegionScheduler.getCurrentRegion().id), "regions merged");
+                    require(p.getInventory().isEmpty(), "nonempty fixture");
+                    p.getInventory().setItem(7, new ItemStack(material(p), amount(p)));
+                    p.saveData();
+                    actors.add(p);
+                    if (ready.incrementAndGet() == 2) {
+                        for (Player actor : actors) later(actor, 5, () -> begin(actor));
+                    }
+                });
+            }
+        });
+    }
+
+    private void begin(Player p) {
+        if (kind.equals("HaiEconomy")) {
+            expectCommand("pay");
+            if (west(p)) {
+                require(balance(p) == 100.0, "initial balance");
+                require(p.performCommand("pay CocoEast 12.50"), "pay command");
+            }
+            later(p, 40, () -> balances(p));
+        } else if (vault()) {
+            open(p);
+        } else {
+            if (kind.equals("SimpleHomes")) expectCommand("sethome");
+            require(p.performCommand("sethome base"), "sethome command");
+            later(p, 40, () -> move(p, away(p), () -> {
+                p.saveData();
+                finish(p, "away=" + away(p));
+            }));
+        }
+    }
+
+    private void expectCommand(String command) {
+        var cmd = Bukkit.getPluginCommand(command);
+        require(cmd != null && cmd.getPlugin() == sample, "unexpected command owner");
+    }
+
+    private double balance(Player p) {
+        try {
+            return (double) currency.getMethod("getBalance", OfflinePlayer.class).invoke(provider, p);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    private void balances(Player p) {
+        double value = balance(p);
+        getLogger().info("SERVICE_BALANCE " + p.getName() + " " + value);
+        require(value == (west(p) ? 87.5 : 112.5), "wrong account");
+        if (stop && !read) stopBeforeClose();
+        else finish(p, "paid=" + value);
+    }
+
+    private void awaitHome(Player p, int left) {
+        later(p, 4, () -> {
+            require(left > 0, "home timed out");
+            if (p.getLocation().getBlockX() != home(p)) awaitHome(p, left - 4);
+            else {
+                require(p.getWorld() == Bukkit.getWorlds().getFirst() && p.getLocation().getBlockZ() == 8, "home");
+                finish(p, "home=" + home(p));
+            }
+        });
+    }
+
+    private void open(Player p) {
+        if (kind.equals("pVaults")) expectCommand("vault");
+        require(p.performCommand("vault 1"), "vault command");
+        later(p, 20, () -> {
+            Inventory top = p.getOpenInventory().getTopInventory();
+            require(top.getSize() >= 9, "vault not open");
+            if (read) {
+                verifyVault(p, top);
+                return;
+            }
+            verifyBag(p);
+            var handle = ((CraftPlayer) p).getHandle();
+            var menu = handle.containerMenu;
+            int index = -1;
+            for (var slot : menu.slots) {
+                if (slot.container == handle.getInventory() && slot.getContainerSlot() == 7) index = slot.index;
+            }
+            require(index >= 0, "missing hotbar");
+            getLogger().info("SERVICE_CLICK " + p.getName() + " " + menu.containerId + " " + menu.getStateId() + " " + index);
+            later(p, 35, () -> verifyVault(p, top));
+        });
+    }
+
+    private void verifyVault(Player p, Inventory top) {
+        require(p.getOpenInventory().getTopInventory().equals(top) && p.getItemOnCursor().getType().isAir(), "closed menu");
+        var stored = top.all(material(p));
+        getLogger().info("SERVICE_COUNT " + p.getName() + " stacks=" + stored.size()
+                + " player=" + p.getInventory().all(material(p)).size());
+        var other = west(p) ? Material.DIAMOND : Material.EMERALD;
+        require(stored.size() == 1 && stored.values().iterator().next().getAmount() == amount(p)
+                && top.all(other).isEmpty() && p.getInventory().all(material(p)).isEmpty()
+                && p.getInventory().all(other).isEmpty(), "vault contents");
+        int slot = stored.keySet().iterator().next();
+        if (stop && !read) {
+            require(slot == 0, "unexpected target slot");
+            if (closeFirst) {
+                p.closeInventory();
+                later(p, 20, () -> {
+                    require(!p.getOpenInventory().getTopInventory().equals(top), "still open");
+                    getLogger().info("SERVICE_CLOSED " + p.getName());
+                    stopBeforeClose();
+                });
+            } else {
+                getLogger().info("SERVICE_OPEN " + p.getName());
+                stopBeforeClose();
+            }
+            return;
+        }
+        p.closeInventory();
+        later(p, 15, () -> {
+            require(p.getInventory().all(material(p)).isEmpty(), "item returned after close");
+            p.saveData();
+            finish(p, "vaultSlot=" + slot);
+        });
+    }
+
+    private void stopBeforeClose() {
+        if (waiting.incrementAndGet() != 2) return;
+        Bukkit.getGlobalRegionScheduler().execute(this, () -> {
+            Bukkit.getPluginManager().disablePlugin(sample);
+            require(!sample.isEnabled(), "did not stop");
+            if (kind.equals("HaiEconomy")) {
+                require(Bukkit.getServicesManager().load(currency) != provider, "old payment provider");
+            }
+            getLogger().info("SERVICE_STOPPED " + kind);
+            for (Player p : actors) later(p, 10, () -> {
+                if (vault()) {
+                    getLogger().info("SERVICE_MENU " + p.getName() + " size=" + p.getOpenInventory().getTopInventory().getSize());
+                    p.closeInventory();
+                    require(p.getInventory().all(material(p)).isEmpty(), "duplicate after plugin stop");
+                }
+                p.saveData();
+                finish(p, vault() ? "vaultSlot=0" : "providerRemoved=true");
+            });
+        });
+    }
+
+    private void verifyBag(Player p) {
+        require(new ItemStack(material(p), amount(p)).equals(p.getInventory().getItem(7))
+                && p.getInventory().all(material(p)).size() == 1
+                && p.getInventory().all(west(p) ? Material.DIAMOND : Material.EMERALD).isEmpty(), "bag");
+    }
+
+    private void finish(Player p, String result) {
+        if (!vault()) verifyBag(p);
+        getLogger().info("SERVICE_ACTOR " + p.getName() + " " + result + " items=" + amount(p));
+        if (complete.incrementAndGet() == 2) {
+            require(read || regions.size() == 2, "region count");
+            getLogger().info("SERVICE_DONE " + kind + " read=" + read);
+        }
+    }
+
+    private void move(Player p, int x, Runnable next) {
+        p.teleportAsync(new Location(p.getWorld(), x + .5, -60, 8.5)).thenAccept(ok -> {
+            require(ok, "fixture teleport");
+            later(p, 6, () -> {
+                require(p.getLocation().getBlockX() == x, "fixture arrival");
+                next.run();
+            });
+        });
+    }
+
+    private void later(Player p, int ticks, Runnable job) {
+        p.getScheduler().runDelayed(this, step -> {
+            require(Bukkit.isOwnedByCurrentRegion(p), "ownership");
+            job.run();
+        }, null, ticks);
+    }
+
+    private boolean vault() { return kind.equals("pVaults") || kind.equals("AxoVaults"); }
+    private static boolean west(Player p) { return p.getName().equals("CocoWest"); }
+    private static int home(Player p) { return west(p) ? -1536 : 1536; }
+    private static int away(Player p) { return west(p) ? -512 : 512; }
+    private static int amount(Player p) { return west(p) ? 9 : 7; }
+    private static Material material(Player p) { return west(p) ? Material.EMERALD : Material.DIAMOND; }
+    private static void require(boolean ok, String message) {
+        if (!ok) throw new IllegalStateException("service " + message);
+    }
+}
