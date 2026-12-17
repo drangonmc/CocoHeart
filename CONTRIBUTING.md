@@ -289,6 +289,7 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 | 一起退出、错开退出、离线存盘报警 | [分项计时和独立模拟](docs/logout.md)，常规使用 `logout_trial.py` |
 | 真正写入玩家档时中断 | [四个位置](docs/writing.md)，使用 `write_trial.py`。只在临时副本内编译暂停点 |
 | 个人仓库、转账、设家及停用后的数据 | [真实第三方插件操作](docs/services.md)，使用 `service_trial.py` |
+| AxoVaults 关窗和维护确认 | [维护组件](docs/maintenance.md)，使用 `maintenance_build.py` 及 `service_trial.py --maintain` |
 | 讲台放书、取书、满背包掉落，先存玩家或先存区块 | `item_trial.py --mode book-player --repeat` 和 `item_trial.py --mode book-chunk --repeat` |
 
 第一处保护场地会主动制造一次标记为 `isolated policy outage` 的警告。第二处会在回答期间撤下或替换规则。两位接收端都要收到拒绝提示，核对物品后重新开放。见[首批验收](docs/stage9.md)和[更换保护规则](docs/guard-recheck.md)。Linux 权限对照只操作托管测试机上的临时文件。恢复文件的最后一批不完整和内容校验失败必须分开验证。

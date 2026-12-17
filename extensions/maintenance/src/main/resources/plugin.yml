@@ -1,0 +1,14 @@
+name: CocoHeartMaintenance
+version: '1.0.0'
+main: cn.hotcoco.cocoheart.maintenance.VaultMaintenance
+api-version: '26.3'
+folia-supported: true
+softdepend: [AxoVaults]
+commands:
+  cocoheartmaintain:
+    description: "核对个人仓库后停用指定插件，仅限本机控制台"
+    usage: "/cocoheartmaintain AxoVaults | cancel"
+    permission: cocoheart.maintenance.console
+permissions:
+  cocoheart.maintenance.console:
+    default: op
