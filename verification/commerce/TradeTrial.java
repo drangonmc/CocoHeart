@@ -264,7 +264,11 @@ public final class TradeTrial extends JavaPlugin implements Listener {
                 && duplicate.deliver() == TradeMailbox.Outcome.CHANGED, "delivery count");
         require(item().equals(bag.getItem(0)) && bag.all(Material.DIAMOND).size() == 1, "one parcel");
         buyer.getPersistentDataContainer().remove(NamespacedKey.fromString("cocoheart:trade_receipts"));
-        if (cut.equals("barrel")) {
+        if (dropped()) {
+            bag.setHeldItemSlot(0);
+            require(buyer.dropItem(cut.equals("drop")), "player drop");
+            later(buyer, 5, this::saveDestinationOnly);
+        } else if (cut.equals("barrel")) {
             world.getBlockAt(1537, -60, 8).setType(Material.BARREL, false);
             buyer.openInventory(barrel().getInventory());
             later(buyer, 3, () -> {
@@ -273,7 +277,7 @@ public final class TradeTrial extends JavaPlugin implements Listener {
                 for (var slot : menu.slots) {
                     if (slot.container == user.getInventory() && slot.getContainerSlot() == 0) {
                         getLogger().info("TRADE_CLICK " + menu.containerId + " " + menu.getStateId() + " " + slot.index);
-                        later(buyer, 24, this::saveBarrelOnly);
+                        later(buyer, 24, this::saveDestinationOnly);
                         return;
                     }
                 }
@@ -286,18 +290,43 @@ public final class TradeTrial extends JavaPlugin implements Listener {
         }
     }
 
-    private void saveBarrelOnly() {
+    private void saveDestinationOnly() {
         buyer.closeInventory();
         verify();
         var level = ((CraftWorld) world).getHandle();
         level.moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(96, 0).save(false);
         MoonriseRegionFileIO.flush(level);
-        done("barrel");
+        done(cut);
+    }
+
+    private boolean dropped() {
+        return cut.equals("drop") || cut.equals("drop-one");
+    }
+
+    // 防止重启后自动捡走，必须分别数出地上和背包里的货物。
+    @EventHandler
+    public void pickup(org.bukkit.event.entity.EntityPickupItemEvent event) {
+        if (dropped()) event.setCancelled(true);
     }
 
     private void verify() {
         var bag = buyer.getInventory();
-        if (cut.equals("barrel")) {
+        if (dropped()) {
+            var items = buyer.getNearbyEntities(10, 8, 10).stream()
+                    .filter(org.bukkit.entity.Item.class::isInstance)
+                    .map(org.bukkit.entity.Item.class::cast)
+                    .filter(e -> e.getItemStack().getType() == Material.DIAMOND).toList();
+            var expected = item();
+            expected.setAmount(cut.equals("drop") ? 7 : 1);
+            require(items.size() == 1 && items.getFirst().getItemStack().equals(expected)
+                    && items.getFirst().getLocation().getBlockX() >> 4 == 96
+                    && items.getFirst().getLocation().getBlockZ() >> 4 == 0, "dropped stack");
+            var rest = item();
+            rest.setAmount(6);
+            require(cut.equals("drop") ? bag.all(Material.DIAMOND).isEmpty()
+                    : bag.all(Material.DIAMOND).size() == 1 && rest.equals(bag.getItem(0)), "remaining stack");
+            getLogger().info("TRADE_SPLIT ground=" + expected.getAmount() + " bag=" + (7 - expected.getAmount()));
+        } else if (cut.equals("barrel")) {
             var inv = barrel().getInventory();
             require(bag.all(Material.DIAMOND).isEmpty() && item().equals(inv.getItem(0))
                     && inv.all(Material.DIAMOND).size() == 1, "barrel");

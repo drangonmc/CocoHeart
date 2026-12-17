@@ -1,0 +1,309 @@
+{
+  "program": "40302c8e2d2c29ec9b3901b977f20085e91759c780825e4a112efd3ee1016911",
+  "checks": [
+    "PLUGIN_API_OK identical=2435",
+    "LAUNCH_OK cached=1 bad=3 retry=1 resume=8200 live=true",
+    "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+    "CHUNK_CLOCK_OK cases=7",
+    "WORLD_SAVE_OK barriers=2 faults=2",
+    "LEVEL_FILE_OK current=30 previous=10",
+    "QUEUE_FULL_OK busy=3 queued=128 rejected=1",
+    "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+    "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+    "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+    "DEFERRED_OK regions=8 batches=2 registrationNs=448500",
+    "ARCHIVE_ACCESS_OK mode=0640",
+    "FILE_ACCESS_OK",
+    "FIRST_SAVE_OK cases=1453056",
+    "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+    "FROZEN_REGION_OK heldMs=280 changing=7 staleRejected=true",
+    "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+    "JOURNAL_REPLAY_OK cuts=4 zeroTail=1 badTail=1 checksum=1 compact=1",
+    "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+    "TRANSIENT_OK unchanged,departed,latest",
+    "ITEM_GROUPS_OK",
+    "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+    "TORCH_HISTORY_OK",
+    "OLD_ORDER_OK isolated=1 deliveredNext=1 retained=1 distinctBooks=2",
+    "TRAVEL_PRIORITY_OK positions=33800",
+    "FULL_RECHECK_OK 40302c8e2d2c29ec9b3901b977f20085e91759c780825e4a112efd3ee1016911"
+  ],
+  "patches": {
+    "start": "0a69741590f405afbe9acbe3a423397fcb1c4e1eced4182c054052cee5f7e014",
+    "oldPatches": 20,
+    "oldFiles": 52,
+    "newPatches": 20,
+    "newFiles": 52,
+    "sameThemes": 10,
+    "changedThemes": [
+      "container-menus.patch",
+      "entity-transfers.patch",
+      "network-movement.patch",
+      "network-terrain.patch",
+      "plugin-api.patch",
+      "save-chunks.patch",
+      "save-players.patch",
+      "save-region-files.patch",
+      "save-shutdown.patch",
+      "save-world.patch"
+    ],
+    "extraFiles": [],
+    "changedFiles": [
+      "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java",
+      "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java",
+      "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java",
+      "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java",
+      "folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java",
+      "folia-server/src/minecraft/java/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFileStorage.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/storage/SavedDataStorage.java",
+      "paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java",
+      "paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java",
+      "paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java",
+      "paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java"
+    ],
+    "duplicateOwners": 0,
+    "forwardMatchesReverse": true,
+    "sourceMatchesBuild": true
+  },
+  "ownership": {
+    "program": "40302c8e2d2c29ec9b3901b977f20085e91759c780825e4a112efd3ee1016911",
+    "events": [
+      "OWN_DRAG normal box=8 bag=1",
+      "OWN_DRAG close box=0 bag=9",
+      "OWN_DRAG switch box=0 bag=9",
+      "OWN_DRAG deny box=0 bag=9",
+      "OWN_CUT boxes=27",
+      "OWN_READ boats=0 boxes=27"
+    ],
+    "passed": true
+  },
+  "trade": {
+    "stock": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_DONE write debited"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "receiptsPaid": 1,
+      "balances": [
+        8750,
+        11250
+      ],
+      "pendingIntake": 0
+    },
+    "staged": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_DONE write staged"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "receiptsPaid": 1,
+      "balances": [
+        8750,
+        11250
+      ],
+      "pendingIntake": 0
+    },
+    "death": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE write dead"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "receiptsPaid": 1,
+      "balances": [
+        8750,
+        11250
+      ],
+      "pendingIntake": 0
+    },
+    "barrel": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_CLICK 1 1 54",
+          "TRADE_DONE write barrel"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read already"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "receiptsPaid": 1,
+      "balances": [
+        8750,
+        11250
+      ],
+      "pendingIntake": 0
+    },
+    "payment": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE write pending"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "receiptsPaid": 1,
+      "balances": [
+        8750,
+        11250
+      ],
+      "pendingIntake": 0
+    },
+    "drop": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_SPLIT ground=7 bag=0",
+          "TRADE_DONE write drop"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_SPLIT ground=7 bag=0",
+          "TRADE_DONE read already"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_SPLIT ground=7 bag=0",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "receiptsPaid": 1,
+      "balances": [
+        8750,
+        11250
+      ],
+      "pendingIntake": 0
+    },
+    "drop-one": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_SPLIT ground=1 bag=6",
+          "TRADE_DONE write drop-one"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_SPLIT ground=1 bag=6",
+          "TRADE_DONE read already"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_SPLIT ground=1 bag=6",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "receiptsPaid": 1,
+      "balances": [
+        8750,
+        11250
+      ],
+      "pendingIntake": 0
+    }
+  },
+  "sqlite": {
+    "program": "40302c8e2d2c29ec9b3901b977f20085e91759c780825e4a112efd3ee1016911",
+    "checks": [
+      {
+        "step": "prepare",
+        "exit": 0,
+        "events": [
+          "TRADE_GUARD invalid oversized cancel closed ok",
+          "TRADE_ERRORS busy rollback restart conflict insufficient overflow missing wrongBook ok",
+          "TRADE_RACE same=true charges=1 sold=1",
+          "TRADE_RACE same=false charges=1 sold=1"
+        ]
+      },
+      {
+        "step": "debit",
+        "exit": 71,
+        "events": []
+      },
+      {
+        "step": "commit",
+        "exit": 72,
+        "events": [
+          "TRADE_RECOVER buyer=10000 seller=10000 paid=0"
+        ]
+      },
+      {
+        "step": "read",
+        "exit": 0,
+        "events": [
+          "TRADE_FINAL buyer=8750 seller=11250 receipts=1 replay=true"
+        ]
+      }
+    ],
+    "verifiedFiles": 4
+  },
+  "previousAttempts": [
+    "JournalReplayCheck parallel timeout 30s, same jar single suite passed",
+    "drop parallel watchdog waiting at test-only MoonriseRegionFileIO.flush normal shutdown instead of intended cut, same jar single run passed"
+  ],
+  "mysqlRedisRun": "https://github.com/drangonmc/CocoHeart/actions/runs/50084381973",
+  "linuxFilesRun": "https://github.com/drangonmc/CocoHeart/actions/runs/50090361322"
+}

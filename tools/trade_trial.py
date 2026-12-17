@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import select
 import socket
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -88,6 +89,22 @@ def phase(home, jar, cut, action, busy):
     return re.findall(r"TRADE_[^\r\n]+", lines)
 
 
+def verify_ledger(home):
+    # 关服后用独立只读连接核对磁盘，避免仅凭游戏内已有对象的返回值判断。
+    db = sqlite3.connect((home / "trial.sqlite").resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)] or db.execute("PRAGMA foreign_key_check").fetchall():
+            raise ValueError("交易库完整性检查未通过")
+        paid = db.execute("SELECT count(*) FROM receipt WHERE result='PAID'").fetchone()[0]
+        pending = db.execute("SELECT count(*) FROM intake").fetchone()[0]
+        balances = [row[0] for row in db.execute("SELECT balance FROM account ORDER BY balance")]
+        if paid != 1 or pending or balances != [8750, 11250]:
+            raise ValueError("交易库成交数、未完成入库或余额不符")
+        return dict(receiptsPaid=paid, pendingIntake=pending, balances=balances)
+    finally:
+        db.close()
+
+
 def run(folder, cut, busy):
     jar, manifest = candidate.verified_jar(folder)
     root = Path(tempfile.mkdtemp(prefix="trade-" + cut + "-", dir=reference.WORK))
@@ -104,7 +121,7 @@ def run(folder, cut, busy):
     events = [phase(home, jar, cut, action, busy) for action in ("write", "read", "again")]
     if busy and not any(e.startswith("TRADE_BUSY ") for e in events[0]):
         raise ValueError("未验证数据库忙时的两地活动")
-    data = dict(busy=busy, program=hashlib.sha256(jar.read_bytes()).hexdigest(), cut=cut, events=events)
+    data = dict(busy=busy, program=hashlib.sha256(jar.read_bytes()).hexdigest(), cut=cut, events=events, ledger=verify_ledger(home))
     (root / "report.json").write_text(json.dumps(data, indent=2) + "\n", "utf8")
     print("ORDER_RESULT", cut, events)
 
@@ -112,7 +129,7 @@ def run(folder, cut, busy):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
-    parser.add_argument("--cut", required=True, choices=("payment", "saved", "barrel", "stock", "staged", "death"))
+    parser.add_argument("--cut", required=True, choices=("payment", "saved", "barrel", "stock", "staged", "death", "drop", "drop-one"))
     parser.add_argument("--busy", action="store_true", help="用另一个本地连接暂时持有写入权，检查两地进度和恢复")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
