@@ -28,6 +28,7 @@
 | 操作到一半停用插件会少东西吗 | [扣除与发放的三种安排](docs/settlement.md) |
 | 熔炉移物时玩家档只写了一部分怎么办 | [四个中断位置与八次重新开服](docs/writing.md) |
 | 个人仓库、设家和经济插件能否使用 | [实测与开窗停用风险](docs/services.md) |
+| 跨玩家成交、数据库失败和重新领货 | [独立 SQLite 交易簿](docs/trades.md) |
 | 哪些公开插件已实际运行 | [第三方版本清单与多语言配置](docs/public-plugins.md) |
 | 如何试用没有声明 Folia 支持的旧消息插件 | [试用范围、确认清单与撤销](docs/legacy-messages.md) |
 | 插件能否运行，哪些能力还需适配 | [插件接口与验收](docs/plugin-api.md) |

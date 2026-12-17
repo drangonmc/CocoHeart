@@ -1,0 +1,216 @@
+package cn.hotcoco.cocoheart.verify;
+
+import ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO;
+import cn.hotcoco.cocoheart.trade.TradeBook;
+import cn.hotcoco.cocoheart.trade.TradeMailbox;
+import io.papermc.paper.threadedregions.TickRegionScheduler;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Container;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** 两地玩家，交易簿内已托管的一组带标记钻石。控制器只在指定位置中断本次进程。 */
+public final class TradeTrial extends JavaPlugin implements Listener {
+    private static final UUID BOOK = new UUID(3, 1);
+    private static final NamespacedKey MARK = NamespacedKey.fromString("trial:parcel");
+    private final Set<Long> regions = ConcurrentHashMap.newKeySet();
+    private final String phase = System.getProperty("trial.phase");
+    private final String cut = System.getProperty("trial.cut");
+    private final AtomicInteger ready = new AtomicInteger();
+    private volatile Player buyer;
+    private volatile Player seller;
+    private volatile byte[] escrow;
+    private World world;
+
+    @Override
+    public void onEnable() {
+        world = Bukkit.getWorlds().getFirst();
+        require(world.getName().equals("cocoheart_trial_trade") && Bukkit.getIp().equals("127.0.0.1"), "isolation");
+        Bukkit.getPluginManager().registerEvents(this, this);
+        getLogger().info("TRADE_READY");
+    }
+
+    @EventHandler
+    public void join(PlayerJoinEvent event) {
+        Player p = event.getPlayer();
+        boolean west = "CocoWest".equals(p.getName());
+        require(west || "CocoEast".equals(p.getName()), "actor");
+        p.setInvulnerable(true);
+        later(p, 7, () -> {
+            if (first()) {
+                p.teleportAsync(new Location(world, west ? -1535.5 : 1536.5, -60, 8.5)).thenAccept(ok -> {
+                    require(ok, "travel");
+                    later(p, 8, () -> prepare(p, west));
+                });
+            } else prepare(p, west);
+        });
+    }
+
+    private void prepare(Player p, boolean west) {
+        require(p.getLocation().getBlockX() == (west ? -1536 : 1536), "login position");
+        require(regions.add(TickRegionScheduler.getCurrentRegion().id), "two owners");
+        if (west) {
+            seller = p;
+            if (first()) {
+                // 模拟插件自有的库存。没有从玩家背包扣除又单独上架。
+                escrow = item().serializeAsBytes();
+                p.getInventory().setItem(7, new ItemStack(Material.EMERALD, 9));
+                p.saveData();
+            }
+            require(p.getInventory().all(Material.DIAMOND).isEmpty()
+                    && new ItemStack(Material.EMERALD, 9).equals(p.getInventory().getItem(7)), "seller");
+        } else {
+            buyer = p;
+            if (first()) {
+                p.getPersistentDataContainer().set(MARK, PersistentDataType.INTEGER, 81);
+                p.saveData();
+            }
+            require(p.getPersistentDataContainer().getOrDefault(MARK, PersistentDataType.INTEGER, 0) == 81, "other plugin data");
+        }
+        if (ready.incrementAndGet() == 2) {
+            var order = new TradeBook.Order(new UUID(3, 2), new UUID(3, 3), buyer.getUniqueId(), seller.getUniqueId(), 1250);
+            Bukkit.getAsyncScheduler().runNow(this, task -> trade(order));
+        }
+    }
+
+    private void trade(TradeBook.Order order) {
+        try {
+            Class.forName("org.sqlite.JDBC");
+            Path file = Path.of("trial.sqlite");
+            TradeBook book = first() ? TradeBook.create(file, BOOK) : TradeBook.open(file, BOOK);
+            if (first()) {
+                book.addAccount(order.seller(), 10000);
+                book.addAccount(order.buyer(), 10000);
+                book.offer(order.offer(), order.seller(), order.price(), escrow);
+            }
+            var receipt = book.buy(order);
+            require(receipt.result() == TradeBook.Result.PAID && receipt.replay() == !first(), "duplicate purchase");
+            require(book.balance(order.buyer()) == 8750 && book.balance(order.seller()) == 11250
+                    && book.itemFor(order.id(), order.seller()).isEmpty(), "balances");
+            getLogger().info("TRADE_PAID buyer=8750 seller=11250 replay=" + receipt.replay());
+            if (first() && cut.equals("payment")) {
+                done("pending");
+                return;
+            }
+            later(buyer, 1, () -> request(book));
+        } catch (Exception e) {
+            throw new IllegalStateException("trade failed", e);
+        }
+    }
+
+    private void request(TradeBook book) {
+        var request = TradeMailbox.begin(book, buyer);
+        try {
+            book.balance(buyer.getUniqueId());
+            throw new AssertionError("database on game thread");
+        } catch (IllegalStateException expected) {
+            require(expected.getMessage().contains("outside the game tick"), "wrong error");
+        } catch (java.sql.SQLException failure) {
+            throw new IllegalStateException(failure);
+        }
+        Bukkit.getAsyncScheduler().runNow(this, task -> {
+            try {
+                var found = request.fetch();
+                if (found.isPresent()) {
+                    var parcel = found.orElseThrow();
+                    var duplicate = request.fetch().orElseThrow();
+                    later(buyer, 1, () -> receive(parcel, duplicate));
+                } else later(buyer, 1, () -> {
+                    require(!first() && !(cut.equals("payment") && phase.equals("read")), "missing parcel");
+                    verify();
+                    done("already");
+                });
+            } catch (Exception e) {
+                throw new IllegalStateException("mailbox", e);
+            }
+        });
+    }
+
+    private void receive(TradeMailbox.Parcel parcel, TradeMailbox.Parcel duplicate) {
+        require(first() || (cut.equals("payment") && phase.equals("read")), "unexpected redelivery");
+        var bag = buyer.getInventory();
+        require(bag.isEmpty(), "bag not empty");
+        for (int i = 0; i < 36; i++) bag.setItem(i, new ItemStack(Material.DIRT, 64));
+        require(parcel.deliver() == TradeMailbox.Outcome.FULL, "full bag");
+        bag.clear();
+        require(parcel.deliver() == TradeMailbox.Outcome.INSERTED
+                && duplicate.deliver() == TradeMailbox.Outcome.CHANGED, "delivery count");
+        require(item().equals(bag.getItem(0)) && bag.all(Material.DIAMOND).size() == 1, "one parcel");
+        if (cut.equals("barrel")) {
+            world.getBlockAt(1537, -60, 8).setType(Material.BARREL, false);
+            buyer.openInventory(barrel().getInventory());
+            later(buyer, 3, () -> {
+                var user = ((CraftPlayer) buyer).getHandle();
+                var menu = user.containerMenu;
+                for (var slot : menu.slots) {
+                    if (slot.container == user.getInventory() && slot.getContainerSlot() == 0) {
+                        getLogger().info("TRADE_CLICK " + menu.containerId + " " + menu.getStateId() + " " + slot.index);
+                        later(buyer, 24, this::saveBarrelOnly);
+                        return;
+                    }
+                }
+                throw new IllegalStateException("missing slot");
+            });
+        } else {
+            buyer.saveData();
+            verify();
+            done("delivered");
+        }
+    }
+
+    private void saveBarrelOnly() {
+        buyer.closeInventory();
+        verify();
+        var level = ((CraftWorld) world).getHandle();
+        level.moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(96, 0).save(false);
+        MoonriseRegionFileIO.flush(level);
+        done("barrel");
+    }
+
+    private void verify() {
+        var bag = buyer.getInventory();
+        if (cut.equals("barrel")) {
+            var inv = barrel().getInventory();
+            require(bag.all(Material.DIAMOND).isEmpty() && item().equals(inv.getItem(0))
+                    && inv.all(Material.DIAMOND).size() == 1, "barrel");
+        } else require(item().equals(bag.getItem(0)) && bag.all(Material.DIAMOND).size() == 1, "bag");
+        require(buyer.getEnderChest().all(Material.DIAMOND).isEmpty() && buyer.getItemOnCursor().getType().isAir(), "duplicate");
+    }
+
+    private Container barrel() { return (Container) world.getBlockAt(1537, -60, 8).getState(); }
+    private boolean first() { return phase.equals("write"); }
+    private void done(String result) { getLogger().info("TRADE_DONE " + phase + " " + result); }
+
+    private static ItemStack item() {
+        var item = new ItemStack(Material.DIAMOND, 7);
+        item.editMeta(meta -> meta.getPersistentDataContainer().set(MARK, PersistentDataType.STRING, "one"));
+        return item;
+    }
+
+    private void later(Player p, long delay, Runnable work) {
+        p.getScheduler().runDelayed(this, job -> {
+            require(p.isConnected() && Bukkit.isOwnedByCurrentRegion(p), "ownership");
+            work.run();
+        }, null, delay);
+    }
+
+    private static void require(boolean ok, String error) {
+        if (!ok) throw new IllegalStateException("trade " + error);
+    }
+}
