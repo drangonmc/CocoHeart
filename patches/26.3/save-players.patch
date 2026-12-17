@@ -222,3 +222,24 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
                  } finally { profiler.stopTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.PLAYER_SAVE); } // Folia - profiler
                  if (interval != -1 && ++numSaved >= io.papermc.paper.configuration.GlobalConfiguration.get().playerAutoSave.maxPerTick()) {
                      break;
+diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
+--- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
++++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
+@@ -1388,7 +1388,16 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
+
+     @Override
+     public void saveData() {
+-        this.server.getHandle().playerIo.save(this.getHandle());
++        final ServerPlayer player = this.getHandle();
++        // isOnline() also matches a later login. The quitting player remains registered
++        // until the final save, so a legitimate PlayerQuitEvent save still works.
++        if (this.server.getHandle().getPlayer(player.getUUID()) != player) {
++            throw new IllegalStateException("CocoHeart: cannot save a player from an inactive login");
++        }
++        if (!this.server.isOwnedByCurrentRegion(this)) {
++            throw new IllegalStateException("CocoHeart: save player data on the player's owning region");
++        }
++        this.server.getHandle().playerIo.save(player);
+     }
+
+     @Deprecated
