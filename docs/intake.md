@@ -18,6 +18,6 @@
 
 ## 复测及回退
 
-确认游戏协议后按[开发说明](../CONTRIBUTING.md)准备 26.3。执行 `trade_trial.py` 的 `--cut staged`、`stock`、`death`、`barrel`、`payment` 五组，均加 `--candidate "<候选目录>" --accept-eula`。另跑 `trade_faults.py` 以及独立坏单检查。对照不涉及实际玩家、其他插件自建数据库和主机断电。
+确认游戏协议后按[开发说明](../CONTRIBUTING.md)准备 26.3。执行 `trade_trial.py` 的 `--cut staged`、`stock`、`death`、`barrel`、`payment` 五组，均加 `--candidate "<候选目录>" --accept-eula`。另测 `--cut drop` 和 `--cut drop-one`，从买家手中扔出整组或一件，只存落地区块后中断。见[交付包复查](production-review.md)。另跑 `trade_faults.py` 以及独立坏单检查。对照不涉及实际玩家、其他插件自建数据库和主机断电。
 
 **升级前先整套停机备份。** 交易库首次打开会补建文件身份、未完成入库与异常订单表。旧程序不认识私有领取进度和撤单记录。回退必须同时还原同一时刻的世界、玩家、恢复文件、插件和交易库，不能只换旧核心。
