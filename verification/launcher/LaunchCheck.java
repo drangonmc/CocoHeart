@@ -23,11 +23,16 @@ public final class LaunchCheck {
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(body);
         var calls = new AtomicInteger();
         var resumes = new AtomicInteger();
+        var busy = new AtomicInteger();
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             calls.incrementAndGet();
             String path = exchange.getRequestURI().getPath();
             try (exchange) {
+                if (path.equals("/busy") && busy.getAndIncrement() == 0) {
+                    exchange.sendResponseHeaders(503, -1);
+                    return;
+                }
                 if (path.startsWith("/range")) {
                     String header = exchange.getRequestHeaders().getFirst("Range");
                     int start = Integer.parseInt(header.substring(6, header.indexOf('-')));
@@ -54,6 +59,10 @@ public final class LaunchCheck {
                     && !first.contains("\033") && first.lines().count() <= 11, "redirected output");
             Launcher.prepare(url.resolve("/good"), file, digest, plain);
             require(calls.get() == 1 && first.equals(log.toString(StandardCharsets.UTF_8)), "cache");
+            var retry = root.resolve("retry.jar");
+            Launcher.prepare(url.resolve("/busy"), retry, digest, plain);
+            require(busy.get() == 2 && Arrays.equals(body, Files.readAllBytes(retry)), "503 retry");
+            Files.delete(retry);
             for (String path : new String[]{"/short", "/wrong", "/range-bad"}) {
                 log.reset();
                 byte[] before = {1, 2, 3};

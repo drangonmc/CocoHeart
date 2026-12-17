@@ -28,7 +28,10 @@ final class Console {
         boolean tty = terminal != null && terminal.isTerminal() && !"dumb".equals(System.getenv("TERM"))
                 && Boolean.parseBoolean(System.getProperty("terminal.jline", "true"));
         boolean color = Boolean.parseBoolean(System.getProperty("terminal.ansi", "true"))
-                && System.getenv("NO_COLOR") == null && (tty || "color".equals(System.getProperty("cocoheart.banner")));
+                && System.getenv("NO_COLOR") == null && !"linux".equalsIgnoreCase(System.getenv("TERM"))
+                && (System.getenv("WT_SESSION") != null || System.getenv("COLORTERM") != null
+                    || "color".equals(System.getProperty("cocoheart.banner")))
+                && (tty || "color".equals(System.getProperty("cocoheart.banner")));
         int width = 80;
         try {
             width = Integer.parseInt(System.getenv().getOrDefault("COLUMNS", "80"));

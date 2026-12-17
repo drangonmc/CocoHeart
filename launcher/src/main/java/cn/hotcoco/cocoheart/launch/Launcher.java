@@ -29,8 +29,39 @@ public final class Launcher {
         byte[] hash = HexFormat.of().parseHex(parts[0]);
         if (hash.length != 32) throw new IOException("Invalid SHA-256");
         var cache = Path.of(System.getProperty("bundlerRepoDir", ""), "cache", parts[2]);
+        if (Files.notExists(cache) && launchExpanded(args)) return;
+        if (Boolean.getBoolean("cocoheart.offline") && !valid(cache, hash)) {
+            throw new IOException("Offline startup requires verified versions and libraries or a complete Mojang cache");
+        }
         prepare(source, cache, hash, console);
         Main.main(args);
+    }
+
+    // 缓存已被清理时，只有程序和每一个库都与本包一致才允许复用。
+    private static boolean launchExpanded(String[] args) throws IOException {
+        var home = Path.of(System.getProperty("bundlerRepoDir", "")).toAbsolutePath().normalize();
+        var urls = new java.util.ArrayList<java.net.URL>();
+        for (String group : java.util.List.of("versions", "libraries")) {
+            for (String row : resource("/META-INF/" + group + ".list").lines().toList()) {
+                String[] fields = row.split("\\t", -1);
+                if (fields.length != 3 || !fields[0].matches("[a-fA-F0-9]{64}")) return false;
+                var folder = home.resolve(group);
+                var path = folder.resolve(fields[2]).normalize();
+                if (!path.startsWith(folder) || !valid(path, HexFormat.of().parseHex(fields[0]))) return false;
+                urls.add(path.toUri().toURL());
+            }
+        }
+        System.out.println("  CocoHeart verified expanded server and " + (urls.size() - 1) + " libraries");
+        if (Boolean.getBoolean("paperclip.patchonly")) return true;
+        String main = resource("/META-INF/main-class");
+        var loader = new java.net.URLClassLoader(urls.toArray(java.net.URL[]::new), ClassLoader.getPlatformClassLoader());
+        Thread.currentThread().setContextClassLoader(loader);
+        try {
+            Class.forName(main, true, loader).getMethod("main", String[].class).invoke(null, (Object) args);
+        } catch (ReflectiveOperationException error) {
+            throw new IOException("Expanded server failed to start", error);
+        }
+        return true;
     }
 
     private static String resource(String name) throws IOException {

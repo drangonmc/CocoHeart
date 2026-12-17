@@ -32,8 +32,18 @@ final class Download {
             request.setReadTimeout(60000);
             request.setRequestProperty("Accept-Encoding", "identity");
             request.setRequestProperty("Range", "bytes=" + start + "-" + (start + PART - 1));
+            boolean reuse = false;
             try {
-                int response = request.getResponseCode();
+                int response;
+                try {
+                    response = request.getResponseCode();
+                    if (response >= 500 && response <= 599) throw new IOException("Server response " + response);
+                } catch (IOException error) {
+                    if (retries++ >= 2) throw error;
+                    console.endLine();
+                    System.out.println("  Retrying " + name + " at byte " + received);
+                    continue;
+                }
                 long end;
                 if (response == 206) {
                     var range = RANGE.matcher(request.getHeaderField("Content-Range") == null
@@ -68,7 +78,7 @@ final class Download {
                             System.out.println("  Retrying " + name + " at byte " + received);
                             break;
                         }
-                        if (size < 0) break;
+                        if (size < 0) { reuse = true; break; }
                         if (end >= 0 && received + size > end) throw new IOException("More data than advertised");
                         output.write(data, 0, size);
                         hash.update(data, 0, size);
@@ -84,7 +94,7 @@ final class Download {
                 }
                 if (total < 0 || received == total) return received;
             } finally {
-                request.disconnect();
+                if (!reuse) request.disconnect();
             }
         }
     }
