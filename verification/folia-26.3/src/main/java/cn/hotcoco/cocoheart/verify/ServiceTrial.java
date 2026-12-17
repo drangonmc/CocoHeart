@@ -188,6 +188,7 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
                     stopBeforeClose();
                 });
             } else {
+                if (west(p) && Files.exists(Path.of("busy.trial"))) p.setItemOnCursor(new ItemStack(Material.FEATHER));
                 getLogger().info("SERVICE_OPEN " + p.getName());
                 stopBeforeClose();
             }
@@ -201,8 +202,61 @@ public final class ServiceTrial extends JavaPlugin implements Listener {
         });
     }
 
+    @EventHandler
+    public void tryReopen(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        if (read || !Files.exists(Path.of("reopen.trial")) || !(event.getPlayer() instanceof Player p)
+                || event.getInventory().getSize() != 54 || !west(p) || !sample.isEnabled()) return;
+        if (!attempted.compareAndSet(false, true)) return;
+        later(p, 4, () -> {
+            require(sample.isEnabled(), "already disabled");
+            require(p.performCommand("vault 1"), "reopen command");
+        });
+    }
+
+    private final java.util.concurrent.atomic.AtomicBoolean attempted = new java.util.concurrent.atomic.AtomicBoolean();
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
+    public void opened(org.bukkit.event.inventory.InventoryOpenEvent event) {
+        if (attempted.get() && event.isCancelled() && event.getInventory().getSize() == 54) {
+            getLogger().info("SERVICE_REOPEN_BLOCKED");
+        }
+    }
+
+    private void maintenance(boolean busy) {
+        getLogger().info("SERVICE_MAINTAIN " + (busy ? "busy" : "ready"));
+        if (busy) {
+            var count = new AtomicInteger();
+            for (Player p : actors) later(p, 40, () -> {
+                require(sample.isEnabled() && p.getOpenInventory().getTopInventory().getSize() == 54, "unexpected close");
+                if (west(p)) {
+                    require(p.getItemOnCursor().getType() == Material.FEATHER, "cursor");
+                    p.setItemOnCursor(null);
+                }
+                if (count.incrementAndGet() == 2) maintenance(false);
+            });
+            return;
+        }
+        var deadline = new AtomicInteger(320);
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, handle -> {
+            require(deadline.decrementAndGet() > 0, "maintenance timeout");
+            if (sample.isEnabled()) return;
+            handle.cancel();
+            getLogger().info("SERVICE_STOPPED " + kind);
+            for (Player p : actors) later(p, 5, () -> {
+                require(p.getOpenInventory().getTopInventory().getSize() == 5, "vault still open");
+                require(p.getInventory().all(material(p)).isEmpty(), "duplicate after maintenance");
+                p.saveData();
+                finish(p, "vaultSlot=0");
+            });
+        }, 1, 1);
+    }
+
     private void stopBeforeClose() {
         if (waiting.incrementAndGet() != 2) return;
+        if (Files.exists(Path.of("maintain.trial"))) {
+            maintenance(Files.exists(Path.of("busy.trial")));
+            return;
+        }
         Bukkit.getGlobalRegionScheduler().execute(this, () -> {
             Bukkit.getPluginManager().disablePlugin(sample);
             require(!sample.isEnabled(), "did not stop");

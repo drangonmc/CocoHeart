@@ -1,0 +1,110 @@
+{
+  "baseline": "AxoVaults 2.0.4 YAML open-window failure in services.json",
+  "initialCheck": "refused unknown layout before 45 storage cells were identified",
+  "runs": {
+    "repeat": {
+      "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd",
+        "CocoHeartMaintenance": "68cd48900b4558de4ca0b82cff9dde310232fb835725f8abce2826ae40e5a099"
+      },
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_MAINTAIN ready",
+        "SERVICE_REOPEN_BLOCKED",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=true"
+      ],
+      "checkedPages": 2,
+      "refusedBusy": false,
+      "blockedReopen": true
+    },
+    "busy": {
+      "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd",
+        "CocoHeartMaintenance": "68cd48900b4558de4ca0b82cff9dde310232fb835725f8abce2826ae40e5a099"
+      },
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_MAINTAIN busy",
+        "SERVICE_MAINTAIN ready",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=true"
+      ],
+      "checkedPages": 2,
+      "refusedBusy": true,
+      "blockedReopen": false
+    },
+    "safe": {
+      "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd",
+        "CocoHeartMaintenance": "68cd48900b4558de4ca0b82cff9dde310232fb835725f8abce2826ae40e5a099"
+      },
+      "events": [
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_MAINTAIN ready",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=false",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=true"
+      ],
+      "checkedPages": 2,
+      "refusedBusy": false,
+      "blockedReopen": false
+    }
+  }
+}

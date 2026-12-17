@@ -12,6 +12,7 @@ import struct
 import tempfile
 import time
 
+import maintenance_build
 import item_trial
 import legacy_trial
 import player_trial
@@ -39,9 +40,18 @@ def install(home, plugins, slug):
     return entry["name"], path, entry["sha256"]
 
 
+def console_text(log):
+    raw = log.read_bytes()
+    try:
+        return raw.decode("utf8")
+    except UnicodeDecodeError:
+        return raw.decode("gb18030", errors="replace")
+
+
 def interact(log, proc, port):
     clients = {}
     sent = set()
+    requests = set()
     deadline = time.monotonic() + 125
     with ExitStack() as stack:
         while time.monotonic() < deadline and proc.poll() is None:
@@ -67,6 +77,13 @@ def interact(log, proc, port):
                     packet = player_trial.number(int(menu)) + player_trial.number(int(state))
                     client.send(18, packet + struct.pack(">hb", int(slot), 0) + player_trial.number(1) + bytes([0, 0]))
                     sent.add(who)
+            for request in re.findall(r"SERVICE_MAINTAIN (busy|ready)", text):
+                if request not in requests:
+                    if request == "ready" and "busy" in requests and "维护中止" not in console_text(log):
+                        raise ValueError("光标占用时未明确拒绝")
+                    proc.stdin.write(b"cocoheartmaintain AxoVaults\n")
+                    proc.stdin.flush()
+                    requests.add(request)
             if "SERVICE_DONE " in text and all(c.confirmations for _, c, _ in clients.values()):
                 return sorted(sent)
     raise TimeoutError(f"业务未完成 {log}")
@@ -74,7 +91,7 @@ def interact(log, proc, port):
 
 def run(args):
     server, brand = region_trial.select_server(args.candidate)
-    reference.compile_checks()
+    cp = reference.compile_checks()
     root = Path(tempfile.mkdtemp(prefix="service-" + args.case + "-", dir=reference.WORK))
     print(root, flush=True)
     home = root / "test"
@@ -92,7 +109,24 @@ def run(args):
         if args.case not in ("pvaults", "axovaults", "haieconomy"):
             raise ValueError("停用组只验证仓库与经济服务")
         (home / "stop.trial").touch()
+    if args.reopen and not args.maintain:
+        raise ValueError("重开试验需要维护组件")
+    if args.busy and not args.maintain:
+        raise ValueError("光标组只用于维护测试")
+    if args.maintain:
+        if not args.stop or args.close_first or not args.yaml or args.case != "axovaults":
+            raise ValueError("维护组件只用于已验证仓库的 YAML 开窗停用")
+        (home / "maintain.trial").touch()
+        if args.busy:
+            (home / "busy.trial").touch()
+        if args.reopen:
+            (home / "reopen.trial").touch()
     files = [install(home, args.plugins, args.case)]
+    if args.maintain:
+        guard = maintenance_build.build(cp, root)
+        target = home / "plugins" / guard.name
+        shutil.copyfile(guard, target)
+        files.append(("CocoHeartMaintenance", target, legacy_trial.sha(guard)))
     if args.case == "haieconomy":
         files.append(install(home, args.plugins, "vaultunlocked"))
     if args.yaml:
@@ -124,6 +158,14 @@ def run(args):
             raise ValueError("没有完成两人业务")
         if phase == "write" and args.stop and lines.count("SERVICE_STOPPED " + kind) != 1:
             raise ValueError("没有完成停用")
+        if phase == "write" and args.maintain:
+            console = console_text(root / "write.log")
+            if (console.count("已核对 2 个仓库并停用 AxoVaults") != 1 or console.count("维护中止") != int(args.busy)
+                    or (args.busy and "请先放下鼠标上的物品" not in console)):
+                raise ValueError("未完成指定的关窗和文件复核步骤")
+            if args.reopen and "SERVICE_REOPEN_BLOCKED" not in lines:
+                raise ValueError("没有确认维护期间的重开被拒绝")
+            result.update(checkedPages=2, refusedBusy=args.busy, blockedReopen=args.reopen)
         if args.case in ("pvaults", "axovaults"):
             if clicks != (sorted(legacy_trial.ACTORS) if phase == "write" else []):
                 raise ValueError("点击次数不符")
@@ -144,6 +186,9 @@ if __name__ == "__main__":
     parser.add_argument("--case", choices=SAMPLES, required=True)
     parser.add_argument("--stop", action="store_true", help="在仓库打开时或付款完成后主动停用插件")
     parser.add_argument("--close-first", action="store_true", help="确认两人关闭个人仓库后再停用")
+    parser.add_argument("--reopen", action="store_true", help="关窗后再次尝试打开")
+    parser.add_argument("--maintain", action="store_true", help="由维护组件关窗核对后停用")
+    parser.add_argument("--busy", action="store_true", help="第一次维护时让一人拿着物品")
     parser.add_argument("--yaml", action="store_true", help="AxoVaults 使用插件自带的本地文件选项")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
