@@ -117,7 +117,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/P
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
-@@ -212,6 +212,13 @@ import org.slf4j.Logger;
+@@ -212,6 +212,13 @@
 
  public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patches.chunk_system.player.ChunkSystemServerPlayer { // Paper - rewrite chunk system
      private static final Logger LOGGER = LogUtils.getLogger();
@@ -131,7 +131,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
      public long lastSave = System.nanoTime(); // Paper // Folia - threaded regions - changed to nanoTime
      private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
      private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_Y = 10;
-@@ -887,6 +894,9 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -887,6 +894,9 @@
 
      @Override
      public void tick() {
@@ -141,7 +141,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          // CraftBukkit start
          if (this.joining) {
              this.joining = false;
-@@ -909,7 +919,8 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -909,7 +919,8 @@
              this.containerUpdateDelay = this.level().paperConfig().tickRates.containerUpdate;
          }
          // Paper end - Configurable container update tick rate
@@ -151,7 +151,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
              this.closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason.CANT_USE); // Paper - Inventory close reason
              this.containerMenu = this.inventoryMenu;
          }
-@@ -1326,11 +1337,15 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1326,11 +1337,15 @@
              return;
          }
          List<DefaultDrop> loot = new java.util.ArrayList<>(this.getInventory().getContainerSize()); // Paper - Restore vanilla drops behavior
@@ -168,7 +168,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
                  }
              }
          }
-@@ -1413,6 +1428,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1413,6 +1428,7 @@
              // Paper end - PlayerDeathEvent#getItemsToKeep
          }
 
@@ -176,20 +176,35 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          this.setCamera(this); // Remove spectated target
          // CraftBukkit end
 
+@@ -3262,6 +3278,9 @@
+     @Override
+     public @Nullable ItemEntity drop(final ItemStack itemStack, final boolean thrownFromHand, final Prediction prediction, final boolean callEvent, final java.util.function.@Nullable Consumer<org.bukkit.entity.Item> entityOperation) { // Paper - Extend dropItem API
+         ItemEntity entity = super.drop(itemStack, thrownFromHand, prediction, callEvent, entityOperation); // Paper - Extend dropItem API
++        if (entity != null && this.isAlive() && !entity.isRemoved() && !entity.getItem().isEmpty()) {
++            cn.hotcoco.cocoheart.items.ItemHandoffs.thrown(this, entity);
++        }
+         if (thrownFromHand) {
+             ItemStack droppedItemStack = entity != null ? entity.getItem() : ItemStack.EMPTY;
+             if (!droppedItemStack.isEmpty()) {
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java b/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
-@@ -484,9 +484,18 @@ public abstract class PlayerList {
+@@ -484,9 +484,22 @@
      }
 
      protected void save(final ServerPlayer player) {
+-        if (!player.getBukkitEntity().isPersistent()) return; // CraftBukkit
+-        player.lastSave = System.nanoTime(); // Folia - region threading - changed to nanoTime tracking
+-        this.playerIo.save(player);
 +        this.cocoheart$save(player, false);
 +    }
 +
 +    private void cocoheart$save(final ServerPlayer player, boolean automatic) {
-         if (!player.getBukkitEntity().isPersistent()) return; // CraftBukkit
--        player.lastSave = System.nanoTime(); // Folia - region threading - changed to nanoTime tracking
--        this.playerIo.save(player);
++        if (!player.getBukkitEntity().isPersistent()) {
++            // A plugin may disable persistence while a previous arrival is still writing.
++            this.playerIo.cocoheart$collect(player, !automatic);
++            return;
++        }
 +        // When saving is disabled, keep the upstream cadence for statistics and advancements.
 +        if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) {
 +            player.lastSave = System.nanoTime();
@@ -200,7 +215,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
          ServerStatsCounter stats = player.getStats(); // CraftBukkit
          if (stats != null) {
              stats.save();
-@@ -513,6 +522,7 @@ public abstract class PlayerList {
+@@ -513,6 +526,7 @@
          }
 
          org.bukkit.event.player.PlayerQuitEvent playerQuitEvent = new org.bukkit.event.player.PlayerQuitEvent(player.getBukkitEntity(), leaveMessage, player.quitReason); // Paper - Adventure & Add API for quit reason
@@ -208,7 +223,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
          this.cserver.getPluginManager().callEvent(playerQuitEvent);
          player.getBukkitEntity().disconnect();
 
-@@ -1049,9 +1059,11 @@ public abstract class PlayerList {
+@@ -1049,9 +1063,11 @@
                  continue;
              }
              // Folia end - region threading
@@ -225,7 +240,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -1388,7 +1388,16 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
+@@ -1388,7 +1388,22 @@
 
      @Override
      public void saveData() {
@@ -239,7 +254,13 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlaye
 +        if (!this.server.isOwnedByCurrentRegion(this)) {
 +            throw new IllegalStateException("CocoHeart: save player data on the player's owning region");
 +        }
++        if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) {
++            throw new IllegalStateException("CocoHeart: player data saving is disabled");
++        }
 +        this.server.getHandle().playerIo.save(player);
++        if (player.cocoheart$retrySaveAt != 0L) {
++            throw new IllegalStateException("CocoHeart: player save unconfirmed, check the server log");
++        }
      }
 
      @Deprecated

@@ -1,11 +1,11 @@
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java b/folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/inventory/AbstractContainerMenu.java
-@@ -385,7 +385,16 @@ public abstract class AbstractContainerMenu {
+@@ -385,7 +385,16 @@
 
      public void clicked(final int slotIndex, final int buttonNum, final ContainerInput containerInput, final Player player) {
          try {
-+            if (!cn.hotcoco.cocoheart.protection.ContainerAccess.menu(this, player, true)) {
++            if (!cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(this, player)) {
 +                this.resetQuickCraft();
 +                if (player instanceof net.minecraft.server.level.ServerPlayer user && user.containerMenu == this) {
 +                    user.closeContainer();
@@ -18,13 +18,24 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/Abstr
          } catch (Exception e) {
              CrashReport report = CrashReport.forThrowable(e, "Container click");
              CrashReportCategory category = report.addCategory("Click info");
-@@ -482,7 +491,8 @@ public abstract class AbstractContainerMenu {
+@@ -482,7 +491,19 @@
                      );
                      event.callEvent();
 
 -                    if (event.getResult() != org.bukkit.event.Event.Result.DENY) {
-+                    if (event.getResult() != org.bukkit.event.Event.Result.DENY
-+                            && cn.hotcoco.cocoheart.protection.ContainerAccess.menu(this, player, true)) {
++                    boolean apply = event.getResult() != org.bukkit.event.Event.Result.DENY
++                            && cn.hotcoco.cocoheart.protection.ContainerAccess.canChange(this, player);
++                    if (player.containerMenu != this) {
++                        // Closing the window already returned the remainder. Only return the reserved part.
++                        int reserved = oldCarried.getCount() - remaining;
++                        if (reserved > 0 && this.quickcraftType != QUICKCRAFT_TYPE_CLONE) {
++                            dropOrPlaceInInventory(player, oldCarried.copyWithCount(reserved));
++                        }
++                        this.resetQuickCraft();
++                        player.containerMenu.broadcastFullState();
++                        return;
++                    }
++                    if (apply) {
                          for (final it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry<net.minecraft.world.item.ItemStack> entry : draggedSlots.int2ObjectEntrySet()) {
                              view.setItem(entry.getIntKey(), org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(entry.getValue()));
                          }

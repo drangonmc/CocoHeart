@@ -172,6 +172,16 @@ public final class ItemHandoffs {
         change.commit();
     }
 
+    /** 包括快捷丢弃、关窗和配方溢出。只登记实际生成、未被插件取消的物品。 */
+    public static void thrown(ServerPlayer player, ItemEntity item) {
+        if (!storedPlayer(player) || player.level() != item.level()) return;
+        var change = new Change(player.level());
+        item.cocoheart$tracked = true;
+        change.player(player);
+        change.drop(item);
+        change.commit();
+    }
+
     public static void death(ServerPlayer player, List<ItemEntity> drops) {
         if (drops.isEmpty() || !storedPlayer(player)) return;
         var change = new Change(player.level());
@@ -281,6 +291,14 @@ public final class ItemHandoffs {
     }
 
     public static void arrived(Entity entity, ServerLevel origin, ChunkPos from, long flags) {
+        if (from != null && entity instanceof ItemEntity item && (entity.isRemoved() || entity.level().noSave())) {
+            // 目标无可保存实体，不能让出发区块一直等待交接结束。
+            var change = new Change(origin);
+            change.removedDrop(item, origin, from.x(), from.z());
+            change.commit();
+            item.cocoheart$storedAt = null;
+            return;
+        }
         if (entity.isRemoved()) return;
         if (entity instanceof ServerPlayer player && origin != player.level()
                 && (flags & ServerPlayer.TELEPORT_FLAGS_PLAYER_RESPAWN) == 0
@@ -384,6 +402,14 @@ public final class ItemHandoffs {
         }
         if (!(entity instanceof ContainerEntity)) return;
         var change = new Change(level);
+        // 销毁通知早于乘客脱离，不能等待已被移除的车船再发一次下车通知。
+        var rider = soleRider(entity);
+        if (rider != null && storedPlayer(rider) && rider.level() == level) {
+            change.player(rider);
+            var state = change.updates.get("p/" + rider.getStringUUID());
+            state.putBoolean("CargoRider", false);
+            state.remove("RootVehicle");
+        }
         change.cargo(entity, level, entity.chunkPosition(), "removed");
         change.commit();
     }
@@ -423,12 +449,24 @@ public final class ItemHandoffs {
     }
 
     // 边缘区块只有临时加入的实体。把已离开的身份从合并后的旧档移除，再允许确认版本。
-    public CompoundTag transientEdits(ServerLevel level, int x, int z, CompoundTag save) {
-        String version = save.getStringOr(STAMP, "");
-        if (version.isEmpty()) return null;
-        var value = groups.publishedValue(key(level, true, x, z), version);
-        if (value == null) return null;
-        return value.getCompound("Edits").orElseThrow();
+    public record TransientSave(CompoundTag tag, CompoundTag edits) {}
+
+    public TransientSave transientSave(ServerLevel level, int x, int z, CompoundTag save) {
+        var address = key(level, true, x, z);
+        String version = groups.confirmedVersion(address);
+        if (version != null) return new TransientSave(stampEntities(x, z, save, version), null);
+        // 在同一次受保护的版本读取中保留对应的不可变快照，不在磁盘合并时回头查新版本。
+        var selected = new java.util.concurrent.atomic.AtomicReference<CompoundTag>();
+        try {
+            version = groups.prepare(address, image -> {
+                if (!readyToConfirm(image)) return false;
+                selected.set(image.getCompound("Edits").orElseThrow());
+                return true;
+            });
+        } catch (IOException failure) {
+            throw new UncheckedIOException("CocoHeart: transient save failed for " + address, failure);
+        }
+        return new TransientSave(stampEntities(x, z, save, version), selected.get());
     }
 
     public static void reconcileTransient(CompoundTag save, CompoundTag edits) {

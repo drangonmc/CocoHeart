@@ -1,7 +1,7 @@
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
-@@ -3428,6 +3428,9 @@ public abstract class Entity
+@@ -3428,6 +3428,9 @@
              return false;
          }
 
@@ -11,7 +11,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
          if (!entityToRide.couldAcceptPassenger()) {
              return false;
          }
-@@ -3470,6 +3473,9 @@ public abstract class Entity
+@@ -3470,6 +3473,9 @@
                  this.stopRiding();
              }
 
@@ -21,7 +21,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
              this.setPose(Pose.STANDING);
              this.vehicle = entityToRide;
              this.vehicle.addPassenger(this);
-@@ -3547,6 +3553,7 @@ public abstract class Entity
+@@ -3547,6 +3553,7 @@
 
              this.passengers = ImmutableList.copyOf(newPassengers);
          }
@@ -29,7 +29,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
      }
 
      // Paper start - Force entity dismount during teleportation
-@@ -3594,6 +3601,7 @@ public abstract class Entity
+@@ -3594,6 +3601,7 @@
              this.passengers = this.passengers.stream().filter(p -> p != passenger).collect(ImmutableList.toImmutableList());
          }
 
@@ -37,7 +37,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
          passenger.boardingCooldown = 60;
          return true; // CraftBukkit
      }
-@@ -4242,6 +4250,21 @@ public abstract class Entity
+@@ -4242,6 +4250,24 @@
          public Entity root;
          @Nullable
          public EntityTreeNode[] passengers;
@@ -50,6 +50,9 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
 +        }
 +
 +        public void cocoheart$finishCargo() {
++            if (this.passengers != null) {
++                for (EntityTreeNode child : this.passengers) child.cocoheart$finishCargo();
++            }
 +            if (this.cocoheart$origin != null) {
 +                cn.hotcoco.cocoheart.items.ItemHandoffs.arrived(this.root, this.cocoheart$fromWorld, this.cocoheart$origin, 0L);
 +                this.cocoheart$origin = null;
@@ -59,7 +62,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
 
          public EntityTreeNode(EntityTreeNode parent, Entity root) {
              this.parent = parent;
-@@ -4463,6 +4486,7 @@ public abstract class Entity
+@@ -4463,6 +4489,7 @@
                      // invoke post dimension change now
                      for (EntityTreeNode node : fullTree) {
                          node.root.postChangeDimension();
@@ -67,7 +70,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
                      }
 
                      if (teleportComplete != null) {
-@@ -4660,6 +4684,7 @@ public abstract class Entity
+@@ -4660,6 +4687,7 @@
          }
 
          for (EntityTreeNode node : fullPassengerTree) {
@@ -75,7 +78,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
              node.root = node.root.transformForAsyncTeleport(destination, pos, yaw, pitch, velocity);
          }
 
-@@ -4956,6 +4981,7 @@ public abstract class Entity
+@@ -4956,6 +4984,7 @@
 
          for (EntityTreeNode node : fullPassengerTree) {
              // we will update pos/rot/speed later
@@ -83,7 +86,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
              node.root = node.root.transformForAsyncTeleport(destination, null, null, null, null);
              // set portal cooldown
              node.root.setPortalCooldown();
-@@ -6266,6 +6292,7 @@ public abstract class Entity
+@@ -6266,6 +6295,7 @@
          // Paper end - rewrite chunk system
          org.bukkit.craftbukkit.event.CraftEventFactory.callEntityRemoveEvent(this, cause); // CraftBukkit
          final boolean alreadyRemoved = this.removalReason != null; // Paper - Folia schedulers
