@@ -271,6 +271,7 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 | 重登后旧对象迟到保存、非所属地区保存 | [重登存档试验](docs/rejoin.md)，执行 `rejoin_trial.py` 及 `--global-save` 两组 |
 | 传送中等待前一次写入、退出重登、提前中断 | [交接与恢复边界](docs/handover.md)，使用 `handover_trial.py` |
 | 原生地区和实体任务停用、同一对象重新启用 | [停用边界](docs/activation.md)，使用 `activation_trial.py` 和 `--resume` |
+| 长延时任务的实际释放和地区加载要求 | [停用清理](docs/release.md)，使用 `release_trial.py` |
 | 两个地区使用同一插件，一人离线时另一人的提醒仍正常 | `twin_trial.py` |
 | 辅助类与旧消息插件主动停止自身提醒 | `cancel_trial.py`，见[两人独立取消](docs/cancel-messages.md) |
 | 默认权限、普通玩家收公告、明确拒绝和取消事件 | `audience_trial.py`，可用 `--official` 做相同对照 |

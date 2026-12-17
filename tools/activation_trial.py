@@ -16,6 +16,16 @@ import rejoin_trial
 import world_trial
 
 
+def install_owner(home, cp):
+    root = home.parent
+    source = reference.ROOT / "verification/legacy/ActivationOwner.java"
+    subprocess.run(["javac", "--release", "25", "-encoding", "UTF-8", "-proc:none", "-d", root,
+                    "-cp", cp, source], check=True)
+    with ZipFile(home / "plugins/owner.jar", "w") as z:
+        z.writestr("plugin.yml", f"name: ActivationOwner\nversion: '1'\nmain: example.ActivationOwner\n"
+                   f"api-version: '{reference.VERSION}'\nfolia-supported: true\n")
+        z.write(root / "example/ActivationOwner.class", "example/ActivationOwner.class")
+
 def run(args):
     jar, brand = region_trial.select_server(args.candidate)
     cp = reference.compile_checks()
@@ -27,13 +37,7 @@ def run(args):
     (home / "whitelist.json").write_text(json.dumps(profile), "utf8")
     if args.resume:
         (home / "resume.trial").touch()
-    source = reference.ROOT / "verification/legacy/ActivationOwner.java"
-    subprocess.run(["javac", "--release", "25", "-encoding", "UTF-8", "-proc:none", "-d", root,
-                    "-cp", cp, source], check=True)
-    with ZipFile(home / "plugins/owner.jar", "w") as z:
-        z.writestr("plugin.yml", f"name: ActivationOwner\nversion: '1'\nmain: example.ActivationOwner\n"
-                   f"api-version: '{reference.VERSION}'\nfolia-supported: true\n")
-        z.write(root / "example/ActivationOwner.class", "example/ActivationOwner.class")
+    install_owner(home, cp)
 
     def phase(name, marker):
         def observe(log, proc, port):

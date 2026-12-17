@@ -1,0 +1,107 @@
+{
+  "release": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+  "cases": {
+    "folia": {
+      "server": "Folia",
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "passed": false,
+      "events": [
+        "RELEASE_READY",
+        "RELEASE_STOP payloads=320 handles=256",
+        "RELEASE_DONE cancelled=0 retained=320 holds=2 controls=2"
+      ]
+    },
+    "prior": {
+      "server": "CocoHeart",
+      "program": "adfae30325b6d43ac99548dcbe552797be68e57360f37199cade0501679b9fcd",
+      "passed": false,
+      "events": [
+        "RELEASE_READY",
+        "RELEASE_STOP payloads=320 handles=256",
+        "RELEASE_DONE cancelled=0 retained=320 holds=2 controls=2"
+      ]
+    },
+    "release": {
+      "server": "CocoHeart",
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "passed": true,
+      "events": [
+        "RELEASE_READY",
+        "RELEASE_STOP payloads=320 handles=256",
+        "RELEASE_DONE cancelled=256 retained=0 holds=0 controls=2"
+      ]
+    },
+    "retired": {
+      "server": "CocoHeart",
+      "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+      "passed": true,
+      "events": [
+        "RELEASE_READY",
+        "RELEASE_STOP payloads=320 handles=256",
+        "RELEASE_RETIRED callbacks=2 retained=0",
+        "RELEASE_DONE cancelled=256 retained=0 holds=0 controls=2"
+      ]
+    },
+    "foliaRetired": {
+      "server": "Folia",
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "passed": false,
+      "events": [
+        "RELEASE_READY",
+        "RELEASE_STOP payloads=320 handles=256",
+        "RELEASE_RETIRED callbacks=2 retained=2",
+        "RELEASE_DONE cancelled=0 retained=320 holds=2 controls=2"
+      ]
+    }
+  },
+  "checks": {
+    "cycle": [
+      "ACTIVATION_STOP resumed=true",
+      "ACTIVATION_END stale=none states=CANCELLED,CANCELLED,CANCELLED,CANCELLED",
+      "ACTIVATION_READ stale=none"
+    ],
+    "off": [
+      "ACTIVATION_STOP resumed=false",
+      "ACTIVATION_END stale=none states=CANCELLED,CANCELLED,CANCELLED,CANCELLED",
+      "ACTIVATION_READ stale=none"
+    ],
+    "save": [
+      "REJOIN_LEAVE",
+      "REJOIN_QUIT saved=13 final=17",
+      "REJOIN_REJECTED previous",
+      "REJOIN_SAVED onDisk=29 bothFilesUnchanged=true",
+      "REJOIN_READ level=29 inventory=29 ender=30"
+    ],
+    "reconnect": [
+      "TRANSIT_READY",
+      "TRANSIT_CROSSED worlds=4 held=true delayed=0 recurring=2",
+      "TRANSIT_LEAVE",
+      "TRANSIT_QUIT pending=true recurring=1",
+      "TRANSIT_RELEASE requests=2 joined=1 peerTicks=10 recurring=0",
+      "TRANSIT_DONE level=43 queued=0",
+      "TRANSIT_READY",
+      "TRANSIT_READ main=43 peer=57"
+    ]
+  },
+  "patches": {
+    "start": "c0a320905e605d1a873181ae0f93e00fdd99e6243bc27a3cd51f43549380c5fe",
+    "oldPatches": 20,
+    "oldFiles": 52,
+    "newPatches": 20,
+    "newFiles": 52,
+    "sameThemes": 19,
+    "changedThemes": [
+      "plugin-api.patch"
+    ],
+    "extraFiles": [],
+    "changedFiles": [
+      "folia-server/src/minecraft/java/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java",
+      "paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java",
+      "paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java",
+      "paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java"
+    ],
+    "duplicateOwners": 0,
+    "forwardMatchesReverse": true,
+    "sourceMatchesBuild": true
+  }
+}
