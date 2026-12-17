@@ -26,6 +26,7 @@
 | 原生插件停用后，之前排队的奖励还会发吗 | [停用和再次启用](docs/activation.md) |
 | 几小时后的任务会一直占住物品数据吗 | [长延时任务和地区加载要求](docs/release.md) |
 | 操作到一半停用插件会少东西吗 | [扣除与发放的三种安排](docs/settlement.md) |
+| 熔炉移物时玩家档只写了一部分怎么办 | [四个中断位置与八次重新开服](docs/writing.md) |
 | 哪些公开插件已实际运行 | [第三方版本清单与多语言配置](docs/public-plugins.md) |
 | 如何试用没有声明 Folia 支持的旧消息插件 | [试用范围、确认清单与撤销](docs/legacy-messages.md) |
 | 插件能否运行，哪些能力还需适配 | [插件接口与验收](docs/plugin-api.md) |
