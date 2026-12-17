@@ -71,7 +71,7 @@ def send_clicks(clients, lines, sent, reverse):
         sent.add((action, who))
 
 
-def play(process, phase, port, log, reverse):
+def play(process, phase, port, log, reverse, *, stagger=False):
     end = time.monotonic() + 125
     clients = {}
     sockets = {}
@@ -110,11 +110,17 @@ def play(process, phase, port, log, reverse):
                 if phase in INTERRUPT:
                     process.kill()
                     process.wait(timeout=20)
+                elif stagger:
+                    # 间隔只在本机试验客户端实施。三名玩家的操作和正常保存路径不变。
+                    for conn in list(reversed(sockets))[:-1]:
+                        conn.shutdown(socket.SHUT_RDWR)
+                        time.sleep(.8)
                 return
     raise TimeoutError(f"未收到完成回执 {log}")
 
 
-def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False, fresh=False, drift=False, stations=False, ride=False, portal_drop=False):
+def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=False, fresh=False, drift=False, stations=False, ride=False, portal_drop=False,
+              trace_logout=False, stagger=False):
     port = local.configure_port(home)
     log = home.parent / ((log_name or phase) + ".log")
     cmd = ["java", "-Xmx2500M", "-XX:ActiveProcessorCount=5", "-Dterminal.jline=false",
@@ -124,11 +130,14 @@ def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=Fal
            "-Dcocoheart.portalDrop=" + str(portal_drop).lower()]
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
+    if trace_logout:
+        trace = (log_name or phase) + ".jfr"
+        cmd.append(f"-XX:StartFlightRecording=settings=logout.jfc,filename={trace},dumponexit=true")
     with log.open("wb") as out:
         process = subprocess.Popen([*cmd, "-jar", launcher, "--nogui"], cwd=home, stdin=subprocess.PIPE,
                                    stdout=out, stderr=subprocess.STDOUT)
         try:
-            play(process, phase, port, log, reverse)
+            play(process, phase, port, log, reverse, stagger=stagger)
             if phase in ("seed", "read", "leave"):
                 end = time.monotonic() + 25
                 while time.monotonic() < end:
