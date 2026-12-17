@@ -1,0 +1,249 @@
+{
+  "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+  "cocoheart": "2932eefbc89bde4af6cf758ad8c5331358db7a627d5cb718b75c5916042dba94",
+  "original": "c84354ca611442a1e0856b608ef6b61cf6ef9aa504869646110a7934ab4d104d",
+  "corrected": "8a30b13843cae594f367e6b49e4e549e660682767728b6f109156567080f8ab1",
+  "source": "ac4d86638b8adaebadb2f54e29fb08c3a6132b06",
+  "runs": [
+    {
+      "core": "Folia",
+      "rounds": 15,
+      "stagger": false,
+      "plugin": "release",
+      "firstRecordMissing": [],
+      "earlyReturns": [],
+      "clientMessages": {
+        "CocoEast": {
+          "deny": 1,
+          "spawn": 15,
+          "wait": 15
+        },
+        "CocoWest": {
+          "deny": 1,
+          "spawn": 15,
+          "wait": 15
+        }
+      },
+      "exceptions": [],
+      "passed": true,
+      "logDigest": "f5eac2eee0c75155680e4a282dd3c5561a1f4e9c19e8b08beb7e601734784166"
+    },
+    {
+      "core": "Folia",
+      "rounds": 32,
+      "stagger": false,
+      "plugin": "release",
+      "firstRecordMissing": [
+        [
+          3,
+          "CocoWest"
+        ],
+        [
+          7,
+          "CocoEast"
+        ],
+        [
+          8,
+          "CocoEast"
+        ],
+        [
+          11,
+          "CocoWest"
+        ],
+        [
+          14,
+          "CocoWest"
+        ]
+      ],
+      "earlyReturns": [
+        [
+          3,
+          "CocoWest"
+        ],
+        [
+          7,
+          "CocoEast"
+        ],
+        [
+          8,
+          "CocoEast"
+        ],
+        [
+          11,
+          "CocoWest"
+        ],
+        [
+          14,
+          "CocoWest"
+        ]
+      ],
+      "clientMessages": {
+        "CocoEast": {
+          "deny": 1,
+          "spawn": 34,
+          "wait": 30
+        },
+        "CocoWest": {
+          "deny": 1,
+          "spawn": 35,
+          "wait": 29
+        }
+      },
+      "exceptions": [],
+      "passed": false,
+      "logDigest": "833886b96d5620b0304fbc45ab4028c03f74ee0ffe8540c2c70ae0b0fbc8448d"
+    },
+    {
+      "core": "CocoHeart",
+      "rounds": 15,
+      "stagger": false,
+      "plugin": "release",
+      "firstRecordMissing": [
+        [
+          1,
+          "CocoEast"
+        ],
+        [
+          9,
+          "CocoEast"
+        ],
+        [
+          11,
+          "CocoWest"
+        ]
+      ],
+      "earlyReturns": [
+        [
+          1,
+          "CocoEast"
+        ],
+        [
+          9,
+          "CocoEast"
+        ],
+        [
+          11,
+          "CocoWest"
+        ]
+      ],
+      "clientMessages": {
+        "CocoEast": {
+          "deny": 1,
+          "spawn": 17,
+          "wait": 13
+        },
+        "CocoWest": {
+          "deny": 1,
+          "spawn": 16,
+          "wait": 14
+        }
+      },
+      "exceptions": [],
+      "passed": false,
+      "logDigest": "5c93bb1a7171cc84b2da53aacc6b62f801b6ae81ef537cbf15e84694c6f2e6ed"
+    },
+    {
+      "core": "CocoHeart",
+      "rounds": 12,
+      "stagger": true,
+      "plugin": "release",
+      "firstRecordMissing": [],
+      "earlyReturns": [],
+      "clientMessages": {
+        "CocoEast": {
+          "deny": 1,
+          "spawn": 12,
+          "wait": 12
+        },
+        "CocoWest": {
+          "deny": 1,
+          "spawn": 12,
+          "wait": 12
+        }
+      },
+      "exceptions": [],
+      "passed": true,
+      "logDigest": "b45a3e604d2a67148ad300764d53459666421714772a1a99c5460264a9f612ee"
+    },
+    {
+      "core": "CocoHeart",
+      "rounds": 32,
+      "stagger": false,
+      "plugin": "corrected",
+      "firstRecordMissing": [],
+      "earlyReturns": [],
+      "clientMessages": {
+        "CocoEast": {
+          "deny": 1,
+          "spawn": 33,
+          "wait": 32
+        },
+        "CocoWest": {
+          "deny": 1,
+          "spawn": 33,
+          "wait": 32
+        }
+      },
+      "exceptions": [
+        [
+          "CocoWest",
+          "1846",
+          "true"
+        ],
+        [
+          "CocoEast",
+          "62800",
+          "false"
+        ]
+      ],
+      "passed": true,
+      "logDigest": "dcf78716f9ac50ba27d6cee13c211be32b52e72e25a6148a219e45b1503df641"
+    },
+    {
+      "core": "Folia",
+      "rounds": 32,
+      "stagger": false,
+      "plugin": "corrected",
+      "firstRecordMissing": [],
+      "earlyReturns": [],
+      "clientMessages": {
+        "CocoEast": {
+          "deny": 1,
+          "spawn": 32,
+          "wait": 32
+        },
+        "CocoWest": {
+          "deny": 1,
+          "spawn": 32,
+          "wait": 32
+        }
+      },
+      "exceptions": [],
+      "passed": true,
+      "logDigest": "5a7b373bd9cfeafe68e4c1d88215b9a6d0af106c7aaa482fc0795265c6a4f3ea"
+    },
+    {
+      "core": "CocoHeart",
+      "rounds": 12,
+      "stagger": true,
+      "plugin": "corrected",
+      "firstRecordMissing": [],
+      "earlyReturns": [],
+      "clientMessages": {
+        "CocoEast": {
+          "deny": 1,
+          "spawn": 12,
+          "wait": 12
+        },
+        "CocoWest": {
+          "deny": 1,
+          "spawn": 12,
+          "wait": 12
+        }
+      },
+      "exceptions": [],
+      "passed": true,
+      "logDigest": "ab77e673781dc988561f893984f732c05653f861de5907a2c0d5c3bea09d4dee"
+    }
+  ]
+}
