@@ -59,11 +59,11 @@ def play(log, proc, port, phase):
     raise TimeoutError(f"交易试验未完成 {log}")
 
 
-def phase(home, jar, cut, action):
+def phase(home, jar, cut, action, busy):
     port = player_trial.configure_port(home)
     log = home.parent / (action + ".log")
     cmd = ["java", "-Xmx2300M", "-XX:ActiveProcessorCount=5", "-Dterminal.ansi=false", "-Dterminal.jline=false",
-           "-Dtrial.phase=" + action, "-Dtrial.cut=" + cut]
+           "-Dtrial.phase=" + action, "-Dtrial.cut=" + cut, "-Dtrial.busy=" + str(busy).lower()]
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     with log.open("wb") as out:
@@ -88,7 +88,7 @@ def phase(home, jar, cut, action):
     return re.findall(r"TRADE_[^\r\n]+", lines)
 
 
-def run(folder, cut):
+def run(folder, cut, busy):
     jar, manifest = candidate.verified_jar(folder)
     root = Path(tempfile.mkdtemp(prefix="trade-" + cut + "-", dir=reference.WORK))
     print(root, flush=True)
@@ -101,8 +101,10 @@ def run(folder, cut):
     world_trial.prepare(home, "trade")
     actors = [dict(name=p, uuid=str(item_trial.profile(p))) for p in legacy_trial.ACTORS]
     (home / "whitelist.json").write_text(json.dumps(actors), "utf8")
-    events = [phase(home, jar, cut, action) for action in ("write", "read", "again")]
-    data = dict(program=hashlib.sha256(jar.read_bytes()).hexdigest(), cut=cut, events=events)
+    events = [phase(home, jar, cut, action, busy) for action in ("write", "read", "again")]
+    if busy and not any(e.startswith("TRADE_BUSY ") for e in events[0]):
+        raise ValueError("未验证数据库忙时的两地活动")
+    data = dict(busy=busy, program=hashlib.sha256(jar.read_bytes()).hexdigest(), cut=cut, events=events)
     (root / "report.json").write_text(json.dumps(data, indent=2) + "\n", "utf8")
     print("ORDER_RESULT", cut, events)
 
@@ -111,8 +113,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--cut", required=True, choices=("payment", "saved", "barrel"))
+    parser.add_argument("--busy", action="store_true", help="用另一个本地连接暂时持有写入权，检查两地进度和恢复")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:
         parser.error("请先确认游戏协议")
-    run(args.candidate, args.cut)
+    run(args.candidate, args.cut, args.busy)

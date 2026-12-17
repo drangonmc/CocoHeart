@@ -282,6 +282,7 @@ python tools/stability_trial.py --candidate "<开发包目录>" --rounds 8 --int
 | 两地同时等待、线程占满、插件共享锁及重启后核对 | `outage_trial.py --messages`，省略 `--messages` 可不加载旧样本。见[故障试验](docs/plugin-outages.md) |
 | 现有数据库驱动预检。临时 SQLite 文件与 MySQL 驱动识别 | `world_trial.py --case database`，不连网络数据库 |
 | SQLite 同账交易、故障中断与玩家领货 | [复测](docs/trades.md)，`trade_faults.py`、`trade_trial.py`。用 `python tools/trade_api.py --candidate "<候选目录>"` 打包编译用接口 |
+| 交易数据库正在被另一个连接占用 | [两个地区的活动和恢复](docs/trade-busy.md)，追加 `--busy` |
 | 合成器切格、讲台直接放书与取书、熔炉配方的撤权、取消与换窗口 | `living_trial.py --case special` |
 | 窗口打开时车船越线、试验箱锁停用、正常重开同一世界 | `living_trial.py --case haul` |
 | 两个实际地区、假人、辅助入口、慢规则、连续拒绝和漏斗两端 | `living_trial.py --case fair`，预期有一次 `isolated slow rule` 警告 |

@@ -1,0 +1,52 @@
+{
+  "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+  "cases": {
+    "payment": {
+      "elapsedMs": 762,
+      "east": 15,
+      "west": 15,
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_BUSY elapsedMs=762 east=15 west=15 buyer=10000 seller=10000 receipts=0",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE write pending"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ]
+    },
+    "barrel": {
+      "elapsedMs": 765,
+      "east": 15,
+      "west": 15,
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_BUSY elapsedMs=765 east=15 west=15 buyer=10000 seller=10000 receipts=0",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_CLICK 1 1 54",
+          "TRADE_DONE write barrel"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read already"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ]
+    }
+  }
+}
