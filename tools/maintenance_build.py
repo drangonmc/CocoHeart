@@ -13,7 +13,7 @@ def build(cp, root):
     classes = root / "maintenance-classes"
     subprocess.run(["javac", "--release", "25", "-proc:none", "-encoding", "utf8", "-cp", cp, "-d", classes,
                     *sorted((src / "java").rglob("*.java"))], check=True)
-    jar = root / "CocoHeartMaintenance-1.0.0.jar"
+    jar = root / "CocoHeartMaintenance-1.1.0.jar"
     with ZipFile(jar, "x") as out:
         for item in sorted(classes.rglob("*.class")):
             out.writestr(ZipInfo(item.relative_to(classes).as_posix()), item.read_bytes())
