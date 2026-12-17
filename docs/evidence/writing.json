@@ -1,0 +1,164 @@
+{
+  "program": "c0ff993a83218a1c26853b4d46a08dda9c55f68566bb3de73427eed186f4b176",
+  "allReadsMatched": 8,
+  "parcels": {
+    "load": [
+      [
+        "furnace",
+        0,
+        "SAND",
+        7
+      ]
+    ],
+    "race": [
+      [
+        "chest",
+        0,
+        "EMERALD",
+        13
+      ]
+    ],
+    "swap": [
+      [
+        "chest",
+        1,
+        "DIAMOND",
+        5
+      ]
+    ],
+    "cursor": [
+      [
+        "chest",
+        2,
+        "LAPIS_LAZULI",
+        7
+      ]
+    ],
+    "denied": [
+      [
+        "chest",
+        3,
+        "REDSTONE",
+        11
+      ]
+    ],
+    "hopper": [
+      [
+        "source",
+        0,
+        "COPPER_INGOT",
+        17
+      ]
+    ],
+    "cart": [
+      [
+        "cart",
+        0,
+        "AMETHYST_SHARD",
+        9
+      ]
+    ],
+    "cartStay": [
+      [
+        "cart",
+        5,
+        "CLAY_BALL",
+        3
+      ]
+    ],
+    "boat": [
+      [
+        "boat",
+        0,
+        "QUARTZ",
+        15
+      ]
+    ],
+    "boatStay": [
+      [
+        "boat",
+        5,
+        "CLAY_BALL",
+        2
+      ]
+    ],
+    "returnInput": [
+      [
+        "CocoA",
+        0,
+        "RAW_COPPER",
+        4
+      ]
+    ],
+    "output": [
+      [
+        "CocoA",
+        1,
+        "STONE",
+        3
+      ]
+    ],
+    "hotbar": [
+      [
+        "CocoA",
+        4,
+        "GOLD_INGOT",
+        3
+      ]
+    ],
+    "death": [
+      [
+        "CocoC",
+        6,
+        "IRON_INGOT",
+        19
+      ]
+    ]
+  },
+  "stages": [
+    {
+      "point": "partial",
+      "complete": false,
+      "bytesWritten": 754,
+      "replaced": false,
+      "writeLog": "1775adfe0a481e7bca10124acdeaeefa4744acabf45e2cd0d821b94283ebb423",
+      "readLogs": [
+        "3256104582af1046983507feb6ec2daacb62b3fe18f0e8bd4bafd2339b9aada9",
+        "c1129f55fb4aaeca30fb29b72d57feb275aa8989f8125cdfb2a678bc3adee591"
+      ]
+    },
+    {
+      "point": "forced",
+      "complete": true,
+      "bytesWritten": 1510,
+      "replaced": false,
+      "writeLog": "e06a786d3bfdb4ee410256a6cfa3865b85ac27ac7102c7764c12ec626ce03fec",
+      "readLogs": [
+        "168e0e430483e03fb3ad3209f3e11f5a753a9fb6b8aa1a70ff983568230ca93c",
+        "8375a106553c4b2b72d5b662375d186ab65718451e07181ea6bd490997e90ca2"
+      ]
+    },
+    {
+      "point": "rotated",
+      "complete": true,
+      "bytesWritten": 1507,
+      "replaced": false,
+      "writeLog": "19b4d5fd1c7b51b08750905bad79b233a27244fd3c9d0b81069cf189da8355db",
+      "readLogs": [
+        "08d3c1a68a1abd19233c2c4ff7f2a07923990a57d3fd26bfd4759a550f04f7fd",
+        "7a205ab067b85566696cdc7c230fc37586d7ce7e3f8c67059084591476b4d2d3"
+      ]
+    },
+    {
+      "point": "published",
+      "complete": true,
+      "bytesWritten": 1503,
+      "replaced": true,
+      "writeLog": "d02e490c20e42b118d23c9207491f8825098827f0e3630bd9cb90bc016b11d1c",
+      "readLogs": [
+        "4e6b7723662926e61979674d3fedc299f9e5f71f405faef8ae79ce4acf8ab1fe",
+        "edfb1ff7db4b985763c845bfbd9945bb475a4be7a596b08db2daa4ac557d6ee8"
+      ]
+    }
+  ]
+}

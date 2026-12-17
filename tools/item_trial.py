@@ -71,7 +71,7 @@ def send_clicks(clients, lines, sent, reverse):
         sent.add((action, who))
 
 
-def play(process, phase, port, log, reverse, *, stagger=False):
+def play(process, phase, port, log, reverse, *, stagger=False, write_point=None):
     end = time.monotonic() + 125
     clients = {}
     sockets = {}
@@ -96,6 +96,11 @@ def play(process, phase, port, log, reverse, *, stagger=False):
                 client, stream = sockets[conn]
                 client.receive(stream)
             send_clicks(clients, lines, sent, reverse)
+            if write_point and phase == "recipe-player" and "TRIAL_WRITE_POINT " + write_point + " " in lines:
+                if all(c.confirmations for c in clients.values()):
+                    process.kill()
+                    process.wait(timeout=20)
+                    return
             if f"ITEM_TRIAL_DONE {phase}" in lines and all(c.confirmations for c in clients.values()):
                 if phase in ("players", "chunks", "leave", "transit") and len(sent) != 7:
                     raise RuntimeError("操作未完成")
@@ -162,6 +167,11 @@ def run_phase(home, launcher, brand, phase, reverse, *, log_name=None, extra=Fal
     interrupted = phase in INTERRUPT
     if interrupted == ("Stopping server" in text) or (not interrupted and (process.returncode or "Saved all worlds" not in text)):
         raise RuntimeError(f"实际停服方式不符 {log}")
+    return parse_result(log, phase)
+
+
+def parse_result(log, phase):
+    text = log.read_text(encoding="utf8", errors="replace")
     items = {}
     for key, material, owner, slot, amount in re.findall(
             r"\[ItemTrial\] PARCEL (\w+) (\w+) (\w+) (\d+) (\d+)", text):
