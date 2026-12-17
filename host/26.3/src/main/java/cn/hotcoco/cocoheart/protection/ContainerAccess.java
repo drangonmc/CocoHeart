@@ -51,8 +51,16 @@ public final class ContainerAccess {
             if (entry.getPlugin() == plugin) throw new IllegalStateException("Protection already registered");
         }
         java.util.Objects.requireNonNull(policy);
-        REQUIRED.add(plugin.getName());
-        services.register(Policy.class, policy, plugin, ServicePriority.Normal);
+        boolean added = REQUIRED.add(plugin.getName());
+        try {
+            services.register(Policy.class, policy, plugin, ServicePriority.Normal);
+        } catch (RuntimeException | Error ex) {
+            // 已经由配置要求的规则不能因为本次注册失败而被删除。
+            if (added && services.getRegistrations(Policy.class).stream().noneMatch(e -> e.getPlugin() == plugin)) {
+                REQUIRED.remove(plugin.getName());
+            }
+            throw ex;
+        }
     }
 
     public static boolean active() {
@@ -153,6 +161,19 @@ public final class ContainerAccess {
     public static boolean menu(AbstractContainerMenu menu, Player player, boolean change) {
         if (!active() || menu.slots.isEmpty()) return true;
         if (!(player instanceof ServerPlayer user)) return false;
+        if (menu instanceof net.minecraft.world.inventory.AbstractMountInventoryMenu riding) {
+            var horse = riding.mount;
+            if (!TickThread.isTickThreadFor(horse) || horse.isRemoved() || horse.level() != user.level()) {
+                return notifyPlayer(user, Result.UNAVAILABLE);
+            }
+            var pos = horse.blockPosition();
+            var id = user.level().getWorld().getUID();
+            Result result = decide(new Request(Action.OPEN, user.getUUID(), id, pos.getX(), pos.getY(), pos.getZ(), horse.getUUID()));
+            if (change && result == Result.ALLOW) {
+                result = decide(new Request(Action.CHANGE, user.getUUID(), id, pos.getX(), pos.getY(), pos.getZ(), horse.getUUID()));
+            }
+            return notifyPlayer(user, result);
+        }
         return access(menu.slots.getFirst().container, user, change);
     }
 
@@ -164,6 +185,21 @@ public final class ContainerAccess {
     private static boolean access(Container storage, ServerPlayer user, boolean change) {
         var result = check(storage, Action.OPEN, user);
         if (result == Result.ALLOW && change) result = check(storage, Action.CHANGE, user);
+        return notifyPlayer(user, result);
+    }
+
+    public static boolean direct(ServerPlayer player, ServerLevel level, net.minecraft.core.BlockPos pos) {
+        if (!active()) return true;
+        var block = level.getBlockEntity(pos);
+        if (block instanceof net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity
+                || block instanceof net.minecraft.world.level.block.entity.DecoratedPotBlockEntity
+                || block instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity) {
+            return access((Container) block, player, true);
+        }
+        return true;
+    }
+
+    private static boolean notifyPlayer(ServerPlayer user, Result result) {
         if (result == Result.ALLOW) return true;
         if (user.connection != null && (user.cocoheart$nextAccessNotice == 0
                 || System.nanoTime() - user.cocoheart$nextAccessNotice >= 0L)) {
