@@ -1,0 +1,118 @@
+"""双人在线成交、投递、真实移物和进程中断。只使用临时本机白名单服。"""
+import argparse
+from contextlib import ExitStack
+import hashlib
+import json
+from pathlib import Path
+import re
+import select
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+import candidate
+import item_trial
+import legacy_trial
+import player_trial
+import reference
+import storage_trial
+import world_trial
+
+
+def play(log, proc, port, phase):
+    sockets = {}
+    deadline = time.monotonic() + 130
+    sent = False
+    with ExitStack() as stack:
+        while time.monotonic() < deadline and proc.poll() is None:
+            text = log.read_text("utf8", errors="replace")
+            if storage_trial.has_errors(text) or "generated an exception" in text or "Could not pass event" in text:
+                raise RuntimeError(f"交易试验报错 {log}")
+            if "TRADE_READY" not in text or "Done (" not in text:
+                time.sleep(.1)
+                continue
+            if not sockets:
+                if f"Starting Minecraft server on 127.0.0.1:{port}" not in text:
+                    raise ValueError("未确认回环地址")
+                for name in legacy_trial.ACTORS:
+                    conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
+                    stream = stack.enter_context(conn.makefile("rb", buffering=0))
+                    sockets[conn] = (name, legacy_trial.Client(conn, port, name), stream)
+            for conn in select.select(list(sockets), [], [], .03)[0]:
+                _, client, stream = sockets[conn]
+                client.receive(stream)
+            click = re.search(r"TRADE_CLICK (\d+) (\d+) (\d+)", text)
+            if click and not sent:
+                buyer = next(c for name, c, _ in sockets.values() if name == "CocoEast")
+                menu, state, slot = map(int, click.groups())
+                packet = player_trial.number(menu) + player_trial.number(state) + struct.pack(">hb", slot, 0)
+                buyer.send(18, packet + player_trial.number(1) + bytes([0, 0]))
+                sent = True
+            if "TRADE_DONE " + phase + " " in text and all(c.confirmations for _, c, _ in sockets.values()):
+                if phase == "write":
+                    proc.kill()
+                    proc.wait(timeout=20)
+                return
+    raise TimeoutError(f"交易试验未完成 {log}")
+
+
+def phase(home, jar, cut, action):
+    port = player_trial.configure_port(home)
+    log = home.parent / (action + ".log")
+    cmd = ["java", "-Xmx2300M", "-XX:ActiveProcessorCount=5", "-Dterminal.ansi=false", "-Dterminal.jline=false",
+           "-Dtrial.phase=" + action, "-Dtrial.cut=" + cut]
+    if sys.platform == "win32":
+        cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
+    with log.open("wb") as out:
+        proc = subprocess.Popen([*cmd, "-jar", jar, "--nogui"], cwd=home, stdout=out,
+                                stdin=subprocess.PIPE, stderr=subprocess.STDOUT)
+        try:
+            play(log, proc, port, action)
+        finally:
+            if proc.poll() is None:
+                try:
+                    proc.communicate(b"stop\n", timeout=90)
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                        proc.wait()
+    lines = log.read_text("utf8", errors="replace")
+    if (storage_trial.has_errors(lines) or "generated an exception" in lines
+            or (action == "write" and "Stopping server" in lines)
+            or (action != "write" and (proc.returncode or "Saved all worlds" not in lines))
+            or lines.count("TRADE_DONE " + action) != 1):
+        raise RuntimeError(f"结束方式或回执错误 {log}")
+    return re.findall(r"TRADE_[^\r\n]+", lines)
+
+
+def run(folder, cut):
+    jar, manifest = candidate.verified_jar(folder)
+    root = Path(tempfile.mkdtemp(prefix="trade-" + cut + "-", dir=reference.WORK))
+    print(root, flush=True)
+    cp = reference.unpack_classpath(jar, root / "runtime", manifest["serverSha256"], "CocoHeart")
+    source = reference.ROOT / "verification/commerce/TradeTrial.java"
+    reference.CLASSES = root / "classes"
+    subprocess.run(["javac", "--release", "25", "-proc:none", "-encoding", "utf8", "-cp", cp,
+                    "-d", reference.CLASSES, source], check=True)
+    home = root / "test"
+    world_trial.prepare(home, "trade")
+    actors = [dict(name=p, uuid=str(item_trial.profile(p))) for p in legacy_trial.ACTORS]
+    (home / "whitelist.json").write_text(json.dumps(actors), "utf8")
+    events = [phase(home, jar, cut, action) for action in ("write", "read", "again")]
+    data = dict(program=hashlib.sha256(jar.read_bytes()).hexdigest(), cut=cut, events=events)
+    (root / "report.json").write_text(json.dumps(data, indent=2) + "\n", "utf8")
+    print("ORDER_RESULT", cut, events)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate", type=Path, required=True)
+    parser.add_argument("--cut", required=True, choices=("payment", "saved", "barrel"))
+    parser.add_argument("--accept-eula", action="store_true")
+    args = parser.parse_args()
+    if not args.accept_eula:
+        parser.error("请先确认游戏协议")
+    run(args.candidate, args.cut)

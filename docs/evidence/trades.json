@@ -1,0 +1,103 @@
+{
+  "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+  "unsafeControl": {
+    "split": [
+      8750,
+      10000,
+      "seller"
+    ],
+    "duplicate": [
+      7500,
+      12500,
+      "buyer"
+    ]
+  },
+  "database": {
+    "program": "52acacee10b4f8ed02eef92b84a1d00160424d1c8204e10d3beee07716476beb",
+    "checks": [
+      {
+        "step": "prepare",
+        "exit": 0,
+        "events": [
+          "TRADE_ERRORS busy rollback restart conflict insufficient overflow missing wrongBook ok",
+          "TRADE_RACE same=true charges=1 sold=1",
+          "TRADE_RACE same=false charges=1 sold=1"
+        ]
+      },
+      {
+        "step": "debit",
+        "exit": 71,
+        "events": []
+      },
+      {
+        "step": "commit",
+        "exit": 72,
+        "events": [
+          "TRADE_RECOVER buyer=10000 seller=10000 paid=0"
+        ]
+      },
+      {
+        "step": "read",
+        "exit": 0,
+        "events": [
+          "TRADE_FINAL buyer=8750 seller=11250 receipts=1 replay=true"
+        ]
+      }
+    ],
+    "verifiedFiles": 4
+  },
+  "live": {
+    "payment": [
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_DONE write pending"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE read delivered"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ],
+    "barrel": [
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_CLICK 1 1 54",
+        "TRADE_DONE write barrel"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE read already"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ],
+    "saved": [
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_DONE write delivered"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE read already"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ]
+  }
+}

@@ -37,6 +37,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 /** 将同一次物品转移涉及的存档关联。采集只在负责该操作的地区中执行。 */
 public final class ItemHandoffs {
     static final String STAMP = "cocoheart:items_revision";
+    public static final String TRADE_RECEIPTS = "cocoheart:trade_receipts";
     static final String CURSOR = "cocoheart:cursor";
     private final SaveGroups<CompoundTag> groups;
 
@@ -90,6 +91,14 @@ public final class ItemHandoffs {
     private static boolean storedPlayer(ServerPlayer user) {
         return user.isRealPlayer && user.getBukkitEntity().isPersistent()
                 && !org.spigotmc.SpigotConfig.disablePlayerDataSaving && !user.level().noSave();
+    }
+
+    /** 领取进度和背包必须进入同一代交接记录。 */
+    public static void trade(ServerPlayer player) {
+        if (!storedPlayer(player)) throw new IllegalStateException("Trade delivery requires a persistent player and world");
+        var change = new Change(player.level());
+        change.player(player);
+        change.commit();
     }
 
     // 只比较真实容器的格子。菜单上半部分有变化才登记，不把整理背包当成从仓库取物。
@@ -525,6 +534,8 @@ public final class ItemHandoffs {
             saveCursor(player, out);
             CompoundTag data = out.buildResult();
             data.putString("Player", player.getStringUUID());
+            var receipts = player.getBukkitEntity().getPersistentDataContainer().getRaw().get(TRADE_RECEIPTS);
+            if (receipts != null) data.put(TRADE_RECEIPTS, receipts.copy());
             if (!player.cocoheart$hasPlayerFile) {
                 var folder = level.getServer().getPlayerList().playerIo.getPlayerDir().toPath();
                 var path = folder.resolve(player.getStringUUID() + ".dat");
