@@ -8,7 +8,7 @@
 
 1. 先核对用户最新要求、当前分支、本地未提交内容和远端主分支。若上次中断，先查对应拉取请求、运行中的任务和测试日志。不要重复推送、覆盖半成品或拿上一次的成功日志顶替本次结果。
 2. 读[路线图](../ROADMAP.md)中的当前编号，按需打开[复测入口](../CONTRIBUTING.md)。版本与上游来源只以 [baseline.json](../baseline.json) 为准，当前为 26.3、Folia 第 31 版、Java 25。
-3. 候选程序指纹开头 `fbdcc51bd12010f8`，构建目录 `.work/candidate-984_hm1w`，交付目录 `.work/delivery/26.3-session-20261217`。20 个补丁主题、49 个上游文件。保留 #98 的程序与整套备份作对照。插件手动存档要在当前登录及所属地区执行。六次重开见 `.work/records/nineH-*.log`。下一步验证连续换世界、写入未完成时重登和停用插件的组合。
+3. 候选程序指纹开头 `fbdcc51bd12010f8`，构建目录 `.work/candidate-984_hm1w`，交付目录 `.work/delivery/26.3-session-20261217`。20 个补丁主题、49 个上游文件。保留 #98 的程序与整套备份作对照。插件手动存档要在当前登录及所属地区执行。六次重开见 `.work/records/nineH-*.log`。[连续换世界与写入未完成时重登](handover.md)三组见 `nineH-join-*.log`。未提交的新物品和位置会恢复到旧确认点。继续核对原生地区任务是否跨过停用边界。
 4. 第九阶段已验多文件文字辅助类、主动取消、普通玩家默认公告、特定发行版定时公告与回城。复跑 `cancel_trial.py`、`audience_trial.py`、`bulletin_trial.py --reviewed`、`publisher_trial.py`、`soak_trial.py`，参考贡献说明与 `.work/records/nineF-*.log`。已确认 TP Spawn 1.3.1 的冷却漏记，独立修订版在两个核心各通过 32 轮双人试验。见 `.work/records/nineG-*.log`，后续优先复测作者新版。领地与箱锁待提供正式副本。三人同区退出时等盘会叠加，旧告警的逐笔时长未知。见 `logout_trial.py`、`logout_report.py` 和 `.work/records/nineG-disk-*.log`、`nineG-retry-*.log`、`nineG-final-*.log`。只在隔离测试中模拟慢盘，未改生产核心。下一步按补丁清单补足目标 Linux 高峰、插件和前三名证据，先查配置，不取消写盘确认。
 5. 另保留第八阶段跑图缺口。用 `--bend` 比较一个、两个、三个地形线程，记录每个角色当前区块及前方 1 至 3 区块的实际接收。首批交付包 `0bccc3f2` 单线程有 14 步脚下缺口，前方 1 至 3 块缺口的步数分别为单线程 160、两线程 47、三线程 0。三场都完整跑完，不要用重跑掩盖失败。继续在授权的目标机副本核对满盘、长跑、备份账号、真实公网和客户端画面。GitHub Ubuntu 已验普通账号替换外来文件。没有在正式服或真实玩家数据上测试。查 `.work/records/n9*.log` 和首批报告，未安排后台长测。
 

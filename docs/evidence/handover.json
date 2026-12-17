@@ -1,0 +1,109 @@
+{
+  "settle": {
+    "program": "fbdcc51bd12010f802c4a986910568a88c6d148dabdfd00459155e37b7e8762d",
+    "reconnect": false,
+    "cut": false,
+    "samples": {
+      "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+      "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc"
+    },
+    "messages": [
+      [
+        "CYCLE-0",
+        "CYCLE-11",
+        "CYCLE-21",
+        "CYCLE-29",
+        "SOON-37"
+      ],
+      [
+        "CYCLE-0",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57"
+      ]
+    ],
+    "events": [
+      "TRANSIT_READY",
+      "TRANSIT_CROSSED worlds=4 held=true delayed=0 recurring=2",
+      "TRANSIT_DONE level=37 queued=0",
+      "TRANSIT_READY",
+      "TRANSIT_READ main=37 peer=57"
+    ]
+  },
+  "reconnect": {
+    "program": "fbdcc51bd12010f802c4a986910568a88c6d148dabdfd00459155e37b7e8762d",
+    "reconnect": true,
+    "cut": false,
+    "samples": {
+      "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+      "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc"
+    },
+    "messages": [
+      [
+        "CYCLE-0",
+        "CYCLE-11",
+        "CYCLE-21",
+        "CYCLE-29",
+        "SOON-37"
+      ],
+      [
+        "CYCLE-0",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57"
+      ],
+      [
+        "FRESH-43"
+      ]
+    ],
+    "events": [
+      "TRANSIT_READY",
+      "TRANSIT_CROSSED worlds=4 held=true delayed=0 recurring=2",
+      "TRANSIT_LEAVE",
+      "TRANSIT_QUIT pending=true recurring=1",
+      "TRANSIT_RELEASE requests=2 joined=1 peerTicks=10 recurring=0",
+      "TRANSIT_DONE level=43 queued=0",
+      "TRANSIT_READY",
+      "TRANSIT_READ main=43 peer=57"
+    ]
+  },
+  "cut": {
+    "program": "fbdcc51bd12010f802c4a986910568a88c6d148dabdfd00459155e37b7e8762d",
+    "reconnect": false,
+    "cut": true,
+    "samples": {
+      "ClassicDelay": "15f232c17fd76de2c781504cbc42aa0c5489496efde41fb424c715b0d2952659",
+      "PaperTicker": "8be78fec7511d190abf693c88d1da2f5400d336b8e79f82a1246cfe901a81adc"
+    },
+    "messages": [
+      [
+        "CYCLE-0",
+        "CYCLE-11",
+        "CYCLE-21",
+        "CYCLE-29",
+        "SOON-37"
+      ],
+      [
+        "CYCLE-0",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57",
+        "CYCLE-57"
+      ]
+    ],
+    "events": [
+      "TRANSIT_READY",
+      "TRANSIT_CROSSED worlds=4 held=true delayed=0 recurring=2",
+      "TRANSIT_CUT lastConfirmed=11",
+      "TRANSIT_READY",
+      "TRANSIT_READ main=11 peer=57"
+    ]
+  }
+}
