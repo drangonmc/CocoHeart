@@ -31,6 +31,15 @@ public final class JournalReplayCheck {
                 Files.write(path, Arrays.copyOf(contents, cut));
                 require(ItemJournal.read(path).getListOrEmpty("Records").size() == 2);
             }
+            Files.write(path, Arrays.copyOf(contents, contents.length + 64));
+            require(ItemJournal.read(path).getListOrEmpty("Records").size() == 1);
+            Files.write(path, new byte[]{1}, java.nio.file.StandardOpenOption.APPEND);
+            try {
+                ItemJournal.read(path);
+                throw new AssertionError("nonzero journal tail accepted");
+            } catch (IOException expected) {
+                require(expected.getMessage().contains("Non-zero"));
+            }
             Files.write(path, contents);
             var records = ItemJournal.read(path).getListOrEmpty("Records");
             require(records.size() == 1 && "updated".equals(records.getCompound(0).orElseThrow().getStringOr("Version", "")));
@@ -50,7 +59,7 @@ public final class JournalReplayCheck {
             require("259".equals(ItemJournal.read(path).getListOrEmpty("Records").getCompound(0)
                     .orElseThrow().getStringOr("Version", "")));
         }
-        System.out.println("JOURNAL_REPLAY_OK cuts=4 checksum=1 compact=1");
+        System.out.println("JOURNAL_REPLAY_OK cuts=4 zeroTail=1 badTail=1 checksum=1 compact=1");
     }
 
     private static void require(boolean ok) {

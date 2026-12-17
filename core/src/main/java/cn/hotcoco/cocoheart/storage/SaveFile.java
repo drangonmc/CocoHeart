@@ -75,10 +75,12 @@ public final class SaveFile {
     // 本项目永远整体替换正式文件。给上一代文件增加一个名字即可，不再强制复制并刷盘。
     private static void rotate(Path target, Path backup) throws IOException {
         Path link = backup.resolveSibling(".cocoheart-" + java.util.UUID.randomUUID() + ".tmp");
+        if (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)
+                || (!Files.notExists(backup, LinkOption.NOFOLLOW_LINKS)
+                && !Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS))) {
+            throw new IOException("Expected regular save files");
+        }
         try {
-            if (Files.isSymbolicLink(target) || !Files.notExists(backup) && !Files.isRegularFile(backup)) {
-                throw new IOException("Expected regular save files");
-            }
             Files.createLink(link, target);
         } catch (UnsupportedOperationException | IOException unsupported) {
             try {
@@ -94,6 +96,14 @@ public final class SaveFile {
         } finally {
             // 两个名称原本就关联同一文件时，部分系统将 move 视为空操作。
             Files.deleteIfExists(link);
+        }
+    }
+
+    /** Linux 上，文件内容确认与目录中名字的确认是两件事。 */
+    public static void confirmDirectory(Path directory) throws IOException {
+        if (!"Linux".equals(System.getProperty("os.name"))) return;
+        try (var parent = FileChannel.open(directory, StandardOpenOption.READ)) {
+            parent.force(true);
         }
     }
 
@@ -115,6 +125,7 @@ public final class SaveFile {
             }
             // 文件系统不支持原子替换时，把失败交还调用者，绝不先删掉旧档。
             Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            confirmDirectory(target.toAbsolutePath().getParent());
         } catch (IOException | RuntimeException | Error failure) {
             try {
                 Files.deleteIfExists(temporary);
