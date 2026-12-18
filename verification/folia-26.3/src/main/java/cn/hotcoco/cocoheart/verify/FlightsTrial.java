@@ -126,10 +126,28 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
         private volatile int acknowledgements;
         private volatile int terrain;
         private volatile long sentAt;
+        private volatile int sentIn;
+        private final java.util.Queue<?> pendingActions;
+        private final java.util.List<String> batchTimes = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+        private final java.util.Queue<String> completed = new java.util.concurrent.ConcurrentLinkedQueue<>();
+        private String turn;
+
+        void turning() {
+            try {
+                turn = System.currentTimeMillis() + "," + batches + "," + acknowledgements + ","
+                        + (pending == null ? -1 : pending.getInt(feedback)) + "," + pendingActions.size();
+            } catch (IllegalAccessException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }
 
         Focus(Player pilot) throws ReflectiveOperationException {
             var user = ((org.bukkit.craftbukkit.entity.CraftPlayer) pilot).getHandle();
             channel = user.connection.connection.channel;
+            var field = net.minecraft.network.Connection.class.getDeclaredField("pendingActions");
+            field.setAccessible(true);
+            pendingActions = (java.util.Queue<?>) field.get(user.connection.connection);
             loader = user.getClass().getMethod("moonrise$getChunkLoader").invoke(user);
             queue = loader.getClass().getDeclaredField("sendQueue");
             neighbors = loader.getClass().getDeclaredMethod("areNeighboursGenerated", int.class, int.class, int.class);
@@ -153,9 +171,21 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                 throws Exception {
             if (message instanceof net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket packet) {
                 ++terrain;
-                if (packet.x() == 266 && packet.z() == 752) sentAt = System.currentTimeMillis();
+                if (packet.x() == 266 && packet.z() == 752) {
+                    sentAt = System.currentTimeMillis();
+                    sentIn = batches + 1;
+                    // 只跟踪地标，不刷新通道、不等待结果。完成回调不代表客户端已读取。
+                    long started = sentAt;
+                    int batch = sentIn;
+                    promise = promise.unvoid();
+                    promise.addListener(done -> completed.add(started + "," + System.currentTimeMillis()
+                            + "," + batch + "," + (done.isSuccess() ? 1 : 0)));
+                }
             }
-            if (message instanceof net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket) ++batches;
+            if (message instanceof net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket) {
+                ++batches;
+                batchTimes.add(batches + "," + System.currentTimeMillis() + "," + terrain);
+            }
             super.write(ctx, message, promise);
         }
 
@@ -177,7 +207,8 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                         .append(',').append(waiting.size())
                         .append(',').append(pending == null ? -1 : pending.getInt(feedback))
                         .append(',').append(batches).append(',').append(acknowledgements)
-                        .append(',').append(terrain).append(',').append(sentAt).append(';');
+                        .append(',').append(terrain).append(',').append(sentAt)
+                        .append(',').append(pendingActions.size()).append(',').append(sentIn).append(';');
             } catch (ReflectiveOperationException ex) {
                 throw new IllegalStateException(ex);
             }
@@ -246,10 +277,11 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                 owner = TickRegionScheduler.getCurrentRegion().id;
                 generated = created.get();
                 leg = number;
-                if (number == 2 && z == 12032 && java.nio.file.Files.isRegularFile(java.nio.file.Path.of("trace.trial"))) {
+                if (number == 1 && z == 12032 && java.nio.file.Files.isRegularFile(java.nio.file.Path.of("trace.trial"))) {
                     try { focus = new Focus(pilot); }
                     catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
                 }
+                if (number == 2 && focus != null) focus.turning();
                 steps = missing = ahead = ticks = 0;
                 previous = longest = 0;
                 if (number == 1) {
@@ -296,7 +328,7 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                         + " current=" + TickRegionScheduler.getCurrentRegion().id);
             }
             times[steps++] = System.nanoTime();
-            if (focus != null) focus.sample(steps, pilot);
+            if (leg == 2 && focus != null) focus.sample(steps, pilot);
             int x = to.getBlockX() >> 4;
             int row = to.getBlockZ() >> 4;
             if (!pilot.isChunkSent(Chunk.getChunkKey(x, row))) missing++;
@@ -304,8 +336,11 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
         }
 
         void report() {
-            if (focus != null) {
+            if (focus != null && leg == 2) {
                 focus.detach();
+                getLogger().info("FLIGHT_TURN " + focus.turn);
+                for (String entry : focus.completed) getLogger().info("FLIGHT_WRITE " + entry);
+                getLogger().info("FLIGHT_BATCHES " + String.join(";", focus.batchTimes));
                 getLogger().info("FLIGHT_TRACE " + focus.samples);
             }
             long[] gaps = new long[STEPS - 1];

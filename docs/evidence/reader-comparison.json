@@ -1,0 +1,935 @@
+{
+  "segments": {
+    "wire-joint": {
+      "key": "4ed513752ac5eb1fce4075c2000604a1c8db7965d845d7e2510011638c7363f8",
+      "replayed": false,
+      "readyAtTurn": {
+        "batchEnds": 114,
+        "replySeen": 109,
+        "pending": 5,
+        "pendingActions": 0
+      },
+      "sample49": {
+        "pending": 5,
+        "batchEnds": 117,
+        "replySeen": 112,
+        "pendingActions": 0,
+        "readBatches": 3,
+        "hasLandmark": 0
+      },
+      "messageCount": [
+        1674,
+        2008,
+        2055,
+        5140
+      ],
+      "otherThanChunk": [
+        1312,
+        1642,
+        1648,
+        5025
+      ],
+      "afterTurnMs": 3399,
+      "writeCompleteMs": 3,
+      "clientReadMs": 6090,
+      "landmarkBatchAfterTurn": 1,
+      "readBatchOrdinal": 6,
+      "forwardCallsDuringRead": 122,
+      "maxForwardBlockUs": 364,
+      "returnChunks": 115,
+      "front3": 98,
+      "feet": 70,
+      "serverMissing": 10,
+      "serverAhead": 21
+    },
+    "wire-single": {
+      "key": "45d25c7fdab50651cefa613a4de462682f207ab051c2c2845d558445b013de61",
+      "replayed": true,
+      "readyAtTurn": {
+        "batchEnds": 123,
+        "replySeen": 123,
+        "pending": 0,
+        "pendingActions": 0
+      },
+      "sample49": {
+        "pending": 2,
+        "batchEnds": 156,
+        "replySeen": 154,
+        "pendingActions": 0,
+        "readBatches": 31,
+        "hasLandmark": 1
+      },
+      "messageCount": [
+        1649,
+        1998,
+        2040,
+        4043
+      ],
+      "otherThanChunk": [
+        1272,
+        1625,
+        1665,
+        3663
+      ],
+      "afterTurnMs": 151,
+      "writeCompleteMs": 1,
+      "clientReadMs": 203,
+      "landmarkBatchAfterTurn": 3,
+      "readBatchOrdinal": 3,
+      "forwardCallsDuringRead": 4,
+      "maxForwardBlockUs": 352,
+      "returnChunks": 380,
+      "front3": 0,
+      "feet": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "maxDeviationMs": 16.61
+    },
+    "wire-bytes": {
+      "key": "2cff0d7a2c7d8cf6115288a03a602063efc4bbe86d289c03aefa9802f0fb8f73",
+      "replayed": false,
+      "readyAtTurn": {
+        "batchEnds": 116,
+        "replySeen": 111,
+        "pending": 5,
+        "pendingActions": 0
+      },
+      "sample49": {
+        "pending": 5,
+        "batchEnds": 120,
+        "replySeen": 115,
+        "pendingActions": 0,
+        "readBatches": 4,
+        "hasLandmark": 0
+      },
+      "messageCount": [
+        1603,
+        1870,
+        2061,
+        4823
+      ],
+      "otherThanChunk": [
+        1242,
+        1491,
+        1663,
+        4625
+      ],
+      "afterTurnMs": 2251,
+      "writeCompleteMs": 1,
+      "clientReadMs": 4077,
+      "landmarkBatchAfterTurn": 1,
+      "readBatchOrdinal": 6,
+      "forwardCallsDuringRead": 82,
+      "maxForwardBlockUs": 284,
+      "returnChunks": 198,
+      "front3": 67,
+      "feet": 13,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "landmarkEndByte": 29753682,
+      "forwardInMs": 30,
+      "forwardOutMs": 61,
+      "forwardBlockUs": 102,
+      "timeAfterForwardMs": 4016
+    },
+    "wire-bytesReplay": {
+      "key": "f0a3e69601d92f7aad6a66f07e9e01c40bda756c35ea2366c48dc70653c3eeed",
+      "replayed": true,
+      "readyAtTurn": {
+        "batchEnds": 129,
+        "replySeen": 129,
+        "pending": 0,
+        "pendingActions": 0
+      },
+      "sample49": {
+        "pending": 1,
+        "batchEnds": 161,
+        "replySeen": 160,
+        "pendingActions": 0,
+        "readBatches": 31,
+        "hasLandmark": 1
+      },
+      "messageCount": [
+        1631,
+        2093,
+        2262,
+        3615
+      ],
+      "otherThanChunk": [
+        1252,
+        1715,
+        1885,
+        3236
+      ],
+      "afterTurnMs": 201,
+      "writeCompleteMs": 1,
+      "clientReadMs": 146,
+      "landmarkBatchAfterTurn": 3,
+      "readBatchOrdinal": 3,
+      "forwardCallsDuringRead": 4,
+      "maxForwardBlockUs": 134,
+      "returnChunks": 379,
+      "front3": 0,
+      "feet": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "maxDeviationMs": 15,
+      "landmarkEndByte": 30812918,
+      "forwardInMs": 114,
+      "forwardOutMs": 145,
+      "forwardBlockUs": 96,
+      "timeAfterForwardMs": 1
+    }
+  },
+  "program": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+  "old": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+  "plugins": {
+    "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1",
+    "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+    "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3",
+    "MintAutoBroadcast": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5",
+    "Quick-EnderChest": "b6128525738b9144a01b70897a9154c6a3c25f9411b3c9ced5a38261d4735605"
+  },
+  "runs": {
+    "before-baseline": {
+      "received": 2545,
+      "missing": 20,
+      "ahead": 44,
+      "front3": 82,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "c5ab46a45a26133c8884455318a4e6605f192b657364891ea742be00b7a6c98a",
+      "application": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": false,
+      "shared": true,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        11700.1,
+        12401.4
+      ],
+      "fourth": {
+        "received": 154,
+        "front3": 82,
+        "missing": 20,
+        "acks": 43,
+        "wireBytes": 5957741,
+        "firstGap": 49
+      },
+      "sampling": {
+        "limit": 58,
+        "maxQueued": 183,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 83
+      }
+    },
+    "route-shared": {
+      "received": 2461,
+      "missing": 52,
+      "ahead": 74,
+      "front3": 112,
+      "serverMissing": 18,
+      "serverAhead": 32,
+      "log": "498cd63521e1c0317b958fca334d9c443e85d1d032a9ffc9dde93e254f8df096",
+      "application": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": false,
+      "shared": true,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        11899,
+        12500.1
+      ],
+      "fourth": {
+        "received": 63,
+        "front3": 112,
+        "missing": 52,
+        "acks": 18,
+        "wireBytes": 2859641,
+        "firstGap": 49
+      },
+      "sampling": {
+        "limit": 59,
+        "maxQueued": 184,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 67,
+        "milestones": [
+          {
+            "step": 40,
+            "pendingBatches": 5,
+            "waitingChunks": 78,
+            "pendingActions": 0,
+            "writeBatchCount": 111,
+            "replyCount": 106,
+            "receivedSinceTurn": 19,
+            "hasLandmark": 0
+          },
+          {
+            "step": 49,
+            "pendingBatches": 5,
+            "waitingChunks": 97,
+            "pendingActions": 0,
+            "writeBatchCount": 111,
+            "replyCount": 106,
+            "receivedSinceTurn": 19,
+            "hasLandmark": 0
+          },
+          {
+            "step": 73,
+            "pendingBatches": 5,
+            "waitingChunks": 151,
+            "pendingActions": 0,
+            "writeBatchCount": 112,
+            "replyCount": 107,
+            "receivedSinceTurn": 22,
+            "hasLandmark": 1
+          },
+          {
+            "step": 90,
+            "pendingBatches": 5,
+            "waitingChunks": 176,
+            "pendingActions": 0,
+            "writeBatchCount": 114,
+            "replyCount": 109,
+            "receivedSinceTurn": 29,
+            "hasLandmark": 1
+          },
+          {
+            "step": 100,
+            "pendingBatches": 5,
+            "waitingChunks": 184,
+            "pendingActions": 0,
+            "writeBatchCount": 114,
+            "replyCount": 109,
+            "receivedSinceTurn": 29,
+            "hasLandmark": 1
+          }
+        ]
+      }
+    },
+    "route-independent": {
+      "received": 2898,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "0087262cbb111b3766c3f71f3fdd8b795f586affb463de7b09c2f74d70ee24c3",
+      "application": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": false,
+      "shared": false,
+      "replay": true,
+      "swapped": false,
+      "durationMs": [
+        11899.2,
+        12500.8
+      ],
+      "fourth": {
+        "received": 378,
+        "front3": 0,
+        "missing": 0,
+        "acks": 121,
+        "wireBytes": 14554540,
+        "firstGap": null
+      },
+      "maxDeviationMs": 16,
+      "sampling": {
+        "limit": 7,
+        "maxQueued": 19,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40,
+        "milestones": [
+          {
+            "step": 40,
+            "pendingBatches": 2,
+            "waitingChunks": 0,
+            "pendingActions": 0,
+            "writeBatchCount": 161,
+            "replyCount": 160,
+            "receivedSinceTurn": 90,
+            "hasLandmark": 1
+          },
+          {
+            "step": 49,
+            "pendingBatches": 1,
+            "waitingChunks": 0,
+            "pendingActions": 0,
+            "writeBatchCount": 167,
+            "replyCount": 166,
+            "receivedSinceTurn": 111,
+            "hasLandmark": 1
+          },
+          {
+            "step": 73,
+            "pendingBatches": 2,
+            "waitingChunks": 0,
+            "pendingActions": 0,
+            "writeBatchCount": 187,
+            "replyCount": 185,
+            "receivedSinceTurn": 167,
+            "hasLandmark": 1
+          },
+          {
+            "step": 90,
+            "pendingBatches": 2,
+            "waitingChunks": 13,
+            "pendingActions": 0,
+            "writeBatchCount": 201,
+            "replyCount": 199,
+            "receivedSinceTurn": 209,
+            "hasLandmark": 1
+          },
+          {
+            "step": 100,
+            "pendingBatches": 4,
+            "waitingChunks": 1,
+            "pendingActions": 0,
+            "writeBatchCount": 210,
+            "replyCount": 207,
+            "receivedSinceTurn": 233,
+            "hasLandmark": 1
+          }
+        ]
+      }
+    },
+    "route-official": {
+      "received": 2743,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "676bbaea1c4e23349924b16e4c15af7546dfabc8ac53329299834ad16b10b5d8",
+      "application": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "compressed": false,
+      "shared": false,
+      "replay": true,
+      "swapped": false,
+      "durationMs": [
+        11899,
+        12451.7
+      ],
+      "fourth": {
+        "received": 375,
+        "front3": 0,
+        "missing": 0,
+        "acks": 0,
+        "wireBytes": 14480463,
+        "firstGap": null
+      },
+      "maxDeviationMs": 16,
+      "sampling": {
+        "limit": 0,
+        "maxQueued": 19,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-swap": {
+      "received": 2903,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "1c6fbad823a164a7a4ebe467f265be2cd2fb3ab800bfee7a61f39c76132c3be7",
+      "application": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": false,
+      "shared": false,
+      "replay": true,
+      "swapped": true,
+      "durationMs": [
+        11850.3,
+        12451.2
+      ],
+      "fourth": {
+        "received": 377,
+        "front3": 0,
+        "missing": 0,
+        "acks": 119,
+        "wireBytes": 14545173,
+        "firstGap": null
+      },
+      "maxDeviationMs": 16,
+      "sampling": {
+        "limit": 3,
+        "maxQueued": 16,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40,
+        "milestones": [
+          {
+            "step": 40,
+            "pendingBatches": 1,
+            "waitingChunks": 0,
+            "pendingActions": 0,
+            "writeBatchCount": 156,
+            "replyCount": 155,
+            "receivedSinceTurn": 91,
+            "hasLandmark": 1
+          },
+          {
+            "step": 49,
+            "pendingBatches": 2,
+            "waitingChunks": 0,
+            "pendingActions": 0,
+            "writeBatchCount": 162,
+            "replyCount": 160,
+            "receivedSinceTurn": 111,
+            "hasLandmark": 1
+          },
+          {
+            "step": 73,
+            "pendingBatches": 1,
+            "waitingChunks": 0,
+            "pendingActions": 0,
+            "writeBatchCount": 181,
+            "replyCount": 180,
+            "receivedSinceTurn": 170,
+            "hasLandmark": 1
+          },
+          {
+            "step": 90,
+            "pendingBatches": 2,
+            "waitingChunks": 13,
+            "pendingActions": 0,
+            "writeBatchCount": 195,
+            "replyCount": 193,
+            "receivedSinceTurn": 209,
+            "hasLandmark": 1
+          },
+          {
+            "step": 100,
+            "pendingBatches": 4,
+            "waitingChunks": 5,
+            "pendingActions": 0,
+            "writeBatchCount": 203,
+            "replyCount": 200,
+            "receivedSinceTurn": 229,
+            "hasLandmark": 1
+          }
+        ]
+      }
+    },
+    "route-compressed": {
+      "received": 2936,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "6788566bdba9587342af3b2dbab4e85fcb1ceab405525076f1893bd30d254284",
+      "application": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": true,
+      "shared": false,
+      "replay": true,
+      "swapped": false,
+      "durationMs": [
+        11849.2,
+        12499.4
+      ],
+      "fourth": {
+        "received": 380,
+        "front3": 0,
+        "missing": 0,
+        "acks": 60,
+        "wireBytes": 2442738,
+        "firstGap": null
+      },
+      "maxDeviationMs": 17,
+      "sampling": {
+        "limit": 0,
+        "maxQueued": 19,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-fast": {
+      "received": 2617,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "6b983f62b3d32d6bb1643b453a063c9583f13f288069520904a5900a98fe9c23",
+      "application": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+      "compressed": false,
+      "shared": false,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        9900.2,
+        10001.3
+      ],
+      "fourth": {
+        "received": 371,
+        "front3": 0,
+        "missing": 0,
+        "acks": 109,
+        "wireBytes": 14348991,
+        "firstGap": null
+      },
+      "sampling": {
+        "limit": 34,
+        "maxQueued": 23,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-fastFolia": {
+      "received": 2511,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "399fb24c1de6112223a1ca376c4b6e628b056c86a32d7576143c20541413ca77",
+      "application": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "compressed": false,
+      "shared": false,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        9900.1,
+        9999.8
+      ],
+      "fourth": {
+        "received": 388,
+        "front3": 0,
+        "missing": 0,
+        "acks": 0,
+        "wireBytes": 15051502,
+        "firstGap": null
+      },
+      "sampling": {
+        "limit": 0,
+        "maxQueued": 19,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-fastSmall": {
+      "received": 2846,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "293ab220d3d3be675da417099f8ce9776882ad08dd2d07e9287cc0d5cf8bd064",
+      "application": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+      "compressed": true,
+      "shared": false,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        9896.8,
+        10000.9
+      ],
+      "fourth": {
+        "received": 380,
+        "front3": 0,
+        "missing": 0,
+        "acks": 60,
+        "wireBytes": 2435978,
+        "firstGap": null
+      },
+      "sampling": {
+        "limit": 0,
+        "maxQueued": 19,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-again": {
+      "received": 2738,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "35d2e932c5ed7d319004c68b57d04a43c71c506effae3cf490e175ac93fd56ec",
+      "application": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+      "compressed": false,
+      "shared": false,
+      "replay": false,
+      "swapped": true,
+      "durationMs": [
+        9901.3,
+        9950.1
+      ],
+      "fourth": {
+        "received": 374,
+        "front3": 0,
+        "missing": 0,
+        "acks": 107,
+        "wireBytes": 14457126,
+        "firstGap": null
+      },
+      "sampling": {
+        "limit": 33,
+        "maxQueued": 22,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-twenty": {
+      "received": 2092,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "1e97b1b6ccd7a5800185ecb36f4e51fd8bcf6560d847b7d33b3e73f08866ae5f",
+      "application": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+      "compressed": false,
+      "shared": false,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        7948.6,
+        8000.3
+      ],
+      "fourth": {
+        "received": 309,
+        "front3": 0,
+        "missing": 0,
+        "acks": 91,
+        "wireBytes": 12132635,
+        "firstGap": null
+      },
+      "sampling": {
+        "limit": 40,
+        "maxQueued": 67,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40,
+        "milestones": [
+          {
+            "step": 40,
+            "pendingBatches": 5,
+            "waitingChunks": 31,
+            "pendingActions": 0,
+            "writeBatchCount": 134,
+            "replyCount": 129,
+            "receivedSinceTurn": 72,
+            "hasLandmark": 1
+          },
+          {
+            "step": 49,
+            "pendingBatches": 5,
+            "waitingChunks": 35,
+            "pendingActions": 0,
+            "writeBatchCount": 138,
+            "replyCount": 134,
+            "receivedSinceTurn": 85,
+            "hasLandmark": 1
+          },
+          {
+            "step": 73,
+            "pendingBatches": 5,
+            "waitingChunks": 48,
+            "pendingActions": 0,
+            "writeBatchCount": 150,
+            "replyCount": 147,
+            "receivedSinceTurn": 124,
+            "hasLandmark": 1
+          },
+          {
+            "step": 90,
+            "pendingBatches": 4,
+            "waitingChunks": 57,
+            "pendingActions": 0,
+            "writeBatchCount": 158,
+            "replyCount": 154,
+            "receivedSinceTurn": 157,
+            "hasLandmark": 1
+          },
+          {
+            "step": 100,
+            "pendingBatches": 4,
+            "waitingChunks": 46,
+            "pendingActions": 0,
+            "writeBatchCount": 165,
+            "replyCount": 161,
+            "receivedSinceTurn": 179,
+            "hasLandmark": 1
+          }
+        ]
+      }
+    },
+    "route-twentyFolia": {
+      "received": 1883,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 26,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "f8502009ac5703aac36b7536ce6a930c00ea3dbc3ddf3fca6f8b3fd944dd1c13",
+      "application": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "compressed": false,
+      "shared": false,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        7951.2,
+        8018
+      ],
+      "fourth": {
+        "received": 298,
+        "front3": 26,
+        "missing": 0,
+        "acks": 0,
+        "wireBytes": 12073846,
+        "firstGap": 129
+      },
+      "sampling": {
+        "limit": 0,
+        "maxQueued": 19,
+        "unwritable": 5,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-twentyZip": {
+      "received": 2439,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "0f797e06ecbc81a13d3aece913c36189c1d8bba6f75bb806c944a09fb00a0f8f",
+      "application": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+      "compressed": true,
+      "shared": false,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        7948.9,
+        7954.6
+      ],
+      "fourth": {
+        "received": 421,
+        "front3": 0,
+        "missing": 0,
+        "acks": 65,
+        "wireBytes": 2697812,
+        "firstGap": null
+      },
+      "sampling": {
+        "limit": 0,
+        "maxQueued": 19,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-twentySwap": {
+      "received": 2111,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "1e75546f0390748b019935fb38376895af00410025155b9f2070434722a531da",
+      "application": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+      "compressed": false,
+      "shared": false,
+      "replay": false,
+      "swapped": true,
+      "durationMs": [
+        7948.9,
+        8048.6
+      ],
+      "fourth": {
+        "received": 307,
+        "front3": 0,
+        "missing": 0,
+        "acks": 87,
+        "wireBytes": 12055689,
+        "firstGap": null
+      },
+      "sampling": {
+        "limit": 37,
+        "maxQueued": 71,
+        "unwritable": 0,
+        "ready": 61,
+        "marked": 61,
+        "landmarkSeen": 40
+      }
+    },
+    "route-clean": {
+      "received": 1895,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "f46a115fc118757b86cf3fbf99b7cee88921f94ea5a7b0feda51d4f79f1019df",
+      "application": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+      "compressed": false,
+      "shared": false,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        7949.7,
+        8000.7
+      ],
+      "fourth": {
+        "received": 307,
+        "front3": 0,
+        "missing": 0,
+        "acks": 84,
+        "wireBytes": 12185019,
+        "firstGap": null
+      }
+    },
+    "route-cleanFolia": {
+      "received": 1961,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 11,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "log": "00cec43264918c292e54ef61130217f1b7d696f6413d62da70651fafa54ee041",
+      "application": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "compressed": false,
+      "shared": false,
+      "replay": false,
+      "swapped": false,
+      "durationMs": [
+        7948.8,
+        8000.5
+      ],
+      "fourth": {
+        "received": 301,
+        "front3": 11,
+        "missing": 0,
+        "acks": 0,
+        "wireBytes": 12065524,
+        "firstGap": 129
+      }
+    }
+  }
+}
