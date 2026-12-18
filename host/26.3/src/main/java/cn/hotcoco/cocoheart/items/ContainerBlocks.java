@@ -42,8 +42,13 @@ final class ContainerBlocks {
             return;
         }
         var state = BlockState.CODEC.parse(NbtOps.INSTANCE, data.get(STATE)).getOrThrow();
-        var type = BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.parse(data.getString("id").orElseThrow()));
-        if (type == null || !type.isValid(state)) throw new IOException("Container block mismatch " + pos);
+        boolean removed = data.getBooleanOr("CocoHeartRemoved", false);
+        if (removed) {
+            if (!state.isAir() && !state.is(Blocks.WATER)) throw new IOException("Invalid removal state " + pos);
+        } else {
+            var type = BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.parse(data.getString("id").orElseThrow()));
+            if (type == null || !type.isValid(state)) throw new IOException("Container block mismatch " + pos);
+        }
 
         CompoundTag section = null;
         for (var part : chunk.getList("sections").orElseThrow()) {
@@ -69,6 +74,10 @@ final class ContainerBlocks {
             section.put("block_states", PALETTE.encodeStart(NbtOps.INSTANCE, states).getOrThrow());
             chunk.remove("Heightmaps");
             chunk.remove("isLightOn");
+        }
+        if (removed) {
+            if (found >= 0) blocks.remove(found);
+            return;
         }
         var restored = data.copy();
         restored.remove(STATE);

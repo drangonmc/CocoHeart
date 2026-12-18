@@ -168,3 +168,13 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/Lec
              level.playSound(null, pos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
          }
      }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java
+@@ -457,3 +457,6 @@
+         // Drop event experience
+         if (changed) {
++            if (blockEntity instanceof net.minecraft.world.Container) {
++                cn.hotcoco.cocoheart.items.ItemHandoffs.broken(this.level, this.player, pos, state, itemsToDrop);
++            }
+             state.getBlock().popExperience(this.level, pos, event.getExpToDrop(), this.player); // Paper
