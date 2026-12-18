@@ -35,18 +35,83 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              }
          }
          if (logProgress) {
+@@ -1377,6 +1380,7 @@
+
+         for (final ChunkUnloadQueue.SectionToUnload sectionRef : unloadSectionsForRegion) {
+             final List<NewChunkHolder> stage1 = new ArrayList<>();
++            final List<NewChunkHolder> handoffs = new ArrayList<>();
+             final List<NewChunkHolder.UnloadState> stage2 = new ArrayList<>();
+
+             final int sectionLowerX = sectionRef.sectionX() << sectionShift;
+@@ -1431,6 +1435,10 @@
+                             LOGGER.error("Chunkholder " + chunkHolder + " is not safe to unload but is inside the unload queue?");
+                             continue;
+                         }
++                        if (chunkHolder.cocoheart$needsHandoff()) {
++                            handoffs.add(chunkHolder);
++                            continue;
++                        }
+                         final NewChunkHolder.UnloadState state = chunkHolder.unloadStage1();
+                         if (state == null) {
+                             // can unload immediately
+@@ -1451,6 +1459,25 @@
+
+             final Boolean before = this.blockTicketUpdates();
+             try {
++                for (final NewChunkHolder holder : handoffs) {
++                    // Keep current terrain, entity and POI state together. No file work under either area lock.
++                    boolean accepted = holder.cocoheart$protectUnload();
++                    final ReentrantAreaLock.Node retryLock = this.ticketLockArea.lock(holder.chunkX, holder.chunkZ);
++                    try {
++                        final ReentrantAreaLock.Node regionLock = this.taskScheduler.schedulingLockArea.lock(holder.chunkX, holder.chunkZ);
++                        try {
++                            if (!accepted) {
++                                this.addTicketAtLevel(UNLOAD_COOLDOWN, CoordinateUtils.getChunkKey(holder.chunkX, holder.chunkZ), MAX_TICKET_LEVEL, null, false);
++                                LOGGER.error("CocoHeart: holding unsaved terrain in {} at {}, {}", this.world.dimension(), holder.chunkX, holder.chunkZ);
++                            }
++                            holder.cocoheart$recheckUnload();
++                        } finally {
++                            this.taskScheduler.schedulingLockArea.unlock(regionLock);
++                        }
++                    } finally {
++                        this.ticketLockArea.unlock(retryLock);
++                    }
++                }
+                 for (int i = 0, len = stage2.size(); i < len; ++i) {
+                     final NewChunkHolder.UnloadState state = stage2.get(i);
+                     final NewChunkHolder holder = state.holder();
 diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
 --- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
 +++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
-@@ -828,6 +828,7 @@
+@@ -826,8 +826,27 @@
 
+     private UnloadState unloadState;
+
++    // Detached chunks have no owner to retry a rejected inventory checkpoint.
++    // Keep the holder intact until the ordinary file queue has accepted the paired snapshot.
++    boolean cocoheart$needsHandoff() {
++        var current = this.currentChunk;
++        return current != null && current.isUnsaved() && !PlatformHooks.get().forceNoSave(current)
++            && this.world.getServer().cocoheart$items.pendingBlock(this.world, this.chunkX, this.chunkZ);
++    }
++
++    boolean cocoheart$protectUnload() {
++        this.cocoheart$pendingSave = null;
++        var current = this.currentChunk;
++        return current == null || !current.isUnsaved() || this.saveChunk(current, false, null, null, true);
++    }
++
++    void cocoheart$recheckUnload() {
++        this.checkUnload();
++    }
++
      // holds schedule lock
      UnloadState unloadStage1() {
 +        this.cocoheart$pendingSave = null; // unload takes a newer, mandatory snapshot
          // because we hold the scheduling lock, we cannot actually unload anything
          // so, what we do here instead is to null this chunk's state and setup the unload tasks
          // the unload tasks will ensure that any loads that take place after stage1 (i.e during stage2, in which
-@@ -883,7 +884,7 @@
+@@ -883,7 +902,7 @@
 
              final Completable<CompoundTag>[] chunkWrite = new Completable[1];
              if (!shouldLevelChunkNotSave) {
@@ -55,7 +120,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              }
 
              if (chunk instanceof LevelChunk levelChunk) {
-@@ -896,12 +897,20 @@
+@@ -896,12 +915,20 @@
          // unload entity data
          if (entityChunk != null) {
              final Completable<CompoundTag>[] entityWrite = new Completable[1];
@@ -80,7 +145,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                      this.entityChunk = entityChunk;
                  } finally {
                      this.scheduler.schedulingLockArea.unlock(schedulingLock);
-@@ -1645,12 +1654,41 @@
+@@ -1645,12 +1672,41 @@
      }
 
      public long lastAutoSave;
@@ -122,7 +187,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          TickThread.ensureTickThread(this.world, this.chunkX, this.chunkZ, "Cannot save data off-main");
          final ca.spottedleaf.leafprofiler.RegionizedProfiler.Handle profiler = io.papermc.paper.threadedregions.TickRegionScheduler.getProfiler(); // Folia - profiler
          profiler.startTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.CHUNK_SAVE); try { // Folia - profiler
-@@ -1692,14 +1730,14 @@
+@@ -1692,14 +1748,14 @@
          boolean canSaveEntities = entities != null;
 
          if (canSaveChunk) {
@@ -139,12 +204,17 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          }
 
          return executedUnloadTask | canSaveChunk | canSaveEntities | canSavePOI ?
-@@ -1716,12 +1754,14 @@
+@@ -1716,12 +1772,19 @@
          return Boolean.FALSE;
      });
 
 -    private boolean saveChunk(final ChunkAccess chunk, final boolean unloading, final Completable<CompoundTag>[] chunkSave) {
 +    private boolean saveChunk(final ChunkAccess chunk, final boolean unloading, final Completable<CompoundTag>[] chunkSave, final cn.hotcoco.cocoheart.items.AutomaticSave plan) {
++        return this.saveChunk(chunk, unloading, chunkSave, plan, false);
++    }
++
++    private boolean saveChunk(final ChunkAccess chunk, final boolean unloading, final Completable<CompoundTag>[] chunkSave,
++                              final cn.hotcoco.cocoheart.items.AutomaticSave plan, final boolean beforeDetach) {
          if (!chunk.isUnsaved()) {
              return false;
          }
@@ -155,7 +225,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 
              DO_NOT_COPY_SAVED_DATA.set(Boolean.valueOf(unloading));
              try {
-@@ -1731,14 +1771,30 @@
+@@ -1731,14 +1794,41 @@
              }
              PlatformHooks.get().chunkSyncSave(this.world, chunk, chunkData);
 
@@ -164,9 +234,20 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 +                plan.holdTerrain(() -> this.cocoheart$writeTerrain(chunk, chunkData, itemRevision, false, null));
 +                return true;
 +            }
++            if (beforeDetach) {
++                // Do not let an asynchronous encoding failure fall back to the old region file.
++                CompoundTag data = chunkData.write();
++                if (itemRevision != null) data.putString("cocoheart:items_revision", itemRevision);
++                final Completable<CompoundTag> ready = new Completable<>();
++                ready.complete(data);
++                MoonriseRegionFileIO.scheduleSave(this.world, this.chunkX, this.chunkZ, ready, null,
++                    MoonriseRegionFileIO.RegionFileType.CHUNK_DATA, Priority.NORMAL,
++                    chunk instanceof LevelChunk full && full.cocoheart$generatedHere ? new java.lang.ref.WeakReference<>(full) : null);
++            } else {
++                this.cocoheart$writeTerrain(chunk, chunkData, itemRevision, unloading, chunkSave);
++            }
              chunk.tryMarkSaved();
 -
-+            this.cocoheart$writeTerrain(chunk, chunkData, itemRevision, unloading, chunkSave);
 +        } catch (final Throwable thr) {
 +            LOGGER.error("Failed to capture chunk data at {}, {}", this.chunkX, this.chunkZ, thr);
 +            return false;
@@ -187,8 +268,12 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                  } catch (final Throwable thr) {
                      LOGGER.error("Failed to save chunk data (" + NewChunkHolder.this.chunkX + "," + NewChunkHolder.this.chunkZ + ") in world '" + WorldUtil.getWorldName(NewChunkHolder.this.world) + "'", thr);
 
-@@ -1760,7 +1816,8 @@
-             task.queue();
+@@ -1757,23 +1847,23 @@
+                 task = this.scheduler.saveExecutor.createTask(run);
+             }
+
+-            task.queue();
++            if (!task.queue()) throw new IllegalStateException("Terrain encoding was not queued");
 
              MoonriseRegionFileIO.scheduleSave(
 -                this.world, this.chunkX, this.chunkZ, completable, task, MoonriseRegionFileIO.RegionFileType.CHUNK_DATA, Priority.NORMAL
@@ -197,11 +282,15 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              );
              if (chunkSave != null) {
                  chunkSave[0] = completable;
-@@ -1769,11 +1826,10 @@
-             LOGGER.error("Failed to save chunk data (" + this.chunkX + "," + this.chunkZ + ") in world '" + WorldUtil.getWorldName(this.world) + "'", thr);
-         }
-
+             }
+         } catch (final Throwable thr) {
+-            LOGGER.error("Failed to save chunk data (" + this.chunkX + "," + this.chunkZ + ") in world '" + WorldUtil.getWorldName(this.world) + "'", thr);
+-        }
+-
 -        return true;
++            throw new IllegalStateException("Failed to schedule chunk " + this.chunkX + "," + this.chunkZ, thr);
++        }
++
      }
 
      private boolean lastEntitySaveNull;
@@ -210,7 +299,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          try {
              if (entities.isTransient()) {
                  if (!unloading) {
-@@ -1781,11 +1837,14 @@
+@@ -1781,11 +1871,14 @@
                      // result in double adding the entities
                      return false;
                  }
@@ -226,7 +315,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                  final Completable<CompoundTag> mergeFrom = MoonriseRegionFileIO.loadDataAsync(
                      this.world, this.chunkX, this.chunkZ, MoonriseRegionFileIO.RegionFileType.ENTITY_DATA, false, Priority.NORMAL
                  );
-@@ -1796,6 +1855,7 @@
+@@ -1796,6 +1889,7 @@
                          return save;
                      } else {
                          ChunkEntitySlices.copyEntities(onDisk, save);
@@ -234,7 +323,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
                          return save;
                      }
                  });
-@@ -1811,7 +1871,23 @@
+@@ -1811,7 +1905,23 @@
                  return true;
              }
 
@@ -259,14 +348,13 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
              if (save == null && this.lastEntitySaveNull) {
                  return false;
              }
-@@ -1822,6 +1898,7 @@
+@@ -1822,5 +1932,6 @@
                  entitySave[0] = Completable.completed(save);
              }
          } catch (final Throwable thr) {
 +            if (entitySave != null) throw new IllegalStateException("Entity unload save was not scheduled", thr);
              LOGGER.error("Failed to save entity data (" + this.chunkX + "," + this.chunkZ + ") in world '" + WorldUtil.getWorldName(this.world) + "'", thr);
          }
-
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/LevelChunk.java
