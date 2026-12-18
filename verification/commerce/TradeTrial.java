@@ -27,7 +27,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** 两地玩家，交易簿内已托管的一组带标记钻石。控制器只在指定位置中断本次进程。 */
-public final class TradeTrial extends JavaPlugin implements Listener {
+public class TradeTrial extends JavaPlugin implements Listener {
     private static final UUID BOOK = new UUID(3, 1);
     private static final NamespacedKey MARK = NamespacedKey.fromString("trial:parcel");
     private final Set<Long> regions = ConcurrentHashMap.newKeySet();
@@ -159,6 +159,8 @@ public final class TradeTrial extends JavaPlugin implements Listener {
         });
     }
 
+    protected void paymentRecorded(TradeBook.Order order, boolean replay, Player buyer, Player seller) throws Exception {}
+
     private void buy(TradeBook book, TradeBook.Order order) throws Exception {
         var receipt = book.buy(order);
         boolean retry = physical() ? phase.equals("again") : !first();
@@ -166,6 +168,7 @@ public final class TradeTrial extends JavaPlugin implements Listener {
         require(book.balance(order.buyer()) == 8750 && book.balance(order.seller()) == 11250
                 && book.itemFor(order.id(), order.seller()).isEmpty(), "balances");
         getLogger().info("TRADE_PAID buyer=8750 seller=11250 replay=" + receipt.replay());
+        paymentRecorded(order, receipt.replay(), buyer, seller);
         if (first() && cut.equals("payment")) {
             done("pending");
             return;

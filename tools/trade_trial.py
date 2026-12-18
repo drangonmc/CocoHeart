@@ -1,6 +1,7 @@
 """双人在线成交、投递、真实移物和进程中断。只使用临时本机白名单服。"""
 import argparse
 from contextlib import ExitStack
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -23,11 +24,13 @@ import storage_trial
 import world_trial
 
 
-def play(log, proc, port, phase):
+def play(log, proc, port, phase, control=None):
     sockets = {}
     deadline = time.monotonic() + 130
     sent = False
     with ExitStack() as stack:
+        worker = stack.enter_context(ThreadPoolExecutor(max_workers=1)) if control else None
+        pending = None
         while time.monotonic() < deadline and proc.poll() is None:
             text = log.read_text("utf8", errors="replace")
             if storage_trial.has_errors(text) or "generated an exception" in text or "Could not pass event" in text:
@@ -52,7 +55,14 @@ def play(log, proc, port, phase):
                 packet = player_trial.number(menu) + player_trial.number(state) + struct.pack(">hb", slot, 0)
                 buyer.send(18, packet + player_trial.number(1) + bytes([0, 0]))
                 sent = True
+            # 数据库的独立试验进程可能需要十几秒恢复，期间两位玩家仍要收包和回心跳。
+            if worker and phase == "read" and (pending is None or pending.done()):
+                if pending is not None:
+                    pending.result()
+                pending = worker.submit(control, phase, text)
             if "TRADE_DONE " + phase + " " in text and all(c.confirmations for _, c, _ in sockets.values()):
+                if pending is not None:
+                    pending.result()
                 if phase == "write":
                     proc.kill()
                     proc.wait(timeout=20)
@@ -60,7 +70,7 @@ def play(log, proc, port, phase):
     raise TimeoutError(f"交易试验未完成 {log}")
 
 
-def phase(home, jar, cut, action, busy):
+def phase(home, jar, cut, action, busy, *, control=None, environment=None):
     port = player_trial.configure_port(home)
     log = home.parent / (action + ".log")
     cmd = ["java", "-Xmx2300M", "-XX:ActiveProcessorCount=5", "-Dterminal.ansi=false", "-Dterminal.jline=false",
@@ -68,10 +78,10 @@ def phase(home, jar, cut, action, busy):
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     with log.open("wb") as out:
-        proc = subprocess.Popen([*cmd, "-jar", jar, "--nogui"], cwd=home, stdout=out,
+        proc = subprocess.Popen([*cmd, "-jar", jar, "--nogui"], cwd=home, env=environment, stdout=out,
                                 stdin=subprocess.PIPE, stderr=subprocess.STDOUT)
         try:
-            play(log, proc, port, action)
+            play(log, proc, port, action, control)
         finally:
             if proc.poll() is None:
                 try:
