@@ -436,13 +436,18 @@ public final class ItemHandoffs {
     }
 
     public static void crossedChunk(Entity entity, int oldX, int oldZ) {
-        if (entity instanceof ItemEntity item && item.cocoheart$tracked
-                && !item.isRemoved() && item.level() instanceof ServerLevel level) {
+        if (entity instanceof ItemEntity item && !item.isRemoved() && item.level() instanceof ServerLevel level) {
+            if (level.noSave() || item.getItem().isEmpty()) return;
+            // 等到拾取才补记时，原区块可能早已写空并卸载。必须趁两端仍归这里处理时配对。
+            // 从未存过、也没参加交接的普通掉落物不需要登记。
+            var saved = item.cocoheart$storedAt;
+            boolean leavingSaved = saved != null && saved.x() == oldX && saved.z() == oldZ;
+            if (!leavingSaved && !tracked(item, level, oldX, oldZ)) return;
             var change = new Change(level);
-            if (!tracked(item, level, oldX, oldZ)) return;
-            change.removedDrop(item, level, oldX, oldZ);
-            change.drop(item);
+            if (!leavingSaved) change.removedDrop(item, level, oldX, oldZ);
+            change.drop(item); // 同时登记旧位置的移除，后续拾取只更新此刻的新位置
             change.commit();
+            item.cocoheart$tracked = item.cocoheart$storedAt != null;
             return;
         }
         if (entity instanceof ContainerEntity && !entity.isPassenger() && !entity.isVehicle()
@@ -461,7 +466,7 @@ public final class ItemHandoffs {
         change.commit();
     }
 
-    /** 已确认的物品只保留一个位置。再次保存到别处时才配对，连续移动不逐格打包。 */
+    /** 首次正常保存记住落点，后续的跨区块交接在离开时登记。这里也处理未经过常规移动的保存。 */
     public static void savingDrop(ItemEntity item) {
         if (!(item.level() instanceof ServerLevel level) || level.noSave() || item.getItem().isEmpty()) return;
         if (item.cocoheart$storedAt == null) {
