@@ -171,10 +171,46 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/Lec
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java
-@@ -457,3 +457,6 @@
+@@ -456,6 +456,9 @@
+
          // Drop event experience
          if (changed) {
 +            if (blockEntity instanceof net.minecraft.world.Container) {
 +                cn.hotcoco.cocoheart.items.ItemHandoffs.broken(this.level, this.player, pos, state, itemsToDrop);
 +            }
              state.getBlock().popExperience(this.level, pos, event.getExpToDrop(), this.player); // Paper
+         }
+         // Paper start - Trigger bee_nest_destroyed trigger in the correct place (check impls of block#playerDestroy)
+@@ -606,8 +609,10 @@
+             boolean suppressUsingBlock = player.isSecondaryUseActive() && haveSomethingInOurHands;
+             ItemStack usedItemStack = itemStack.copy();
+             if (!suppressUsingBlock) {
++                var direct = cn.hotcoco.cocoheart.items.ItemHandoffs.beforeUse(level, pos, state, player);
+                 InteractionResult itemUse = state.useItemOn(player.getItemInHand(hand), level, player, hand, hitResult);
+                 if (itemUse.consumesAction()) {
++                    if (direct != null) direct.finish(player);
+                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(player, pos, usedItemStack);
+                     return itemUse;
+                 }
+@@ -615,6 +620,7 @@
+                 if (itemUse instanceof InteractionResult.TryEmptyHandInteraction && hand == InteractionHand.MAIN_HAND) {
+                     InteractionResult use = state.useWithoutItem(level, player, hitResult);
+                     if (use.consumesAction()) {
++                        if (direct != null) direct.finish(player);
+                         CriteriaTriggers.DEFAULT_BLOCK_USE.trigger(player, pos);
+                         return use;
+                     }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/JukeboxBlockEntity.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/JukeboxBlockEntity.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/JukeboxBlockEntity.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/JukeboxBlockEntity.java
+@@ -95,7 +95,9 @@
+                 ItemStack itemStack = itemBeforePoppingOut.copy();
+                 ItemEntity entity = new ItemEntity(this.level, itemPos.x(), itemPos.y(), itemPos.z(), itemStack);
+                 entity.setDefaultPickUpDelay();
+-                this.level.addFreshEntity(entity);
++                if (this.level.addFreshEntity(entity)) {
++                    cn.hotcoco.cocoheart.items.ItemHandoffs.ejected(this, entity);
++                }
+                 this.onSongChanged();
+             }
+         }
