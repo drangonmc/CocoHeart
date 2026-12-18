@@ -4,9 +4,12 @@ on:
     paths:
       - 'baseline.json'
       - 'patches/**'
-      - 'tools/patch_review.py'
-      - 'tools/candidate.py'
-      - 'verification/maintenance/**'
+      - 'core/**'
+      - 'host/**'
+      - 'launcher/**'
+      - 'extensions/**'
+      - 'tools/**'
+      - 'verification/**'
       - '.github/workflows/patch-topics.yml'
 permissions:
   contents: read
@@ -28,3 +31,4 @@ jobs:
         run: |
           python3 -B tools/patch_review.py --list
           python3 -B -m unittest discover -s verification/maintenance
+          python3 -B -m unittest discover -s tools -p 'test_*.py'

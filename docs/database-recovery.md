@@ -13,6 +13,6 @@
 
 ## 共享回执试用
 
-独立 Linux 任务另外用与核心一致的 MySQL 驱动运行 [Java 回执试验](../verification/linux/ReceiptBackendProbe.java)。初始管理连接使用机器内的临时套接字。为运行 Java 对照，先锁定临时管理员，再给专用试验用户开放本机回环地址的随机端口，仅授予一张表的查询和插入。8 个客户端同时提交相同编号，第一次只应新增一条。停止 MySQL 时要求读写入口明确报告不可用，再启动后仍只允许原有的一条。Redis 订阅通过命令行客户端验证送达和退出后不再接收。服务端插件本身只开放 SQLite 试验库。
+独立 Linux 任务另外用与核心一致的 MySQL 驱动运行 [Java 回执试验](../verification/linux/ReceiptBackendProbe.java)。初始管理连接使用机器内的临时套接字。为运行 Java 对照，先锁定临时管理员，再给专用试验用户开放本机回环地址的随机端口，仅授予一张表的查询和插入。8 个客户端同时提交相同编号，第一次只应新增一条。停止 MySQL 时要求读写入口明确报告不可用，再启动后仍只允许原有的一条。Redis 订阅通过命令行客户端验证送达和退出后不再接收。首版组件只开放 SQLite。随后[同机回执试验](https://github.com/drangonmc/CocoHeart/actions/runs/50310201663)已使用 0.2.0 组件里的连接代码验证 MySQL 读写与 Redis 标记。游戏内停用由 SQLite 单独验证，尚未覆盖游戏服在外部库故障时的完整行为。
 
 [本次 Java 验证和 Redis 订阅记录](https://github.com/drangonmc/CocoHeart/actions/runs/50272058423)中，8 个并发请求先新增 1 条，同编号改内容被拒绝，数据库中断明确报错。重启后 8 个重试新增 0 条。Redis 订阅在线时通知到达 1 次，退出后再次投递的接收者为 0。

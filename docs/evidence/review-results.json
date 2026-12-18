@@ -1,0 +1,357 @@
+{
+  "publicTrials": {
+    "public-chain-source": {
+      "action": "chain",
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "case": "custody",
+      "save": "source",
+      "eject": false,
+      "seed": "7/4/0/0/0",
+      "cut": "7/8/0/0/0",
+      "read": "7/8/0/0/0",
+      "again": "7/8/0/0/0",
+      "passed": true
+    },
+    "public-chain-target": {
+      "action": "chain",
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "case": "custody",
+      "save": "target",
+      "eject": false,
+      "seed": "7/4/0/0/0",
+      "cut": "7/8/0/0/0",
+      "read": "7/8/0/0/0",
+      "again": "7/8/0/0/0",
+      "passed": true
+    },
+    "public-desk-source": {
+      "action": "desk",
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "case": "custody",
+      "save": "source",
+      "eject": false,
+      "seed": "0/0/1",
+      "cut": "1/1/0",
+      "read": "1/1/0",
+      "again": "1/1/0",
+      "passed": true
+    },
+    "public-desk-target": {
+      "action": "desk",
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "case": "custody",
+      "save": "target",
+      "eject": false,
+      "seed": "0/0/1",
+      "cut": "1/1/0",
+      "read": "1/1/0",
+      "again": "1/1/0",
+      "passed": true
+    },
+    "faults-touch-source": {
+      "action": "touch",
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "case": "custody",
+      "save": "source",
+      "eject": false,
+      "seed": "1/0 1/0 1/0",
+      "cut": "0/1 0/1 0/1",
+      "read": "0/1 0/1 0/1",
+      "again": "0/1 0/1 0/1",
+      "passed": true
+    },
+    "public-touch-target": {
+      "action": "touch",
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "case": "custody",
+      "save": "target",
+      "eject": false,
+      "seed": "1/0 1/0 1/0",
+      "cut": "0/1 0/1 0/1",
+      "read": "0/1 0/1 0/1",
+      "again": "0/1 0/1 0/1",
+      "passed": true
+    },
+    "public-devicesT": {
+      "action": "chain",
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "case": "devices",
+      "save": "target",
+      "eject": false,
+      "seed": "3/0 3/0 3/0 3/0 ground=0",
+      "cut": "2/1 2/4 3/0 3/0 ground=0",
+      "read": "2/1 2/4 3/0 3/0 ground=0",
+      "pulse": "1/2 1/8 3/0 3/0",
+      "again": "2/1 2/4 3/0 3/0 ground=0",
+      "passed": true
+    },
+    "public-devicesS": {
+      "action": "chain",
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "case": "devices",
+      "save": "source",
+      "eject": false,
+      "seed": "3/0 3/0 3/0 3/0 ground=0",
+      "cut": "2/1 2/4 3/0 3/0 ground=0",
+      "read": "2/1 2/4 3/0 3/0 ground=0",
+      "pulse": "1/2 1/8 3/0 3/0",
+      "again": "2/1 2/4 3/0 3/0 ground=0",
+      "passed": true
+    },
+    "retry-point-capture": {
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "stage": "capture",
+      "seed": "held=0 left=5 stone=false",
+      "cut": "held=5 left=0 stone=true",
+      "read": "held=5 left=0 stone=true",
+      "again": "held=5 left=0 stone=true"
+    },
+    "retry-point-queue": {
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "stage": "queue",
+      "seed": "held=0 left=5 stone=false",
+      "cut": "held=5 left=0 stone=true",
+      "read": "held=5 left=0 stone=true",
+      "again": "held=5 left=0 stone=true"
+    },
+    "faults-disk": {
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "stage": "disk",
+      "seed": "held=0 left=5 stone=false",
+      "cut": "held=5 left=0 stone=true",
+      "read": "held=5 left=0 stone=true",
+      "again": "held=5 left=0 stone=true"
+    }
+  },
+  "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+  "actions": {
+    "mixed": {
+      "before": "read player emerald=1/0/1 diamond=0/0 book=0/0 disc=0/0 written=1/1 lectern=1/1 gold=5/0 ground=0",
+      "after": "read player emerald=1/0/0 diamond=0/1 book=0/1 disc=0/1 written=1/0 lectern=1/0 gold=5/0 ground=0"
+    },
+    "directP": {
+      "before": "read player emerald=1/0/0 diamond=0/0 book=0/0 disc=0/0 written=0/1 lectern=0/1 gold=0/5 ground=0",
+      "after": "read player emerald=1/0/0 diamond=0/1 book=0/1 disc=0/1 written=0/1 lectern=0/1 gold=0/5 ground=0"
+    },
+    "directB": {
+      "before": "read chunk emerald=1/0/0 diamond=1/1 book=1/1 disc=1/1 written=0/1 lectern=0/1 gold=0/5 ground=0",
+      "after": "read chunk emerald=1/0/0 diamond=0/1 book=0/1 disc=0/1 written=0/1 lectern=0/1 gold=0/5 ground=0"
+    },
+    "edges": {
+      "before": "read source left=AIR bagEmerald=7 rightSlot8Diamond=11 rightType=SINGLE logs=2 plankBin=64 groundPlanks=2 sourceCarrot=2 sourceGold=0 destCarrot=1 callbacks=0",
+      "after": "read source left=AIR bagEmerald=7 rightSlot8Diamond=11 rightType=SINGLE logs=2 plankBin=64 groundPlanks=2 sourceCarrot=0 sourceGold=9 destCarrot=0 callbacks=0"
+    },
+    "edgesBothReads": [
+      "read source left=AIR bagEmerald=7 rightSlot8Diamond=11 rightType=SINGLE logs=2 plankBin=64 groundPlanks=2 sourceCarrot=0 sourceGold=9 destCarrot=0 callbacks=0",
+      "again source left=AIR bagEmerald=7 rightSlot8Diamond=11 rightType=SINGLE logs=2 plankBin=64 groundPlanks=2 sourceCarrot=0 sourceGold=9 destCarrot=0 callbacks=0"
+    ],
+    "edgesBBothReads": [
+      "read target left=AIR bagEmerald=7 rightSlot8Diamond=11 rightType=SINGLE logs=2 plankBin=64 groundPlanks=2 sourceCarrot=0 sourceGold=9 destCarrot=0 callbacks=0",
+      "again target left=AIR bagEmerald=7 rightSlot8Diamond=11 rightType=SINGLE logs=2 plankBin=64 groundPlanks=2 sourceCarrot=0 sourceGold=9 destCarrot=0 callbacks=0"
+    ],
+    "rejoin": {
+      "bootResults": [
+        "['read bag=5 barrel=0 marker=AIR']",
+        "['again bag=5 barrel=0 marker=AIR']"
+      ],
+      "cutLog": "727b8f6a47f06ad79f1c9cb53389e7aa68b29639612a78bb224e856df1462197"
+    },
+    "unload": {
+      "bootResults": [
+        "['read bag=5 barrel=0 marker=STONE freshDefault=false op=false']",
+        "['again bag=5 barrel=0 marker=STONE freshDefault=false op=false']"
+      ],
+      "cutLog": "75213ce92787b70536fe96db98d3b3bd7e21b555c0e0f0d2da3c80176f16fc01"
+    },
+    "shutdown": {
+      "bootResults": [
+        "['read bag=0 barrel=5 marker=AIR freshDefault=false op=false']",
+        "['again bag=0 barrel=5 marker=AIR freshDefault=false op=false']"
+      ],
+      "cutLog": "bb798c66362bf108331513c893e35e0172a9ab2b8214111707507434e02269f2"
+    },
+    "privateReceipt": {
+      "old": 14,
+      "after": 7,
+      "paid": 1,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "external": [
+      "EXTERNAL staged=false fault=false error=none reopened=99",
+      "EXTERNAL staged=false fault=true error=IOException reopened=23",
+      "EXTERNAL staged=true fault=false error=none reopened=99",
+      "EXTERNAL staged=true fault=true error=IOException reopened=23",
+      "EXTERNAL staged=false fault=false error=none reopened=99",
+      "EXTERNAL staged=false fault=true error=DirectoryNotEmptyException reopened=missing",
+      "EXTERNAL staged=true fault=false error=none reopened=99",
+      "EXTERNAL staged=true fault=true error=DirectoryNotEmptyException reopened=missing"
+    ],
+    "receipts-consumer": {
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "api": "259422bd1464b2e94a4809ad934fb345f3d0bf3436df3d1e1a986f2a51eb63b4",
+      "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+      "during": "consumer",
+      "write": [
+        "BOOK_DENIED",
+        "BOOK_OK EastShelf private=11 shared=ADDED",
+        "BOOK_OK WestShelf private=23 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_CLOSED_WITH_PENDING_WRITE",
+        "BOOK_FINISHED_IN_FLIGHT",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ],
+      "read": [
+        "BOOK_DENIED",
+        "BOOK_OK WestShelf private=23 shared=REPEATED",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ]
+    },
+    "receipts-provider": {
+      "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "api": "259422bd1464b2e94a4809ad934fb345f3d0bf3436df3d1e1a986f2a51eb63b4",
+      "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+      "during": "provider",
+      "write": [
+        "BOOK_DENIED",
+        "BOOK_OK WestShelf private=23 shared=ADDED",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_CLOSED_WITH_PENDING_WRITE",
+        "BOOK_FINISHED_IN_FLIGHT",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_NO_REOPEN WestShelf"
+      ],
+      "read": [
+        "BOOK_DENIED",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_OK WestShelf private=23 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ]
+    },
+    "receipts-plain": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "api": "259422bd1464b2e94a4809ad934fb345f3d0bf3436df3d1e1a986f2a51eb63b4",
+      "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+      "during": "none",
+      "write": [
+        "BOOK_DENIED",
+        "BOOK_OK WestShelf private=23 shared=ADDED",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ],
+      "read": [
+        "BOOK_DENIED",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_OK WestShelf private=23 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ]
+    }
+  },
+  "fileTests": [
+    "PLUGIN_API_OK identical=2435",
+    "LAUNCH_OK cached=1 bad=3 retry=1 resume=8200 live=true",
+    "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+    "CHUNK_CLOCK_OK cases=7",
+    "WORLD_SAVE_OK barriers=2 faults=2",
+    "LEVEL_FILE_OK current=30 previous=10",
+    "QUEUE_FULL_OK busy=3 queued=128 rejected=1",
+    "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+    "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+    "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+    "DEFERRED_OK regions=8 batches=2 registrationNs=484800",
+    "ARCHIVE_ACCESS_OK mode=0640",
+    "FILE_ACCESS_OK",
+    "FIRST_SAVE_OK cases=1453056",
+    "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+    "FROZEN_REGION_OK heldMs=280 changing=7 staleRejected=true",
+    "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+    "JOURNAL_REPLAY_OK cuts=4 zeroTail=1 badTail=1 checksum=1 compact=1",
+    "PRIVATE_FIELD_OK first upgrade current damaged damagedWithLegacy",
+    "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+    "TRANSIENT_OK unchanged,departed,latest",
+    "EXTERNAL_SWITCH_OK staged=false",
+    "EXTERNAL_SWITCH_OK staged=true",
+    "LARGE_REGION_OK bytes=1572864 external=true",
+    "UNLOAD_GROUPS_OK moves=10000 complete=0 missingReceipt=1",
+    "ITEM_GROUPS_OK",
+    "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+    "TORCH_HISTORY_OK",
+    "OLD_ORDER_OK isolated=2 deliveredNext=1 retained=2 distinctBooks=2",
+    "TRAVEL_PRIORITY_OK positions=33800"
+  ],
+  "topics": {
+    "start": "1317b5828d7f2d99faefe5190f27ed98e0c3ea688254b85288a6cf6cea1f5d75",
+    "oldPatches": 20,
+    "oldFiles": 57,
+    "newPatches": 20,
+    "newFiles": 60,
+    "sameThemes": 12,
+    "changedThemes": [
+      "container-hoppers.patch",
+      "container-menus.patch",
+      "plugin-api.patch",
+      "save-chunks.patch",
+      "save-players.patch",
+      "save-region-files.patch",
+      "save-shutdown.patch",
+      "save-world.patch"
+    ],
+    "extraFiles": [
+      "folia-server/src/minecraft/java/net/minecraft/server/network/config/PrepareSpawnTask.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/JukeboxBlockEntity.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java"
+    ],
+    "changedFiles": [
+      "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java",
+      "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java",
+      "folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java",
+      "folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionShutdownThread.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayerGameMode.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/network/config/PrepareSpawnTask.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/block/entity/JukeboxBlockEntity.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java",
+      "paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java"
+    ],
+    "duplicateOwners": 0,
+    "forwardMatchesReverse": true,
+    "sourceMatchesBuild": true,
+    "sha256": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451"
+  },
+  "automation": 624,
+  "hoppers": 14,
+  "linux": {
+    "id": 50310201663,
+    "head": "83ff2cdc3301a56714e8ac0c8c16c48fa582ad3358ec1ab090335a7747aa3a20",
+    "marks": [
+      "2026-12-18T13:58:49.8372588Z mysql-trial.jar: OK",
+      "2026-12-18T13:58:57.9032396Z 8.0.46-0ubuntu0.24.04.5 Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6",
+      "2026-12-18T13:58:59.2398893Z MYSQL_ROLLBACK_OK",
+      "2026-12-18T13:58:59.9451298Z MYSQL_REPLAY_OK REDIS_OFFLINE_OK",
+      "2026-12-18T13:59:00.3911773Z REDIS_RESTART_OK ONE_RECEIPT_OK REBUILD_FROM_SQL_OK",
+      "2026-12-18T13:59:04.5236691Z REDIS_OFFLINE_REPORTED",
+      "2026-12-18T13:59:06.1881384Z JDBC_RACE_OK clients=8 added=1",
+      "2026-12-18T13:59:06.4607582Z JDBC_OFFLINE_REPORTED",
+      "2026-12-18T13:59:07.6451053Z JDBC_RESTART_OK clients=8 added=0",
+      "2026-12-18T13:59:08.2791001Z REDIS_MARKER_OK duplicate=0",
+      "2026-12-18T13:59:08.7264776Z REDIS_MARKER_OK duplicate=0",
+      "2026-12-18T13:59:08.7586120Z REDIS_SUBSCRIBE_OK delivered=1 afterClose=0"
+    ]
+  }
+}
