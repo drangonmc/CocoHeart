@@ -101,6 +101,35 @@ public final class ItemHandoffs {
         change.commit();
     }
 
+    /** 这些方块不经过菜单。只观察实际使用的方块，事件取消、空操作都不会产生记录。 */
+    public static final class DirectUse {
+        private final Container storage;
+        private final ItemStack[] previous;
+
+        private DirectUse(Container storage) {
+            this.storage = storage;
+            this.previous = new ItemStack[storage.getContainerSize()];
+            for (int i = 0; i < previous.length; i++) previous[i] = storage.getItem(i).copy();
+        }
+
+        public void finish(ServerPlayer player) {
+            if (!storedPlayer(player)) return;
+            var change = new Change(player.level());
+            change.changedSide(storage, previous, 0);
+            if (change.updates.isEmpty()) return;
+            change.player(player);
+            change.commit();
+        }
+    }
+
+    public static DirectUse beforeUse(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, ServerPlayer player) {
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.DecoratedPotBlock
+                || state.getBlock() instanceof net.minecraft.world.level.block.ChiseledBookShelfBlock
+                || state.getBlock() instanceof net.minecraft.world.level.block.JukeboxBlock)) return null;
+        if (!storedPlayer(player) || player.level() != level) return null;
+        return level.getBlockEntity(pos) instanceof Container storage ? new DirectUse(storage) : null;
+    }
+
     // 只比较真实容器的格子。菜单上半部分有变化才登记，不把整理背包当成从仓库取物。
     public static ItemStack[] beforeClick(AbstractContainerMenu menu, Player player) {
         if (menu.slots.isEmpty() || !(player instanceof ServerPlayer user) || !storedPlayer(user)) return null;
@@ -211,9 +240,9 @@ public final class ItemHandoffs {
         }
     }
 
-    // 投掷器向空气喷出时已经从原格拆出一件。取消的事件不会走到这里。
-    public static void ejected(net.minecraft.world.level.block.entity.DropperBlockEntity machine, ItemEntity item) {
-        if (!(machine.getLevel() instanceof ServerLevel level) || level.noSave() || machine.isRemoved()) return;
+    // 投掷器、唱片机弹出物品后，原容器和地面物品会分开保存。
+    public static void ejected(Container machine, ItemEntity item) {
+        if (!(machine instanceof BlockEntity block) || !(block.getLevel() instanceof ServerLevel level) || level.noSave() || block.isRemoved()) return;
         var change = new Change(level);
         change.container(machine);
         if (change.updates.isEmpty()) return;

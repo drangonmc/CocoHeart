@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-本轮最新单项见[复查清单](stage9-review.md)的 03，退出保存失败后禁止用旧背包覆盖待确认的存档。详见 `.work/records/nineM-*.log`。
+本轮最新单项见[复查清单](stage9-review.md)的 04，保护陶罐、雕纹书架与唱片机的直接交互。详见 `.work/records/nineM-*.log`。
 
 更新于 2026-12-18。**第九阶段继续检查物品交接和插件兼容。** 本轮[单侧保存与卸载复测](handoff-verification.md)已覆盖玩家直接拆箱、投掷器和合成器、已存掉落物离开原区块。另有[回执接口](receipts.md)及[五插件飞行实测](flights-team.md)。上一轮 40 条是 #117 时点的记录，P0-4 与 P1-5 已有后续证据。正式服未切换。
 
