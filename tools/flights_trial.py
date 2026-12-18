@@ -6,12 +6,15 @@ from pathlib import Path
 import re
 import select
 import socket
+import sqlite3
 import struct
 import tempfile
 import time
 
 import actions_trial
 import item_trial
+import legacy_trial
+import service_trial
 import performance
 import player_trial as local
 import reference
@@ -21,19 +24,22 @@ import world_trial
 
 
 class Pilot(local.LocalPlayer):
-    def __init__(self, sock, port, index, bend):
+    def __init__(self, sock, port, index, bend, swap=False):
         self.bend = bend
         self.view_distance = 8 if bend else 3
         name = "CocoPilot" + str(index)
         super().__init__(sock, port, name=name, player_id=item_trial.profile(name))
         self.index = index
-        self.z = 8192 + 1280 * index
+        self.z = 8192 + 1280 * (3 - index if swap else index)
         self.chunks = set()
         self.arrivals = 0
         self.batches = 0
         self.results = []
+        self.notices = 0
 
     def observe_play(self, kind, packet):
+        if kind == 124 and b"TEAM-NOTICE" in packet.getvalue():
+            self.notices += 1
         if kind == 11:
             self.batches += 1
         if kind == 73:
@@ -53,6 +59,7 @@ class Pilot(local.LocalPlayer):
         if self.confirmations < 2 or (leg == 1 and (256, self.z >> 4) not in self.chunks):
             raise ValueError("起点未收到")
         self.baseline = self.arrivals
+        self.initial_notice = self.notices
         self.ack = self.confirmations
         self.results.append(dict(id=self.index, leg=leg, missing=0, ahead=0, front3=0, gaps=[]))
 
@@ -77,6 +84,7 @@ class Pilot(local.LocalPlayer):
         if absent:
             current["gaps"].append([number, absent])
         current["batches"] = self.batches
+        current["notices"] = self.notices - self.initial_notice
         current["received"] = self.arrivals - self.baseline
         self.send(31, struct.pack(">dddffB", x, y, z, -90 * dx if dx else (0 if dz > 0 else 180), 0, 0))
         self.send(13)
@@ -101,7 +109,7 @@ def session(log, process, port, args):
                 for i in range(4):
                     sock = actions_trial.connect(stack, port, args.weak)
                     reader = stack.enter_context(sock.makefile("rb", buffering=0))
-                    pilots[sock] = Pilot(sock, port, i, args.bend), reader
+                    pilots[sock] = Pilot(sock, port, i, args.bend, args.swap), reader
             wait = min(.02, max(0, outgoing - time.monotonic())) if leg and step < 160 else .02
             for sock in select.select(list(pilots), [], [], wait)[0]:
                 pilot, stream = pilots[sock]
@@ -158,6 +166,29 @@ def verdict(rows):
     return 2 if any(row[key] for row in rows for key in ("missing", "ahead", "serverMissing", "serverAhead")) else 0
 
 
+def exit_warnings(lines):
+    # 地形已跑完也要保留退出失败。只保存试验区块与方法分类，不能记录玩家文件名。
+    findings = []
+    end = re.search(r"FIELD_DONE flights", lines)
+    if not end:
+        return findings
+    tail = lines[end.end():]
+    for report in tail.split("Tick region located in world ")[1:]:
+        match = re.search(r"around chunk '\[(-?\d+), (-?\d+)\]' has not responded in ([\d.]+)s", report)
+        if not match:
+            continue
+        stack = "\n".join(report.splitlines()[:48])
+        method = "other"
+        if "ServerStatsCounter.save(" in stack and "PlayerList.remove(" in stack:
+            method = "stats"
+            if "WindowsNativeDispatcher.CreateFile0" in stack:
+                method += "-open"
+            elif "FileDescriptor.close0" in stack:
+                method += "-close"
+        findings.append(dict(x=int(match[1]), z=int(match[2]), seconds=float(match[3]), action=method))
+    return findings
+
+
 def run(args):
     if reference.BASE["mojang"]["protocolVersion"] != 777:
         raise RuntimeError("需要重新核对联机版本")
@@ -167,6 +198,16 @@ def run(args):
     print(root, flush=True)
     home = root / "test"
     world_trial.prepare(home, "flights")
+    plugins = []
+    if args.swap:
+        (home / "swap-routes.trial").touch()
+    if args.team:
+        (home / "team.trial").touch()
+        stats = home / "plugins/bStats"
+        stats.mkdir()
+        (stats / "config.yml").write_text("enabled: false\n", "utf8")
+        plugins = service_trial.install_team(home, args.plugins, args.notices)
+        plugins.append(service_trial.install(home, args.chests, "quick-enderchest"))
     if args.workers:
         with (home / "config/paper-global.yml").open("a", encoding="utf8") as config:
             config.write(f"chunk-system:\n  worker-threads: {args.workers}\n")
@@ -179,25 +220,42 @@ def run(args):
                 if not s.startswith(("level-type=", "generator-settings="))]
     if args.bend:
         (home / "corner.trial").touch()
-        settings = [s for s in settings if not s.startswith("view-distance=")] + ["view-distance=8"]
+        settings = [s for s in settings if not s.startswith("view-distance=")] + [f"view-distance={args.view}"]
     properties.write_text("\n".join(settings + ["level-type=minecraft:normal"]) + "\n", encoding="utf8")
     rows = []
     try:
         lines = region_trial.launch(home, server, brand, "flights", False, marker="FIELD_DONE flights",
                                     session=lambda log, proc: rows.extend(session(log, proc, port, args)))
-    except ValueError as error:
+    except (ValueError, RuntimeError, TimeoutError) as error:
         # 位置纠正是有效的失败观测。保留纠正发生的位置和两端状态，绝不将其作为全程数据。
         lines = (root / "flights.log").read_text(encoding="utf8", errors="replace")
         failures = re.findall(r"FLIGHTS_MOVE_CHECK site=\d leg=[12] step=\d+ reason=\w+", lines)
         (root / "failure.json").write_text(json.dumps(dict(server=performance.digest(server), error=str(error),
-                                                         events=failures), ensure_ascii=False, indent=2), encoding="utf8")
+                                                         events=failures, exitWarnings=exit_warnings(lines)), ensure_ascii=False, indent=2), encoding="utf8")
         raise
     workers, = re.findall(r"Paper is using (\d+) worker threads", lines)
     if args.workers and int(workers) != args.workers:
         raise RuntimeError("实际区块工作线程数与指定值不一致")
-    report = dict(server=performance.digest(server), log=performance.digest(root / "flights.log"), workers=int(workers),
+    if args.bend and f"view-distance={args.view}" not in properties.read_text("utf8").splitlines():
+        raise ValueError("实际服务端视距不符")
+    report = dict(server=performance.digest(server), swapped=args.swap, view=args.view if args.bend else 3, log=performance.digest(root / "flights.log"), workers=int(workers),
                   bend=args.bend, weak=args.weak, initialWarnings=lines.split("FLIGHTS_START 1")[0].count("moved too quickly!"),
                   samples=inspect(lines, rows))
+    if args.team:
+        if any(legacy_trial.sha(file) != digest for _, file, digest in plugins):
+            raise ValueError("业务插件文件变化")
+        report["plugins"] = {name: digest for name, _, digest in plugins}
+        report["business"] = sorted(re.findall(r"PILOT_BUSINESS id=\d amount=[.\d]+ emeralds=\d", lines))
+        if len(report["business"]) != 4 or lines.count("PILOT_READY ") != 4 or any(r["notices"] <= 0 for r in rows):
+            raise ValueError("四名玩家的付款、末影箱或实际接收的公告未完成")
+        db = sqlite3.connect((home / "plugins/ServerHomes/homes.db").as_uri() + "?mode=ro", uri=True)
+        try:
+            homes = dict((k, (x, z)) for k, x, z in db.execute("SELECT uuid,x,z FROM homes WHERE name='route'"))
+            if homes != {str(item_trial.profile(n)): (4096.5, 8192.5 + 1280 * (3 - i if args.swap else i)) for i, n in enumerate(names)}:
+                raise ValueError("玩家的独立回家位置不符")
+            report["savedHomes"] = len(homes)
+        finally:
+            db.close()
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     counts = {key: sum(v[key] for v in rows)
               for key in ("generated", "received", "missing", "ahead", "front3", "serverMissing", "serverAhead")}
@@ -213,10 +271,20 @@ if __name__ == "__main__":
     version.add_argument("--official", action="store_true")
     version.add_argument("--candidate", type=Path)
     parser.add_argument("--workers", type=int, choices=[1, 2, 3, 4], help="只改本次隔离服的区块工作线程数")
-    parser.add_argument("--bend", action="store_true", help="视距 8，去回程各转弯一次")
+    parser.add_argument("--view", type=int, choices=(6, 8), default=8, help="只改变转弯组的服务器视距，客户端仍请求 8")
+    parser.add_argument("--bend", action="store_true", help="默认视距 8，去回程各转弯一次")
     parser.add_argument("--weak", action="store_true", help="双向等待波动")
+    parser.add_argument("--swap", action="store_true", help="保持角色身份、连接顺序和交易对象，将四条航线反向分配")
+    parser.add_argument("--team", action="store_true", help="另加五款真实插件和实际转账、设家、个人末影箱与公告")
+    parser.add_argument("--plugins", type=Path, default=reference.WORK / "nineI-catalog")
+    parser.add_argument("--notices", type=Path, default=reference.WORK / "nineF-catalog")
+    parser.add_argument("--chests", type=Path, default=reference.WORK / "nineK-catalog")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
+    if args.view != 8 and not args.bend:
+        parser.error("仅在 --bend 下选择服务端视距")
+    if args.team and not args.bend:
+        parser.error("业务组使用 --bend 的等待时间和视距")
     if not args.accept_eula:
         parser.error("请先确认使用协议")
     raise SystemExit(run(args))

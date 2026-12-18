@@ -8,6 +8,8 @@
 
 [五插件同服](combination.md)验证两款仓库分别搭配经济、设家与公告。AxoVaults 只在已核验的[维护入口](maintenance.md)下通过开窗维护。
 
+[五插件弱网联调](flights-team.md)包含 ServerHomes、HaiEconomy、VaultUnlocked、MintAutoBroadcast 与 Quick-EnderChest，分别检查业务和收到的区块。
+
 ## 个人末影箱
 
 两名脚本玩家相隔 3,072 格。每款插件分别在官方 Folia 第 31 版与本轮交付包上各跑一组。每组从空白世界开始，实际执行插件命令、从第 7 格快捷移物、重开服务器后重新打开核对。两个角色的第 0 格分别为 9 颗绿宝石与 7 颗钻石，背包都没有副本。见[两端实测](evidence/ender-storage.json)和[发行文件指纹](../verification/service-plugins.json)。

@@ -41,6 +41,24 @@ def install(home, plugins, slug):
     return entry["name"], path, entry["sha256"]
 
 
+def install_team(home, plugins, notices):
+    files = []
+    for name in ("serverhomes", "haieconomy", "vaultunlocked"):
+        files.append(install(home, plugins, name))
+    catalog = json.loads((reference.ROOT / "verification/publisher-plugins.json").read_text("utf8"))
+    notice = next(e for e in catalog if e["slug"] == "mintautobroadcast")
+    jar = home / "plugins/MintAutoBroadcast.jar"
+    shutil.copyfile(notices / "mintautobroadcast.jar", jar)
+    if (hashlib.sha512(jar.read_bytes()).hexdigest() != notice["sha512"]
+            or legacy_trial.sha(jar) != notice["sha256"]):
+        raise ValueError("公告样本文件不符")
+    files.append(("MintAutoBroadcast", jar, notice["sha256"]))
+    jar.with_suffix("").mkdir()
+    (jar.with_suffix("") / "config.yml").write_text(
+        "interval-seconds: 1\nannouncement-sound:\n  enabled: false\nannouncements:\n  '1':\n    - 'TEAM-NOTICE'\n", "utf8")
+    return files
+
+
 def console_text(log):
     raw = log.read_bytes()
     try:
@@ -173,19 +191,7 @@ def run(args):
         if not args.stop or args.case not in ("pvaults", "axovaults"):
             raise ValueError("同服试验需要运行个人仓库停用组")
         (home / "together.trial").touch()
-        for name in ("serverhomes", "haieconomy", "vaultunlocked"):
-            files.append(install(home, args.plugins, name))
-        catalog = json.loads((reference.ROOT / "verification/publisher-plugins.json").read_text("utf8"))
-        notice = next(e for e in catalog if e["slug"] == "mintautobroadcast")
-        jar = home / "plugins/MintAutoBroadcast.jar"
-        shutil.copyfile(args.notices / "mintautobroadcast.jar", jar)
-        if (hashlib.sha512(jar.read_bytes()).hexdigest() != notice["sha512"]
-                or legacy_trial.sha(jar) != notice["sha256"]):
-            raise ValueError("公告样本文件不符")
-        files.append(("MintAutoBroadcast", jar, notice["sha256"]))
-        jar.with_suffix("").mkdir()
-        (jar.with_suffix("") / "config.yml").write_text(
-            "interval-seconds: 1\nannouncement-sound:\n  enabled: false\nannouncements:\n  '1':\n    - 'TEAM-NOTICE'\n", "utf8")
+        files.extend(install_team(home, args.plugins, args.notices))
     if args.maintain:
         guard = maintenance_build.build(cp, root)
         target = home / "plugins" / guard.name
