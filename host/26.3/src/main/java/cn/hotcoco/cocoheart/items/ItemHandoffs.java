@@ -172,6 +172,45 @@ public final class ItemHandoffs {
         change.commit();
     }
 
+    /** 方块、地面物品和可能已经变动的背包会分别保存，必须在掉落事件结束后一起登记。 */
+    public static void broken(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState previous,
+                              List<ItemEntity> drops) {
+        if (level.noSave()) return;
+        var chunk = level.getChunkIfLoaded(pos);
+        if (chunk == null) return;
+        var after = chunk.getBlockState(pos);
+        var change = new Change(level);
+        if (after.isAir() || after.is(net.minecraft.world.level.block.Blocks.WATER)) {
+            var removal = new CompoundTag();
+            removal.putInt("x", pos.getX());
+            removal.putInt("y", pos.getY());
+            removal.putInt("z", pos.getZ());
+            removal.putBoolean("CocoHeartRemoved", true);
+            removal.store("CocoHeartState", BlockState.CODEC, after);
+            change.block(pos, removal);
+        } else if (chunk.getBlockEntity(pos) instanceof Container replacement) {
+            // 插件在掉落事件中放回了容器。绝不能用先前的空位覆盖新内容。
+            change.container(replacement);
+        } else return;
+        if (previous.getBlock() instanceof net.minecraft.world.level.block.ChestBlock
+                && previous.getValue(net.minecraft.world.level.block.ChestBlock.TYPE)
+                != net.minecraft.world.level.block.state.properties.ChestType.SINGLE) {
+            BlockPos other = pos.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(previous));
+            var neighbor = level.getChunkIfLoaded(other);
+            if (neighbor != null && neighbor.getBlockEntity(other) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity half) {
+                change.container(half);
+                neighbor.markUnsaved();
+            }
+        }
+        if (player.level() == level && storedPlayer(player)) change.player(player);
+        for (var item : drops) {
+            if (!item.valid || item.isRemoved() || item.level() != level || item.getItem().isEmpty()) continue;
+            item.cocoheart$tracked = true;
+            change.drop(item);
+        }
+        change.commit();
+    }
+
     /** 包括快捷丢弃、关窗和配方溢出。只登记实际生成、未被插件取消的物品。 */
     public static void thrown(ServerPlayer player, ItemEntity item) {
         if (!storedPlayer(player) || player.level() != item.level()) return;
@@ -645,16 +684,7 @@ public final class ItemHandoffs {
                     data = out.buildResult();
                 }
                 data.store("CocoHeartState", BlockState.CODEC, block.getBlockState());
-                edit(false, pos, Long.toString(pos.asLong()), data);
-                // 新地形在第一次落盘前甚至没有可供修补的区块。每组最多留一份底图。
-                var chunk = level.getChunkIfLoaded(pos);
-                if (chunk != null && chunk.cocoheart$generatedHere) {
-                    var address = key(level, false, pos.getX() >> 4, pos.getZ() >> 4);
-                    var unit = updates.get(address);
-                    if (!unit.contains("Initial") && !level.getServer().cocoheart$items.groups.hasPending(address)) {
-                        unit.put("Initial", SerializableChunkData.copyOf(level, chunk).write());
-                    }
-                }
+                block(pos, data);
             } else if (container instanceof ContainerEntity && container instanceof Entity entity && entity.level() == level) {
                 var rider = soleRider(entity);
                 if (rider != null) {
@@ -662,6 +692,19 @@ public final class ItemHandoffs {
                     cargo(entity, level, entity.chunkPosition(), "removed");
                 } else if (!entity.moonrise$hasAnyPlayerPassengers()) {
                     cargo(entity, level, entity.chunkPosition(), "arrived");
+                }
+            }
+        }
+
+        void block(BlockPos pos, CompoundTag data) {
+            edit(false, pos, Long.toString(pos.asLong()), data);
+            // 新地形在第一次落盘前甚至没有可供修补的区块。每组最多留一份底图。
+            var chunk = level.getChunkIfLoaded(pos);
+            if (chunk != null && chunk.cocoheart$generatedHere) {
+                var address = key(level, false, pos.getX() >> 4, pos.getZ() >> 4);
+                var unit = updates.get(address);
+                if (!unit.contains("Initial") && !level.getServer().cocoheart$items.groups.hasPending(address)) {
+                    unit.put("Initial", SerializableChunkData.copyOf(level, chunk).write());
                 }
             }
         }
