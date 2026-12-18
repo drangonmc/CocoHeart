@@ -1,22 +1,67 @@
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
-@@ -32,18 +32,103 @@ public class PlayerDataStorage {
+@@ -30,19 +30,147 @@
+         this.playerDir.mkdirs();
+     }
 
++    // 只为失败的最终存档保留独立副本。不能持有已经离线的玩家或拿新会话的背包来确认旧交接。
++    private record PendingLogout(CompoundTag data, cn.hotcoco.cocoheart.items.ItemHandoffs.PlayerCheckpoint checkpoint) {}
++    private final java.util.concurrent.ConcurrentMap<java.util.UUID, PendingLogout> cocoheart$pendingLogouts = new java.util.concurrent.ConcurrentHashMap<>();
++
++    public boolean cocoheart$retryLogout(java.util.UUID id) {
++        var pending = this.cocoheart$pendingLogouts.get(id);
++        if (pending == null) return true;
++        synchronized (pending) {
++            if (this.cocoheart$pendingLogouts.get(id) != pending) return !this.cocoheart$pendingLogouts.containsKey(id);
++            try {
++                if (pending.data() == null || pending.checkpoint() == null || !pending.checkpoint().prepare(pending.data())) {
++                    throw new java.io.IOException("Unable to verify final player snapshot");
++                }
++                this.cocoheart$write(id.toString(), pending.data());
++                pending.checkpoint().written();
++                this.cocoheart$pendingLogouts.remove(id, pending);
++                LOGGER.info("CocoHeart: recovered final save for {}", id);
++                return true;
++            } catch (Exception failure) {
++                LOGGER.error("CocoHeart: unresolved logout for {}, refusing stale login", id, failure);
++                return false;
++            }
++        }
++    }
++
++    public int cocoheart$finishLogouts() {
++        this.cocoheart$pendingLogouts.keySet().forEach(this::cocoheart$retryLogout);
++        return this.cocoheart$pendingLogouts.size();
++    }
++
      public void save(final Player player) {
++        this.cocoheart$save(player, false);
++    }
++
++    public void cocoheart$save(final Player player, boolean logout) {
          if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) return; // Spigot
 +        if (player instanceof net.minecraft.server.level.ServerPlayer online) {
 +            this.cocoheart$collect(online, true);
 +            online.cocoheart$writingArrival = online.cocoheart$arrivalDue;
 +        }
 +        boolean saved = false;
++        CompoundTag data = null;
++        cn.hotcoco.cocoheart.items.ItemHandoffs.PlayerCheckpoint checkpoint = null;
 +        try {
-+            CompoundTag data = this.cocoheart$snapshot(player);
++            if (this.cocoheart$pendingLogouts.containsKey(player.getUUID())) throw new java.io.IOException("Unresolved prior save");
++            data = this.cocoheart$snapshot(player);
++            if (logout && player instanceof net.minecraft.server.level.ServerPlayer user) {
++                checkpoint = user.level().getServer().cocoheart$items.playerCheckpoint(user.getStringUUID());
++            }
 +            cn.hotcoco.cocoheart.items.ItemHandoffs.beforePlayer(player, data);
 +            this.cocoheart$write(player.getStringUUID(), data);
 +            cn.hotcoco.cocoheart.items.ItemHandoffs.completePlayer(player, data);
 +            saved = true;
 +        } catch (Exception failure) {
++            if (logout) {
++                this.cocoheart$pendingLogouts.putIfAbsent(player.getUUID(), new PendingLogout(data == null ? null : data.copy(), checkpoint));
++            }
 +            LOGGER.error("CocoHeart: failed to save player data for {}. Last confirmed file retained.", player.getStringUUID(), failure);
 +        }
 +        if (player instanceof net.minecraft.server.level.ServerPlayer online) this.cocoheart$result(online, saved);
@@ -113,7 +158,6 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/P
 +                    + cn.hotcoco.cocoheart.storage.PlayerWrites.delay(player.cocoheart$failedSaves, player.getUUID().hashCode());
          }
      }
-
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
@@ -216,7 +260,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java b/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/players/PlayerList.java
-@@ -484,9 +484,22 @@
+@@ -484,9 +484,26 @@
      }
 
      protected void save(final ServerPlayer player) {
@@ -227,6 +271,10 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
 +    }
 +
 +    private void cocoheart$save(final ServerPlayer player, boolean automatic) {
++        this.cocoheart$save(player, automatic, false);
++    }
++
++    private void cocoheart$save(final ServerPlayer player, boolean automatic, boolean logout) {
 +        if (!player.getBukkitEntity().isPersistent()) {
 +            // A plugin may disable persistence while a previous arrival is still writing.
 +            this.playerIo.cocoheart$collect(player, !automatic);
@@ -238,11 +286,11 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
 +            player.cocoheart$retrySaveAt = 0L;
 +        }
 +        if (automatic) this.playerIo.cocoheart$automatic(player);
-+        else this.playerIo.save(player);
++        else this.playerIo.cocoheart$save(player, logout);
          ServerStatsCounter stats = player.getStats(); // CraftBukkit
          if (stats != null) {
              stats.save();
-@@ -513,6 +526,7 @@
+@@ -513,6 +530,7 @@
          }
 
          org.bukkit.event.player.PlayerQuitEvent playerQuitEvent = new org.bukkit.event.player.PlayerQuitEvent(player.getBukkitEntity(), leaveMessage, player.quitReason); // Paper - Adventure & Add API for quit reason
@@ -250,7 +298,16 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
          this.cserver.getPluginManager().callEvent(playerQuitEvent);
          player.getBukkitEntity().disconnect();
 
-@@ -1049,9 +1063,11 @@
+@@ -535,7 +553,7 @@
+             player.drop(carried, false, net.minecraft.util.Prediction.PREDICTED);
+         }
+         // Paper end - Drop carried item when player has disconnected
+-        this.save(player);
++        this.cocoheart$save(player, false, true);
+         if (player.isPassenger()) {
+             Entity vehicle = player.getRootVehicle();
+             if (vehicle.hasExactlyOnePlayerPassenger()) {
+@@ -1049,9 +1067,11 @@
                  continue;
              }
              // Folia end - region threading
@@ -291,3 +348,17 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlaye
      }
 
      @Deprecated
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/config/PrepareSpawnTask.java b/folia-server/src/minecraft/java/net/minecraft/server/network/config/PrepareSpawnTask.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/network/config/PrepareSpawnTask.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/network/config/PrepareSpawnTask.java
+@@ -52,6 +52,10 @@
+
+     @Override
+     public void start(final Consumer<Packet<?>> connection) {
++        if (!this.server.getPlayerList().playerIo.cocoheart$retryLogout(this.nameAndId.id())) {
++            this.listener.disconnect(net.minecraft.network.chat.Component.literal("上次退出存档尚未完成，请稍后重试。Player save pending."));
++            return;
++        }
+         try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
+             Optional<ValueInput> loadedData = this.server
+                 .getPlayerList()
