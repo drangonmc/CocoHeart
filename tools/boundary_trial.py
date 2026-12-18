@@ -62,9 +62,9 @@ def run(args):
     home = root / "test"
     world_trial.prepare(home, args.case)
     (home / "whitelist.json").write_text(json.dumps([dict(name=player_trial.NAME, uuid=str(player_trial.PLAYER))]), "utf8")
-    result = dict(program=legacy_trial.sha(jar), case=args.case, save=args.save, eject=args.eject)
+    result = dict(action=args.action, program=legacy_trial.sha(jar), case=args.case, save=args.save, eject=args.eject)
     for phase in ("seed", "cut", "read", "again"):
-        options = ["-Dtrial.phase=" + phase, "-Dtrial.save=" + args.save, "-Dtrial.eject=" + str(args.eject).lower()]
+        options = ["-Dtrial.action=" + args.action, "-Dtrial.phase=" + phase, "-Dtrial.save=" + args.save, "-Dtrial.eject=" + str(args.eject).lower()]
         if phase == "cut" and not (args.case == "departure" and args.save == "target"):
             text = interrupted(home, jar, options)
         else:
@@ -100,7 +100,8 @@ if __name__ == "__main__":
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--candidate", type=Path)
     target.add_argument("--official", action="store_true")
-    parser.add_argument("--case", choices=("breakage", "devices", "departure"), required=True)
+    parser.add_argument("--case", choices=("breakage", "devices", "departure", "custody"), required=True)
+    parser.add_argument("--action", choices=("chain", "touch", "desk"), default="chain")
     parser.add_argument("--save", choices=("source", "target"), required=True)
     parser.add_argument("--eject", action="store_true", help="让前两台机器直接向隔壁区块吐出物品")
     parser.add_argument("--accept-eula", action="store_true")
