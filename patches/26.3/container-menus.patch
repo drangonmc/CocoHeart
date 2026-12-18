@@ -175,7 +175,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
 
          // Drop event experience
          if (changed) {
-+            if (blockEntity instanceof net.minecraft.world.Container) {
++            if (blockEntity instanceof net.minecraft.world.Container || blockEntity instanceof net.minecraft.world.level.block.entity.LecternBlockEntity) {
 +                cn.hotcoco.cocoheart.items.ItemHandoffs.broken(this.level, this.player, pos, state, itemsToDrop);
 +            }
              state.getBlock().popExperience(this.level, pos, event.getExpToDrop(), this.player); // Paper
