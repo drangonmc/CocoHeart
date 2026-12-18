@@ -1,0 +1,149 @@
+{
+  "program": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+  "runs": {
+    "chain-east": {
+      "saved": "east",
+      "beforeInterrupt": "east=64+4 barrelDirt=64",
+      "first": "east=64+4 barrelDirt=64",
+      "second": "east=64+4 barrelDirt=64",
+      "logs": {
+        "again.log": "74a7753c7faba34add22416d60287271333b1f4204ebdb71c32b78949d192bd1",
+        "read.log": "580209f3b034450ec5847e113a48a3c2ab02f23d0b7dace9bbc077419596f287",
+        "seed.log": "6bef68c74df845cd8e20136d733bdd99241171acc87f3037ae116918d18da89e",
+        "write.log": "cf4532801560ce5d520c51d6c7263d8078a2be9afca59fbff24720076cfeab3e"
+      }
+    },
+    "chain-left": {
+      "saved": "left",
+      "beforeInterrupt": "east=64+4 barrelDirt=64",
+      "first": "east=64+4 barrelDirt=64",
+      "second": "east=64+4 barrelDirt=64",
+      "logs": {
+        "again.log": "07cb0a7d4324a46e17c440e76bd102011702bf4cab2109745a08c649bdcfcbf8",
+        "read.log": "8b902ecce9c7f08f7d6f3eeb816e978a6af3a1c66ef16a78dbcf9b375fe9f3b4",
+        "seed.log": "19fe7f0926cf55c0aeaa1d50f3a052779be575e8f185ef4bc71ad1fd83fb42ce",
+        "write.log": "44e897fe09ee9697c67d7146cf9d273bc58ec08232f6d0c698eaebb3a0841e8c"
+      }
+    },
+    "chain-right": {
+      "saved": "right",
+      "beforeInterrupt": "east=64+4 barrelDirt=64",
+      "first": "east=64+4 barrelDirt=64",
+      "second": "east=64+4 barrelDirt=64",
+      "logs": {
+        "again.log": "4f6e749194775c3f54e5fd0d0f24974ad18a93c212b2a6c7fb584422bb548058",
+        "read.log": "0a3f0b585f8ae4a5f91529070934383af4c29741b9be513037dc1486a5240f15",
+        "seed.log": "8b345d3d7135a6b4f5fc8f8efccd832de298434d50a90bca5549247501455ede",
+        "write.log": "bcdb64b5b2e7f0231b66b604d72d465b438c8d0722d45d56cf7fe9cb4fdae5a5"
+      }
+    },
+    "chain-west": {
+      "saved": "west",
+      "beforeInterrupt": "east=64+4 barrelDirt=64",
+      "first": "east=64+4 barrelDirt=64",
+      "second": "east=64+4 barrelDirt=64",
+      "logs": {
+        "again.log": "ae6cf5fb19bc28e51c098df7fc40820d958283c913342b94cc38ca6f82666fe0",
+        "read.log": "6853679c5dd3db608b33675334cf8b7131918a130370fdac0b646f6afea04cc5",
+        "seed.log": "969e6b162622f26dd65db5adc2d1e78908534d73591f2acdefa9101c204d88b8",
+        "write.log": "a6ae50cf14681ec7f135aec89080a96c9a88f67cc46731c7aee7865649b3d2a6"
+      }
+    },
+    "collect-east": {
+      "saved": "east",
+      "beforeInterrupt": "west=book+disc",
+      "first": "west=book+disc",
+      "second": "west=book+disc",
+      "logs": {
+        "again.log": "9b5fde102f863ff658f5eea9389a8c5dcea4386a3b5433b943b0bc518ed72f66",
+        "read.log": "5706fb686e61bfa84f70c71f07d4c0fa83245fc0e223f3f61cb3f6e59423a4b7",
+        "seed.log": "bc1fb70292ad2ee27211b9536b5856d5ca814710b75d2ad13850c82d114b18a5",
+        "write.log": "72514e8751e72fcba4633c5d1df06f5cfe5b2d0d2abd5e1df881ee29a54106db"
+      }
+    },
+    "collect-left": {
+      "saved": "left",
+      "beforeInterrupt": "west=book+disc",
+      "first": "west=book+disc",
+      "second": "west=book+disc",
+      "logs": {
+        "again.log": "7e61163bd0120f1bcfeee4aae2d4a0779d46fe4dd9ad63fadada96f0a2949d71",
+        "read.log": "4839629177608d1add31dd531b540f3334e8330423784f39469d17291930b9f0",
+        "seed.log": "e3665401ff6a1a8cbdf940cb10a9685f21d443049edbccf5f5980e2a66240b4e",
+        "write.log": "42a5f7d6dba76b2f548900a6cd607b8210dbbe5f3f8990a0f40ffb08f0122b36"
+      }
+    },
+    "collect-right": {
+      "saved": "right",
+      "beforeInterrupt": "west=book+disc",
+      "first": "west=book+disc",
+      "second": "west=book+disc",
+      "logs": {
+        "again.log": "014a5f26ada69e5a189474a6f9f2d8a012828b2913304f7b36bdc805d3d51bb3",
+        "read.log": "0c3853b11c2f422f6e2c64f84ccee2acd6b4c5223baa97afed61518b4c3169a9",
+        "seed.log": "95b4e27089c48d4d42b7f2269f2a1e498a0e43fad9146126f899d9b5bd0d709c",
+        "write.log": "70d037062f1662107b2b14229cbd3e5c144348d310273d222c8f43c5cb7babf2"
+      }
+    },
+    "collect-west": {
+      "saved": "west",
+      "beforeInterrupt": "west=book+disc",
+      "first": "west=book+disc",
+      "second": "west=book+disc",
+      "logs": {
+        "again.log": "8c1fa895e0aa8bd3dd1712ce1a28ba721b7cd12f9b48f4dcd3e39c503f75b27e",
+        "read.log": "6b20048678360f5c4493782dac55b549a98f223ea3f26b93e5d4c6b242f06008",
+        "seed.log": "53e02e55d1e54a41256bc947768c7029bce4bc97cc0f783259758bec85743947",
+        "write.log": "94e2cbf40a83aeeea6182226ac502d8022fbeda5c471faad29bf112fcb75f64e"
+      }
+    },
+    "eject-east": {
+      "saved": "east",
+      "beforeInterrupt": "ground=book+disc",
+      "first": "ground=book+disc",
+      "second": "ground=book+disc",
+      "logs": {
+        "again.log": "bb52c0b1625a50e1212d969fcfbd456e75e5b89feafaf4bb9394080d5a70a3c9",
+        "read.log": "8a7db6b7f33589fad0cba0e5d450ced3e3381cddad7406bddc41ca4e242da898",
+        "seed.log": "edaef482015775af32bd30a6f678082a58ccf6ff6bf786917076479c26831cae",
+        "write.log": "28775fd2c80ab971c4c7791a00edf8d399792b5a5478c1dabfaeba40b5ac6710"
+      }
+    },
+    "eject-left": {
+      "saved": "left",
+      "beforeInterrupt": "ground=book+disc",
+      "first": "ground=book+disc",
+      "second": "ground=book+disc",
+      "logs": {
+        "again.log": "2f111a2e315469cbfea78ac8ab770b878e53e3829dc7a74ee60a495ee03e0508",
+        "read.log": "131ed04fb2890f8a8d9272d17b47e0f013daead8c16d2b1c448a0009680c0432",
+        "seed.log": "9a2f5020e5bbaf16edcfed04067f16b1cb135aeae09638a00e15227902532474",
+        "write.log": "6a0e2fe10b0e600ea3f4ff67ec5b49a27002ba4ad3cfbbca21bca210c0c59bc3"
+      }
+    },
+    "eject-right": {
+      "saved": "right",
+      "beforeInterrupt": "ground=book+disc",
+      "first": "ground=book+disc",
+      "second": "ground=book+disc",
+      "logs": {
+        "again.log": "ae0b6fa094f60d5949f5fb6e0e0c9aea953eb668f1c320bd6967cc57e0fc3a04",
+        "read.log": "d54470c274b87d19473c65155d4dd9a9f0fc9781a057e8ff1bc53a8264feba2d",
+        "seed.log": "e32ae96cdc8f110bcc41548c1a3af7ff9d84ab70c233c1b416cebba8e08fda93",
+        "write.log": "101d90ea62a0efb4541328e6fbffd7e5f7c870e937a80b6ea982df47ebeeee17"
+      }
+    },
+    "eject-west": {
+      "saved": "west",
+      "beforeInterrupt": "ground=book+disc",
+      "first": "ground=book+disc",
+      "second": "ground=book+disc",
+      "logs": {
+        "again.log": "805f80c4595557b0ac6884f45d14cf6a770df5269c5bf3d306545d4a4355f9db",
+        "read.log": "1787761203f5f63eff07899cbe0d9d6e6c83ba19d96703918d178de8620ca36c",
+        "seed.log": "bf513873e432c230d4ae88bf569c27526d654287d5f48acb0590203747c23cfe",
+        "write.log": "0071e4521e2cb92f225bcfdd52d4d9c73207f5be79d1f33b8f7ac35e9d6ce5ee"
+      }
+    }
+  }
+}
