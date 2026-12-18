@@ -39,7 +39,7 @@ def install(name, plugins, cp, api, root):
             jar.writestr(ZipInfo(file.relative_to(work).as_posix()), file.read_bytes())
 
 
-def observe(log, proc, port):
+def observe(log, proc, port, gate=None):
     limit = time.monotonic() + 100
     sent = False
     while time.monotonic() < limit and proc.poll() is None:
@@ -47,16 +47,20 @@ def observe(log, proc, port):
         if storage_trial.has_errors(lines) or "generated an exception" in lines:
             raise RuntimeError("试验服异常 " + str(log))
         if not sent and lines.count("BOOK_OK ") == 2 and "Done (" in lines:
+            if gate is not None:
+                gate.execute("BEGIN IMMEDIATE")
             proc.stdin.write(b"checkreceipts\n")
             proc.stdin.flush()
             sent = True
-        if sent and "BOOK_RELEASED" in lines:
+        if gate is not None and gate.in_transaction and "BOOK_CLOSED_WITH_PENDING_WRITE" in lines:
+            gate.rollback()
+        if sent and "BOOK_RELEASED" in lines and (gate is None or "BOOK_FINISHED_IN_FLIGHT" in lines):
             return
         time.sleep(.1)
     raise TimeoutError(log)
 
 
-def trial(folder):
+def trial(folder, during="none"):
     server, brand = region_trial.select_server(folder)
     root = Path(tempfile.mkdtemp(prefix="receipts-", dir=reference.WORK))
     print(root, flush=True)
@@ -79,7 +83,19 @@ def trial(folder):
         install(who, plugins, consumer_cp, api, root)
     report = dict(program=legacy_trial.sha(server), api=legacy_trial.sha(api), provider=legacy_trial.sha(provider))
     for phase in ("write", "read"):
-        _, lines, _ = plugin_trial.session(home, server, brand, phase, ["-Dtrial.read=" + str(phase == "read").lower()], observe, set())
+        gate = None
+        if during != "none" and phase == "write":
+            gate = sqlite3.connect(dbfile.resolve().as_uri() + "?mode=rw", uri=True)
+        try:
+            flags = ["-Dtrial.read=" + str(phase == "read").lower(), "-Dtrial.during=" + during]
+            _, lines, _ = plugin_trial.session(home, server, brand, phase, flags,
+                                              lambda log, p, port: observe(log, p, port, gate), set())
+        finally:
+            if gate is not None:
+                gate.close()
+        report["during"] = during
+        if gate is not None and "BOOK_CLOSED_WITH_PENDING_WRITE" not in lines:
+            raise ValueError("未在写入中途停用")
         marks = re.findall(r"BOOK_[^\r\n]+", lines)
         states = sorted(re.findall(r"BOOK_OK \w+ private=\d+ shared=(\w+)", lines))
         if (states != (["ADDED", "REPEATED"] if phase == "write" else ["REPEATED", "REPEATED"])
@@ -88,8 +104,11 @@ def trial(folder):
         report[phase] = marks
         db = sqlite3.connect(dbfile.resolve().as_uri() + "?mode=ro", uri=True)
         try:
-            rows = db.execute("SELECT space_id,amount FROM cocoheart_receipts ORDER BY space_id").fetchall()
-            if rows != [("private/EastShelf", 11), ("private/WestShelf", 23), ("shared", 51)]:
+            rows = db.execute("SELECT space_id,amount FROM cocoheart_receipts ORDER BY space_id, amount").fetchall()
+            expected = [("private/EastShelf", 11), ("private/WestShelf", 23), ("shared", 51)]
+            if during != "none":
+                expected.insert(1, ("private/EastShelf", 67))
+            if rows != expected:
                 raise ValueError(rows)
         finally:
             db.close()
@@ -102,8 +121,9 @@ if __name__ == "__main__":
     version = parser.add_mutually_exclusive_group(required=True)
     version.add_argument("--official", action="store_true")
     version.add_argument("--candidate", type=Path)
+    parser.add_argument("--during", choices=("none", "consumer", "provider"), default="none")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:
         parser.error("请先确认游戏协议")
-    trial(args.candidate)
+    trial(args.candidate, args.during)

@@ -1,2 +1,10 @@
+# 仅用于新的隔离试验。默认本地 SQLite，同机 MySQL 需另建表并明确选择 mysql-loopback。
+backend: sqlite
+mysql:
+  database: ''
+  user: ''
+  port: 3306
+  # 0 表示不写 Redis 提醒。只供独立、可控、无需认证的本机试验实例。
+  reminder-port: 0
 # 只给明确列出的插件开放公共回执区。默认所有插件只能用自己的私有区。
 shared: []

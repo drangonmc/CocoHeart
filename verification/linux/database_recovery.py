@@ -20,8 +20,8 @@ def jdbc_probe(root, server, client, mysql, start, crash, mysqld, redis, cache, 
     files = base / "extensions/receipts/src/main"
     source = files / "java/cn/hotcoco/cocoheart/data"
     mysql((files / "resources/schema.sql").read_text("utf8"))
-    subprocess.run(["javac", "--release", "17", "-encoding", "utf8", "-d", root,
-                    source / "ReceiptService.java", source / "ReceiptTable.java", base / "verification/linux/ReceiptBackendProbe.java"],
+    subprocess.run(["javac", "--release", "17", "-encoding", "utf8", "-cp", str(base / "mysql-trial.jar"), "-d", root,
+                    source / "ReceiptBackend.java", source / "ReceiptService.java", source / "ReceiptTable.java", base / "verification/linux/ReceiptBackendProbe.java"],
                    check=True, cwd=root, timeout=30)
     password = secrets.token_hex(24)
     setup = ("CREATE USER 'receipt_trial'@'127.0.0.1' IDENTIFIED BY '" + password + "';"
@@ -40,20 +40,34 @@ def jdbc_probe(root, server, client, mysql, start, crash, mysqld, redis, cache, 
     ping = ["mysql", "--defaults-file=" + str(defaults), "-ureceipt_trial", "-h127.0.0.1",
             "--protocol=tcp", "--port=" + port, "--batch", "--skip-column-names", "-e"]
 
-    def probe(step):
-        command = ["java", "-cp", str(root) + os.pathsep + str(base / "mysql-trial.jar"),
-                   "cn.hotcoco.cocoheart.data.ReceiptBackendProbe", port, step]
-        subprocess.run(command, cwd=root, check=True, timeout=45, env=dict(os.environ, TRIAL_ONLY_PASSWORD=password))
-
     m = start(service, ping + ["SELECT 1"], "1")
     crash(redisd)
+    with socket.socket() as bound:
+        bound.bind(("127.0.0.1", 0))
+        notice_port = str(bound.getsockname()[1])
+
+    def probe(step):
+        command = ["java", "-cp", str(root) + os.pathsep + str(base / "mysql-trial.jar"),
+                   "cn.hotcoco.cocoheart.data.ReceiptBackendProbe", port, step, notice_port]
+        subprocess.run(command, cwd=root, check=True, timeout=45, env=dict(os.environ, COCOHEART_RECEIPTS_MYSQL_PASSWORD=password))
+
     probe("race")
     crash(m)
     probe("down")
     start(service, ping + ["SELECT 1"], "1")
     probe("read")
     expect(query(ping + ["SELECT COUNT(*),MAX(amount) FROM trial.cocoheart_receipts"]), "1\t51")
-    start(cache, redis + ["PING"], "PONG")
+    network_cache = list(cache)
+    network_cache[network_cache.index("--port")+1] = notice_port
+    network_cache += ["--bind", "127.0.0.1"]
+    start(network_cache, redis + ["PING"], "PONG")
+    probe("notify")
+    keys = query(redis + ["KEYS", "cocoheart:receipt:*"]).splitlines()
+    expect(len(keys), 1)
+    expect(query(redis + ["GET", keys[0]]), "1")
+    expect(query(redis + ["DEL", keys[0]]), "1")
+    probe("notify")
+    expect(query(redis + ["GET", keys[0]]), "1")
     with subprocess.Popen(redis + ["SUBSCRIBE", "trial-notices"], stdout=subprocess.PIPE, cwd=root, text=True) as sub:
         limit = threading.Timer(15, sub.terminate)
         limit.start()

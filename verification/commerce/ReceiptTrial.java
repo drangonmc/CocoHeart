@@ -65,6 +65,52 @@ public final class ReceiptTrial extends JavaPlugin {
         }
     }
 
+    // 在临时库被独立连接占用时，确认操作已进入，再停用。不得在地区线程等待数据库。
+    public void startBlockedWrite() {
+        Bukkit.getAsyncScheduler().runNow(this, task -> {
+            try {
+                var outcome = own.record(new UUID(11L, 2L), new Receipt(ACTOR, 67));
+                require(outcome == Result.ADDED, "busy insert");
+                System.out.println("BOOK_FINISHED_IN_FLIGHT");
+            } catch (SQLException failed) {
+                throw new IllegalStateException(failed);
+            }
+        });
+    }
+
+    private void stopWhileBusy(org.bukkit.plugin.Plugin east, Book old, String target) throws ReflectiveOperationException {
+        var active = old.getClass().getDeclaredField("active");
+        active.setAccessible(true);
+        east.getClass().getMethod("startBlockedWrite").invoke(east);
+        var tries = new java.util.concurrent.atomic.AtomicInteger();
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> {
+            try {
+                require(tries.incrementAndGet() <= 80, "operation never started");
+                synchronized (old) {
+                    if (active.getInt(old) == 0) return;
+                }
+                task.cancel();
+                var stop = "provider".equals(target) ? Bukkit.getPluginManager().getPlugin("CocoHeartReceipts") : east;
+                require(stop != null && stop.isEnabled(), "missing target");
+                Bukkit.getPluginManager().disablePlugin(stop);
+                require(!stop.isEnabled() && !old.stopped().toCompletableFuture().isDone(), "did not wait for writer");
+                getLogger().info("BOOK_CLOSED_WITH_PENDING_WRITE");
+                Bukkit.getAsyncScheduler().runNow(this, job -> {
+                    expectClosed(() -> old.find(ID));
+                    old.stopped().toCompletableFuture().orTimeout(15, java.util.concurrent.TimeUnit.SECONDS).join();
+                    if ("provider".equals(target)) expectClosed(() -> own.find(ID));
+                    else {
+                        try { require(own.find(ID).orElseThrow().amount() == 23, "unrelated shelf"); }
+                        catch (SQLException failure) { throw new IllegalStateException(failure); }
+                    }
+                    getLogger().info("BOOK_RELEASED");
+                });
+            } catch (ReflectiveOperationException failed) {
+                throw new IllegalStateException(failed);
+            }
+        }, 1, 1);
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender != Bukkit.getConsoleSender() || !getName().equals("WestShelf")) return false;
@@ -73,6 +119,11 @@ public final class ReceiptTrial extends JavaPlugin {
                 var east = Bukkit.getPluginManager().getPlugin("EastShelf");
                 Book old = (Book) east.getClass().getMethod("privateBook").invoke(east);
                 require(!old.stopped().toCompletableFuture().isDone(), "stopped early");
+                String during = System.getProperty("trial.during", "none");
+                if (!during.equals("none") && !Boolean.getBoolean("trial.read")) {
+                    stopWhileBusy(east, old, during);
+                    return;
+                }
                 Bukkit.getPluginManager().disablePlugin(east);
                 require(!east.isEnabled() && old.stopped().toCompletableFuture().isDone(), "stop");
                 Bukkit.getAsyncScheduler().runNow(this, task -> {

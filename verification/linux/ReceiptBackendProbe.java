@@ -1,10 +1,8 @@
 package cn.hotcoco.cocoheart.data;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -12,19 +10,10 @@ import java.util.concurrent.Future;
 
 /** 仅在临时 Linux 任务中使用。和本地插件共用回执读写代码，不启动游戏服。 */
 public final class ReceiptBackendProbe {
-    private static Connection connect(int port) throws SQLException {
-        var options = new Properties();
-        options.setProperty("user", "receipt_trial");
-        options.setProperty("password", System.getenv("TRIAL_ONLY_PASSWORD"));
-        options.setProperty("connectTimeout", "3000");
-        options.setProperty("socketTimeout", "5000");
-        return DriverManager.getConnection("jdbc:mysql://127.0.0.1:" + port + "/trial", options);
-    }
-
     public static void main(String[] args) throws Exception {
-        int port = Integer.parseInt(args[0]);
+        var backend = new ReceiptBackend("trial", "receipt_trial", Integer.parseInt(args[0]), Integer.parseInt(args[2]));
         if (args[1].equals("down")) {
-            try (var ignored = connect(port)) { throw new AssertionError("unexpected server"); }
+            try (var ignored = backend.connect()) { throw new AssertionError("unexpected server"); }
             catch (SQLException expected) {
                 if (!expected.getSQLState().startsWith("08")) throw expected;
                 System.out.println("JDBC_OFFLINE_REPORTED");
@@ -34,6 +23,18 @@ public final class ReceiptBackendProbe {
         boolean first = args[1].equals("race");
         var request = new UUID(11, 1);
         var fact = new ReceiptService.Receipt(new UUID(22, 2), 51);
+        if (args[1].equals("notify")) {
+            try (var db = backend.connect()) {
+                if (!ReceiptTable.find(db, "shared", request).orElseThrow().equals(fact)) throw new AssertionError("source");
+            }
+            if (!backend.remind("shared", request) || backend.remind("shared", request)) throw new AssertionError("duplicate");
+            System.out.println("REDIS_MARKER_OK duplicate=0");
+            return;
+        }
+        if (first) {
+            try { backend.remind("shared", request); throw new AssertionError("unexpected Redis"); }
+            catch (java.io.IOException expected) { System.out.println("REDIS_OFFLINE_REPORTED"); }
+        }
         var jobs = Executors.newFixedThreadPool(8);
         try {
             var gate = new CountDownLatch(1);
@@ -41,7 +42,7 @@ public final class ReceiptBackendProbe {
             for (int i = 0; i < 8; ++i) {
                 futures.add(jobs.submit(() -> {
                     gate.await();
-                    try (var db = connect(port)) {
+                    try (var db = backend.connect()) {
                         return ReceiptTable.record(db, "shared", request, fact);
                     }
                 }));
@@ -59,7 +60,7 @@ public final class ReceiptBackendProbe {
         } finally {
             jobs.shutdownNow();
         }
-        try (var db = connect(port)) {
+        try (var db = backend.connect()) {
             if (ReceiptTable.record(db, "shared", request, new ReceiptService.Receipt(fact.actor(), 88))
                     != ReceiptService.Result.CONFLICT || !ReceiptTable.find(db, "shared", request).orElseThrow().equals(fact)
                     || ReceiptTable.find(db, "private/EastShelf", request).isPresent()) {
