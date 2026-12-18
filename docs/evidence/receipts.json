@@ -1,0 +1,44 @@
+{
+  "official": {
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "api": "259422bd1464b2e94a4809ad934fb345f3d0bf3436df3d1e1a986f2a51eb63b4",
+    "provider": "b1f5a1576e4ad9aca6160055cce5674019af336748548329e512d5d3fa5f5472",
+    "write": [
+      "BOOK_DENIED",
+      "BOOK_OK EastShelf private=11 shared=ADDED",
+      "BOOK_OK WestShelf private=23 shared=REPEATED",
+      "BOOK_NO_REOPEN EastShelf",
+      "BOOK_RELEASED",
+      "BOOK_NO_REOPEN WestShelf"
+    ],
+    "read": [
+      "BOOK_DENIED",
+      "BOOK_OK EastShelf private=11 shared=REPEATED",
+      "BOOK_OK WestShelf private=23 shared=REPEATED",
+      "BOOK_NO_REOPEN EastShelf",
+      "BOOK_RELEASED",
+      "BOOK_NO_REOPEN WestShelf"
+    ]
+  },
+  "cocoheart": {
+    "program": "9a04b4a54a3e298c089358ec8b7cb536b91d45a98f280a8765421d252371164c",
+    "api": "259422bd1464b2e94a4809ad934fb345f3d0bf3436df3d1e1a986f2a51eb63b4",
+    "provider": "b1f5a1576e4ad9aca6160055cce5674019af336748548329e512d5d3fa5f5472",
+    "write": [
+      "BOOK_DENIED",
+      "BOOK_OK WestShelf private=23 shared=ADDED",
+      "BOOK_OK EastShelf private=11 shared=REPEATED",
+      "BOOK_NO_REOPEN EastShelf",
+      "BOOK_RELEASED",
+      "BOOK_NO_REOPEN WestShelf"
+    ],
+    "read": [
+      "BOOK_DENIED",
+      "BOOK_OK WestShelf private=23 shared=REPEATED",
+      "BOOK_OK EastShelf private=11 shared=REPEATED",
+      "BOOK_NO_REOPEN EastShelf",
+      "BOOK_RELEASED",
+      "BOOK_NO_REOPEN WestShelf"
+    ]
+  }
+}
