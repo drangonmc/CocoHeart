@@ -221,7 +221,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/L
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java b/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
-@@ -214,6 +214,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -214,6 +214,7 @@
      public static final NameAndId ANONYMOUS_PLAYER_PROFILE = new NameAndId(Util.NIL_UUID, "Anonymous Player");
      public static final String SERVER_THREAD_NAME = "Server thread";
      public LevelStorageSource.LevelStorageAccess storageSource;
@@ -229,7 +229,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServe
      protected final PlayerDataStorage playerDataStorage;
      private final SavedDataStorage savedDataStorage;
      public final io.papermc.paper.world.MapDataCache mapDataCache = new io.papermc.paper.world.MapDataCache(this); // Paper - Unload unused map data
-@@ -571,6 +572,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -571,6 +572,7 @@
          this.tickRateManager = new ServerTickRateManager(this);
          // Paper - per-level load listener - move LevelLoadListener to ServerLevel
          this.storageSource = storageSource;
@@ -237,7 +237,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServe
          this.playerDataStorage = storageSource.createPlayerStorage();
          this.randomSequences = this.savedDataStorage.computeIfAbsent(RandomSequences.TYPE);
          // Paper - per-level WeatherData
-@@ -984,13 +986,23 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -984,12 +986,22 @@
          this.scoreboard.storeToSaveDataIfDirty(this.getDataStorage().computeIfAbsent(ScoreboardSaveData.TYPE));
          // Paper end - split out global level data
          GameProfile singleplayerProfile = this.getSingleplayerProfile();
@@ -255,22 +255,30 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServe
              this.savedDataStorage.saveAndJoin();
          } else {
              this.savedDataStorage.scheduleSave();
-         }
++        }
 +        if (flush && headerFailure != null) {
 +            throw headerFailure;
-+        }
+         }
          // Paper - split out global level data
      }
-
-@@ -1149,6 +1161,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1149,12 +1161,20 @@
          LOGGER.info("Waiting for all RegionFile I/O tasks to complete...");
          ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.flush((MinecraftServer)(Object)this);
          LOGGER.info("All RegionFile I/O tasks to complete");
 +        try {
 +            this.cocoheart$items.finish();
 +        } catch (java.io.UncheckedIOException error) {
++            this.abnormalExit = true;
 +            LOGGER.error("CocoHeart: keep the item checkpoint for the next start", error);
 +        }
          if ((Object)this instanceof net.minecraft.server.dedicated.DedicatedServer) {
              ca.spottedleaf.moonrise.common.util.MoonriseCommon.haltExecutors();
          }
+         // Paper end - rewrite chunk system
+         // Paper start - Improved watchdog support - move final shutdown items here
+         Util.shutdownExecutors();
++        if (this.abnormalExit) LOGGER.error("CocoHeart: shutdown incomplete, preserve saves and recovery records");
++        else LOGGER.info("Saved all worlds");
+         this.onServerExit();
+         // Paper end - Improved watchdog support - move final shutdown items here
+     }
