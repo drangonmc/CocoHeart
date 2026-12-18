@@ -143,18 +143,32 @@ public final class ItemHandoffs {
                 && ChunkPos.pack(block.getBlockPos()) == ChunkPos.pack(anchor.getBlockPos());
     }
 
+    // 相同区块中的搬运也可能接续一次尚未确认的背包交接。没有涉及的容器不读取格子。
+    private static boolean pending(ServerLevel world, Container container) {
+        if (container instanceof CompoundContainer both) {
+            return pending(world, both.container1) || pending(world, both.container2);
+        }
+        if (!(container instanceof BlockEntity block) || block.getLevel() != world) return false;
+        var pos = block.getBlockPos();
+        var groups = world.getServer().cocoheart$items.groups;
+        String address = key(world, false, pos.getX() >> 4, pos.getZ() >> 4);
+        return groups.participates(address) && groups.outstanding(address,
+                data -> data.getCompound("Edits").orElseThrow().contains(Long.toString(pos.asLong())));
+    }
+
     public static void hopper(Container source, Container target) {
-        if (source instanceof BlockEntity a && inChunk(target, a)
-                || target instanceof BlockEntity b && inChunk(source, b)) return;
+        boolean local = source instanceof BlockEntity a && inChunk(target, a)
+                || target instanceof BlockEntity b && inChunk(source, b);
         ServerLevel world = source instanceof Entity e ? (ServerLevel) e.level()
                 : target instanceof Entity e ? (ServerLevel) e.level()
                 : source instanceof BlockEntity block ? (ServerLevel) block.getLevel()
                 : target instanceof BlockEntity block ? (ServerLevel) block.getLevel() : null;
         if (world == null || world.noSave()) return;
+        if (local && !pending(world, source) && !pending(world, target)) return;
         var change = new Change(world);
         change.container(source);
         change.container(target);
-        if (change.updates.size() > 1) change.commit();
+        if (local || change.updates.size() > 1) change.commit();
     }
 
     /** 已断电的机器不能用出货瞬间的通电状态恢复。只续记尚在等待落盘的这一台。 */
@@ -186,13 +200,14 @@ public final class ItemHandoffs {
 
         public void complete(net.minecraft.world.level.block.entity.CrafterBlockEntity machine) {
             if (!(machine.getLevel() instanceof ServerLevel level) || level.noSave() || machine.isRemoved()) return;
-            if (drops.isEmpty() && destinations.stream().allMatch(target -> inChunk(target, machine))) return;
+            boolean local = drops.isEmpty() && destinations.stream().allMatch(target -> inChunk(target, machine));
+            if (local && !pending(level, machine) && destinations.stream().noneMatch(target -> pending(level, target))) return;
             var change = new Change(level);
             change.container(machine);
             if (change.updates.isEmpty()) return;
             for (var target : destinations) change.container(target);
             for (var item : drops) change.spawned(item);
-            if (change.updates.size() > 1) change.commit();
+            if (local || change.updates.size() > 1) change.commit();
         }
     }
 
