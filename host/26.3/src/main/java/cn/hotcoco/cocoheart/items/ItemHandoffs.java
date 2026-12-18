@@ -547,6 +547,12 @@ public final class ItemHandoffs {
         change.commit();
     }
 
+    /** 卸载前只判断是否有待确认的方块交接，不在区块调度锁内触发写盘。 */
+    public boolean pendingBlock(ServerLevel level, int x, int z) {
+        String address = key(level, false, x, z);
+        return groups.participates(address) && groups.hasPending(address);
+    }
+
     public AutomaticSave prepareAutomatic(ServerLevel level, int x, int z) {
         var blocks = key(level, false, x, z);
         var entities = key(level, true, x, z);
