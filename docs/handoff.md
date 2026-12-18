@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-本轮最新单项见[复查清单](stage9-review.md)的 09，把区块和离线玩家的未确认保存纳入关服结果。详见 `.work/records/nineM-*.log`。
+本轮最新单项见[复查清单](stage9-review.md)的 06，隔离玩家档内损坏的交易记录，防止旧单重发。详见 `.work/records/nineM-*.log`。
 
 更新于 2026-12-18。**第九阶段继续检查物品交接和插件兼容。** 本轮[单侧保存与卸载复测](handoff-verification.md)已覆盖玩家直接拆箱、投掷器和合成器、已存掉落物离开原区块。另有[回执接口](receipts.md)及[五插件飞行实测](flights-team.md)。上一轮 40 条是 #117 时点的记录，P0-4 与 P1-5 已有后续证据。正式服未切换。
 
