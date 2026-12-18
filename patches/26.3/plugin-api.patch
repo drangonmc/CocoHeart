@@ -229,7 +229,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPermissionManager.java
-@@ -54,29 +54,22 @@ abstract class PaperPermissionManager implements PermissionManager {
+@@ -54,83 +54,76 @@
      private void addPermission(@NotNull Permission perm, boolean dirty) {
          String name = perm.getName().toLowerCase(java.util.Locale.ENGLISH);
 
@@ -253,23 +253,55 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPer
 +            if (this.permissions().containsKey(name)) {
 +                throw new IllegalArgumentException("The permission " + name + " is already defined!");
              }
+-        }
+-        // Folia end - synchronize this class - we hold a lock now, prevent deadlock by moving this out
+-    }
+-
+-    @Override
+-    @NotNull
+-    public Set<Permission> getDefaultPermissions(boolean op) {
 +            this.permissions().put(name, perm);
 +            defaults = this.calculatePermissionDefault(perm);
-         }
--        // Folia end - synchronize this class - we hold a lock now, prevent deadlock by moving this out
++        }
 +        // Do not call subscribers while holding the permission lock.
 +        if (dirty && defaults.getValue(true)) this.dirtyPermissibles(true);
 +        if (dirty && defaults.getValue(false)) this.dirtyPermissibles(false);
-     }
-
-     @Override
-     @NotNull
--    public Set<Permission> getDefaultPermissions(boolean op) {
++    }
++
++    @Override
++    @NotNull
 +    public synchronized Set<Permission> getDefaultPermissions(boolean op) {
          return ImmutableSet.copyOf(this.defaultPerms().get(op));
      }
 
-@@ -94,44 +87,29 @@ abstract class PaperPermissionManager implements PermissionManager {
+
+     @Override
+     public void removePermission(@NotNull Permission perm) {
+-        this.removePermission(perm.getName());
++        this.cocoheart$removePermission(perm.getName(), perm);
+     }
+
+
+     @Override
+     public void removePermission(@NotNull String name) {
+-        this.permissions().remove(name.toLowerCase(java.util.Locale.ENGLISH));
++        this.cocoheart$removePermission(name, null);
++    }
++
++    private void cocoheart$removePermission(String name, @Nullable Permission expected) {
++        final boolean ops;
++        final boolean players;
++        synchronized (this) {
++            String key = name.toLowerCase(Locale.ENGLISH);
++            Permission current = this.permissions().get(key);
++            if (current == null || (expected != null && current != expected)) return;
++            this.permissions().remove(key);
++            ops = this.defaultPerms().get(true).remove(current);
++            players = this.defaultPerms().get(false).remove(current);
++        }
++        if (ops) this.dirtyPermissibles(true);
++        if (players) this.dirtyPermissibles(false);
+     }
 
      @Override
      public void recalculatePermissionDefaults(@NotNull Permission perm) {
@@ -290,22 +322,10 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPer
 -            } else {
 -                this.dirtyPermissibles(false);
 -            }
-+        final boolean refreshOps;
-+        final boolean refreshPlayers;
-+        synchronized (this) {
-+            if (perm == null || this.permissions().get(perm.getName().toLowerCase(Locale.ROOT)) != perm) return;
-+            boolean oldOps = this.defaultPerms().get(true).remove(perm);
-+            boolean oldPlayers = this.defaultPerms().get(false).remove(perm);
-+            PermissionDefault defaults = this.calculatePermissionDefault(perm);
-+            refreshOps = oldOps || defaults.getValue(true);
-+            refreshPlayers = oldPlayers || defaults.getValue(false);
-         }
+-        }
 -        // Folia end - synchronize this class - we hold a lock now, prevent deadlock by moving this out
-+        // Removing a default also invalidates previously calculated permissions.
-+        if (refreshOps) this.dirtyPermissibles(true);
-+        if (refreshPlayers) this.dirtyPermissibles(false);
-     }
-
+-    }
+-
 -    private Boolean calculatePermissionDefault(@NotNull Permission perm, boolean dirty) { // Folia - synchronize this class
 -        if ((perm.getDefault() == PermissionDefault.OP) || (perm.getDefault() == PermissionDefault.TRUE)) {
 -            this.defaultPerms().get(true).add(perm);
@@ -320,18 +340,33 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/PaperPer
 -            }
 -        }
 -        return null; // Folia - synchronize this class
+-    }
+-
++        final boolean refreshOps;
++        final boolean refreshPlayers;
++        synchronized (this) {
++            if (perm == null || this.permissions().get(perm.getName().toLowerCase(Locale.ROOT)) != perm) return;
++            boolean oldOps = this.defaultPerms().get(true).remove(perm);
++            boolean oldPlayers = this.defaultPerms().get(false).remove(perm);
++            PermissionDefault defaults = this.calculatePermissionDefault(perm);
++            refreshOps = oldOps || defaults.getValue(true);
++            refreshPlayers = oldPlayers || defaults.getValue(false);
++        }
++        // Removing a default also invalidates previously calculated permissions.
++        if (refreshOps) this.dirtyPermissibles(true);
++        if (refreshPlayers) this.dirtyPermissibles(false);
++    }
++
 +    private PermissionDefault calculatePermissionDefault(@NotNull Permission perm) {
 +        // TRUE applies to both groups. Complete both registrations before invoking either callback.
 +        PermissionDefault defaults = perm.getDefault();
 +        if (defaults.getValue(true)) this.defaultPerms().get(true).add(perm);
 +        if (defaults.getValue(false)) this.defaultPerms().get(false).add(perm);
 +        return defaults;
-     }
++    }
 
--
      @Override
      public void subscribeToPermission(@NotNull String permission, @NotNull Permissible permissible) {
-         synchronized (this) { // Folia - synchronized
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/lifecycle/event/PaperLifecycleEventManager.java
