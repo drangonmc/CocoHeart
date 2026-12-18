@@ -1,5 +1,7 @@
 """获取和核对原始 Folia 源码。已存在的目录只核对，不重置、不切换版本。"""
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -97,10 +99,27 @@ def run_gradle(folder, tasks, *, offline=False):
         count += 1
     env["GIT_CONFIG_COUNT"] = str(count)
     gradle = gradle_launcher()
+    options = []
+    if offline:
+        # Paperweight 的下载任务会在 Gradle 离线模式下联网。只复用与基线逐项相符的文件。
+        meta = cached_jar.parent.parent / "data"
+        version = meta / "McVersion.json"
+        locked = BASE["mojang"]
+        if hashlib.sha1(version.read_bytes()).hexdigest() != locked["manifestSha1"]:
+            raise ValueError("离线版本清单与基线不符")
+        entry = json.loads(version.read_text("utf8"))
+        versions = json.loads((meta / "McManifest.json").read_text("utf8"))["versions"]
+        if (entry["id"] != VERSION or entry["downloads"]["server"]["sha1"] != locked["serverSha1"]
+                or [v["sha1"] for v in versions if v["id"] == VERSION] != [locked["manifestSha1"]]):
+            raise ValueError("离线清单没有对应的锁定版本")
+        check_file(cached_jar, locked["serverSha256"])
+        options.append("--offline")
+        for download_task in ("downloadMcManifest", "downloadMcVersionManifest", "downloadServerJar"):
+            options.extend(["-x", ":folia-server:" + download_task])
     for task in tasks:
         subprocess.run([gradle, "--no-daemon", "--console=plain", "--no-configuration-cache",
                         "--max-workers=3", "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8",
-                        *(["--offline"] if offline else []), task], cwd=folder, env=env, check=True)
+                        *options, task], cwd=folder, env=env, check=True)
 
 
 if __name__ == "__main__":
