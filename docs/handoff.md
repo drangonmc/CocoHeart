@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-本轮最新单项见[复查清单](stage9-lab.md)，核对默认战斗记录的实际保留数量。详见 `.work/records/nineN-*.log`。
+本轮最新单项见[复查清单](stage9-lab.md)，核对两人接力、满包弹出与换格后只存一侧的中断恢复。详见 `.work/records/nineN-*.log`。
 
 更新于 2026-12-18。**第九阶段继续检查物品恢复、插件兼容和运行可靠性。** 先读[13 项复查](stage9-review.md)、[四人压缩与退出测量](flight-diagnosis.md)和[回执服务 0.2.0](receipts.md)。[上一轮记录](handoff-verification.md)保留对照。正式服未切换。
 
