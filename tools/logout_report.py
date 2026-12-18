@@ -56,11 +56,13 @@ def summarize(calls, core, expected=3):
     groups = {}
     for leave in leaves:
         tick, = [c for c in calls if c.name == TICK and c.contains(leave)]
-        save, = [c for c in calls if c.name == SAVE and leave.contains(c)]
+        # 新版退出走最终存档专用入口，旧版仍有 save。不要把外层入口和内部实现相加。
+        direct = [c for c in calls if c.name == "PlayerDataStorage.cocoheart$save" and leave.contains(c)]
+        save, = direct or [c for c in calls if c.name == SAVE and leave.contains(c)]
         parts = [c for c in calls if save.contains(c)]
 
-        def total(*names):
-            selected = sorted((x for x in parts if x.name in names), key=lambda c: (c.start, -c.end))
+        def total(*names, spans=None):
+            selected = sorted((x for x in (parts if spans is None else spans) if x.name in names), key=lambda c: (c.start, -c.end))
             # writeCompressed 的多个重载会彼此调用，只计算并集。
             end = elapsed = 0
             for part in selected:
@@ -79,6 +81,17 @@ def summarize(calls, core, expected=3):
                    rotateMs=total("SaveFile.rotate"), otherForceMs=total("jdk.FileForce"))
         if any(c.name == "SaveFile.trialWait" for c in parts):
             row["simulatedMs"] = total("SaveFile.trialWait")
+        stats = [c for c in calls if c.name == "ServerStatsCounter.save" and leave.contains(c)]
+        if stats:
+            children = [c for c in calls if any(s.contains(c) for s in stats)]
+            row["statisticsMs"] = total("ServerStatsCounter.save", spans=stats)
+            for part, key in [("Files.newBufferedWriter", "statisticsOpenMs"), ("BufferedWriter.close", "statisticsCloseMs")]:
+                if any(c.name == part for c in children):
+                    row[key] = total(part, spans=children)
+        advances = [c for c in calls if c.name == "PlayerAdvancements.save" and leave.contains(c)]
+        if advances:
+            row["advancementsMs"] = total("PlayerAdvancements.save", spans=advances)
+        row["beforeSaveMs"] = round((save.start - leave.start) / 1e6, 4)
         groups.setdefault(tick, []).append(row)
     result = []
     for tick, rows in groups.items():
