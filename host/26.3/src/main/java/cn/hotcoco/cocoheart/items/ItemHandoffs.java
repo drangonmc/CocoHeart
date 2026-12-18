@@ -157,6 +157,55 @@ public final class ItemHandoffs {
         if (change.updates.size() > 1) change.commit();
     }
 
+    /** 已断电的机器不能用出货瞬间的通电状态恢复。只续记尚在等待落盘的这一台。 */
+    public static void released(net.minecraft.world.level.Level world, BlockPos pos) {
+        if (!(world instanceof ServerLevel level) || level.noSave()) return;
+        var groups = level.getServer().cocoheart$items.groups;
+        String address = key(level, false, pos.getX() >> 4, pos.getZ() >> 4);
+        if (!groups.participates(address) || !groups.outstanding(address,
+                data -> data.getCompound("Edits").orElseThrow().contains(Long.toString(pos.asLong())))) return;
+        var chunk = level.getChunkIfLoaded(pos);
+        if (chunk == null || !(chunk.getBlockEntity(pos) instanceof Container machine)) return;
+        var change = new Change(level);
+        change.container(machine);
+        change.commit();
+    }
+
+    /** 合成器先送出成品和配方余料，最后才扣原料。只在这次合成结束时一起登记。 */
+    public static final class CraftOutputs {
+        private final java.util.Set<Container> destinations = new java.util.LinkedHashSet<>();
+        private final java.util.List<ItemEntity> drops = new java.util.ArrayList<>();
+
+        public void received(Container target) {
+            destinations.add(target);
+        }
+
+        public void ejected(ItemEntity item) {
+            if (item != null) drops.add(item);
+        }
+
+        public void complete(net.minecraft.world.level.block.entity.CrafterBlockEntity machine) {
+            if (!(machine.getLevel() instanceof ServerLevel level) || level.noSave() || machine.isRemoved()) return;
+            if (drops.isEmpty() && destinations.stream().allMatch(target -> inChunk(target, machine))) return;
+            var change = new Change(level);
+            change.container(machine);
+            if (change.updates.isEmpty()) return;
+            for (var target : destinations) change.container(target);
+            for (var item : drops) change.spawned(item);
+            if (change.updates.size() > 1) change.commit();
+        }
+    }
+
+    // 投掷器向空气喷出时已经从原格拆出一件。取消的事件不会走到这里。
+    public static void ejected(net.minecraft.world.level.block.entity.DropperBlockEntity machine, ItemEntity item) {
+        if (!(machine.getLevel() instanceof ServerLevel level) || level.noSave() || machine.isRemoved()) return;
+        var change = new Change(level);
+        change.container(machine);
+        if (change.updates.isEmpty()) return;
+        change.spawned(item);
+        if (change.updates.size() > 1) change.commit();
+    }
+
     /** 放书和按按钮取书都不走普通点击。背包已满时，书还会成为独立保存的地面物品。 */
     public static void lectern(Container storage, Player actor, ItemEntity dropped) {
         if (!(actor instanceof ServerPlayer player) || !storedPlayer(player)
@@ -203,11 +252,7 @@ public final class ItemHandoffs {
             }
         }
         if (player.level() == level && storedPlayer(player)) change.player(player);
-        for (var item : drops) {
-            if (!item.valid || item.isRemoved() || item.level() != level || item.getItem().isEmpty()) continue;
-            item.cocoheart$tracked = true;
-            change.drop(item);
-        }
+        for (var item : drops) change.spawned(item);
         change.commit();
     }
 
@@ -713,6 +758,12 @@ public final class ItemHandoffs {
             var removed = new CompoundTag();
             removed.putBoolean("CocoHeartDrop", false);
             edit(source, true, x, z, item.getStringUUID(), removed);
+        }
+
+        void spawned(ItemEntity item) {
+            if (!item.valid || item.isRemoved() || item.level() != level || item.getItem().isEmpty()) return;
+            item.cocoheart$tracked = true;
+            drop(item);
         }
 
         void drop(ItemEntity entity) {
