@@ -1,0 +1,16 @@
+{
+  "program": "0e4061911776b81aa1e358d729ba5e54e3dcb96b1b52dbc942044a3e924c4c56",
+  "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+  "runs": {
+    "Folia": {
+      "log": "ee8f263a5fc2e08ca01435e06fbca22ae56ac5e9fd35e578381f0baa3a8613cd",
+      "setting": 10240,
+      "observed": "PASS early=10000 middle=10241 final=10241 ordered=true"
+    },
+    "CocoHeart": {
+      "log": "d4824e38a408b6675f65ba80a594207719655f74a4c60592394e5f7cfd1de114",
+      "setting": 10240,
+      "observed": "PASS early=10000 middle=10241 final=10241 ordered=true"
+    }
+  }
+}
