@@ -1,5 +1,7 @@
 # CocoHeart 接手卡
 
+本轮工作均保存在本地分支 `local/stage9-restore`，未上传。最新一项为开服前检查缓存、展开文件和工作路径。见[逐项记录](stage9-restore.md)，日志在 `.work/records/nineO-*.log`。
+
 更新于 2026-12-18。**第九阶段继续。** 先读[本轮实测](stage9-lab.md)、[四人弱网勘误](reader-comparison.md)和[回执服务 0.2.0](receipts.md)。[13 项复查](stage9-review.md)作为 #139 的历史对照。正式服未切换。
 
 先看[补丁检查清单](patch-policy.md)。当前没有满足新规则的目标机前三名证据，不新增性能优化。[主题索引](../patches/26.3/README.md)列出 20 份当前补丁和旧编号。合批使用 `.work/candidate-h63wljj9` 验证，旧包的清单不能用于新源码核验。
