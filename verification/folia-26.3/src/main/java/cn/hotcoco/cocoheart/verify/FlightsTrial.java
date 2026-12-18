@@ -113,7 +113,83 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                 + " step=" + route.steps + " reason=" + event.getFailReason());
     }
 
+    // 只在专用试验服挂接。按时间记录第四条返程，不修改或延迟任何区块包和回执。
+    private static final class Focus extends io.netty.channel.ChannelDuplexHandler {
+        private final StringBuilder samples = new StringBuilder();
+        private final io.netty.channel.Channel channel;
+        private final Object loader;
+        private final java.lang.reflect.Field queue;
+        private final java.lang.reflect.Method neighbors;
+        private final Object feedback;
+        private final java.lang.reflect.Field pending;
+        private volatile int batches;
+        private volatile int acknowledgements;
+        private volatile int terrain;
+        private volatile long sentAt;
+
+        Focus(Player pilot) throws ReflectiveOperationException {
+            var user = ((org.bukkit.craftbukkit.entity.CraftPlayer) pilot).getHandle();
+            channel = user.connection.connection.channel;
+            loader = user.getClass().getMethod("moonrise$getChunkLoader").invoke(user);
+            queue = loader.getClass().getDeclaredField("sendQueue");
+            neighbors = loader.getClass().getDeclaredMethod("areNeighboursGenerated", int.class, int.class, int.class);
+            queue.setAccessible(true);
+            neighbors.setAccessible(true);
+            var sender = user.connection.chunkSender;
+            Object active;
+            try {
+                active = sender.getClass().getField("cocoheart$feedback").get(sender);
+            } catch (NoSuchFieldException official) {
+                active = null;
+            }
+            feedback = active;
+            pending = active == null ? null : active.getClass().getDeclaredField("pending");
+            if (pending != null) pending.setAccessible(true);
+            channel.pipeline().addBefore("packet_handler", "cocoheart-flight-check", this);
+        }
+
+        @Override
+        public void write(io.netty.channel.ChannelHandlerContext ctx, Object message, io.netty.channel.ChannelPromise promise)
+                throws Exception {
+            if (message instanceof net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket packet) {
+                ++terrain;
+                if (packet.x() == 266 && packet.z() == 752) sentAt = System.currentTimeMillis();
+            }
+            if (message instanceof net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket) ++batches;
+            super.write(ctx, message, promise);
+        }
+
+        @Override
+        public void channelRead(io.netty.channel.ChannelHandlerContext ctx, Object message) throws Exception {
+            if (message instanceof net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket) ++acknowledgements;
+            super.channelRead(ctx, message);
+        }
+
+        void sample(int step, Player player) {
+            if (step < 40 || step > 100) return;
+            try {
+                var waiting = (it.unimi.dsi.fastutil.longs.LongPriorityQueue) queue.get(loader);
+                samples.append(step).append(',').append(System.currentTimeMillis())
+                        .append(',').append(player.getWorld().isChunkLoaded(266, 752) ? 1 : 0)
+                        .append(',').append((boolean) neighbors.invoke(loader, 266, 752, 1) ? 1 : 0)
+                        .append(',').append(player.isChunkSent(Chunk.getChunkKey(266, 752)) ? 1 : 0)
+                        .append(',').append(channel.isWritable() ? 1 : 0)
+                        .append(',').append(waiting.size())
+                        .append(',').append(pending == null ? -1 : pending.getInt(feedback))
+                        .append(',').append(batches).append(',').append(acknowledgements)
+                        .append(',').append(terrain).append(',').append(sentAt).append(';');
+            } catch (ReflectiveOperationException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }
+
+        void detach() {
+            if (channel.pipeline().context(this) != null) channel.pipeline().remove(this);
+        }
+    }
+
     private final class Route {
+        Focus focus;
         final int index;
         final int z;
         final AtomicInteger created = new AtomicInteger();
@@ -170,6 +246,10 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                 owner = TickRegionScheduler.getCurrentRegion().id;
                 generated = created.get();
                 leg = number;
+                if (number == 2 && z == 12032 && java.nio.file.Files.isRegularFile(java.nio.file.Path.of("trace.trial"))) {
+                    try { focus = new Focus(pilot); }
+                    catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
+                }
                 steps = missing = ahead = ticks = 0;
                 previous = longest = 0;
                 if (number == 1) {
@@ -216,6 +296,7 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                         + " current=" + TickRegionScheduler.getCurrentRegion().id);
             }
             times[steps++] = System.nanoTime();
+            if (focus != null) focus.sample(steps, pilot);
             int x = to.getBlockX() >> 4;
             int row = to.getBlockZ() >> 4;
             if (!pilot.isChunkSent(Chunk.getChunkKey(x, row))) missing++;
@@ -223,6 +304,10 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
         }
 
         void report() {
+            if (focus != null) {
+                focus.detach();
+                getLogger().info("FLIGHT_TRACE " + focus.samples);
+            }
             long[] gaps = new long[STEPS - 1];
             for (int i = 1; i < STEPS; i++) gaps[i - 1] = times[i] - times[i - 1];
             Arrays.sort(gaps);

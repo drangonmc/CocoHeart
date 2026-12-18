@@ -17,6 +17,27 @@ def scene():
 
 
 class FlightsTests(unittest.TestCase):
+    def test_compressed_and_small_frames(self):
+        import zlib
+        import player_trial as protocol
+        player = object.__new__(Pilot)
+        player.state = "play"
+        player.compression = 256
+        player.wire_bytes = player.unpacked = player.wait_ns = 0
+        player.arrivals = 0
+        player.chunks = set()
+        full = protocol.number(46) + struct.pack(">ii", 266, 752) + bytes(512)
+        body = protocol.number(len(full)) + zlib.compress(full)
+        player.receive(io.BytesIO(protocol.number(len(body)) + body))
+        self.assertIn((266, 752), player.chunks)
+        self.assertLess(player.wire_bytes, player.unpacked)
+        short = b"\x00" + protocol.number(38) + struct.pack(">ii", 752, 266)
+        player.receive(io.BytesIO(protocol.number(len(short)) + short))
+        self.assertFalse(player.chunks)
+        with self.assertRaises(ValueError):
+            part = body[:-1]
+            player.receive(io.BytesIO(protocol.number(len(part)) + part))
+
     def test_coordinates_and_forget(self):
         p = object.__new__(Pilot)
         p.arrivals = 0
