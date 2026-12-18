@@ -19,15 +19,23 @@ import storage_trial
 import world_trial
 
 
-def relay(source, target, stop):
+def relay(source, target, stop, transfers=None):
     # 仅限本机的测试连接。每方向每次转发延迟 20 至 60 毫秒，模拟积压并保留 TCP 顺序。
     count = 0
     try:
         while not stop.is_set():
             data = source.recv(65536)
+            if transfers is not None:
+                received = time.time_ns() // 1_000_000
             if not data or stop.wait((.02, .06, .03, .04)[count % 4]):
                 break
+            if transfers is not None:
+                start = time.perf_counter_ns()
             target.sendall(data)
+            if transfers is not None:
+                # 只保留到达时刻、长度、转给脚本实际花的时间和完成时刻。没有报文内容。
+                blocked = (time.perf_counter_ns() - start) // 1000
+                transfers.append([received, len(data), blocked, time.time_ns() // 1_000_000])
             count += 1
     except OSError:
         if not stop.is_set():
@@ -39,7 +47,7 @@ def relay(source, target, stop):
             pass
 
 
-def connect(stack, port, weak):
+def connect(stack, port, weak, downstream=None):
     direct = stack.enter_context(socket.create_connection(("127.0.0.1", port), timeout=20))
     if not weak:
         return direct
@@ -49,7 +57,8 @@ def connect(stack, port, weak):
     client.settimeout(20)
     stop = threading.Event()
     for a, b in ((direct, server), (server, direct)):
-        threading.Thread(target=relay, args=(a, b, stop), daemon=True).start()
+        threading.Thread(target=relay, args=(a, b, stop, downstream if a is direct else None),
+                         daemon=True).start()
     stack.callback(stop.set)
     return client
 

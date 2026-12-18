@@ -26,7 +26,63 @@ import storage_trial
 import world_trial
 
 
+class FrameBuffer:
+    """每名测试角色只积累自己的半帧，不替其他三个角色等待剩余字节。"""
+    def __init__(self):
+        self.data = bytearray()
+
+    def feed(self, block):
+        if not block:
+            raise EOFError("试验连接关闭")
+        self.data.extend(block)
+        offset = 0
+        while offset < len(self.data):
+            size = 0
+            end = len(self.data) + 1
+            for i in range(3):
+                if offset + i >= len(self.data):
+                    break
+                byte = self.data[offset + i]
+                size |= (byte & 127) << (7 * i)
+                if byte < 128:
+                    if size == 0:
+                        raise ValueError("空帧")
+                    end = offset + i + 1 + size
+                    if end > len(self.data):
+                        break
+                    yield io.BytesIO(self.data[offset:end])
+                    offset = end
+                    break
+            else:
+                raise ValueError("长度前缀超过三字节")
+            if end > len(self.data):
+                break
+        del self.data[:offset]
+
+
+class Downstream:
+    """从登录首字节计数，包含长度前缀。按实际字节匹配中转，不能用解包后大小推算。"""
+    def __init__(self):
+        self.offset = 0
+
+    def read(self, count):
+        data = self.source.read(count)
+        self.offset += len(data)
+        return data
+
+    @staticmethod
+    def locate(transfers, offset):
+        end = 0
+        for row in transfers:
+            end += row[1]
+            if 0 < offset <= end:
+                return row
+        return None
+
+
 class Pilot(local.LocalPlayer):
+    meter = None
+
     def __init__(self, sock, port, index, bend, swap=False):
         self.compression = None
         self.wire_bytes = self.unpacked = self.wait_ns = 0
@@ -40,6 +96,10 @@ class Pilot(local.LocalPlayer):
         self.arrivals = 0
         self.batches = 0
         self.results = []
+        self.frames = FrameBuffer()
+        self.kinds = {}
+        self.focusBatches = []
+        self.focusVisits = []
         self.notices = 0
 
     def send(self, kind, data=b""):
@@ -52,6 +112,9 @@ class Pilot(local.LocalPlayer):
 
     def receive(self, stream):
         start = time.perf_counter_ns()
+        if self.meter is not None:
+            self.meter.source = stream
+            stream = self.meter
         size = local.read_number(stream)
         if not 0 < size <= 8 * 1024 * 1024:
             raise ValueError("压缩帧长度不符")
@@ -85,6 +148,10 @@ class Pilot(local.LocalPlayer):
         return super().receive(io.BytesIO(local.number(len(body)) + body))
 
     def observe_play(self, kind, packet):
+        if getattr(self, "results", None):
+            self.kinds[kind] = self.kinds.get(kind, 0) + 1
+            if self.z == 12032 and kind == 11:
+                self.focusBatches.append([self.batches + 1, time.time_ns() // 1_000_000])
         if kind == 124 and b"TEAM-NOTICE" in packet.getvalue():
             self.notices += 1
         if kind == 11:
@@ -96,7 +163,11 @@ class Pilot(local.LocalPlayer):
             packet.seek(pos)
         # 26.3 协议 777。地形包的两个整数为 x、z，卸载包的大端长整数低半部是 x。
         if kind == 46:
-            self.chunks.add(struct.unpack(">ii", packet.read(8)))
+            coord = struct.unpack(">ii", packet.read(8))
+            self.chunks.add(coord)
+            if coord == (266, 752) and getattr(self, "z", None) == 12032:
+                self.focusVisits.append([self.batches + 1, time.time_ns() // 1_000_000,
+                                         self.meter.offset if self.meter else None])
             self.arrivals += 1
         elif kind == 38:
             z, x = struct.unpack(">ii", packet.read(8))
@@ -105,6 +176,10 @@ class Pilot(local.LocalPlayer):
     def begin(self, leg):
         if self.confirmations < 2 or (leg == 1 and (256, self.z >> 4) not in self.chunks):
             raise ValueError("起点未收到")
+        self.kinds = {}
+        self.focusBatches = []
+        self.focusVisits = []
+        self.started_ms = time.time_ns() // 1_000_000
         self.baseline = self.arrivals
         self.start_bytes = self.wire_bytes
         self.start_unpacked = self.unpacked
@@ -139,6 +214,13 @@ class Pilot(local.LocalPlayer):
         current["readMs"] = (self.wait_ns - self.start_wait) // 1_000_000
         current["acks"] = self.batches - self.start_acks
         current["batches"] = self.batches
+        if number == 160:
+            current["startedMs"] = self.started_ms
+            current["startBatches"] = self.start_acks
+            current["messages"] = dict(self.kinds)
+            if self.z == 12032:
+                current["batchRead"] = list(self.focusBatches)
+                current["landmark"] = list(self.focusVisits)
         if leg == 2 and self.z == 12032 and 40 <= number <= 100:
             current.setdefault("focus", []).append([number, time.time_ns() // 1_000_000, self.arrivals - self.baseline,
                                                     current["acks"], current["wireBytes"], int((266, 752) in self.chunks)])
@@ -152,8 +234,11 @@ def session(log, process, port, args):
     deadline = time.monotonic() + 220
     with ExitStack() as stack:
         pilots = {}
+        downstream = []
         outgoing = 0
         leg = step = 0
+        # 旧模式每次重新等待，保留作历史对照。新模式使用同一段的起始时刻。
+        clock = time.monotonic if args.legacy_timing else time.perf_counter
         while time.monotonic() < deadline and process.poll() is None:
             lines = log.read_text(encoding="utf8", errors="replace")
             if storage_trial.has_errors(lines) or "generated an exception" in lines:
@@ -165,13 +250,21 @@ def session(log, process, port, args):
                 if f"Starting Minecraft server on {local.ADDRESS}:{port}" not in lines:
                     raise RuntimeError("未确认本机监听")
                 for i in range(4):
-                    sock = actions_trial.connect(stack, port, args.weak)
+                    watched = args.trace and i == (0 if args.swap else 3)
+                    sock = actions_trial.connect(stack, port, args.weak, downstream if watched else None)
                     reader = stack.enter_context(sock.makefile("rb", buffering=0))
-                    pilots[sock] = Pilot(sock, port, i, args.bend, args.swap), reader
-            wait = min(.02, max(0, outgoing - time.monotonic())) if leg and step < 160 else .02
+                    pilot = Pilot(sock, port, i, args.bend, args.swap)
+                    if watched and args.weak:
+                        pilot.meter = Downstream()
+                    pilots[sock] = pilot, reader
+            wait = min(.02, max(0, outgoing - clock())) if leg and step < 160 else .02
             for sock in select.select(list(pilots), [], [], wait)[0]:
                 pilot, stream = pilots[sock]
-                pilot.receive(stream)
+                if args.separate:
+                    for frame in pilot.frames.feed(sock.recv(65536)):
+                        pilot.receive(frame)
+                else:
+                    pilot.receive(stream)
                 if pilot.results and pilot.ack != pilot.confirmations:
                     raise ValueError(f"滑翔期间发生位置纠正 id={pilot.index} leg={leg} step={step} "
                                      f"position={pilot.last_position} samples={pilot.results[-1]}")
@@ -180,18 +273,33 @@ def session(log, process, port, args):
                     raise ValueError("去程未结束")
                 leg += 1
                 step = 0
+                started = outgoing = clock()
+                sent_steps = []
                 for pilot, _ in pilots.values():
                     if (pilot.compression == 256) != args.compressed:
                         raise ValueError("客户端没有完成约定的压缩协商")
                     pilot.begin(leg)
-            if leg and step < 160 and time.monotonic() >= outgoing:
+            if leg and step < 160 and clock() >= outgoing:
+                sent_steps.append(round((clock() - started) * 1000, 3))
                 step += 1
                 for pilot, _ in pilots.values():
                     pilot.step(step, leg)
-                outgoing = time.monotonic() + .05
+                pilots[next(iter(pilots))][0].results[-1]["stepMs"] = sent_steps
+                if args.clock and step < 160:
+                    outgoing = started + args.clock[leg-1][step] / 1000
+                elif args.legacy_timing:
+                    outgoing = clock() + .05
+                else:
+                    outgoing = started + step * .05
             if "FIELD_DONE flights" in lines:
                 if leg != 2 or step != 160:
                     raise ValueError("未完成全程")
+                if args.trace and args.weak:
+                    pilot, = (p for p, _ in pilots.values() if p.z == 12032)
+                    result = pilot.results[-1]
+                    result["relay"] = list(downstream)
+                    result["forwarded"] = [Downstream.locate(result["relay"], offset)
+                                           for _, _, offset in result["landmark"]]
                 return [row for pilot, _ in pilots.values() for row in pilot.results]
     raise TimeoutError(f"飞行超时 {log}")
 
@@ -252,6 +360,13 @@ def exit_warnings(lines):
 def run(args):
     if reference.BASE["mojang"]["protocolVersion"] != 777:
         raise RuntimeError("需要重新核对联机版本")
+    args.clock = None
+    if args.replay:
+        prior = json.loads(args.replay.read_text("utf8"))
+        args.clock = [row["stepMs"] for row in prior["samples"] if row["id"] == 0]
+        if len(args.clock) != 2 or any(len(r) != 160 or any(not 0 <= t <= 45000 for t in r)
+                                      or any(b <= a for a, b in zip(r, r[1:])) for r in args.clock):
+            raise ValueError("需要两段各 160 步的实际移动时刻")
     server, brand = region_trial.select_server(args.candidate)
     reference.compile_checks()
     root = Path(tempfile.mkdtemp(prefix="flights-", dir=reference.WORK))
@@ -317,7 +432,7 @@ def run(args):
         raise RuntimeError("实际区块工作线程数与指定值不一致")
     if args.bend and f"view-distance={args.view}" not in properties.read_text("utf8").splitlines():
         raise ValueError("实际服务端视距不符")
-    report = dict(compressed=args.compressed, trace=args.trace, server=performance.digest(server), swapped=args.swap, view=args.view if args.bend else 3, log=performance.digest(root / "flights.log"), workers=int(workers),
+    report = dict(separate=args.separate, replay=bool(args.clock), legacyTiming=args.legacy_timing, compressed=args.compressed, trace=args.trace, server=performance.digest(server), swapped=args.swap, view=args.view if args.bend else 3, log=performance.digest(root / "flights.log"), workers=int(workers),
                   bend=args.bend, weak=args.weak, initialWarnings=lines.split("FLIGHTS_START 1")[0].count("moved too quickly!"),
                   samples=inspect(lines, rows))
     if args.team:
@@ -339,6 +454,12 @@ def run(args):
         import logout_report
         report["logout"] = logout_report.measure(home / "exit.jfr", brand == "CocoHeart", expected=4)
     if args.trace:
+        turn, = re.findall(r"FLIGHT_TURN ([0-9,;-]+)", lines)
+        report["turn"] = list(map(int, turn.split(",")))
+        report["completed"] = [list(map(int, entry.split(",")))
+                               for entry in re.findall(r"FLIGHT_WRITE ([0-9,;-]+)", lines)]
+        batches, = re.findall(r"FLIGHT_BATCHES ([0-9,;]*)", lines)
+        report["written"] = [list(map(int, sample.split(","))) for sample in batches.split(";") if sample]
         samples = re.findall(r"FLIGHT_TRACE ([0-9,;-]+)", lines)
         if len(samples) != 1:
             raise ValueError("缺少第四条航线的记录")
@@ -362,9 +483,13 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, choices=[1, 2, 3, 4], help="只改本次隔离服的区块工作线程数")
     parser.add_argument("--view", type=int, choices=(6, 8), default=8, help="只改变转弯组的服务器视距，客户端仍请求 8")
     parser.add_argument("--bend", action="store_true", help="默认视距 8，去回程各转弯一次")
+    parser.add_argument("--shared-reader", dest="separate", action="store_false",
+                        help="历史对照，等每个角色的整包读完再处理下一个")
+    parser.add_argument("--legacy-timing", action="store_true", help="历史对照，每步处理后再等 50 毫秒")
+    parser.add_argument("--replay", type=Path, help="按另一场 report.json 中的实测时刻移动")
     parser.add_argument("--compressed", action="store_true", help="按 256 字节门槛协商游戏压缩")
     parser.add_argument("--profile-exit", action="store_true", help="额外测量四人退出与统计写入，只写试验目录")
-    parser.add_argument("--trace", action="store_true", help="仅在第四条返程记录第 40 至 100 步的队列状态")
+    parser.add_argument("--trace", action="store_true", help="跟踪第四条航线的地形批次、中转用时和返程第 40 至 100 步的等待状态")
     parser.add_argument("--weak", action="store_true", help="双向等待波动")
     parser.add_argument("--swap", action="store_true", help="保持角色身份、连接顺序和交易对象，将四条航线反向分配")
     parser.add_argument("--team", action="store_true", help="另加五款真实插件和实际转账、设家、个人末影箱与公告")

@@ -3,7 +3,7 @@ import io
 import struct
 import unittest
 
-from flights_trial import Pilot, exit_warnings, inspect, verdict
+from flights_trial import Downstream, FrameBuffer, Pilot, exit_warnings, inspect, verdict
 
 
 def scene():
@@ -17,12 +17,48 @@ def scene():
 
 
 class FlightsTests(unittest.TestCase):
+    def test_downstream_end_positions(self):
+        meter = Downstream()
+        rows = [[10, 5, 100, 20], [21, 4, 5, 23]]
+        meter.source = io.BytesIO(b"12345")
+        self.assertEqual(meter.read(8), b"12345")
+        self.assertEqual(meter.locate(rows, meter.offset), rows[0])
+        meter.source = io.BytesIO(b"6789")
+        meter.read(1)
+        self.assertEqual(meter.locate(rows, meter.offset), rows[1])
+        self.assertIsNone(meter.locate(rows, 0))
+        self.assertIsNone(meter.locate(rows, 10))
+
+    def test_packets_split_at_all_positions(self):
+        import player_trial as protocol
+        frames = [protocol.number(len(body)) + body for body in (b"a", bytes(140), b"b")]
+        stream = b"".join(frames)
+        for cut in range(1, len(stream)):
+            reader = FrameBuffer()
+            seen = list(reader.feed(stream[:cut])) + list(reader.feed(stream[cut:]))
+            self.assertEqual([part.getvalue() for part in seen], frames)
+            self.assertEqual(len(reader.data), 0)
+
+    def test_independent_partial_packets_and_bounds(self):
+        import player_trial as protocol
+        first, second = FrameBuffer(), FrameBuffer()
+        long_frame = protocol.number(24000) + bytes(24000)
+        self.assertEqual(list(first.feed(long_frame[:2])), [])
+        self.assertEqual([f.getvalue() for f in second.feed(bytes([1, 11]))], [bytes([1, 11])])
+        self.assertEqual([f.getvalue() for f in first.feed(long_frame[2:])], [long_frame])
+        for invalid in (bytes([0]), bytes([128, 128, 128])):
+            with self.assertRaises(ValueError):
+                list(FrameBuffer().feed(invalid))
+        with self.assertRaises(EOFError):
+            list(FrameBuffer().feed(b""))
+
     def test_compressed_and_small_frames(self):
         import zlib
         import player_trial as protocol
         player = object.__new__(Pilot)
         player.state = "play"
         player.compression = 256
+        player.meter = Downstream()
         player.wire_bytes = player.unpacked = player.wait_ns = 0
         player.arrivals = 0
         player.chunks = set()
@@ -31,6 +67,7 @@ class FlightsTests(unittest.TestCase):
         player.receive(io.BytesIO(protocol.number(len(body)) + body))
         self.assertIn((266, 752), player.chunks)
         self.assertLess(player.wire_bytes, player.unpacked)
+        self.assertEqual(player.meter.offset, len(protocol.number(len(body))) + len(body))
         short = b"\x00" + protocol.number(38) + struct.pack(">ii", 752, 266)
         player.receive(io.BytesIO(protocol.number(len(short)) + short))
         self.assertFalse(player.chunks)
