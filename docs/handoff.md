@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-本轮最新单项见[复查清单](stage9-lab.md)，用双人实物交易核对 MySQL 中断与 Redis 缺失。详见 `.work/records/nineN-*.log`。
+本轮最新单项见[复查清单](stage9-lab.md)，写入统计失败时保留玩家上一份记录。详见 `.work/records/nineN-*.log`。
 
 更新于 2026-12-18。**第九阶段继续检查物品恢复、插件兼容和运行可靠性。** 先读[13 项复查](stage9-review.md)、[四人压缩与退出测量](flight-diagnosis.md)和[回执服务 0.2.0](receipts.md)。[上一轮记录](handoff-verification.md)保留对照。正式服未切换。
 

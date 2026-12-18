@@ -362,3 +362,24 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/config
          try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
              Optional<ValueInput> loadedData = this.server
                  .getPlayerList()
+diff --git a/folia-server/src/minecraft/java/net/minecraft/stats/ServerStatsCounter.java b/folia-server/src/minecraft/java/net/minecraft/stats/ServerStatsCounter.java
+--- a/folia-server/src/minecraft/java/net/minecraft/stats/ServerStatsCounter.java
++++ b/folia-server/src/minecraft/java/net/minecraft/stats/ServerStatsCounter.java
+@@ -93,10 +93,14 @@
+         try {
+             FileUtil.createDirectoriesSafe(this.file.getParent());
+
+-            try (Writer writer = Files.newBufferedWriter(this.file, StandardCharsets.UTF_8)) {
+-                GSON.toJson(this.toJson(), GSON.newJsonWriter(writer));
+-            }
++            cn.hotcoco.cocoheart.storage.SaveFile.replaceStatistics(this.file, temporary -> {
++                try (Writer writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
++                    GSON.toJson(this.toJson(), GSON.newJsonWriter(writer));
++                }
++            });
+         } catch (IOException | JsonIOException e) {
++            MinecraftServer server = MinecraftServer.getServer();
++            if (server != null && server.hasStopped()) server.abnormalExit = true;
+             LOGGER.error("Couldn't save stats to {}", this.file, e);
+         }
+     }
