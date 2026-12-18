@@ -1,5 +1,7 @@
 # CocoHeart 接手卡
 
+本轮最新单项见[复查清单](stage9-lab.md)，用双人实物交易核对 MySQL 中断与 Redis 缺失。详见 `.work/records/nineN-*.log`。
+
 更新于 2026-12-18。**第九阶段继续检查物品恢复、插件兼容和运行可靠性。** 先读[13 项复查](stage9-review.md)、[四人压缩与退出测量](flight-diagnosis.md)和[回执服务 0.2.0](receipts.md)。[上一轮记录](handoff-verification.md)保留对照。正式服未切换。
 
 先看[补丁检查清单](patch-policy.md)。当前没有满足新规则的目标机前三名证据，不新增性能优化。[主题索引](../patches/26.3/README.md)列出 20 份当前补丁和旧编号。合批使用 `.work/candidate-h63wljj9` 验证，旧包的清单不能用于新源码核验。

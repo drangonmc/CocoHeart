@@ -1,0 +1,35 @@
+{
+  "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+  "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+  "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+  "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+  "write": [
+    "TRADE_READY",
+    "TRADE_DONE write debited"
+  ],
+  "read": [
+    "TRADE_READY",
+    "TRADE_PAID buyer=8750 seller=11250 replay=false",
+    "TRADE_WAIT_MYSQL",
+    "TRADE_DB_DOWN",
+    "TRADE_TICKS east=382 west=382",
+    "TRADE_SQL_COMMITTED",
+    "TRADE_DONE read delivered"
+  ],
+  "ledger": {
+    "receiptsPaid": 1,
+    "pendingIntake": 0,
+    "balances": [
+      8750,
+      11250
+    ]
+  },
+  "again": [
+    "TRADE_READY",
+    "TRADE_PAID buyer=8750 seller=11250 replay=true",
+    "TRADE_AUDIT_OK replay=true",
+    "TRADE_DONE again already"
+  ],
+  "mysqlRows": 1,
+  "redisKeys": 1
+}

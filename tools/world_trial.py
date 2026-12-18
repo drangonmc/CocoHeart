@@ -12,7 +12,7 @@ import region_trial
 import storage_trial
 
 
-def prepare(home, case, *, cooldown=None):
+def prepare(home, case, *, cooldown=None, receipts=False):
     storage_trial.new_server(home, "cocoheart_trial_" + case)
     config = home / "config"
     config.mkdir()
@@ -39,6 +39,11 @@ def prepare(home, case, *, cooldown=None):
     if not files:
         raise ValueError("找不到测试插件")
     dependency = ""
+    if receipts:
+        if case != "trade":
+            raise ValueError("回执联调需要交易试验世界")
+        dependency = "depend: [CocoHeartReceipts]\n"
+        probe = "TradeTrialReceipts"
     if case in ("boundary", "special", "haul", "fair", "outage"):
         dependency = "depend: [CocoHeartBoxRule]\n"
         with ZipFile(plugins / "box-rule.jar", "w") as jar:
