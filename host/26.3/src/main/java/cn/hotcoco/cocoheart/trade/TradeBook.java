@@ -182,6 +182,7 @@ public final class TradeBook implements AutoCloseable {
             sql.executeUpdate("CREATE TABLE IF NOT EXISTS ledger_id (slot INTEGER PRIMARY KEY CHECK(slot=1), id TEXT NOT NULL) STRICT");
             sql.executeUpdate("CREATE TABLE IF NOT EXISTS intake (id TEXT PRIMARY KEY, seller TEXT NOT NULL REFERENCES account(id), price INTEGER NOT NULL, item BLOB NOT NULL) STRICT");
             sql.executeUpdate("CREATE TABLE IF NOT EXISTS held (id TEXT PRIMARY KEY REFERENCES receipt(id)) STRICT");
+            sql.executeUpdate("CREATE TABLE IF NOT EXISTS held_reason (id TEXT PRIMARY KEY REFERENCES held(id), reason TEXT NOT NULL) STRICT");
         }
         change(db, "INSERT INTO ledger_id VALUES(1,?) ON CONFLICT DO NOTHING", UUID.randomUUID());
         identity = readIdentity(db);
@@ -240,10 +241,25 @@ public final class TradeBook implements AutoCloseable {
 
     /** 保存原始订单及货物，只隔离无法投递的旧记录。只有收件流程确认为无效后才能调用。 */
     void hold(UUID order, UUID player) throws SQLException {
+        hold(order, player, "INVALID_ITEM");
+    }
+
+    private void hold(UUID order, UUID player, String reason) throws SQLException {
         write(false, db -> {
             change(db, "INSERT OR IGNORE INTO held SELECT id FROM receipt WHERE id=? AND buyer=? AND result IN ('PAID','RETURNED')", order, player);
+            change(db, "INSERT OR IGNORE INTO held_reason SELECT id,? FROM held JOIN receipt USING(id) WHERE id=? AND buyer=?", reason, order, player);
             return null;
         });
+    }
+
+    public Optional<String> heldReason(UUID player, UUID order) throws SQLException {
+        try (var db = connect()) {
+            verify(db);
+            try (var q = statement(db, "SELECT reason FROM held_reason JOIN receipt USING(id) WHERE id=? AND buyer=?", order, player);
+                 var rows = q.executeQuery()) {
+                return rows.next() ? Optional.of(rows.getString(1)) : Optional.empty();
+            }
+        }
     }
 
     public java.util.List<UUID> held(UUID player) throws SQLException {
@@ -294,6 +310,12 @@ public final class TradeBook implements AutoCloseable {
             var result = readNext(buyer, previous);
             if (result.isEmpty()) return result;
             var delivery = result.orElseThrow();
+            if (delivery.data() == null) {
+                hold(delivery.order(), buyer, "OFFER_MISMATCH");
+                System.getLogger(TradeBook.class.getName()).log(System.Logger.Level.WARNING,
+                        "CocoHeart: missing or inconsistent offer held for review " + delivery.order());
+                continue;
+            }
             try {
                 validate(delivery.data());
                 return result;
@@ -319,7 +341,8 @@ public final class TradeBook implements AutoCloseable {
                 }
             }
             try (var query = statement(db, """
-                    SELECT r.id,CASE WHEN length(o.item) <= 65536 THEN o.item ELSE X'' END FROM receipt r JOIN offer o ON o.id=r.offer AND o.seller=r.seller AND o.price=r.price
+                    SELECT r.id,CASE WHEN o.id IS NULL THEN NULL WHEN length(o.item) <= 65536 THEN o.item ELSE X'' END
+                    FROM receipt r LEFT JOIN offer o ON o.id=r.offer AND o.seller=r.seller AND o.price=r.price
                     WHERE r.buyer=? AND r.result IN ('PAID','RETURNED') AND r.sequence>?
                     AND NOT EXISTS (SELECT 1 FROM held WHERE id=r.id) ORDER BY r.sequence LIMIT 1
                     """, buyer, after); var rows = query.executeQuery()) {
