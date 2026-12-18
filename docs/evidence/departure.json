@@ -1,0 +1,65 @@
+{
+  "far": {
+    "target": {
+      "program": "2b0e1d25e80971644e7253fe68673bec261e80dfb6e616a8cdc1d3bfb16401f1",
+      "case": "departure",
+      "save": "target",
+      "eject": false,
+      "seed": "7/0/0",
+      "cut": "0/0/7",
+      "read": "0/0/7",
+      "again": "0/0/7",
+      "ledger": {
+        "rows": 1,
+        "removed": 1
+      },
+      "afterStopCopy": "d6aba56d8fa0c5c2ddd5af996d6dc2f5fb6911d87a2795d4bbbf13baeee192e0",
+      "wholeCasePassed": false
+    },
+    "source": {
+      "program": "2b0e1d25e80971644e7253fe68673bec261e80dfb6e616a8cdc1d3bfb16401f1",
+      "case": "departure",
+      "save": "source",
+      "eject": false,
+      "seed": "7/0/0",
+      "cut": "0/7/0",
+      "read": "0/0/0",
+      "again": "0/0/0",
+      "wholeCasePassed": false
+    }
+  },
+  "clean": {
+    "target": {
+      "program": "9a04b4a54a3e298c089358ec8b7cb536b91d45a98f280a8765421d252371164c",
+      "case": "departure",
+      "save": "target",
+      "eject": false,
+      "seed": "7/0/0",
+      "ledger": {
+        "rows": 0,
+        "removed": 0
+      },
+      "cut": "0/0/7",
+      "read": "0/0/7",
+      "again": "0/0/7",
+      "afterStopCopy": "a921af9f54262fdf23d3e9307fe19932fccf33f50292c324919ac81f3c66527d",
+      "wholeCasePassed": true
+    },
+    "source": {
+      "program": "9a04b4a54a3e298c089358ec8b7cb536b91d45a98f280a8765421d252371164c",
+      "case": "departure",
+      "save": "source",
+      "eject": false,
+      "seed": "7/0/0",
+      "cut": "0/7/0",
+      "read": "0/7/0",
+      "again": "0/7/0",
+      "wholeCasePassed": true
+    }
+  },
+  "simulated": {
+    "moves": 10000,
+    "retainedAfterConfirmation": 0,
+    "retainedWithoutConfirmation": 1
+  }
+}
