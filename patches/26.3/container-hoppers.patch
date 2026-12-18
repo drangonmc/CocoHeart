@@ -222,3 +222,128 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/WorldConf
          public boolean disableMoveEvent = false;
          public boolean ignoreOccludingBlocks = false;
      }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java
+@@ -55,4 +55,5 @@
+                     Container into = HopperBlockEntity.getContainerAt(level, pos.relative(direction));
+                     ItemStack remaining;
++                    boolean inserted = false;
+                     if (into == null) {
+                         if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockPreDispenseEvent(level, pos, itemStack, slot)) return; // Paper - Add BlockPreDispenseEvent
+@@ -74,5 +75,8 @@
+                             return;
+                         }
+-                        remaining = HopperBlockEntity.addItem(blockEntity, into, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem()), direction.getOpposite());
++                        ItemStack offered = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
++                        int before = offered.getCount();
++                        remaining = HopperBlockEntity.addItem(blockEntity, into, offered, direction.getOpposite());
++                        inserted = remaining.getCount() < before;
+                         if (event.getItem().equals(oitemstack) && remaining.isEmpty()) {
+                             // CraftBukkit end
+@@ -85,4 +89,5 @@
+
+                     blockEntity.setItem(slot, remaining);
++                    if (inserted) cn.hotcoco.cocoheart.items.ItemHandoffs.hopper(blockEntity, into);
+                 }
+             }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/CrafterBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/CrafterBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/CrafterBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/CrafterBlock.java
+@@ -78,4 +78,5 @@
+             level.setBlock(pos, state.setValue(TRIGGERED, false).setValue(CRAFTING, false), Block.UPDATE_CLIENTS);
+             this.setBlockEntityTriggered(blockEntity, false);
++            cn.hotcoco.cocoheart.items.ItemHandoffs.released(level, pos);
+         }
+     }
+@@ -163,9 +164,10 @@
+                     level.setBlock(pos, state.setValue(CRAFTING, true), Block.UPDATE_CLIENTS);
+                     results.onCraftedBySystem(level);
+-                    this.dispenseItem(level, pos, blockEntity, results, state, pickedRecipe);
++                    var outputs = new cn.hotcoco.cocoheart.items.ItemHandoffs.CraftOutputs();
++                    this.dispenseItem(level, pos, blockEntity, results, state, pickedRecipe, outputs);
+
+                     for (ItemStack remainingItem : pickedRecipe.value().getRemainingItems(var11)) {
+                         if (!remainingItem.isEmpty()) {
+-                            this.dispenseItem(level, pos, blockEntity, remainingItem, state, pickedRecipe);
++                            this.dispenseItem(level, pos, blockEntity, remainingItem, state, pickedRecipe, outputs);
+                         }
+                     }
+@@ -177,4 +179,5 @@
+                     });
+                     blockEntity.setChanged();
++                    outputs.complete(blockEntity);
+                 }
+             }
+@@ -192,9 +195,11 @@
+         final ItemStack results,
+         final BlockState blockState,
+-        final RecipeHolder<?> recipe
++        final RecipeHolder<?> recipe,
++        final cn.hotcoco.cocoheart.items.ItemHandoffs.CraftOutputs outputs
+     ) {
+         Direction direction = blockState.getValue(ORIENTATION).front();
+         Container into = HopperBlockEntity.getContainerAt(level, pos.relative(direction));
+         ItemStack remaining = results.copy();
++        boolean inserted = false;
+         if (into != null && (into instanceof CrafterBlockEntity || results.getCount() > into.getMaxStackSize(results))) {
+             // CraftBukkit start - InventoryMoveItemEvent
+@@ -223,4 +228,5 @@
+                 }
+
++                inserted = true;
+                 remaining.shrink(1);
+             }
+@@ -250,11 +256,13 @@
+                     break;
+                 }
+-            }
+-        }
+-
++                inserted = true;
++            }
++        }
++
++        if (inserted) outputs.received(into);
+         if (!remaining.isEmpty()) {
+             Vec3 centerPos = Vec3.atCenterOf(pos);
+             Vec3 itemSpawnOffset = centerPos.relative(direction, 0.7);
+-            DefaultDispenseItemBehavior.spawnItem(level, remaining, 6, direction, itemSpawnOffset);
++            outputs.ejected(DefaultDispenseItemBehavior.cocoheart$spawnItem(level, remaining, 6, direction, itemSpawnOffset));
+
+             for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, AABB.ofSize(centerPos, 17.0, 17.0, 17.0))) {
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/DispenserBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/DispenserBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/DispenserBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/DispenserBlock.java
+@@ -137,4 +137,5 @@
+         } else if (!shouldTrigger && isTriggered) {
+             level.setBlock(pos, state.setValue(TRIGGERED, false), Block.UPDATE_CLIENTS);
++            if (this instanceof DropperBlock) cn.hotcoco.cocoheart.items.ItemHandoffs.released(level, pos);
+         }
+     }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java b/folia-server/src/minecraft/java/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
+--- a/folia-server/src/minecraft/java/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
++++ b/folia-server/src/minecraft/java/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
+@@ -36,7 +36,10 @@
+
+     public static void spawnItem(final Level level, final ItemStack itemStack, final int accuracy, final Direction direction, final Position position) {
+-        // CraftBukkit start
+-        ItemEntity itemEntity = prepareItem(level, itemStack, accuracy, direction, position);
+-        level.addFreshEntity(itemEntity);
++        cocoheart$spawnItem(level, itemStack, accuracy, direction, position);
++    }
++
++    public static ItemEntity cocoheart$spawnItem(final Level level, final ItemStack stack, final int accuracy, final Direction direction, final Position pos) {
++        ItemEntity item = prepareItem(level, stack, accuracy, direction, pos);
++        return level.addFreshEntity(item) ? item : null;
+     }
+
+@@ -93,5 +96,7 @@
+         }
+
+-        level.addFreshEntity(itemEntity);
++        if (level.addFreshEntity(itemEntity) && source.blockEntity() instanceof net.minecraft.world.level.block.entity.DropperBlockEntity dropper) {
++            cn.hotcoco.cocoheart.items.ItemHandoffs.ejected(dropper, itemEntity);
++        }
+
+         return true;

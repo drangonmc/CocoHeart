@@ -1,0 +1,116 @@
+{
+  "devices": {
+    "before": {
+      "target": {
+        "program": "2b0e1d25e80971644e7253fe68673bec261e80dfb6e616a8cdc1d3bfb16401f1",
+        "case": "devices",
+        "save": "target",
+        "seed": "3/0 3/0 3/0 3/0 ground=0",
+        "cut": "2/1 2/4 3/0 3/0 ground=0",
+        "read": "3/1 3/4 3/0 3/0 ground=0",
+        "again": "3/1 3/4 3/0 3/0 ground=0",
+        "passed": false
+      },
+      "source": {
+        "program": "2b0e1d25e80971644e7253fe68673bec261e80dfb6e616a8cdc1d3bfb16401f1",
+        "case": "devices",
+        "save": "source",
+        "seed": "3/0 3/0 3/0 3/0 ground=0",
+        "cut": "2/1 2/4 3/0 3/0 ground=0",
+        "read": "2/0 2/0 3/0 3/0 ground=0",
+        "again": "2/0 2/0 3/0 3/0 ground=0",
+        "passed": false
+      }
+    },
+    "after": {
+      "target": {
+        "program": "188d9df6c4ff8d3e79137581f4906cbb6e7097763db2583afbff6d605f8f1235",
+        "case": "devices",
+        "save": "target",
+        "eject": false,
+        "seed": "3/0 3/0 3/0 3/0 ground=0",
+        "cut": "2/1 2/4 3/0 3/0 ground=0",
+        "read": "2/1 2/4 3/0 3/0 ground=0",
+        "pulse": "1/2 1/8 3/0 3/0",
+        "again": "2/1 2/4 3/0 3/0 ground=0",
+        "passed": true
+      },
+      "source": {
+        "program": "188d9df6c4ff8d3e79137581f4906cbb6e7097763db2583afbff6d605f8f1235",
+        "case": "devices",
+        "save": "source",
+        "eject": false,
+        "seed": "3/0 3/0 3/0 3/0 ground=0",
+        "cut": "2/1 2/4 3/0 3/0 ground=0",
+        "read": "2/1 2/4 3/0 3/0 ground=0",
+        "pulse": "1/2 1/8 3/0 3/0",
+        "again": "2/1 2/4 3/0 3/0 ground=0",
+        "passed": true
+      }
+    }
+  },
+  "eject": {
+    "before": {
+      "target": {
+        "program": "2b0e1d25e80971644e7253fe68673bec261e80dfb6e616a8cdc1d3bfb16401f1",
+        "case": "devices",
+        "save": "target",
+        "eject": true,
+        "seed": "3/0 3/0 3/0 3/0 ground=0",
+        "cut": "2/1 2/4 3/0 3/0 ground=2",
+        "read": "3/1 3/4 3/0 3/0 ground=2",
+        "again": "3/1 3/4 3/0 3/0 ground=2",
+        "passed": false
+      },
+      "source": {
+        "program": "2b0e1d25e80971644e7253fe68673bec261e80dfb6e616a8cdc1d3bfb16401f1",
+        "case": "devices",
+        "save": "source",
+        "eject": true,
+        "seed": "3/0 3/0 3/0 3/0 ground=0",
+        "cut": "2/1 2/4 3/0 3/0 ground=2",
+        "read": "2/0 2/0 3/0 3/0 ground=0",
+        "again": "2/0 2/0 3/0 3/0 ground=0",
+        "passed": false
+      }
+    },
+    "after": {
+      "target": {
+        "program": "188d9df6c4ff8d3e79137581f4906cbb6e7097763db2583afbff6d605f8f1235",
+        "case": "devices",
+        "save": "target",
+        "eject": true,
+        "seed": "3/0 3/0 3/0 3/0 ground=0",
+        "cut": "2/1 2/4 3/0 3/0 ground=2",
+        "read": "2/1 2/4 3/0 3/0 ground=2",
+        "pulse": "1/2 1/8 3/0 3/0",
+        "again": "2/1 2/4 3/0 3/0 ground=2",
+        "passed": true
+      },
+      "source": {
+        "program": "188d9df6c4ff8d3e79137581f4906cbb6e7097763db2583afbff6d605f8f1235",
+        "case": "devices",
+        "save": "source",
+        "eject": true,
+        "seed": "3/0 3/0 3/0 3/0 ground=0",
+        "cut": "2/1 2/4 3/0 3/0 ground=2",
+        "read": "2/1 2/4 3/0 3/0 ground=2",
+        "pulse": "1/2 1/8 3/0 3/0",
+        "again": "2/1 2/4 3/0 3/0 ground=2",
+        "passed": true
+      }
+    }
+  },
+  "firstPulse": {
+    "program": "1a72ee4ec9422208179d729130e750d33c1d6bda1e4b34d830c854ba7686d2b4",
+    "case": "devices",
+    "save": "target",
+    "eject": false,
+    "seed": "3/0 3/0 3/0 3/0 ground=0",
+    "cut": "2/1 2/4 3/0 3/0 ground=0",
+    "read": "2/1 2/4 3/0 3/0 ground=0",
+    "pulse": "2/1 2/4 3/0 3/0",
+    "again": "2/1 2/4 3/0 3/0 ground=0",
+    "passed": false
+  }
+}
