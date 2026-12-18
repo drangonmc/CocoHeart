@@ -213,3 +213,160 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 +            private java.lang.ref.WeakReference<net.minecraft.world.level.chunk.LevelChunk> cocoheart$newTerrain;
 
              private static final Logger LOGGER = LoggerFactory.getLogger(InProgressWrite.class);
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java
+@@ -783,28 +783,97 @@
+         int currentSectorCount = getNumSectors(offset);
+         int dataSize = data.remaining();
+         int sectorsNeeded = sizeToSectors(dataSize);
+-        int newSectorNumber;
+-        RegionFile.CommitOp commitOp;
+-        if (sectorsNeeded >= 256) {
+-            Path externalChunkPath = this.getExternalChunkPath(pos);
+-            LOGGER.warn("Saving oversized chunk {} ({} bytes} to external file {}", pos, dataSize, externalChunkPath);
++        final boolean external = sectorsNeeded >= 256;
++        final Path sidecar = this.getExternalChunkPath(pos);
++        final int previousTime = this.timestamps.get(offsetIndex);
++        // An existing external pointer must keep the same codec until its file is atomically replaced.
++        if (external && offset != 0 && currentSectorCount == 1) {
++            ByteBuffer prefix = ByteBuffer.allocate(5);
++            while (prefix.hasRemaining()) {
++                if (this.file.read(prefix, sectorNumber * 4096L + prefix.position()) <= 0) {
++                    throw new IOException("Unreadable previous chunk " + pos);
++                }
++            }
++            byte codec = prefix.get(4);
++            if (isExternalStreamChunk(codec) && codec != (byte)(this.version.getId() | EXTERNAL_STREAM_FLAG)) {
++                throw new IOException("Cannot change external compression in place at " + pos);
++            }
++        }
++        if (external) {
++            LOGGER.warn("Saving oversized chunk {} ({} bytes} to external file {}", pos, dataSize, sidecar);
+             sectorsNeeded = 1;
+-            newSectorNumber = this.usedSectors.allocate(sectorsNeeded);
+-            commitOp = this.writeToExternalFile(externalChunkPath, data);
+-            ByteBuffer stub = this.createExternalStub();
+-            this.file.write(stub, newSectorNumber * 4096);
+-        } else {
+-            newSectorNumber = this.usedSectors.allocate(sectorsNeeded);
+-            commitOp = () -> Files.deleteIfExists(this.getExternalChunkPath(pos));
+-            this.file.write(data, newSectorNumber * 4096);
+-        }
+-
+-        this.offsets.put(offsetIndex, this.packSectorOffset(newSectorNumber, sectorsNeeded));
+-        this.timestamps.put(offsetIndex, getTimestamp());
+-        this.writeHeader();
+-        commitOp.run();
+-        if (sectorNumber != 0) {
+-            this.usedSectors.free(sectorNumber, currentSectorCount);
++        }
++        final int next = this.usedSectors.allocate(sectorsNeeded);
++        boolean reserved = true;
++        Path backup = null;
++        try {
++            if (external) {
++                writeFully(this.file, this.createExternalStub(), next * 4096L);
++                this.file.force(true);
++                if (!Files.notExists(sidecar, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
++                    if (!Files.isRegularFile(sidecar, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
++                        throw new IOException("Invalid external target " + sidecar);
++                    }
++                    backup = sidecar.resolveSibling(sidecar.getFileName() + "." + java.util.UUID.randomUUID() + ".old");
++                }
++                data.position(5);
++                cn.hotcoco.cocoheart.storage.SaveFile.replaceKeepingBackup(sidecar, backup, temp -> {
++                    try (FileChannel output = FileChannel.open(temp, StandardOpenOption.WRITE)) {
++                        writeFully(output, data, 0L);
++                    }
++                });
++            } else {
++                writeFully(this.file, data, next * 4096L);
++            }
++
++            this.offsets.put(offsetIndex, this.packSectorOffset(next, sectorsNeeded));
++            this.timestamps.put(offsetIndex, getTimestamp());
++            try {
++                this.writeHeader();
++                if (external || currentSectorCount == 1 && Files.isRegularFile(sidecar)) this.file.force(true);
++            } catch (IOException failure) {
++                this.offsets.put(offsetIndex, offset);
++                this.timestamps.put(offsetIndex, previousTime);
++                try {
++                    this.writeHeader();
++                    this.file.force(true);
++                } catch (IOException rollback) {
++                    reserved = false; // either sector may still be referenced after a failed header rollback
++                    failure.addSuppressed(rollback);
++                }
++                throw failure;
++            }
++            reserved = false;
++        } catch (IOException | RuntimeException failure) {
++            if (backup != null && Files.isRegularFile(backup)) {
++                try {
++                    Files.move(backup, sidecar, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
++                    cn.hotcoco.cocoheart.storage.SaveFile.confirmDirectory(this.externalFileDir);
++                } catch (IOException rollback) {
++                    failure.addSuppressed(rollback);
++                }
++            }
++            throw failure;
++        } finally {
++            if (reserved) this.usedSectors.free(next, sectorsNeeded);
++        }
++        if (sectorNumber != 0) this.usedSectors.free(sectorNumber, currentSectorCount);
++        // Cleanup must follow publication. Never remove the only readable copy before the new pointer is durable.
++        Path obsolete = external ? backup : sidecar;
++        if (obsolete != null && Files.isRegularFile(obsolete, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
++            try {
++                Files.deleteIfExists(obsolete);
++            } catch (IOException cleanup) {
++                LOGGER.warn("Retaining obsolete chunk file {}", obsolete, cleanup);
++            }
++        }
++    }
++
++    private static void writeFully(FileChannel channel, ByteBuffer buffer, long position) throws IOException {
++        while (buffer.hasRemaining()) {
++            int count = channel.write(buffer, position);
++            if (count <= 0) throw new IOException("Incomplete region file write");
++            position += count;
+         }
+     }
+
+@@ -816,25 +885,9 @@
+         return stub;
+     }
+
+-    private RegionFile.CommitOp writeToExternalFile(final Path path, final ByteBuffer data) throws IOException {
+-        Path tmpPath = Files.createTempFile(this.externalFileDir, "tmp", null);
+-
+-        try (FileChannel extFile = FileChannel.open(tmpPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+-            data.position(5);
+-            extFile.write(data);
+-            // Paper start - ServerExceptionEvent
+-        } catch (Throwable throwable) {
+-            com.destroystokyo.paper.exception.ServerInternalException.reportInternalException(throwable);
+-            throw throwable;
+-            // Paper end - ServerExceptionEvent
+-        }
+-
+-        return () -> Files.move(tmpPath, path, StandardCopyOption.REPLACE_EXISTING);
+-    }
+-
+     private void writeHeader() throws IOException {
+         this.header.position(0);
+-        this.file.write(this.header, 0L);
++        writeFully(this.file, this.header, 0L);
+     }
+
+     private int getOffset(final ChunkPos pos) {
+@@ -932,7 +985,4 @@
+         }
+     }
+
+-    private interface CommitOp {
+-        void run() throws IOException;
+-    }
+ }
