@@ -1,14 +1,72 @@
-"""独立 Linux 试验。只启动本进程新建的 MySQL 与 Redis，禁止使用已有实例和外部端口。"""
+"""独立 Linux 试验。只启动本进程新建的 MySQL 与 Redis，禁止使用已有实例。JDBC 对照只监听本机。"""
 from pathlib import Path
 import os
+import secrets
+import socket
 import subprocess
 import tempfile
 import time
+import threading
 
 
 def expect(actual, expected):
     if actual != expected:
         raise RuntimeError(f"expected {expected}, got {actual}")
+
+
+def jdbc_probe(root, server, client, mysql, start, crash, mysqld, redis, cache, redisd, query):
+    # 初始化和原有中断试验使用私有套接字。先锁定临时管理员，再给本轮 Java 进程开放本机临时端口。
+    base = Path(__file__).resolve().parents[2]
+    files = base / "extensions/receipts/src/main"
+    source = files / "java/cn/hotcoco/cocoheart/data"
+    mysql((files / "resources/schema.sql").read_text("utf8"))
+    subprocess.run(["javac", "--release", "17", "-encoding", "utf8", "-d", root,
+                    source / "ReceiptService.java", source / "ReceiptTable.java", base / "verification/linux/ReceiptBackendProbe.java"],
+                   check=True, cwd=root, timeout=30)
+    password = secrets.token_hex(24)
+    setup = ("CREATE USER 'receipt_trial'@'127.0.0.1' IDENTIFIED BY '" + password + "';"
+             "GRANT SELECT,INSERT ON trial.cocoheart_receipts TO 'receipt_trial'@'127.0.0.1';"
+             "ALTER USER 'root'@'localhost' ACCOUNT LOCK;")
+    subprocess.run(client, input=setup, text=True, check=True, cwd=root, timeout=15)
+    crash(mysqld)
+    with socket.socket() as bound:
+        bound.bind(("127.0.0.1", 0))
+        port = str(bound.getsockname()[1])
+    service = [arg for arg in server if arg != "--skip-networking"] + [
+        "--bind-address=127.0.0.1", "--skip-name-resolve", "--port=" + port]
+    defaults = root / "client.cnf"
+    defaults.write_text("[client]\npassword=" + password + "\n", "ascii")
+    defaults.chmod(0o600)
+    ping = ["mysql", "--defaults-file=" + str(defaults), "-ureceipt_trial", "-h127.0.0.1",
+            "--protocol=tcp", "--port=" + port, "--batch", "--skip-column-names", "-e"]
+
+    def probe(step):
+        command = ["java", "-cp", str(root) + os.pathsep + str(base / "mysql-trial.jar"),
+                   "cn.hotcoco.cocoheart.data.ReceiptBackendProbe", port, step]
+        subprocess.run(command, cwd=root, check=True, timeout=45, env=dict(os.environ, TRIAL_ONLY_PASSWORD=password))
+
+    m = start(service, ping + ["SELECT 1"], "1")
+    crash(redisd)
+    probe("race")
+    crash(m)
+    probe("down")
+    start(service, ping + ["SELECT 1"], "1")
+    probe("read")
+    expect(query(ping + ["SELECT COUNT(*),MAX(amount) FROM trial.cocoheart_receipts"]), "1\t51")
+    start(cache, redis + ["PING"], "PONG")
+    with subprocess.Popen(redis + ["SUBSCRIBE", "trial-notices"], stdout=subprocess.PIPE, cwd=root, text=True) as sub:
+        limit = threading.Timer(15, sub.terminate)
+        limit.start()
+        try:
+            expect([sub.stdout.readline().strip() for _ in range(3)], ["subscribe", "trial-notices", "1"])
+            expect(query(redis + ["PUBLISH", "trial-notices", "shared-51"]), "1")
+            expect([sub.stdout.readline().strip() for _ in range(3)], ["message", "trial-notices", "shared-51"])
+        finally:
+            limit.cancel()
+            sub.terminate()
+            sub.wait(timeout=10)
+    expect(query(redis + ["PUBLISH", "trial-notices", "shared-51"]), "0")
+    print("REDIS_SUBSCRIBE_OK delivered=1 afterClose=0", flush=True)
 
 
 def run(root):
@@ -117,6 +175,8 @@ def run(root):
         expect(notify(), "OK")
         expect(balances(), "8750\t11250\t2\t1")
         print("REDIS_RESTART_OK ONE_RECEIPT_OK REBUILD_FROM_SQL_OK", flush=True)
+        if os.environ.get("COCOHEART_JDBC_PROBE") == "1":
+            jdbc_probe(root, server, sql, mysql, start, crash, m, redis, cache, r, query)
     finally:
         for process in processes:
             if process.poll() is None:
