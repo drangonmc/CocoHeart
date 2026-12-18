@@ -29,12 +29,29 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
     private final AtomicInteger done = new AtomicInteger();
     private World world;
     private boolean bend;
+    private boolean team;
+    private volatile Class<?> currency;
+    private volatile Object economy;
 
     @Override
     public void onEnable() {
         bend = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("corner.trial"));
         world = Bukkit.getWorlds().getFirst();
         require("127.0.0.1".equals(Bukkit.getIp()) && world.getName().equals("cocoheart_trial_flights"));
+        team = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("team.trial"));
+        if (team) Bukkit.getGlobalRegionScheduler().runDelayed(this, ready -> {
+            for (String name : java.util.List.of("ServerHomes", "HaiEconomy", "Vault", "MintAutoBroadcast", "Quick-EnderChest")) {
+                require(Bukkit.getPluginManager().isPluginEnabled(name));
+            }
+            try {
+                currency = Class.forName("net.milkbowl.vault.economy.Economy", true,
+                        Bukkit.getPluginManager().getPlugin("Vault").getClass().getClassLoader());
+                economy = Bukkit.getServicesManager().load(currency);
+                require(economy != null);
+            } catch (ClassNotFoundException error) {
+                throw new IllegalStateException(error);
+            }
+        }, 2);
         Bukkit.getPluginManager().registerEvents(this, this);
     }
 
@@ -54,6 +71,7 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                         world.getBlockAt(START, 309, route.z).setType(Material.STONE, false);
                         pilot.getScheduler().run(this, origin -> pilot.teleportAsync(start).thenAccept(ok -> {
                             require(ok);
+                            if (team) pilot.getScheduler().runDelayed(this, ignored -> route.openStorage(), null, 65);
                             pilot.getScheduler().runDelayed(this, ignored -> {
                                 if (arrivals.incrementAndGet() == 4) begin(1);
                             }, null, bend ? 320 : 60);
@@ -113,7 +131,38 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
 
         Route(int index) {
             this.index = index;
-            z = 8192 + 1280 * index;
+            boolean swap = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("swap-routes.trial"));
+            z = 8192 + 1280 * (swap ? 3 - index : index);
+        }
+
+        void openStorage() {
+            require(Bukkit.isOwnedByCurrentRegion(pilot) && pilot.performCommand("sethome route"));
+            require(pilot.performCommand("ec"));
+            pilot.getScheduler().runDelayed(FlightsTrial.this, ignored -> {
+                var top = pilot.getOpenInventory().getTopInventory();
+                require(top.getType() == org.bukkit.event.inventory.InventoryType.ENDER_CHEST && top.isEmpty());
+                top.setItem(0, new ItemStack(Material.EMERALD, index + 1));
+                pilot.closeInventory();
+                require(balance() == 100.0);
+                getLogger().info("PILOT_READY " + index);
+            }, null, 15);
+        }
+
+        double balance() {
+            try {
+                require(Bukkit.getServicesManager().load(currency) == economy);
+                return (double) currency.getMethod("getBalance", org.bukkit.OfflinePlayer.class).invoke(economy, pilot);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+
+        void checkTeam() {
+            require(Bukkit.isOwnedByCurrentRegion(pilot));
+            require(new ItemStack(Material.EMERALD, index + 1).equals(pilot.getEnderChest().getItem(0)));
+            double money = balance();
+            require(money == (index % 2 == 0 ? 87.5 : 112.5));
+            getLogger().info("PILOT_BUSINESS id=" + index + " amount=" + money + " emeralds=" + (index + 1));
         }
 
         void prepare(int number, AtomicInteger ready) {
@@ -138,7 +187,11 @@ public final class FlightsTrial extends JavaPlugin implements Listener {
                     if (previous != 0) longest = Math.max(longest, now - previous);
                     previous = now;
                     require(++ticks <= 600 && pilot.isOnline() && pilot.getWorld() == world);
+                    if (team && number == 1 && ticks == 45 && index % 2 == 0) {
+                        require(pilot.performCommand("pay CocoPilot" + (index + 1) + " 12.50"));
+                    }
                     if (steps != STEPS) return;
+                    if (team && number == 2) checkTeam();
                     task.cancel();
                     report();
                     if (done.incrementAndGet() == routes.length * number) {

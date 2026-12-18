@@ -4,7 +4,7 @@
 
 **第九阶段继续验证插件兼容和故障隔离。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[旧插件试用范围](docs/legacy-messages.md)、[两地同时故障](docs/plugin-outages.md)、[跨地区与假人试验](docs/region-fairness.md)、[讲台物品恢复](docs/lectern.md)、[特殊菜单](docs/special-menus.md)、[熔炉配方中断恢复](docs/furnace-recovery.md)和[移动中的车船](docs/moving-cargo.md)。当前开发包仅供隔离测试，正式服未切换。
 
-本轮先看[第九阶段 40 项复查](docs/production-review.md)、[卖家实物入库](docs/intake.md)与[仓库维护](docs/maintenance.md)。试验交易簿采用新的玩家交易记录。需要回退时须一并还原同一时刻的世界、玩家档、插件和交易库。
+本轮先看[拆箱、机械、卸载和联调](docs/handoff-verification.md)、[回执试用组件](docs/receipts.md)和[四人跑图](docs/flights-team.md)。此前记录见[第九阶段 40 项复查](docs/production-review.md)、[卖家实物入库](docs/intake.md)与[仓库维护](docs/maintenance.md)。试验交易簿采用新的玩家交易记录。需要回退时须一并还原同一时刻的世界、玩家档、插件和交易库。
 
 先看[核心路线图](ROADMAP.md)和[接手卡](docs/handoff.md)。[第七阶段记录](docs/stability.md)保留上一版的对照数据。[性能实测](docs/performance.md)记录仓库优化前后的结果、短测中遇到的停顿和仍需验证的内容。上一阶段的[红石、自动化机械和农场验收](docs/automation.md)是本轮性能修改的正确性对照。
 

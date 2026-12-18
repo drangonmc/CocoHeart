@@ -3,7 +3,7 @@ import io
 import struct
 import unittest
 
-from flights_trial import Pilot, inspect, verdict
+from flights_trial import Pilot, exit_warnings, inspect, verdict
 
 
 def scene():
@@ -25,6 +25,17 @@ class FlightsTests(unittest.TestCase):
         self.assertEqual(p.chunks, {(-9, 15)})
         p.observe_play(38, io.BytesIO(struct.pack(">ii", 15, -9)))
         self.assertEqual((p.arrivals, p.chunks), (1, set()))
+
+    def test_exit_only_and_no_identifiers(self):
+        region = "Tick region located in world 'demo' around chunk '[256, 752]' has not responded in 10.312s:"
+        trace = "\n".join([region, "WindowsNativeDispatcher.CreateFile0(Native Method)",
+                           "ServerStatsCounter.save(ServerStatsCounter.java:96)", "PlayerList.remove(PlayerList.java:552)",
+                           "unrelated text"])
+        self.assertEqual(exit_warnings(trace), [])
+        logged = trace + "\nFIELD_DONE flights\n" + trace + "\n" + region
+        self.assertEqual(exit_warnings(logged), [
+            dict(x=256, z=752, seconds=10.312, action="stats-open"),
+            dict(x=256, z=752, seconds=10.312, action="other")])
 
     def test_missing_client_or_region(self):
         lines, rows = scene()
