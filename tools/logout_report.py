@@ -107,6 +107,33 @@ def measure(path, core, expected=3):
     return summarize([parse(e) for e in json.loads(raw)["recording"]["events"]], core, expected)
 
 
+def readable(groups):
+    """仅展示计时。不会输出玩家身份、保存路径或原始调用栈。"""
+    players = [row for group in groups for row in group["players"]]
+    if not players:
+        raise ValueError("没有完整的退出记录")
+    rows = sorted(players, key=lambda p: p["leaveMs"], reverse=True)
+    longest = max(groups, key=lambda g: g["connectionMs"])
+    lines = [
+        f"共 {len(players)} 次退出，涉及 {len(groups)} 个连接处理时段。耗时单位均为毫秒。",
+        f"最长连接处理时段 {longest['connectionMs']:.2f}，含 {len(longest['players'])} 次退出，"
+        f"与内存回收暂停重叠 {longest['gcOverlapMs']:.2f}。",
+        "以下按单人退出耗时排列，最多列出 10 次。缺少记录的项目显示未测。",
+    ]
+    def amount(row, key):
+        return "未测" if key not in row else f"{row[key]:.2f}"
+    for index, row in enumerate(rows[:10], 1):
+        lines.append(f"{index}. 退出 {amount(row, 'leaveMs')}，进入保存前 {amount(row, 'beforeSaveMs')}，"
+                     f"玩家档 {amount(row, 'saveMs')}，统计 {amount(row, 'statisticsMs')}，"
+                     f"进度 {amount(row, 'advancementsMs')}。")
+        force = amount(row, 'forceMs') if row.get('playerForces') else '未测'
+        lines.append(f"   玩家档内的磁盘确认 {force}，统计内的打开 {amount(row, 'statisticsOpenMs')}，"
+                     f"关闭 {amount(row, 'statisticsCloseMs')}。")
+    lines.append("打开与关闭已包含在统计耗时里，磁盘确认已包含在玩家档里。"
+                 "不要重复相加，也不要把多个地区的耗时加成一次全服停顿。")
+    return "\n".join(lines)
+
+
 def report(root):
     data = json.loads((root / "trial.json").read_text("utf8"))
     data["measurements"] = {}
@@ -121,6 +148,14 @@ def report(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("recording", type=Path, help="用 verification/logout.jfc 取得的短时离线记录")
+    parser.add_argument("--summary", action="store_true", help="只显示中文计时摘要")
     args = parser.parse_args()
     # 只读复盘，不限制人数或假定核心。缺少嵌套记录就报错，不补零。
-    print(json.dumps(measure(args.recording, False, expected=None), indent=2))
+    if args.summary:
+        try:
+            groups = measure(args.recording, False, expected=None)
+            print(readable(groups))
+        except (OSError, subprocess.CalledProcessError, KeyError, ValueError) as failure:
+            parser.exit(2, "未能读取完整退出记录。请核对 JDK 25 的 jfr 命令、文件与采样范围。\n")
+    else:
+        print(json.dumps(measure(args.recording, False, expected=None), indent=2))

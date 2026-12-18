@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from logout_report import LEAVE, SAVE, TICK, Span, parse, summarize
+from logout_report import LEAVE, SAVE, TICK, Span, parse, readable, summarize
 
 
 def samples():
@@ -25,6 +25,17 @@ class LogoutTiming(unittest.TestCase):
         self.assertEqual(40, group["connectionMs"])
         self.assertEqual([3, 3, 3], [p["forceMs"] for p in group["players"]])
         self.assertEqual(4, group["players"][0]["encodeWriteMs"])
+
+    def test_readable_excludes_other_regions_and_does_not_fill_missing_values(self):
+        events = samples() + [Span("ServerStatsCounter.save", 7, 8_000_000, 9_000_000),
+                              Span("BufferedWriter.close", 9, 8_200_000, 8_800_000)]
+        text = readable(summarize(events, True))
+        self.assertIn("共 3 次退出", text)
+        self.assertIn("统计 1.00", text)
+        self.assertIn("关闭 未测", text)
+        self.assertIn("磁盘确认 3.00", text)
+        with self.assertRaises(ValueError):
+            readable([])
 
     def test_missing_or_double_confirmation(self):
         for events in [samples()[:-2], samples() + [samples()[4]]]:
