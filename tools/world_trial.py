@@ -91,7 +91,7 @@ if __name__ == "__main__":
     source.add_argument("--official", action="store_true")
     source.add_argument("--candidate", type=Path)
     parser.add_argument("--case", choices=["api", "paperapi", "database", "furnace", "terrain", "blocked", "torch", "machine", "merge", "piston", "retraction",
-                                          "automation", "loading", "portal", "order"], required=True)
+                                          "automation", "loading", "portal", "order", "combat"], required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--cooldown", choices=["true", "false"], help="仅自动化场景，明确指定漏斗堵塞等待")
     parser.add_argument("--accept-eula", action="store_true")
