@@ -1,0 +1,766 @@
+{
+  "threePlayers": {
+    "seed": {
+      "recording": "b9ab2bc3e32ab62c476053fd12c1a83d7bc45c614a430df057ec64f2db43c441",
+      "groups": [
+        {
+          "connectionMs": 178.4847,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 64.0406,
+              "saveMs": 44.8965,
+              "playerForces": 1,
+              "forceMs": 26.195,
+              "encodeWriteMs": 8.1053,
+              "collectMs": 0.0008,
+              "snapshotMs": 7.7716,
+              "receiptsMs": 0.0888,
+              "rotateMs": 0,
+              "otherForceMs": 0,
+              "statisticsMs": 6.3383,
+              "statisticsOpenMs": 0.5034,
+              "statisticsCloseMs": 0.1571,
+              "advancementsMs": 2.6803,
+              "beforeSaveMs": 1.5922
+            },
+            {
+              "leaveMs": 45.6652,
+              "saveMs": 38.6376,
+              "playerForces": 1,
+              "forceMs": 27.9718,
+              "encodeWriteMs": 8.5167,
+              "collectMs": 0.0004,
+              "snapshotMs": 0.6586,
+              "receiptsMs": 0.0049,
+              "rotateMs": 0,
+              "otherForceMs": 0,
+              "statisticsMs": 1.2834,
+              "statisticsOpenMs": 0.503,
+              "statisticsCloseMs": 0.1129,
+              "advancementsMs": 2.9013,
+              "beforeSaveMs": 0.5433
+            },
+            {
+              "leaveMs": 67.4293,
+              "saveMs": 57.8442,
+              "playerForces": 1,
+              "forceMs": 49.1831,
+              "encodeWriteMs": 6.1731,
+              "collectMs": 0.001,
+              "snapshotMs": 0.8189,
+              "receiptsMs": 0.0055,
+              "rotateMs": 0,
+              "otherForceMs": 0,
+              "statisticsMs": 1.2232,
+              "statisticsOpenMs": 0.4497,
+              "statisticsCloseMs": 0.1394,
+              "advancementsMs": 4.4225,
+              "beforeSaveMs": 0.4438
+            }
+          ]
+        }
+      ]
+    },
+    "together": {
+      "recording": "4adc0d85bd901b170d790539309c22a3cc7d792dfd0f1fea34e669c75ca1fda9",
+      "groups": [
+        {
+          "connectionMs": 212.633,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 87.8739,
+              "saveMs": 66.4272,
+              "playerForces": 1,
+              "forceMs": 49.7734,
+              "encodeWriteMs": 10.8148,
+              "collectMs": 0.0008,
+              "snapshotMs": 2.6918,
+              "receiptsMs": 0.2533,
+              "rotateMs": 0.8735,
+              "otherForceMs": 0,
+              "statisticsMs": 6.6293,
+              "statisticsOpenMs": 0.4658,
+              "statisticsCloseMs": 0.1469,
+              "advancementsMs": 4.0858,
+              "beforeSaveMs": 1.47
+            },
+            {
+              "leaveMs": 50.1481,
+              "saveMs": 43.6765,
+              "playerForces": 1,
+              "forceMs": 34.3023,
+              "encodeWriteMs": 6.5402,
+              "collectMs": 0.0005,
+              "snapshotMs": 0.4264,
+              "receiptsMs": 0.0088,
+              "rotateMs": 0.9705,
+              "otherForceMs": 0,
+              "statisticsMs": 0.8659,
+              "statisticsOpenMs": 0.1843,
+              "statisticsCloseMs": 0.1146,
+              "advancementsMs": 1.6069,
+              "beforeSaveMs": 0.5417
+            },
+            {
+              "leaveMs": 73.248,
+              "saveMs": 61.2027,
+              "playerForces": 1,
+              "forceMs": 51.645,
+              "encodeWriteMs": 5.7983,
+              "collectMs": 0.0003,
+              "snapshotMs": 0.6668,
+              "receiptsMs": 0.009,
+              "rotateMs": 1.1516,
+              "otherForceMs": 0,
+              "statisticsMs": 1.1856,
+              "statisticsOpenMs": 0.2969,
+              "statisticsCloseMs": 0.1447,
+              "advancementsMs": 4.6157,
+              "beforeSaveMs": 0.3321
+            }
+          ]
+        }
+      ]
+    },
+    "apart": {
+      "recording": "bbac41e55fd4f9840dc04c06e025890fbe96df36cea9a1bd2e0ac883c7b7d495",
+      "groups": [
+        {
+          "connectionMs": 512.1592,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 510.3313,
+              "saveMs": 268.7961,
+              "playerForces": 1,
+              "forceMs": 68.3179,
+              "encodeWriteMs": 29.3428,
+              "collectMs": 0.0009,
+              "snapshotMs": 1.9099,
+              "receiptsMs": 0.1662,
+              "rotateMs": 47.5267,
+              "otherForceMs": 0,
+              "statisticsMs": 219.463,
+              "statisticsOpenMs": 100.5695,
+              "statisticsCloseMs": 0.1301,
+              "advancementsMs": 14.0456,
+              "beforeSaveMs": 1.3284
+            }
+          ]
+        },
+        {
+          "connectionMs": 560.2702,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 559.8918,
+              "saveMs": 335.3519,
+              "playerForces": 1,
+              "forceMs": 109.767,
+              "encodeWriteMs": 68.3456,
+              "collectMs": 0.0003,
+              "snapshotMs": 0.2167,
+              "receiptsMs": 0.0072,
+              "rotateMs": 109.8298,
+              "otherForceMs": 0,
+              "statisticsMs": 185.2006,
+              "statisticsOpenMs": 21.6076,
+              "statisticsCloseMs": 0.1246,
+              "advancementsMs": 36.1296,
+              "beforeSaveMs": 0.3089
+            }
+          ]
+        },
+        {
+          "connectionMs": 1054.3883,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 1054.2363,
+              "saveMs": 688.1164,
+              "playerForces": 1,
+              "forceMs": 98.1374,
+              "encodeWriteMs": 191.1578,
+              "collectMs": 0.0005,
+              "snapshotMs": 0.7074,
+              "receiptsMs": 0.0077,
+              "rotateMs": 144.7333,
+              "otherForceMs": 0,
+              "statisticsMs": 88.5829,
+              "statisticsOpenMs": 3.1385,
+              "statisticsCloseMs": 0.198,
+              "advancementsMs": 273.1873,
+              "beforeSaveMs": 0.3137
+            }
+          ]
+        }
+      ]
+    },
+    "reopen": {
+      "recording": "f93c3d5bcc2644ecf1479fefb6f126345d6188a41899dbf487522b48c1fae76b",
+      "groups": [
+        {
+          "connectionMs": 665.8346,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 337.1996,
+              "saveMs": 321.3157,
+              "playerForces": 1,
+              "forceMs": 41.5638,
+              "encodeWriteMs": 275.1992,
+              "collectMs": 0.0006,
+              "snapshotMs": 1.6744,
+              "receiptsMs": 0.157,
+              "rotateMs": 0.9444,
+              "otherForceMs": 0,
+              "statisticsMs": 5.1774,
+              "statisticsOpenMs": 0.2632,
+              "statisticsCloseMs": 0.1613,
+              "advancementsMs": 2.0499,
+              "beforeSaveMs": 1.1972
+            },
+            {
+              "leaveMs": 196.7583,
+              "saveMs": 185.6354,
+              "playerForces": 1,
+              "forceMs": 20.2428,
+              "encodeWriteMs": 161.1434,
+              "collectMs": 0.0002,
+              "snapshotMs": 0.7846,
+              "receiptsMs": 0.0107,
+              "rotateMs": 1.451,
+              "otherForceMs": 0,
+              "statisticsMs": 1.5791,
+              "statisticsOpenMs": 0.3517,
+              "statisticsCloseMs": 0.2171,
+              "advancementsMs": 4.3309,
+              "beforeSaveMs": 0.3755
+            },
+            {
+              "leaveMs": 130.8631,
+              "saveMs": 122.3552,
+              "playerForces": 1,
+              "forceMs": 70.7067,
+              "encodeWriteMs": 48.3028,
+              "collectMs": 0.0006,
+              "snapshotMs": 0.6999,
+              "receiptsMs": 0.0088,
+              "rotateMs": 1.112,
+              "otherForceMs": 0,
+              "statisticsMs": 1.0599,
+              "statisticsOpenMs": 0.1997,
+              "statisticsCloseMs": 0.178,
+              "advancementsMs": 2.4918,
+              "beforeSaveMs": 0.4814
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "program": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+  "units": "Bytes exclude the frame length. Clocks are local. 4 pilots x 2 legs x 160 positions.",
+  "runs": {
+    "plain": {
+      "server": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": false,
+      "swapped": false,
+      "workers": 3,
+      "trace": true,
+      "savedHomes": 4,
+      "log": "f19c31c870761e175caf6e019f17c4500e8f2cb4161713debd34e633a1874c34",
+      "allSteps": {
+        "missing": 68,
+        "ahead": 84,
+        "front3": 110,
+        "serverMissing": 3,
+        "serverAhead": 15,
+        "received": 2473,
+        "wireBytes": 93873238,
+        "unpacked": 93873238
+      },
+      "fourthReturn": {
+        "id": 3,
+        "missing": 68,
+        "ahead": 84,
+        "front3": 110,
+        "serverMissing": 3,
+        "serverAhead": 15,
+        "received": 79,
+        "wireBytes": 3315400,
+        "unpacked": 3315400,
+        "readMs": 165,
+        "acks": 22
+      },
+      "serverSamples": {
+        "busy": 59,
+        "notWritable": 0,
+        "neighbors": 61,
+        "maxQueue": 188,
+        "sent": 61,
+        "firstPresent": 83,
+        "step49": [
+          49,
+          1797602858157,
+          1,
+          1,
+          1,
+          1,
+          99,
+          5,
+          4,
+          4,
+          15,
+          1797602855157
+        ],
+        "step49Client": [
+          49,
+          1797602858055,
+          13,
+          4,
+          464889,
+          0
+        ]
+      }
+    },
+    "compressed": {
+      "server": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": true,
+      "swapped": false,
+      "workers": 3,
+      "trace": true,
+      "savedHomes": 4,
+      "log": "822d1f0c360e62c690e2ca162871a11b5af3897fe7de798bda80ef56cca28915",
+      "allSteps": {
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 2833,
+        "wireBytes": 17619089,
+        "unpacked": 107136237
+      },
+      "fourthReturn": {
+        "id": 3,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 380,
+        "wireBytes": 2433389,
+        "unpacked": 14640626,
+        "readMs": 40,
+        "acks": 60
+      },
+      "serverSamples": {
+        "busy": 0,
+        "notWritable": 0,
+        "neighbors": 61,
+        "maxQueue": 11,
+        "sent": 61,
+        "firstPresent": 40,
+        "step49": [
+          49,
+          1797602927510,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          18,
+          18,
+          114,
+          1797602924611
+        ],
+        "step49Client": [
+          49,
+          1797602927416,
+          114,
+          18,
+          788708,
+          1
+        ]
+      }
+    },
+    "swap": {
+      "server": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": false,
+      "swapped": true,
+      "workers": 3,
+      "trace": true,
+      "savedHomes": 4,
+      "log": "4e82fac4650d85ab44c0cc1c88d2c0e4c73a6b1051c7266285d5a500f90e09b5",
+      "allSteps": {
+        "missing": 44,
+        "ahead": 58,
+        "front3": 81,
+        "serverMissing": 0,
+        "serverAhead": 2,
+        "received": 2559,
+        "wireBytes": 97108014,
+        "unpacked": 97108014
+      },
+      "fourthReturn": {
+        "id": 0,
+        "missing": 44,
+        "ahead": 58,
+        "front3": 81,
+        "serverMissing": 0,
+        "serverAhead": 2,
+        "received": 168,
+        "wireBytes": 6566522,
+        "unpacked": 6566522,
+        "readMs": 916,
+        "acks": 47
+      },
+      "serverSamples": {
+        "busy": 56,
+        "notWritable": 0,
+        "neighbors": 61,
+        "maxQueue": 193,
+        "sent": 59,
+        "firstPresent": 99,
+        "step49": [
+          49,
+          1797602999050,
+          1,
+          1,
+          1,
+          1,
+          100,
+          5,
+          4,
+          4,
+          14,
+          1797602998450
+        ],
+        "step49Client": [
+          49,
+          1797602998993,
+          14,
+          4,
+          506066,
+          0
+        ]
+      }
+    },
+    "compressAgain": {
+      "server": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": true,
+      "swapped": false,
+      "workers": 3,
+      "trace": true,
+      "savedHomes": 4,
+      "log": "34cd9c6debd611158acda89056f88b19394b27c6821f84fc9722ed89ec810993",
+      "allSteps": {
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 2916,
+        "wireBytes": 18083898,
+        "unpacked": 110310582
+      },
+      "fourthReturn": {
+        "id": 3,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 380,
+        "wireBytes": 2430921,
+        "unpacked": 14632975,
+        "readMs": 40,
+        "acks": 60
+      },
+      "serverSamples": {
+        "busy": 0,
+        "notWritable": 0,
+        "neighbors": 61,
+        "maxQueue": 11,
+        "sent": 61,
+        "firstPresent": 40,
+        "step49": [
+          49,
+          1797603069192,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          18,
+          18,
+          114,
+          1797603066290
+        ],
+        "step49Client": [
+          49,
+          1797603069109,
+          114,
+          18,
+          790329,
+          1
+        ]
+      }
+    },
+    "official": {
+      "server": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "compressed": false,
+      "swapped": false,
+      "workers": 3,
+      "trace": true,
+      "savedHomes": 4,
+      "log": "c7924e03834aad3e0d6767cb8fdb55b390d7eb059ac733d2cd57696d2e81d291",
+      "allSteps": {
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 2739,
+        "wireBytes": 103866030,
+        "unpacked": 103866030
+      },
+      "fourthReturn": {
+        "id": 3,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 414,
+        "wireBytes": 15809351,
+        "unpacked": 15809351,
+        "readMs": 281,
+        "acks": 0
+      },
+      "serverSamples": {
+        "busy": 0,
+        "notWritable": 0,
+        "neighbors": 61,
+        "maxQueue": 19,
+        "sent": 61,
+        "firstPresent": 40,
+        "step49": [
+          49,
+          1797603137995,
+          1,
+          1,
+          1,
+          1,
+          0,
+          -1,
+          0,
+          0,
+          114,
+          1797603134245
+        ],
+        "step49Client": [
+          49,
+          1797603137899,
+          75,
+          0,
+          2827061,
+          1
+        ]
+      }
+    },
+    "officialCompressed": {
+      "server": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "compressed": true,
+      "swapped": false,
+      "workers": 3,
+      "trace": true,
+      "savedHomes": 4,
+      "log": "fd133c965e9f9f2dbb491676a92816e23064542d6190f951f25b17fd1e399205",
+      "allSteps": {
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 2480,
+        "wireBytes": 15622375,
+        "unpacked": 94342412
+      },
+      "fourthReturn": {
+        "id": 3,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 376,
+        "wireBytes": 2410909,
+        "unpacked": 14523310,
+        "readMs": 37,
+        "acks": 0
+      },
+      "serverSamples": {
+        "busy": 0,
+        "notWritable": 0,
+        "neighbors": 61,
+        "maxQueue": 19,
+        "sent": 61,
+        "firstPresent": 40,
+        "step49": [
+          49,
+          1797603205309,
+          1,
+          1,
+          1,
+          1,
+          0,
+          -1,
+          0,
+          0,
+          114,
+          1797603202409
+        ],
+        "step49Client": [
+          49,
+          1797603205242,
+          114,
+          0,
+          789379,
+          1
+        ]
+      }
+    },
+    "exit": {
+      "server": "0bcffc6f0dbbafdf676a708e73b060a1b3734a85482b41d030e129628b021451",
+      "compressed": true,
+      "swapped": false,
+      "workers": 3,
+      "trace": false,
+      "savedHomes": 4,
+      "log": "49f38ac4ef5db193f7fa4c7658a11be61afe8e60475aea26c2dbb47c3215f18a",
+      "allSteps": {
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 2836,
+        "wireBytes": 17666554,
+        "unpacked": 107301460
+      },
+      "fourthReturn": {
+        "id": 3,
+        "missing": 0,
+        "ahead": 0,
+        "front3": 0,
+        "serverMissing": 0,
+        "serverAhead": 0,
+        "received": 380,
+        "wireBytes": 2447825,
+        "unpacked": 14632567,
+        "readMs": 54,
+        "acks": 60
+      },
+      "logout": [
+        {
+          "connectionMs": 123.3441,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 122.5664,
+              "saveMs": 109.2409,
+              "playerForces": 1,
+              "forceMs": 78.1332,
+              "encodeWriteMs": 24.8278,
+              "collectMs": 0.0003,
+              "snapshotMs": 3.9655,
+              "receiptsMs": 0.05,
+              "rotateMs": 0,
+              "otherForceMs": 0,
+              "statisticsMs": 6.1912,
+              "statisticsOpenMs": 0.4908,
+              "statisticsCloseMs": 0.1185,
+              "advancementsMs": 2.4671,
+              "beforeSaveMs": 1.5144
+            }
+          ]
+        },
+        {
+          "connectionMs": 134.8572,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 134.4674,
+              "saveMs": 126.2345,
+              "playerForces": 1,
+              "forceMs": 94.8592,
+              "encodeWriteMs": 25.3751,
+              "collectMs": 0.0002,
+              "snapshotMs": 3.9653,
+              "receiptsMs": 0.0349,
+              "rotateMs": 0,
+              "otherForceMs": 0,
+              "statisticsMs": 1.8468,
+              "statisticsOpenMs": 0.3013,
+              "statisticsCloseMs": 0.1211,
+              "advancementsMs": 2.228,
+              "beforeSaveMs": 1.5132
+            }
+          ]
+        },
+        {
+          "connectionMs": 133.0059,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 132.8951,
+              "saveMs": 125.9634,
+              "playerForces": 1,
+              "forceMs": 94.888,
+              "encodeWriteMs": 25.3219,
+              "collectMs": 0.0001,
+              "snapshotMs": 3.7158,
+              "receiptsMs": 0.035,
+              "rotateMs": 0,
+              "otherForceMs": 0,
+              "statisticsMs": 1.8501,
+              "statisticsOpenMs": 0.3182,
+              "statisticsCloseMs": 0.128,
+              "advancementsMs": 2.2216,
+              "beforeSaveMs": 0.2153
+            }
+          ]
+        },
+        {
+          "connectionMs": 62.923,
+          "gcOverlapMs": 0,
+          "players": [
+            {
+              "leaveMs": 62.7842,
+              "saveMs": 55.0175,
+              "playerForces": 1,
+              "forceMs": 45.268,
+              "encodeWriteMs": 7.6493,
+              "collectMs": 0.0003,
+              "snapshotMs": 0.4684,
+              "receiptsMs": 0.0073,
+              "rotateMs": 0,
+              "otherForceMs": 0,
+              "statisticsMs": 1.8073,
+              "statisticsOpenMs": 0.7767,
+              "statisticsCloseMs": 0.1795,
+              "advancementsMs": 2.8735,
+              "beforeSaveMs": 0.4383
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

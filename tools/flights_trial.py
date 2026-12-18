@@ -1,10 +1,13 @@
 """四个本机角色在普通地形同时滑翔，核对服务器发送和各自实际接收的区块。"""
 import argparse
+import io
+import zlib
 from contextlib import ExitStack
 import json
 from pathlib import Path
 import re
 import select
+import shutil
 import socket
 import sqlite3
 import struct
@@ -25,6 +28,8 @@ import world_trial
 
 class Pilot(local.LocalPlayer):
     def __init__(self, sock, port, index, bend, swap=False):
+        self.compression = None
+        self.wire_bytes = self.unpacked = self.wait_ns = 0
         self.bend = bend
         self.view_distance = 8 if bend else 3
         name = "CocoPilot" + str(index)
@@ -36,6 +41,48 @@ class Pilot(local.LocalPlayer):
         self.batches = 0
         self.results = []
         self.notices = 0
+
+    def send(self, kind, data=b""):
+        if self.compression is None:
+            return super().send(kind, data)
+        body = local.number(kind) + data
+        body = (local.number(len(body)) + zlib.compress(body)
+                if len(body) >= self.compression else b"\x00" + body)
+        self.connection.sendall(local.number(len(body)) + body)
+
+    def receive(self, stream):
+        start = time.perf_counter_ns()
+        size = local.read_number(stream)
+        if not 0 < size <= 8 * 1024 * 1024:
+            raise ValueError("压缩帧长度不符")
+        body = bytearray()
+        while len(body) < size:
+            block = stream.read(size - len(body))
+            if not block:
+                raise EOFError("连接结束")
+            body.extend(block)
+        self.wire_bytes += size
+        self.wait_ns += time.perf_counter_ns() - start
+        if self.compression is not None:
+            reader = io.BytesIO(body)
+            raw = local.read_number(reader)
+            if not 0 <= raw <= 8 * 1024 * 1024:
+                raise ValueError("解压目标长度不符")
+            body = reader.read()
+            if raw:
+                decoder = zlib.decompressobj()
+                body = decoder.decompress(body, raw + 1)
+                if len(body) != raw or not decoder.eof or decoder.unused_data:
+                    raise ValueError("压缩内容不完整")
+        elif self.state == "login":
+            reader = io.BytesIO(body)
+            if local.read_number(reader) == 3:
+                self.compression = local.read_number(reader)
+                if self.compression != 256:
+                    raise ValueError("压缩协商不符")
+                return
+        self.unpacked += len(body)
+        return super().receive(io.BytesIO(local.number(len(body)) + body))
 
     def observe_play(self, kind, packet):
         if kind == 124 and b"TEAM-NOTICE" in packet.getvalue():
@@ -59,6 +106,10 @@ class Pilot(local.LocalPlayer):
         if self.confirmations < 2 or (leg == 1 and (256, self.z >> 4) not in self.chunks):
             raise ValueError("起点未收到")
         self.baseline = self.arrivals
+        self.start_bytes = self.wire_bytes
+        self.start_unpacked = self.unpacked
+        self.start_wait = self.wait_ns
+        self.start_acks = self.batches
         self.initial_notice = self.notices
         self.ack = self.confirmations
         self.results.append(dict(id=self.index, leg=leg, missing=0, ahead=0, front3=0, gaps=[]))
@@ -83,7 +134,14 @@ class Pilot(local.LocalPlayer):
         current["front3"] += int(any(k > 0 for k in absent))
         if absent:
             current["gaps"].append([number, absent])
+        current["wireBytes"] = self.wire_bytes - self.start_bytes
+        current["unpacked"] = self.unpacked - self.start_unpacked
+        current["readMs"] = (self.wait_ns - self.start_wait) // 1_000_000
+        current["acks"] = self.batches - self.start_acks
         current["batches"] = self.batches
+        if leg == 2 and self.z == 12032 and 40 <= number <= 100:
+            current.setdefault("focus", []).append([number, time.time_ns() // 1_000_000, self.arrivals - self.baseline,
+                                                    current["acks"], current["wireBytes"], int((266, 752) in self.chunks)])
         current["notices"] = self.notices - self.initial_notice
         current["received"] = self.arrivals - self.baseline
         self.send(31, struct.pack(">dddffB", x, y, z, -90 * dx if dx else (0 if dz > 0 else 180), 0, 0))
@@ -123,6 +181,8 @@ def session(log, process, port, args):
                 leg += 1
                 step = 0
                 for pilot, _ in pilots.values():
+                    if (pilot.compression == 256) != args.compressed:
+                        raise ValueError("客户端没有完成约定的压缩协商")
                     pilot.begin(leg)
             if leg and step < 160 and time.monotonic() >= outgoing:
                 step += 1
@@ -198,6 +258,8 @@ def run(args):
     print(root, flush=True)
     home = root / "test"
     world_trial.prepare(home, "flights")
+    if args.trace:
+        (home / "trace.trial").touch()
     plugins = []
     if args.swap:
         (home / "swap-routes.trial").touch()
@@ -218,14 +280,31 @@ def run(args):
     properties = home / "server.properties"
     settings = [s for s in properties.read_text(encoding="utf8").splitlines()
                 if not s.startswith(("level-type=", "generator-settings="))]
+    if args.compressed:
+        settings = [s for s in settings if not s.startswith("network-compression-threshold=")]
+        settings.append("network-compression-threshold=256")
     if args.bend:
         (home / "corner.trial").touch()
         settings = [s for s in settings if not s.startswith("view-distance=")] + [f"view-distance={args.view}"]
     properties.write_text("\n".join(settings + ["level-type=minecraft:normal"]) + "\n", encoding="utf8")
     rows = []
+    if args.profile_exit:
+        shutil.copyfile(reference.ROOT / "verification/logout.jfc", home / "logout.jfc")
+
+    def observe(log, process):
+        rows.extend(session(log, process, port, args))
+        if args.profile_exit:
+            deadline = time.monotonic() + 35
+            while time.monotonic() < deadline:
+                state = log.read_text("utf8", errors="replace")
+                if all(who + " lost connection" in state for who in names):
+                    return
+                time.sleep(.1)
+            raise TimeoutError("退出事件不完整")
+
     try:
         lines = region_trial.launch(home, server, brand, "flights", False, marker="FIELD_DONE flights",
-                                    session=lambda log, proc: rows.extend(session(log, proc, port, args)))
+                                    session=observe)
     except (ValueError, RuntimeError, TimeoutError) as error:
         # 位置纠正是有效的失败观测。保留纠正发生的位置和两端状态，绝不将其作为全程数据。
         lines = (root / "flights.log").read_text(encoding="utf8", errors="replace")
@@ -238,7 +317,7 @@ def run(args):
         raise RuntimeError("实际区块工作线程数与指定值不一致")
     if args.bend and f"view-distance={args.view}" not in properties.read_text("utf8").splitlines():
         raise ValueError("实际服务端视距不符")
-    report = dict(server=performance.digest(server), swapped=args.swap, view=args.view if args.bend else 3, log=performance.digest(root / "flights.log"), workers=int(workers),
+    report = dict(compressed=args.compressed, trace=args.trace, server=performance.digest(server), swapped=args.swap, view=args.view if args.bend else 3, log=performance.digest(root / "flights.log"), workers=int(workers),
                   bend=args.bend, weak=args.weak, initialWarnings=lines.split("FLIGHTS_START 1")[0].count("moved too quickly!"),
                   samples=inspect(lines, rows))
     if args.team:
@@ -256,6 +335,16 @@ def run(args):
             report["savedHomes"] = len(homes)
         finally:
             db.close()
+    if args.profile_exit:
+        import logout_report
+        report["logout"] = logout_report.measure(home / "exit.jfr", brand == "CocoHeart", expected=4)
+    if args.trace:
+        samples = re.findall(r"FLIGHT_TRACE ([0-9,;-]+)", lines)
+        if len(samples) != 1:
+            raise ValueError("缺少第四条航线的记录")
+        report["focus"] = [list(map(int, sample.split(","))) for sample in samples[0].split(";") if sample]
+        if [row[0] for row in report["focus"]] != list(range(40, 101)):
+            raise ValueError("轨迹不完整")
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     counts = {key: sum(v[key] for v in rows)
               for key in ("generated", "received", "missing", "ahead", "front3", "serverMissing", "serverAhead")}
@@ -273,6 +362,9 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, choices=[1, 2, 3, 4], help="只改本次隔离服的区块工作线程数")
     parser.add_argument("--view", type=int, choices=(6, 8), default=8, help="只改变转弯组的服务器视距，客户端仍请求 8")
     parser.add_argument("--bend", action="store_true", help="默认视距 8，去回程各转弯一次")
+    parser.add_argument("--compressed", action="store_true", help="按 256 字节门槛协商游戏压缩")
+    parser.add_argument("--profile-exit", action="store_true", help="额外测量四人退出与统计写入，只写试验目录")
+    parser.add_argument("--trace", action="store_true", help="仅在第四条返程记录第 40 至 100 步的队列状态")
     parser.add_argument("--weak", action="store_true", help="双向等待波动")
     parser.add_argument("--swap", action="store_true", help="保持角色身份、连接顺序和交易对象，将四条航线反向分配")
     parser.add_argument("--team", action="store_true", help="另加五款真实插件和实际转账、设家、个人末影箱与公告")

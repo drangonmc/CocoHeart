@@ -52,6 +52,8 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
            f"-Dcocoheart.regionTrial={phase}", f"-Dcocoheart.reverse={str(reverse).lower()}"]
     if phase in ("boundary", "haul", "haul-read", "fair", "outage-free", "outage-full", "outage-shared", "outage-read"):
         cmd.append("-Dcocoheart.requiredContainerRules=CocoHeartBoxRule")
+    if phase == "flights" and (home / "logout.jfc").is_file():
+        cmd.append("-XX:StartFlightRecording=settings=logout.jfc,filename=exit.jfr,dumponexit=true")
     if record_allocations:
         cmd += ["-XX:FlightRecorderOptions=stackdepth=96",
                 "-XX:StartFlightRecording=filename=warehouse.jfr,settings=profile,dumponexit=true"]
