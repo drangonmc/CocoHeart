@@ -44,9 +44,29 @@ public final class LocalReceipts extends JavaPlugin implements ReceiptService, L
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
+        try {
+            verifyLocal(file);
+        } catch (SQLException | java.io.IOException invalid) {
+            getLogger().severe("试验账本未初始化、格式错误或不可读，已停止注册。请保留原文件。" + invalid.getMessage());
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
         Bukkit.getPluginManager().registerEvents(this, this);
         synchronized (books) { accepting = true; }
         Bukkit.getServicesManager().register(ReceiptService.class, this, this, ServicePriority.Normal);
+    }
+
+    private static void verifyLocal(Path file) throws SQLException, java.io.IOException {
+        if (Files.size(file) == 0) throw new SQLException("empty file");
+        try (var db = new org.sqlite.JDBC().connect("jdbc:sqlite:" + file.toUri().toASCIIString() + "?mode=ro", new Properties());
+             var query = db.createStatement();
+             var rows = query.executeQuery("PRAGMA table_info(cocoheart_receipts)")) {
+            var columns = new java.util.ArrayList<String>();
+            while (rows.next()) columns.add(rows.getString("name") + "/" + rows.getString("type") + "/"
+                    + rows.getInt("notnull") + "/" + rows.getInt("pk"));
+            if (!columns.equals(java.util.List.of("space_id/VARBINARY(128)/1/1", "request_id/CHAR(36)/1/2",
+                    "actor/CHAR(36)/1/0", "amount/BIGINT/1/0"))) throw new SQLException("unexpected receipt schema");
+        }
     }
 
     @Override
