@@ -70,6 +70,7 @@ final class ItemRecovery {
         try {
             SaveFile.clearInterrupted(file.getParent());
             SaveFile.clearInterrupted(storage.getLevelPath(LevelResource.PLAYER_DATA_DIR));
+            SaveFile.clearInterrupted(storage.getLevelPath(LevelResource.PLAYER_STATS_DIR));
             clearData(file.getParent().resolve("data"), true);
             clearData(file.getParent().resolve("dimensions"), false);
             if (Files.notExists(file)) return;

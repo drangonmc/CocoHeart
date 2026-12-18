@@ -109,11 +109,26 @@ public final class SaveFile {
 
     /** 正式档始终保留在原位。旧档轮换失败时仍能用原文件重试。 */
     public static void replaceKeepingBackup(Path target, Path backup, Writer writer) throws IOException {
+        publish(target, backup, writer, true);
+    }
+
+    /** 统计沿用原游戏的普通写入和关闭语义。玩家档、世界和交接账本仍必须强制确认。 */
+    public static void replaceStatistics(Path target, Writer writer) throws IOException {
+        if (!Files.notExists(target, LinkOption.NOFOLLOW_LINKS)
+                && !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Expected a regular statistics file: " + target);
+        }
+        publish(target, null, writer, false);
+    }
+
+    private static void publish(Path target, Path backup, Writer writer, boolean durable) throws IOException {
         Path temporary = temporary(target);
         try {
             writer.write(temporary);
-            try (FileChannel file = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
-                file.force(true);
+            if (durable) {
+                try (FileChannel file = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
+                    file.force(true);
+                }
             }
             // 部分文件系统在关闭写入通道时才提交属性。此时再恢复原文件的访问范围。
             preserveAccess(target, temporary);
@@ -125,7 +140,7 @@ public final class SaveFile {
             }
             // 文件系统不支持原子替换时，把失败交还调用者，绝不先删掉旧档。
             Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            confirmDirectory(target.toAbsolutePath().getParent());
+            if (durable) confirmDirectory(target.toAbsolutePath().getParent());
         } catch (IOException | RuntimeException | Error failure) {
             try {
                 Files.deleteIfExists(temporary);
