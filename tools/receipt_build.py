@@ -20,8 +20,8 @@ def initialize(folder):
 def build(cp, root):
     src = MAIN / "java" / PACKAGE
     classes = root / "receipt-classes"
-    api = root / "CocoHeartReceipts-api-0.1.0.jar"
-    provider = root / "CocoHeartReceipts-0.1.0.jar"
+    api = root / "CocoHeartReceipts-api-0.1.1.jar"
+    provider = root / "CocoHeartReceipts-0.1.1.jar"
     subprocess.run(["javac", "--release", "25", "-encoding", "utf8", "-proc:none", "-cp", cp,
                     "-d", classes, *sorted(src.glob("*.java"))], check=True)
     with ZipFile(api, "x") as interface, ZipFile(provider, "x") as plugin:

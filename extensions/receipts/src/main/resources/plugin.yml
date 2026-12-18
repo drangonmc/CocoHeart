@@ -1,5 +1,5 @@
 name: CocoHeartReceipts
-version: '0.1.0'
+version: '0.1.1'
 main: cn.hotcoco.cocoheart.data.LocalReceipts
 api-version: '26.3'
 folia-supported: true
