@@ -17,6 +17,7 @@ public final class OldOrderCheck {
         var buyer = UUID.randomUUID();
         var bad = UUID.randomUUID();
         var good = UUID.randomUUID();
+        var mismatch = UUID.randomUUID();
         try (var book = TradeBook.create(file, id);
              var other = TradeBook.create(dir.resolve("other.sqlite"), id)) {
             require(!book.instance().equals(other.instance()));
@@ -34,20 +35,30 @@ public final class OldOrderCheck {
             tag.putString("id", "minecraft:diamond");
             var bytes = new java.io.ByteArrayOutputStream();
             NbtIo.writeCompressed(tag, bytes);
+            book.offer(mismatch, seller, 50, bytes.toByteArray());
+            require(book.buy(new TradeBook.Order(mismatch, mismatch, buyer, seller, 50)).result() == TradeBook.Result.PAID);
+            try (var db = DriverManager.getConnection("jdbc:sqlite:" + file.toAbsolutePath().toUri().toASCIIString() + "?mode=rw");
+                 var sql = db.prepareStatement("UPDATE offer SET price=51 WHERE id=?")) {
+                sql.setString(1, mismatch.toString());
+                require(sql.executeUpdate() == 1);
+            }
             book.offer(good, seller, 100, bytes.toByteArray());
             var order = new TradeBook.Order(good, good, buyer, seller, 100);
             require(book.buy(order).result() == TradeBook.Result.PAID);
             require(book.next(buyer, null).orElseThrow().order().equals(good));
-            require(book.held(buyer).equals(java.util.List.of(bad)));
+            require(book.held(buyer).equals(java.util.List.of(bad, mismatch)));
             require(book.next(buyer, good).isEmpty());
-            require(book.balance(buyer) == 9900 && book.balance(seller) == 10100);
+            require(book.balance(buyer) == 9850 && book.balance(seller) == 10150);
             require(book.itemFor(bad, buyer).orElseThrow().length == 3);
         }
         try (var reopened = TradeBook.open(file, id)) {
-            require(reopened.held(buyer).equals(java.util.List.of(bad)));
+            require(reopened.held(buyer).equals(java.util.List.of(bad, mismatch)));
+            require("OFFER_MISMATCH".equals(reopened.heldReason(buyer, mismatch).orElseThrow()));
+            require(reopened.heldReason(seller, mismatch).isEmpty());
+            require("INVALID_ITEM".equals(reopened.heldReason(buyer, bad).orElseThrow()));
             require(reopened.next(buyer, null).orElseThrow().order().equals(good));
         }
-        System.out.println("OLD_ORDER_OK isolated=1 deliveredNext=1 retained=1 distinctBooks=2");
+        System.out.println("OLD_ORDER_OK isolated=2 deliveredNext=1 retained=2 distinctBooks=2");
     }
 
     private static void require(boolean ok) {
