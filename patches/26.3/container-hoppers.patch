@@ -225,28 +225,48 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/WorldConf
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/DropperBlock.java
-@@ -55,4 +55,5 @@
+@@ -54,11 +54,13 @@
+                     Direction direction = level.getBlockState(pos).getValue(FACING);
                      Container into = HopperBlockEntity.getContainerAt(level, pos.relative(direction));
                      ItemStack remaining;
 +                    boolean inserted = false;
                      if (into == null) {
                          if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockPreDispenseEvent(level, pos, itemStack, slot)) return; // Paper - Add BlockPreDispenseEvent
-@@ -74,5 +75,8 @@
+                         remaining = DISPENSE_BEHAVIOUR.dispense(source, itemStack);
+                     } else {
+                         // CraftBukkit start - Fire event when pushing items into other inventories
++                        final ItemStack original = itemStack.copy();
+                         org.bukkit.inventory.ItemStack oitemstack = org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(itemStack.copyWithCount(1));
+
+                         org.bukkit.inventory.Inventory destinationInventory;
+@@ -73,7 +75,18 @@
+                         if (!event.callEvent()) {
                              return;
                          }
 -                        remaining = HopperBlockEntity.addItem(blockEntity, into, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem()), direction.getOpposite());
++                        // A listener can replace the source inventory or repurpose this slot.
++                        if (blockEntity.isRemoved() || level.getBlockEntity(pos) != blockEntity) return;
++                        if (blockEntity.getItem(slot) != itemStack || !ItemStack.matches(original, itemStack)) {
++                            // Preserve the event's final inventory pair, never replay the stale offer.
++                            cn.hotcoco.cocoheart.items.ItemHandoffs.hopper(blockEntity, into);
++                            return;
++                        }
++                        if (!level.getBlockState(pos).equals(state)) return;
 +                        ItemStack offered = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
 +                        int before = offered.getCount();
 +                        remaining = HopperBlockEntity.addItem(blockEntity, into, offered, direction.getOpposite());
 +                        inserted = remaining.getCount() < before;
                          if (event.getItem().equals(oitemstack) && remaining.isEmpty()) {
                              // CraftBukkit end
-@@ -85,4 +89,5 @@
+                             remaining = itemStack.copy();
+@@ -84,6 +97,7 @@
+                     }
 
                      blockEntity.setItem(slot, remaining);
 +                    if (inserted) cn.hotcoco.cocoheart.items.ItemHandoffs.hopper(blockEntity, into);
                  }
              }
+         }
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/CrafterBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/CrafterBlock.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/CrafterBlock.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/CrafterBlock.java

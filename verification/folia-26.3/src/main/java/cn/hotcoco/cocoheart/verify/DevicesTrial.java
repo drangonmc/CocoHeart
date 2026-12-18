@@ -35,7 +35,10 @@ public final class DevicesTrial extends JavaPlugin implements Listener {
 
     @EventHandler
     public void stopTransfer(InventoryMoveItemEvent event) {
-        if (event.getSource().getLocation().getBlockZ() == 8) {
+        if (event.getSource().getLocation().getBlockZ() == 14) {
+            require(event.getItem().getType() == Material.CARROT);
+            event.getSource().setItem(0, new ItemStack(Material.GOLD_INGOT, 9));
+        } else if (event.getSource().getLocation().getBlockZ() == 8) {
             refused++;
             event.setCancelled(true);
         }
@@ -79,6 +82,13 @@ public final class DevicesTrial extends JavaPlugin implements Listener {
                     inventory(device).setItem(0, new ItemStack(craft ? Material.OAK_LOG : Material.CARROT, 3));
                 } else if ("cut".equals(phase)) at(player, i, -1).setType(Material.REDSTONE_BLOCK);
             }
+            if ("seed".equals(phase)) {
+                at(player, 4, 1).setType(Material.BARREL, false);
+                var data = (Directional) Material.DROPPER.createBlockData();
+                data.setFacing(BlockFace.EAST);
+                at(player, 4, 0).setBlockData(data, false);
+                inventory(at(player, 4, 0)).setItem(0, new ItemStack(Material.CARROT, 3));
+            } else if ("cut".equals(phase)) at(player, 4, -1).setType(Material.REDSTONE_BLOCK);
             player.getScheduler().runDelayed(this, follow -> inspect(player), null, 16);
         }, null, 10);
     }
@@ -104,6 +114,11 @@ public final class DevicesTrial extends JavaPlugin implements Listener {
 
     private void inspect(Player p) {
         boolean cut = "cut".equals(phase);
+        if (cut) at(p, 4, -1).setType(Material.AIR);
+        if (!"seed".equals(phase)) {
+            require(amount(at(p, 4, 0), Material.GOLD_INGOT) == 9 && inventory(at(p, 4, 1)).isEmpty());
+            getLogger().info("DEVICE_REPLACEMENT sourceGold=9 destinationEmpty=true");
+        }
         var result = new StringBuilder();
         for (int i = 0; i < 4; ++i) {
             if (cut) at(p, i, -1).setType(Material.AIR);
