@@ -1,0 +1,143 @@
+{
+  "program": "3c2eef6d05457aa6da5b4ff80e9a285f98f6044d4a738ce705ef09c5947939af",
+  "serverSha256": "db068a3834c967b8d9e6f629d3d986776ac9b4ea22939bb7748ffc7548047ab2",
+  "targetAccepted": false,
+  "reference": {
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "brand": "Folia",
+    "early": {
+      "early": true,
+      "fallback": true,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 2,
+      "nullWorld": 2,
+      "listOk": false,
+      "stopped": 1,
+      "sha256": "70b3105aadd202f5ff2c083a588e695519ad5c94c726fcd4ab89e6590c8b0e96"
+    },
+    "normal": {
+      "early": false,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "ff2d1c0e38342c8d38904f2d5c6d15fc5bfe0d2630fb38635bb1f1af08ca0bdc"
+    }
+  },
+  "previous": {
+    "program": "258e1dd3af9c08eaf4b9e580b36d9871080b7b408d96d0c67b8d599466890008",
+    "brand": "CocoHeart",
+    "early": {
+      "early": true,
+      "fallback": true,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 2,
+      "nullWorld": 2,
+      "listOk": false,
+      "stopped": 1,
+      "sha256": "f9cce9b8fbafb52180ed8e78678064da41f332a0bff947cec0efdbbc12401ab1"
+    },
+    "normal": {
+      "early": false,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "2aeaafd5c20a829892d09e24fc979419693938e95c285e5f11421a54480efd05"
+    }
+  },
+  "candidate": {
+    "program": "3c2eef6d05457aa6da5b4ff80e9a285f98f6044d4a738ce705ef09c5947939af",
+    "brand": "CocoHeart",
+    "early": {
+      "early": true,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "64a28599622b6b987a7a1bab57be80eb631f8c673d582f0facc44fc8ff92776e"
+    },
+    "normal": {
+      "early": false,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "d3d6a0857705f9d94a39796e6a39cb254f147d2c48c947f998c7aca65510f334"
+    },
+    "events": {
+      "early": true,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "a5b021f180da6e0f6e08c034903e58a165406ada39cc0c44f77c6993fbdd6d77",
+      "cancelRewriteStop": true
+    }
+  },
+  "initialFailure": {
+    "code": 4294967295,
+    "saved": 0,
+    "stop": 0,
+    "errors": 2,
+    "log": "b9b84982417b7c8a0e546fd91477050d89f996509024da0a4b4fbd48108cafb2",
+    "note": "临时空服地层配置错误，清理命令在世界创建前入队，输入管道关闭后无法补发。核实无人进服和本次进程身份后终止。"
+  },
+  "checks": {
+    "apiClassesIdentical": 2435,
+    "dependencies": 105,
+    "candidateTestsExit": 0,
+    "log": "7e9d038b598695e5c98ffb44b2a70daefcf189a14adf9ebb430fd8f9cc7965d6"
+  },
+  "order": {
+    "program": "3c2eef6d05457aa6da5b4ff80e9a285f98f6044d4a738ce705ef09c5947939af",
+    "serverSha256": "db068a3834c967b8d9e6f629d3d986776ac9b4ea22939bb7748ffc7548047ab2",
+    "baseline": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "themes": 20,
+    "paths": 68,
+    "owned": 30,
+    "overlap": 0,
+    "orders": [
+      "forward",
+      "reverse",
+      "compiled-source"
+    ],
+    "byteDifferences": 0,
+    "touched": [
+      "container-menus.patch",
+      "save-players.patch",
+      "save-shutdown.patch"
+    ]
+  }
+}
