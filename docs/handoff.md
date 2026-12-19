@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-第九阶段继续。从 #162 复测，旧版 16 件插件仅保留历史记录。最新工作见[本轮记录](stage9-safety.md)，按第三方发行版检查插件清单与实际业务。试验日志见 `.work/records/nineQ-*.log`。
+第九阶段继续。从 #162 复测，旧版 16 件插件仅保留历史记录。最新工作见[本轮记录](stage9-safety.md)，用同一帧的视线、地形和像素复核断流与转向。试验日志见 `.work/records/nineQ-*.log`。
 
 更新于 2026-12-19。**第九阶段继续。** 先读[本轮实测](stage9-operations.md)、[启动说明](startup.md)和[回执服务](receipts.md)。[原图形客户端和整套还原](stage9-restore.md)是上一轮记录，正式服未切换。
 

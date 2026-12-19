@@ -1,5 +1,6 @@
 """只在本机新建的白名单试验世界使用独立的官方 26.3 图形客户端。"""
 import argparse
+from zipfile import ZipFile
 import errno
 from datetime import datetime
 import hashlib
@@ -121,12 +122,15 @@ def bridge(listener, port, stop, down, status, downlink):
             status.failed(exc)
 
 
-def customer(root, port, version, cp, assets, process, log, stop, ground, downlink, stop_online, status):
+def customer(root, port, version, cp, assets, process, log, stop, ground, downlink, stop_online, status, args):
     folder = root / "client"
     folder.mkdir()
     (folder / "options.txt").write_text(
         "onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\n"
         "renderDistance:8\nsimulationDistance:5\nmaxFps:60\nsoundCategory_master:0.0\n", "utf8")
+    if args.no_fade:
+        with (folder / "options.txt").open("a", encoding="utf8") as options:
+            options.write("chunkSectionFadeInTime:0.0\n")
     methods = ["net.minecraft.client.multiplayer.ClientPacketListener::" + name for name in
                ("handleLevelChunkWithLight", "handleChunkBatchFinished", "handleMovePlayer")]
     methods.append("net.minecraft.client.renderer.LevelRenderer::render")
@@ -154,6 +158,17 @@ def customer(root, port, version, cp, assets, process, log, stop, ground, downli
            "--accessToken", "0", "--version", "26.3", "--gameDir", str(folder), "--assetsDir", str(assets),
            "--assetIndex", version["assetIndex"]["id"], "--width", "720", "--height", "420",
            "--quickPlayMultiplayer", "127.0.0.1:" + str(port)]
+    if args.frames:
+        (folder / "frame-check.trial").touch()
+        source = reference.ROOT / "verification/client"
+        subprocess.run(["javac", "--release", "25", "-proc:none", "-encoding", "utf8", "-d", probe, "-cp", cp,
+                        source / "FrameEnd.java", source / "FramePixels.java"], check=True)
+        agent = folder / "capture.jar"
+        name = "cn/hotcoco/cocoheart/verify/FrameEnd.class"
+        with ZipFile(agent, "x") as bundle:
+            bundle.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nPremain-Class: cn.hotcoco.cocoheart.verify.FrameEnd\r\n\r\n")
+            bundle.write(probe / name, name)
+        cmd.insert(1, "-javaagent:" + str(agent))
     with (root / "client.log").open("wb") as output:
         client = subprocess.Popen(cmd, cwd=folder, stdout=output, stderr=subprocess.STDOUT)
         try:
@@ -258,6 +273,59 @@ def ground_report(text, begin, end, control):
     return result
 
 
+def frame_report(text, begin, end):
+    frames = {}
+    result = dict(clear=0, partial=0, boundary=0, absent=0, pending=0, fading=0, other=0,
+                  blocked=0, redConfirmed=0, air=0, openConfirmed=0, frames=0, anomalies=[])
+    for line in text.splitlines():
+        if "FRAME_PROBE " not in line:
+            continue
+        row = line.split("FRAME_PROBE ", 1)[1].split()
+        frame, stamp, spot, cx, cz = map(int, row[:5])
+        if not begin <= stamp <= end:
+            continue
+        label, visible, built = row[5:8]
+        fade, light = map(int, row[8:10])
+        edge = row[10] == "true"
+        green, red, g, blue, lag, duration = map(int, row[11:])
+        if not (0 <= spot < 5 and 0 <= green <= 25 and 0 <= lag < 10000):
+            raise ValueError("像素位置、数量或回读延迟异常")
+        batch = frames.setdefault(frame, {})
+        if spot in batch:
+            raise ValueError("重复记录同一个画面位置")
+        batch[spot] = stamp
+        if label == "ridge" and not edge:
+            result["raised"] = result.get("raised", 0) + 1
+        if edge or label == "outside":
+            key = "boundary"
+        elif label == "occluded":
+            key = "blocked"
+            result["redConfirmed"] += int(red > g + 25 and red > blue + 25)
+        elif label == "air":
+            key = "air"
+            result["openConfirmed"] += int(green < 5)
+        elif green == 25 and label in ("lime", "ridge"):
+            key = "clear"
+        elif label == "absent":
+            key = "absent"
+        elif built != "true" or visible != "true":
+            key = "pending"
+        elif 0 <= fade < 100:
+            key = "fading"
+        elif green:
+            key = "partial"
+        else:
+            key = "other"
+        result[key] += 1
+        if key != "clear":
+            result["anomalies"].append([frame, stamp-begin, spot, cx, cz, key, label, visible, built,
+                                         fade, light, green, red, g, blue, lag, duration])
+    if any(len(group) != 5 or len(set(group.values())) != 1 for group in frames.values()):
+        raise ValueError("同一画面缺采样点或时间不一致")
+    result["frames"] = len(frames)
+    return result
+
+
 def run(args):
     if os.name != "nt" or reference.VERSION != "26.3":
         raise RuntimeError("仅验证 Windows x64 与 26.3")
@@ -280,6 +348,10 @@ def run(args):
         text = re.sub(r"(?m)^generator-settings=.*$", "generator-settings=" + json.dumps(terrain), text)
     backend_zip = args.compressed or args.backend_only
     client_zip = args.compressed or args.client_only
+    if args.relief:
+        (home / "relief.trial").touch()
+    if args.cover:
+        (home / "cover.trial").touch()
     if args.turn:
         (home / "turn.trial").touch()
     if args.settle:
@@ -306,7 +378,7 @@ def run(args):
             thread = threading.Thread(target=bridge, args=(listener, port, stop, downstream, status, downlink), daemon=True)
             thread.start()
             try:
-                customer(root, listener.getsockname()[1], version, cp, assets, process, log, stop, args.ground, downlink, args.stop_online, status)
+                customer(root, listener.getsockname()[1], version, cp, assets, process, log, stop, args.ground, downlink, args.stop_online, status, args)
             finally:
                 stop.set()
                 thread.join(timeout=8)
@@ -327,7 +399,10 @@ def run(args):
                   velocity=velocity_trial.SHA256, compressed=args.compressed, counts=data,
                   millis=int(end)-int(begin), x=int(dx), z=int(dz), moves=int(moves),
                   samples=[list(map(int, s)) for s in samples], speedWarnings=lines.count("moved too quickly!"))
-    if args.ground:
+    if args.frames:
+        report["pixels"] = frame_report((root / "client.log").read_text("utf8", errors="replace"), int(begin), int(end))
+        report.update(noFade=args.no_fade, cover=args.cover, hole=args.hole, relief=args.relief)
+    elif args.ground:
         report["ground"] = ground_report((root / "client.log").read_text("utf8", errors="replace"),
                                          int(begin), int(end), args.hole)
     client_log = (root / "client.log").read_text("utf8", errors="replace")
@@ -347,7 +422,7 @@ def run(args):
             south=sum(int(begin) <= int(t) <= int(end) and int(y) == 0 for t,y,p,c,f in cameras))
     if downlink:
         report["downlinkDelayMs"] = downlink.duration
-    print("AVATAR", report, flush=True)
+    print("AVATAR", {k: v for k, v in report.items() if k != "pixels"}, flush=True)
     (root / "report.json").write_text(json.dumps(report, indent=2), "utf8")
     if args.turn and not all(report["orientation"].values()):
         raise ValueError("镜头转向或地面可见性对照不完整")
@@ -359,7 +434,15 @@ def run(args):
         raise ValueError("未取得完整断流记录")
     if "AVATAR_DONE PASS" not in lines or len(samples) != 11 or not data.get("render") or not data.get("handleLevelChunkWithLight") or report["speedWarnings"]:
         raise ValueError("没有确认移动、客户端接收和世界绘制")
-    if args.ground:
+    if args.frames:
+        result = report["pixels"]
+        if args.relief and ("AVATAR_RELIEF 42" not in lines or result.get("raised", 0) < 20):
+            raise ValueError("未验证起伏地形")
+        if result["frames"] < 50 or (args.cover and result["redConfirmed"] < 3) or (args.hole and result["openConfirmed"] < 3):
+            raise ValueError("没有足够的同帧样本或未识别对照物")
+        if any(result[key] for key in ("absent", "pending", "fading", "other", "partial")):
+            raise ValueError("完整地面出现异常，保留同帧测量")
+    elif args.ground:
         result = report["ground"]
         if result["samples"] < 50 or (args.hole and result["controlDetected"] < 2):
             raise ValueError("图像采样或已知缺口不足")
@@ -374,6 +457,10 @@ if __name__ == "__main__":
     program.add_argument("--official", action="store_true")
     parser.add_argument("--velocity", type=Path, required=True)
     parser.add_argument("--files", type=Path, required=True, help="只读清单与已经按清单核对的官方程序目录")
+    parser.add_argument("--relief", action="store_true", help="用 42 个区块的起伏地面验证两段转向")
+    parser.add_argument("--frames", action="store_true", help="仅给本次试验客户端加装内存中的帧末观察器")
+    parser.add_argument("--cover", action="store_true", help="使用红色遮挡条作阳性对照")
+    parser.add_argument("--no-fade", action="store_true", help="只在临时客户端关闭区块淡入")
     parser.add_argument("--ground", action="store_true", help="在独立客户端采样试验地面，不读取桌面")
     parser.add_argument("--pause", action="store_true", help="图形试验中额外暂停下行 3.5 秒，保留所有失败记录")
     parser.add_argument("--hole", action="store_true", help="只在地面对照中移除两块试验地面")
@@ -386,6 +473,10 @@ if __name__ == "__main__":
     compression.add_argument("--backend-only", action="store_true", help="只在代理至游戏服一段压缩")
     parser.add_argument("--accept-eula", action="store_true", required=True)
     args = parser.parse_args()
+    if args.relief and (not args.frames or args.cover or args.hole):
+        parser.error("--relief 只用于独立帧末地形对照")
+    if args.frames and not args.ground or (args.no_fade or args.cover) and not args.frames or args.cover and args.hole:
+        parser.error("帧末试验需 --ground --frames，遮挡和空洞须分开")
     if args.settle and not args.turn:
         parser.error("--settle 配合 --turn 使用")
     if (args.turn or args.stop_online) and not args.ground:
