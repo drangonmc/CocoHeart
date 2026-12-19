@@ -196,7 +196,29 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/S
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/LevelStorageSource.java
-@@ -623,16 +623,12 @@ public class LevelStorageSource {
+@@ -581,12 +581,21 @@
+
+         public Dynamic<?> getUnfixedDataTagWithFallback() throws IOException {
+             Dynamic<?> unfixedDataTag;
++            boolean fallback = false;
+             try {
+                 unfixedDataTag = this.getUnfixedDataTag(false);
+             } catch (IOException | NbtException | ReportedNbtException e) {
+                 LevelStorageSource.LOGGER.warn("Failed to load world data from {}", this.levelDirectory.dataFile(), e);
+                 LevelStorageSource.LOGGER.info("Attempting to use fallback {}", this.levelDirectory.oldDataFile());
+                 unfixedDataTag = this.getUnfixedDataTag(true);
++                fallback = true;
++            }
++
++            // CocoHeart: check before the file fixer or restoring a backup can replace the original.
++            cn.hotcoco.cocoheart.storage.LegacyContent.beforeUpgrade(
++                this.levelDirectory.path(), unfixedDataTag
++            );
++            if (fallback) {
+                 this.restoreLevelDataFromOld();
+             }
+
+@@ -623,16 +632,12 @@
          }
 
          private void saveLevelData(final CompoundTag root) {
@@ -451,15 +473,49 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/dedicated/Dedi
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/Main.java b/folia-server/src/minecraft/java/net/minecraft/server/Main.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/Main.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/Main.java
-@@ -359,5 +359,8 @@
+@@ -201,6 +201,13 @@
+                 Dynamic<?> levelDataUnfixed;
+                 try {
+                     levelDataUnfixed = access.getUnfixedDataTagWithFallback();
++                } catch (cn.hotcoco.cocoheart.storage.LegacyContent.ScanFailure stopped) {
++                    try {
++                        access.close();
++                    } catch (IOException closing) {
++                        stopped.addSuppressed(closing);
++                    }
++                    throw stopped;
+                 } catch (IOException | NbtException | ReportedNbtException ex) {
+                     LOGGER.error("Failed to load world data. World files may be corrupted. Shutting down.", ex);
+                     return;
+@@ -219,6 +226,17 @@
+
+                 levelDataTag = DataFixers.getFileFixer().fix(access, levelDataUnfixed, new UpgradeProgress(notificationManager));
+             } else {
++                // CocoHeart: a missing level.dat must not hide custom content left on disk.
++                try {
++                    cn.hotcoco.cocoheart.storage.LegacyContent.check(access.getLevelDirectory().path());
++                } catch (cn.hotcoco.cocoheart.storage.LegacyContent.ScanFailure stopped) {
++                    try {
++                        access.close();
++                    } catch (IOException closing) {
++                        stopped.addSuppressed(closing);
++                    }
++                    throw stopped;
++                }
+                 levelDataTag = null;
+             }
+             io.papermc.paper.world.migration.WorldFolderMigration.didInitialLoad = true; // Paper
+@@ -359,6 +377,10 @@
              */ // CraftBukkit end
          } catch (Throwable t) {
              LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", t);
-+            if (t instanceof cn.hotcoco.cocoheart.items.ItemHandoffs.StartupFailure) {
++            if (t instanceof cn.hotcoco.cocoheart.items.ItemHandoffs.StartupFailure
++                    || t instanceof cn.hotcoco.cocoheart.storage.LegacyContent.ScanFailure) {
 +                System.exit(70);
 +            }
          }
      }
+
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java b/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
 --- a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java

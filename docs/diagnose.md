@@ -1,5 +1,7 @@
 # 不开服也能看懂最近一次日志
 
+遇到“旧世界内容需要核对”，请保留升级前备份。参考[日历方块与物品写空的复现](legacy-content.md)。老日志如果只剩写空后的第二次重开，可能已经没有第一场的报错。
+
 Windows 双击 [Diagnose-CocoHeart.cmd](../launcher/Diagnose-CocoHeart.cmd)，也可以把一份未压缩日志拖到脚本上。Linux 在交付目录运行 `sh Diagnose-CocoHeart.sh`。两者默认读取服务端目录中的 `logs/latest.log`。如果故障发生得很早，还没来得及创建这份文件，请指定对应的启动日志。
 
 ```text
