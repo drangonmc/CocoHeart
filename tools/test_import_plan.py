@@ -104,3 +104,27 @@ class ImportPlan(unittest.TestCase):
         self.assertFalse(inspect(self.world)["blocked"])
         (held / "level.dat").write_bytes(level())
         self.assertTrue(inspect(self.world)["blocked"])
+
+    def test_optional_content_scan_preserves_estimates_and_existing_conflicts(self):
+        clear = dict(finding="CLEAR", blocked=False)
+        missing = dict(finding="BLOCK", blocked=True)
+        baseline = inspect(self.world)
+        self.assertIsNone(baseline["mainContent"])
+        seen = []
+
+        def scan(path):
+            seen.append(path)
+            return missing if path == self.nether else clear
+
+        trial = inspect(self.world, review=scan)
+        self.assertEqual(seen, [self.world, self.nether, self.end])
+        self.assertEqual(trial["minimumBytes"], baseline["minimumBytes"])
+        self.assertTrue(trial["blocked"])
+        self.assertEqual(trial["dimensions"][0]["content"], missing)
+        self.assertIn("定义", trial["dimensions"][0]["problem"])
+        self.assertTrue(inspect(self.world, review=lambda p: missing if p == self.world else clear)["blocked"])
+        (self.end / ".cocoheart-importing").touch()
+        seen.clear()
+        trial = inspect(self.world, review=scan)
+        self.assertNotIn(self.end, seen)
+        self.assertIn("上次迁移", trial["dimensions"][1]["problem"])
