@@ -47,7 +47,7 @@ def test_jar(root, cp, recorder):
     return fixture
 
 
-def run_one(kit, home, port, phase):
+def run_one(kit, home, port, phase, *, timeline=False):
     local = phase != "public-settings"
     if local:
         command = [sys.executable, "-B", "-X", "utf8", "-c",
@@ -101,6 +101,15 @@ def run_one(kit, home, port, phase):
             return (row["online"] == online and row["phase"] == stage and row["joins"] == joins
                     and (not local or row["opens"] >= joins))
 
+        def disconnect(client):
+            _, reader = clients.pop(client.connection)
+            reader.close()
+            client.connection.close()
+
+        def hold(seconds):
+            end = time.monotonic() + seconds
+            wait("hold-" + str(seconds), lambda _: time.monotonic() >= end, seconds + 12)
+
         try:
             text = wait("ready", lambda t: "Done (" in t and "COCO_RECORD_START " in t and
                         f"Starting Minecraft server on 127.0.0.1:{port}" in t, 140)
@@ -116,14 +125,29 @@ def run_one(kit, home, port, phase):
                 if phase == "seed":
                     send("cocostatus report")
                     wait("status", lambda t: "中心区块" in t)
-                    _, reader = clients.pop(east.connection)
-                    reader.close()
-                    east.connection.close()
+                    if timeline:
+                        hold(13)
+                    disconnect(east)
                     wait("quit", lambda t: "CocoEast left the game" in t)
+                    if timeline:
+                        wait("one-online", lambda t: measured(1, "bases", 2))
+                        hold(12)
                     send("cocophase mixed")
                     east = connect("CocoEast")
                     wait("return", lambda t: "RECORD_ACTOR read slot=19" in t and east.confirmations)
                     wait("return-counts", lambda t: measured(2, "mixed", 3))
+                    if timeline:
+                        hold(12)
+                        disconnect(west)
+                        wait("one-left", lambda t: measured(1, "mixed", 3))
+                        disconnect(east)
+                        send("cocophase idle")
+                        wait("empty", lambda t: measured(0, "idle", 3))
+                        hold(12)
+                        send("cocophase recovery")
+                        west, east = [connect(name) for name in ACTORS]
+                        wait("both-returned", lambda t: measured(2, "recovery", 5))
+                        hold(18)
                 if phase == "disable":
                     send("recorddisable")
                     wait("disabled", lambda t: "RECORD_DISABLED" in t)
@@ -156,9 +180,13 @@ def run_one(kit, home, port, phase):
     check(summary["intact"] == (phase != "disable"), "停用判断错误")
     if local:
         check(summary["peak"]["online"] == 2 and summary["peak"]["regions"] >= 2, "地区/人数")
-        check(summary["totals"]["joins"] == (3 if phase == "seed" else 2), "进入次数")
+        check(summary["totals"]["joins"] == (5 if timeline and phase == "seed" else 3 if phase == "seed" else 2), "进入次数")
         check(summary["totals"]["teleports"] == summary["totals"]["joins"], "每次进场的插件传送只应触发一次事件")
-    clean = b"\n".join(p.read_bytes() for p in session.iterdir())
+    html = home.parent / (phase + ".html")
+    draw = subprocess.run([sys.executable, "-B", "-X", "utf8", "longrun_report.py", session, "--html", html],
+                          cwd=kit, capture_output=True, timeout=30)
+    check(draw.returncode == process.returncode and html.is_file(), "时间图状态")
+    clean = html.read_bytes() + b"\n".join(p.read_bytes() for p in session.iterdir())
     check(all(word not in clean for word in (b"CocoWest", b"CocoEast", b"127.0.0.1", b"jdbc:", b"cocoheart_trial_")),
           "匿名范围")
     result = dict(phase=phase, samples=summary["samples"], observedMs=summary["observedMs"], measured=summary["measured"],
@@ -179,7 +207,8 @@ def trial(args):
     kit = root / "package"
     longrun_kit.assemble(kit, args.candidate, recorder, manual=False)
     if args.kit:
-        for name in (longrun.CORE, longrun.PLUGIN, "longrun.py", "longrun_report.py", "kit.json"):
+        for name in (longrun.CORE, longrun.PLUGIN, "longrun.py", "longrun_report.py",
+                     "longrun_view.py", "longrun_view.html", "kit.json"):
             check(report.digest(kit / name) == report.digest(args.kit / name), "交付件与源码不符")
         kit = args.kit.resolve()
     info = longrun.check_files(kit)
@@ -207,7 +236,7 @@ def trial(args):
         (home / "cache").mkdir()
         shutil.copyfile(reference.VANILLA, home / "cache" / reference.VANILLA.name)
         for phase in (("seed", "read", "disable") if local else ("public-settings",)):
-            session, result = run_one(kit, home, port, phase)
+            session, result = run_one(kit, home, port, phase, timeline=args.timeline)
             check(session.name not in sessions, "场次混用")
             sessions.append(session.name)
             info["sessions"].append(result)
@@ -221,6 +250,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--kit", type=Path)
+    parser.add_argument("--timeline", action="store_true", help="在首场另加两人交替进退和重新入场，校验时间图")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--settings-only", action="store_true")
     modes.add_argument("--fixture-only", action="store_true")

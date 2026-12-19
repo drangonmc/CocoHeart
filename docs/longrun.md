@@ -32,13 +32,18 @@ sh Longrun.sh start trial-a --heap-mib 4096
 
 ## 在另一个窗口看记录
 
-下面用 `RUN_ID` 代指屏幕显示的编号。一次只指定一个目录。第一条看运行中读数，停服用第二条复盘。第三条把可分享的数字摘要写在记录目录外，换一个没用过的文件名，别覆盖以前的结果。Windows 将 `sh Report-Longrun.sh` 换成 `.\Report-Longrun.cmd` 即可。
+下面用 `RUN_ID` 代指屏幕显示的编号。一次只指定一个目录。第一条看运行中读数，停服用第二条复盘。第三条导出可离线打开的 HTML 时间图，第四条保存数字摘要。两者都请换用未用过的文件名，放在本场记录目录外。Windows 将 `sh Report-Longrun.sh` 换成 `.\Report-Longrun.cmd` 即可。
 
 ```sh
 sh Report-Longrun.sh trial-a/observations/RUN_ID --live
 sh Report-Longrun.sh trial-a/observations/RUN_ID
+sh Report-Longrun.sh trial-a/observations/RUN_ID --html trial-a-result.html
 sh Report-Longrun.sh trial-a/observations/RUN_ID --json > trial-a-result.json
 ```
+
+在浏览器打开导出的 HTML，点击“定位最长间隔”，再切到“内存与进程”或“耗时与写入”，可以对照同一时间的读数。也可点异常列表的时间、拖动指示线或用方向键移动。手机上左右滑动表格查看全部列。HTML 是本地静态快照，不会自行刷新或联网。`--live` 期间也可以导出，停服后另存一份最终报告。工具拒绝往当前记录目录里写 HTML，也不覆盖已有文件。
+
+图表最多显示 4,096 个时间段。较长记录按时间合并，每段分别保留各指标的最大值。点选后会显示该段时间范围、样本数和最长间隔对应的地区，各项峰值可能出现在段内不同时间。需要核对具体时刻时看原始采样文件。地区未测留白。长间隔、序号和时钟异常保留提示。整份采样损坏时不画不完整的曲线，只列可确认的信息。退出码和完整性判定始终逐行计算。时间图含程序指纹和运行编号，分享前先复核。
 
 | 报告返回码 | 如何处理 |
 | --- | --- |

@@ -19,7 +19,7 @@ def assemble(folder, source, recorder, *, manual=True):
     shutil.copyfile(recorder, folder / longrun.PLUGIN)
     longrun.create_json(folder / "kit.json", dict(format=1, program=manifest["sha256"], server=manifest["serverSha256"],
                                                 recorder=longrun.digest(recorder)))
-    for name in ("longrun.py", "longrun_report.py"):
+    for name in ("longrun.py", "longrun_report.py", "longrun_view.py", "longrun_view.html"):
         shutil.copyfile(reference.ROOT / "tools" / name, folder / name)
     for name, tool in (("Longrun", "longrun.py"), ("Report-Longrun", "longrun_report.py")):
         (folder / (name + ".sh")).write_text(

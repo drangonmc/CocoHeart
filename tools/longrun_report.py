@@ -336,7 +336,7 @@ class Run:
                     targetAccepted=False)
 
 
-def analyze(folder, live=False):
+def analyze(folder, live=False, *, timeline=None):
     directory(folder)
     require(RUN.fullmatch(folder.name), "请指定 observations 下的单次运行目录")
     begin = metadata(folder / "begin.json")
@@ -355,7 +355,10 @@ def analyze(folder, live=False):
         for number, line in enumerate(iter(lambda: source.readline(2049), b""), 2):
             require(number <= 1_000_001, "记录超过单次复核上限")
             try:
-                state.add(decode(line, begin))
+                sample = decode(line, begin)
+                state.add(sample)
+                if timeline is not None:
+                    timeline.add(sample)
             except (ValueError, UnicodeError) as error:
                 reason = str(error) if isinstance(error, Invalid) else "字符或数字无效"
                 raise Invalid(f"第 {number} 行 {reason}") from None
@@ -426,22 +429,38 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("session", type=Path, help="指定 observations 下的一次运行目录")
     parser.add_argument("--live", action="store_true", help="只看进行中的采样，未结束仍返回 2")
-    parser.add_argument("--json", action="store_true", help="只打印脱敏摘要")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="只打印脱敏摘要")
+    output.add_argument("--html", type=Path, help="导出单场离线时间图，需指定记录目录外的新文件")
     args = parser.parse_args(argv)
+    timeline = None
+    if args.html:
+        try:
+            import longrun_view
+        except ImportError:
+            print("缺少时间图组件，请核对长跑包。")
+            return 3
+        timeline = longrun_view.Timeline()
     try:
-        result = analyze(args.session, args.live)
+        result = analyze(args.session, args.live, timeline=timeline)
     except (OSError, Invalid) as error:
-        failure = incomplete(args.session, error)
-        if args.json:
-            print(json.dumps(failure, ensure_ascii=False))
-        else:
-            print("无法确认本次运行 · " + failure["error"])
-            show_process(failure["process"])
-        return 3
+        result = incomplete(args.session, error)
+    if args.html:
+        try:
+            longrun_view.export(args.html, args.session, result, timeline)
+        except (OSError, ValueError) as error:
+            print(str(error) if isinstance(error, longrun_view.Invalid) else "时间图写入失败，请检查目录和权限。")
+            return 3
+        print("已导出离线记录，请在浏览器打开指定的 HTML 文件。")
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif "error" in result:
+        print("无法确认本次运行 · " + result["error"])
+        show_process(result["process"])
     else:
         describe(result)
+    if "error" in result:
+        return 3
     return 3 if result["warnings"] else 0 if result["intact"] else 2
 
 
