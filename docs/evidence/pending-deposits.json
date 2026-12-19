@@ -1,0 +1,8 @@
+{
+  "base": "1a73099b8456c03da6bcfb0161e2c46d6c939e56ffda1936efda88cf5f0977a2",
+  "old": "PENDING_DEPOSIT secondBlocked=false staleBlocked=false resumeMessage=false legacyPreserved=false",
+  "new": "PENDING_DEPOSIT secondBlocked=true staleBlocked=true resumeMessage=true legacyPreserved=true",
+  "published": "DEPOSIT_ROLLBACK missingBlocked=true olderBlocked=true current=accepted",
+  "seller": "SELLER_HISTORY_OK old=blocked wrongOwner=blocked current=published",
+  "restoration": "LEDGER_RESTORE_OK preSale=blocked missing=blocked divergent=blocked previous=paid second=sold"
+}
