@@ -2,7 +2,7 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
 
-**正式高峰目标为 200 人同时在线，当前仍为隔离测试版。云端 200 人四地短测通过，同区重开两人超时，见[复核进度](docs/peak-transport.md)。** 请看[持续验收进度](docs/qualification.md)与[本轮置物架、恢复和满员检查](docs/stage9-shelves.md)。
+**正式高峰目标为 200 人同时在线，当前仍为隔离测试版。云端 #202 的七场 200 人短测完成，另保留 #195 同区重开两人超时的[复核记录](docs/peak-transport.md)。** 请看[持续验收进度](docs/qualification.md)与[本轮置物架、恢复和满员检查](docs/stage9-shelves.md)。
 
 **旧服升级前请先看[主档检查、自定义维度和原件保留](docs/stage10-import.md)。** 独立旧维度需要额外复制空间。新增[本地中文日志诊断](docs/diagnose.md)，可以不开服查看保存、迁移和卡顿告警。
 
