@@ -1,5 +1,8 @@
 """为已经停服的完整副本创建目录外清单，或只读比对还原副本。"""
 import argparse
+from contextlib import closing
+import re
+import sqlite3
 import hashlib
 import json
 from pathlib import Path
@@ -55,7 +58,36 @@ def files(folder):
     return {n: info[0] for n, info in first.items()}
 
 
-def inspect(folder, manifest, create=False):
+def ledger_revision(path):
+    # 只用于已冻结且无日志的副本。只读打开，不能在这里生成数据库、日志或共享内存。
+    try:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            rows = db.execute("SELECT slot,revision FROM ledger_checkpoint LIMIT 2").fetchall()
+    except sqlite3.Error as error:
+        raise ValueError("无法读取交易版本，请核对是否为已升级的完整账本") from error
+    if (len(rows) != 1 or rows[0][0] != 1 or not isinstance(rows[0][1], str)
+            or not re.fullmatch("[0-9a-f]{32}", rows[0][1])):
+        raise ValueError("交易版本记录无效")
+    return rows[0][1]
+
+
+def check_books(folder, inventory, books):
+    for name in books:
+        # 只允许两次遍历中已核实的普通文件。清单不得指向副本之外。
+        if not isinstance(name, str) or name not in inventory or name + ".checkpoint" not in inventory:
+            raise ValueError("缺少交易簿或其配套文件，请使用相对路径和正斜杠")
+        paths = [folder / name, folder / (name + ".checkpoint")]
+        for path in paths:
+            if not path.resolve(strict=True).is_relative_to(folder) or not stat.S_ISREG(reject_link(path).st_mode):
+                raise ValueError("交易文件位置不符")
+            if any(path.with_name(path.name + suffix).exists() for suffix in ("-wal", "-shm", "-journal")):
+                raise ValueError("仍有交易日志或共享内存，先在独立副本完成恢复并正常停机")
+        if ledger_revision(paths[0]) != ledger_revision(paths[1]):
+            raise ValueError("交易簿与配套文件版本不同，请保留原件核对备份时点")
+
+
+def inspect(folder, manifest, create=False, books=()):
     reject_link(folder)
     folder = folder.resolve(strict=True)
     location = manifest.resolve()
@@ -65,9 +97,13 @@ def inspect(folder, manifest, create=False):
         if manifest.exists() or manifest.is_symlink():
             raise FileExistsError("已有清单，拒绝覆盖")
         expected = files(folder)
+        check_books(folder, expected, books)
         # 只有用户明确要求创建时才写一个新文件。失败后残缺清单不能通过格式检查。
         with manifest.open("x", encoding="utf8") as out:
-            json.dump({"format": 1, "files": expected}, out, ensure_ascii=False, indent=2, sort_keys=True)
+            data = {"format": 1, "files": expected}
+            if books:
+                data["tradeBooks"] = list(books)
+            json.dump(data, out, ensure_ascii=False, indent=2, sort_keys=True)
             out.write("\n")
             out.flush()
             os.fsync(out.fileno())
@@ -79,11 +115,21 @@ def inspect(folder, manifest, create=False):
         raise ValueError("清单无效")
     expected = data["files"]
     actual = files(folder)
+    required = data.get("tradeBooks", [])
+    if not isinstance(required, list):
+        raise ValueError("无效的交易簿清单")
+    check_books(folder, actual, [*required, *books])
     if expected != actual:
         missing = expected.keys() - actual.keys()
         unexpected = actual.keys() - expected.keys()
         changed = [k for k in actual.keys() & expected.keys() if actual[k] != expected[k]]
-        raise ValueError(f"缺少 {len(missing)}，多出 {len(unexpected)}，内容不同 {len(changed)}。"
+        differences = missing | unexpected | set(changed)
+        categories = [label for word, label in (("/region/", "地形及容器"), ("/entities/", "实体"),
+                      ("/players/data/", "玩家档"), ("/cocoheart-trade-checks/", "玩家交易凭据"),
+                      (".sqlite", "交易或其他本地数据库"), (".checkpoint", "配套版本文件"))
+                      if any(word in "/" + path for path in differences)]
+        kinds = "涉及" + "、".join(categories) + "。" if categories else ""
+        raise ValueError(f"缺少 {len(missing)}，多出 {len(unexpected)}，内容不同 {len(changed)}。{kinds}"
                          "请保留副本并检查备份时点，不要开服或重新发货。")
     return len(expected)
 
@@ -93,9 +139,11 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path, help="已经冻结且包含世界、插件、账本和外部导出的目录")
     parser.add_argument("manifest", type=Path, help="副本外的可信清单文件")
     parser.add_argument("--create", action="store_true", help="仅给已冻结的源备份首次建立清单，禁止覆盖")
+    parser.add_argument("--trade-book", action="append", default=[], metavar="相对路径",
+                        help="额外核验已升级的本地交易簿与配套版本。可重复，建清单后复核自动沿用")
     args = parser.parse_args()
     try:
-        count = inspect(args.folder, args.manifest, args.create)
+        count = inspect(args.folder, args.manifest, args.create, args.trade_book)
     except (ValueError, OSError) as error:
         sys.exit(f"完整性未确认。{error}")
     print("已新建清单。" if args.create else "与原备份清单一致。", count, "个文件。未检查外部数据库是否已正确导出。")

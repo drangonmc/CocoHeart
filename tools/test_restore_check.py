@@ -2,6 +2,8 @@
 import os
 from pathlib import Path
 import shutil
+import sqlite3
+from contextlib import closing
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -45,3 +47,37 @@ class BackupFiles(unittest.TestCase):
                 self.skipTest("系统未允许当前用户创建链接")
             self.assertRaises(ValueError, inspect, folder, path, True)
             self.assertFalse(path.exists())
+
+    def test_reject_mixed_ledger_before_manifest(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            folder = root / "closed"
+            folder.mkdir()
+            file = root / "manifest.json"
+            name = "交易 #1.sqlite"
+            proof = folder / (name + ".checkpoint")
+            for target, rev in [(folder / name, "2" * 32), (proof, "1" * 32)]:
+                with closing(sqlite3.connect(target)) as db:
+                    db.execute("CREATE TABLE ledger_checkpoint (slot INTEGER PRIMARY KEY, revision TEXT)")
+                    db.execute("INSERT INTO ledger_checkpoint VALUES(1, ?)", (rev,))
+                    db.commit()
+            first = proof.read_bytes()
+            with self.assertRaisesRegex(ValueError, "版本"):
+                inspect(folder, file, True, [name])
+            self.assertEqual(proof.read_bytes(), first)
+            self.assertFalse(file.exists())
+            with closing(sqlite3.connect(proof)) as db:
+                db.execute("UPDATE ledger_checkpoint SET revision=?", ("2" * 32,))
+                db.commit()
+            residue = folder / (name + "-journal")
+            residue.touch()
+            with self.assertRaisesRegex(ValueError, "日志"):
+                inspect(folder, file, True, [name])
+            residue.unlink()
+            self.assertRaises(ValueError, inspect, folder, file, True, ["../other"])
+            self.assertEqual(inspect(folder, file, True, [name]), 2)
+            self.assertEqual(inspect(folder, file), 2)
+            proof.unlink()
+            with self.assertRaisesRegex(ValueError, "交易"):
+                inspect(folder, file)
+            self.assertFalse(proof.exists())
