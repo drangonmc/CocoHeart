@@ -52,6 +52,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class ItemTrial extends JavaPlugin implements Listener {
     private static final NamespacedKey KEY = new NamespacedKey("cocoheart_trial", "parcel");
     private static final Set<String> NAMES = Set.of("CocoA", "CocoB", "CocoC");
+    private final ThreadLocal<Item> plannedPickup = new ThreadLocal<>();
     private final Set<String> joined = ConcurrentHashMap.newKeySet();
     private final Set<String> checked = ConcurrentHashMap.newKeySet();
     private final Set<String> race = ConcurrentHashMap.newKeySet();
@@ -408,8 +409,11 @@ public final class ItemTrial extends JavaPlugin implements Listener {
     public void holdDrop(EntityPickupItemEvent event) {
         if (Boolean.getBoolean("cocoheart.portalDrop") && phase.equals("players")
                 && event.getItem().getWorld() != world && event.getEntity().getName().equals("CocoA")) return;
-        if (Boolean.getBoolean("cocoheart.drift") && phase.equals("players")
-                && event.getEntity().getName().equals("CocoA") && event.getItem().getLocation().getBlockX() == 17) return;
+        if (plannedPickup.get() == event.getItem() && event.getEntity() == player("CocoA")) {
+            getLogger().info("DRIFT_ATTEMPT x=" + event.getItem().getLocation().getBlockX() + " z="
+                    + event.getItem().getLocation().getBlockZ() + " accepted=true");
+            return;
+        }
         if (event.getItem().getItemStack().getPersistentDataContainer().has(KEY)) event.setCancelled(true);
     }
 
@@ -502,6 +506,26 @@ public final class ItemTrial extends JavaPlugin implements Listener {
         }
     }
 
+    private void pickUpDriftingIron(net.minecraft.world.entity.item.ItemEntity drop, Player actor) {
+        var item = (Item) drop.getBukkitEntity();
+        require(item.getWorld() == world && Bukkit.isOwnedByCurrentRegion(item) && actor == player("CocoA")
+                && Bukkit.isOwnedByCurrentRegion(actor) && !drop.isRemoved()
+                && drop.chunkPosition().x() == 1 && drop.chunkPosition().z() == 0
+                && item.getItemStack().getType() == Material.IRON_INGOT && item.getItemStack().getAmount() == 19
+                && "death".equals(item.getItemStack().getPersistentDataContainer().get(KEY, PersistentDataType.STRING)),
+                "wrong drifting item, owner or chunk");
+        // 只对本次拾取暂时放行。实体本身在等磁盘时可以继续移动，不能靠固定方块坐标选人或选货。
+        drop.setNoPickUpDelay();
+        plannedPickup.set(item);
+        try {
+            drop.playerTouch(((CraftPlayer) actor).getHandle());
+        } finally {
+            plannedPickup.remove();
+        }
+        require(drop.isRemoved(), "expected pickup from second chunk");
+        getLogger().info("DRIFT_PICKED x=" + drop.blockPosition().getX() + " z=" + drop.blockPosition().getZ());
+    }
+
     private void afterInitialSave(Player a, Player b) {
         if (Boolean.getBoolean("cocoheart.drift")) {
             int picked = 0;
@@ -512,22 +536,22 @@ public final class ItemTrial extends JavaPlugin implements Listener {
                 require(drop.chunkPosition().x() == 1, "drop did not move");
                 if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("save-next.trial"))) {
                     drop.setNoGravity(true);
+                    boolean moving = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("moving-pickup.trial"));
+                    if (moving) drop.setDeltaMovement(0.65, 0, 0);
                     drop.setPickUpDelay(10000);
                     level().moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(1, 0).save(false);
                     Bukkit.getAsyncScheduler().runNow(this, waiting -> {
                         MoonriseRegionFileIO.flush(level());
-                        a.getScheduler().run(this, next -> {
-                            drop.setNoPickUpDelay();
-                            drop.playerTouch(((CraftPlayer) a).getHandle());
-                            require(drop.isRemoved(), "pickup after two saves");
+                        a.getScheduler().runDelayed(this, next -> {
+                            getLogger().info("DRIFT_READY x=" + drop.blockPosition().getX() + " z=" + drop.blockPosition().getZ());
+                            if (moving) require(drop.blockPosition().getX() > 17, "test item did not move");
+                            pickUpDriftingIron(drop, a);
                             afterPickup(a, b);
-                        }, null);
+                        }, null, moving ? 4 : 1);
                     });
                     return;
                 }
-                drop.setNoPickUpDelay();
-                drop.playerTouch(((CraftPlayer) a).getHandle());
-                require(drop.isRemoved(), "pickup did not take place");
+                pickUpDriftingIron(drop, a);
                 picked++;
             }
             require(picked == 1, "expected one pickup");

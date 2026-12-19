@@ -1,0 +1,126 @@
+{
+  "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+  "targetAccepted": false,
+  "earlyFailure": {
+    "log": "2727357bdc8b983bd1fe6991c3acaf68cf8a6553578fd6dc7bfd10616f092740",
+    "positionRecorded": false
+  },
+  "reproduced": {
+    "x": 21,
+    "z": 8,
+    "allowed": false,
+    "log": "de10315024b0867d9035283a73c2424941daa4ab63abc905556a4838bdafbb94"
+  },
+  "runs": [
+    {
+      "case": "drift-fixed-forced",
+      "pickup": {
+        "x": 21,
+        "z": 8,
+        "continued": true,
+        "attempts": 1,
+        "blockCheck": false
+      },
+      "originSaved": true,
+      "nextSaved": true,
+      "slot": 0,
+      "remaining": 19,
+      "otherLocations": 0,
+      "reopens": 2,
+      "logs": {
+        "seed": "bf2ac938aeba730f492f68a4129b8e5b4193a53126c3c68d5505272240df53d1",
+        "players": "72930b6cba0065e644c7b7e7051805860a7bda03823b822ef1758c5602d2b1ec",
+        "read": "650ac85c7e9012101885adcd2fabe6ec842d4d70c2699eeb23dd0ed1e9a8a50a",
+        "again": "adc987a2711506ad8632270c1be13b03ce9d48135d30f0259387f4bad14ccd92"
+      }
+    },
+    {
+      "case": "drift-fixed-natural",
+      "pickup": {
+        "x": 17,
+        "z": 7,
+        "continued": false,
+        "attempts": 1,
+        "blockCheck": false
+      },
+      "originSaved": true,
+      "nextSaved": true,
+      "slot": 0,
+      "remaining": 19,
+      "otherLocations": 0,
+      "reopens": 2,
+      "logs": {
+        "seed": "d8fdae82e0da7e9026e4f6b779e441ec271122cf5679a7f5085ba793aee1a0f5",
+        "players": "43e58a8716e9fb4e560681f88a425387ed09689639a0d50c676f710257cce284",
+        "read": "af7032f8339c54cf814c47eb22f56ea94a5274ec2ff21b47f72704a79379a3f1",
+        "again": "27c1a79985a5e8b877b4cfe2544cc22949d1c3dfa1e9a243e551c2d09bf67de7"
+      }
+    },
+    {
+      "case": "drift-fixed-source",
+      "pickup": {
+        "x": 17,
+        "z": 8,
+        "continued": false,
+        "attempts": 1,
+        "blockCheck": false
+      },
+      "originSaved": true,
+      "nextSaved": false,
+      "slot": 0,
+      "remaining": 19,
+      "otherLocations": 0,
+      "reopens": 2,
+      "logs": {
+        "seed": "37c5d2598c02de1994f1baffaeb3210f5de731a1266df755bf0d734245d70721",
+        "players": "a78eb032d4f616ae88c1c14a4510703907a79c22249676851ef296a97a6244db",
+        "read": "fa725081c0e4aaf5db2c8a44f9d692f71ee565670558accfb0cb9f9672e36cf4",
+        "again": "b5d614c2751f8eb728bbef764cdfcb3c5675fda0c1728db1fec5a0726c49cc76"
+      }
+    },
+    {
+      "case": "drift-fixed-unsaved",
+      "pickup": {
+        "x": 17,
+        "z": 8,
+        "continued": false,
+        "attempts": 1,
+        "blockCheck": false
+      },
+      "originSaved": false,
+      "nextSaved": false,
+      "slot": 0,
+      "remaining": 19,
+      "otherLocations": 0,
+      "reopens": 2,
+      "logs": {
+        "seed": "3f79c168b952083a7f07370aef87f2d5915ef81465375aacd4064b77e49e32d8",
+        "players": "56f2afc74edc71cb4b2efe29255d472e4b776738fefb1535126451162c70771a",
+        "read": "a739898312998dd766cb022e1205f82e71814b644155b06b6c06fef43f5200cf",
+        "again": "62b87c8d8aa4845abeb8a35274809be1172548cfe6458454894529ec6f09975a"
+      }
+    },
+    {
+      "case": "drift-forced-reverse",
+      "pickup": {
+        "x": 20,
+        "z": 8,
+        "continued": true,
+        "attempts": 1,
+        "blockCheck": false
+      },
+      "originSaved": true,
+      "nextSaved": true,
+      "slot": 0,
+      "remaining": 19,
+      "otherLocations": 0,
+      "reopens": 2,
+      "logs": {
+        "seed": "8cff965cf3a1f9751e2fee905355ace2bfe0b354ec4c414481168a800249df20",
+        "players": "00d3311a23855b46f00b00e6f418ae755f9496675c5b0d6dcc1ba4e73f05d31d",
+        "read": "29e8ab151254addf5c80a0ad2cd6e8814bc099cec22b50cb53726135a2cc2c0b",
+        "again": "6678a41058553856f6d031bb08b5096edf7fe1e64a5a7cd5bb93e5b09fd0c03b"
+      }
+    }
+  ]
+}
