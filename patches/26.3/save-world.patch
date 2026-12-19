@@ -282,6 +282,14 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServe
          this.onServerExit();
          // Paper end - Improved watchdog support - move final shutdown items here
      }
+@@ -1442,6 +1462,7 @@
+             }
+         } catch (Throwable t) {
++            this.abnormalExit = true;
+             LOGGER.error("Encountered an unexpected exception", t);
+             CrashReport report = constructOrExtractCrashReport(t);
+             this.fillSystemReport(report.getSystemReport());
+             Path file = this.getServerDirectory().resolve("crash-reports").resolve("crash-" + Util.getFilenameFormattedDateTime() + "-server.txt");
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java b/folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java
@@ -452,3 +460,83 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/Main.java b/fo
 +            }
          }
      }
+diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java b/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
+--- a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
++++ b/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
+@@ -1,5 +1,6 @@
+ package io.papermc.paper.world.migration;
+
++import cn.hotcoco.cocoheart.storage.WorldImport;
+ import com.mojang.logging.LogUtils;
+ import com.mojang.serialization.Dynamic;
+ import io.papermc.paper.world.saveddata.PaperLevelOverrides;
+@@ -49,7 +50,18 @@
+     private List<Path> sourceDataRoots = List.of();
+
+     static void migrate(final WorldMigrationContext context) throws IOException {
+-        new LegacyCraftBukkitWorldMigration(context).run();
++        final var storage = context.rootAccess().parent();
++        final Path source = storage.getLevelPath(context.worldName());
++        WorldImport.checkLocation(storage.getBaseDir(), source, context.baseRoot(), context.targetDimensionPath());
++        final WorldImport copy;
++        try (final var locked = storage.createAccess(context.worldName())) {
++            copy = WorldImport.prepare(source, context.targetDimensionPath());
++            final String workingId = storage.getBaseDir().toAbsolutePath().normalize().relativize(copy.working()).toString();
++            new LegacyCraftBukkitWorldMigration(context, copy.working()).run(workingId);
++        }
++        final Path archive = copy.finish();
++        LOGGER.info("CocoHeart: retained original world and plugin files at {}", archive);
++        LOGGER.info("Completed legacy CraftBukkit import for world '{}' ({})", context.worldName(), context.dimensionKey().identifier());
+     }
+
+     static void migrateApiWorld(final WorldMigrationContext context) throws IOException {
+@@ -63,17 +75,17 @@
+         migrate(context);
+     }
+
+-    private LegacyCraftBukkitWorldMigration(final WorldMigrationContext context) {
++    private LegacyCraftBukkitWorldMigration(final WorldMigrationContext context, final Path working) {
+         this.context = context;
+-        this.sourceRoot = context.rootAccess().parent().getLevelPath(context.worldName());
++        this.sourceRoot = working;
+         this.targetDataRoot = context.targetDataRoot();
+         this.targetDimensionPath = context.targetDimensionPath();
+         this.registryAccess = context.registryAccess();
+     }
+
+-    private void run() throws IOException {
++    private void run(final String workingId) throws IOException {
+         LOGGER.info("Starting legacy CraftBukkit import for world '{}' ({})", this.context.worldName(), this.context.dimensionKey().identifier());
+-        try (final var sourceAccess = this.context.rootAccess().parent().createAccess(this.context.worldName())) {
++        try (final var sourceAccess = this.context.rootAccess().parent().createAccess(workingId)) {
+             Files.createDirectories(this.targetDataRoot);
+
+             final List<Path> initialDimensionRoots = this.locateDimensionRoots();
+@@ -96,8 +108,6 @@
+             this.migrateLegacyCraftBukkitPaperData(tempStorage, levelDataResult.dataTag());
+             tempStorage.saveAndJoin();
+         }
+-        deleteMigratedSeparateRoot(this.sourceRoot);
+-        LOGGER.info("Completed legacy CraftBukkit import for world '{}' ({})", this.context.worldName(), this.context.dimensionKey().identifier());
+     }
+
+     private void migrateSharedSavedData() throws IOException {
+@@ -187,18 +197,6 @@
+         WorldMigrationSupport.copySavedDataIfPresent(this.sourceDataRoots, this.targetDataRoot, type, true);
+     }
+
+-    private static void deleteMigratedSeparateRoot(final Path sourceRoot) throws IOException {
+-        if (!Files.exists(sourceRoot)) {
+-            return;
+-        }
+-
+-        try (final var paths = Files.walk(sourceRoot)) {
+-            for (final Path path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
+-                Files.deleteIfExists(path);
+-            }
+-        }
+-    }
+-
+     private @Nullable Path findExplicitFile(
+         final List<Path> dataRoots,
+         final String... relativeCandidates

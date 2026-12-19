@@ -1,0 +1,229 @@
+{
+  "base": "b1b55193355fe88f87701320864fe81c017ced62786aa719f4e7fff59644890d",
+  "program": "59cee0cd7e68268c4a9c45a7f206b1031c0b9e074a779d927aa7cdad8d07b989",
+  "old": {
+    "program": "13ba3733576c8697440c7e9e433a6b7848d7142f930247656805c20dba1ed0f4",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "f2f9b6fb53c61bdc55337228213f84e55597ee4e2cb272795657b120a42cc92e"
+    },
+    "migrate": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "imports": 2,
+      "finished": 2,
+      "refused": false,
+      "errors": false,
+      "log": "040d2141790c6fd911050eb42c7eb1b6e2e109f7a3c7032828d7f43ecdafa25b"
+    },
+    "first": {
+      "nether": {
+        "archives": 0,
+        "extras": 0,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 0,
+        "extras": 0,
+        "active": true,
+        "previous": false
+      }
+    }
+  },
+  "official": {
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "brand": "Folia",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "1d19858ddeec91a8b7e2cde15f691a463ac1bf833c0921679392fc86cc304a84"
+    },
+    "migrate": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "imports": 2,
+      "finished": 2,
+      "refused": false,
+      "errors": false,
+      "log": "0983ac65986905d3d2029c7525116496bbe7c48b04a01d7a3e0d49f7e5aab06d"
+    },
+    "first": {
+      "nether": {
+        "archives": 0,
+        "extras": 0,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 0,
+        "extras": 0,
+        "active": true,
+        "previous": false
+      }
+    }
+  },
+  "intermediate": {
+    "conflict": {
+      "ready": false,
+      "code": 0,
+      "saved": true,
+      "imports": 0,
+      "finished": 0,
+      "refused": true,
+      "errors": true,
+      "log": "11e0467a6755919aed95679d7a9967b7257ecdeb022cc2f3326d6ec6c5e9d228"
+    },
+    "interrupted": {
+      "ready": false,
+      "code": 0,
+      "saved": true,
+      "imports": 0,
+      "finished": 0,
+      "refused": true,
+      "errors": true,
+      "log": "385f2a1982748626ffb8dcd48146e8f5526c8238db1884c1b2eab506eea92dcd"
+    }
+  },
+  "candidate": {
+    "program": "59cee0cd7e68268c4a9c45a7f206b1031c0b9e074a779d927aa7cdad8d07b989",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "b1c589a204c3440c45f353a536444511eaaafb067a0707e95406abf9bdc913f9"
+    },
+    "sourceFiles": {
+      "nether": 23,
+      "the_end": 24
+    },
+    "refusals": {
+      "conflict": {
+        "ready": false,
+        "code": 70,
+        "saved": false,
+        "barrels": [],
+        "imports": 0,
+        "finished": 0,
+        "refused": true,
+        "errors": true,
+        "log": "24d80f1bdbae163a70a8d93df25780e733cecec07c76f9d4c635d28cf7f66d2c"
+      },
+      "interrupted": {
+        "ready": false,
+        "code": 70,
+        "saved": false,
+        "barrels": [],
+        "imports": 0,
+        "finished": 0,
+        "refused": true,
+        "errors": true,
+        "log": "d532c47adc80244a02650d5a2f75cc4004c050a132ae390a2f6d79fee9bb23a8"
+      }
+    },
+    "migrate": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 2,
+      "finished": 2,
+      "refused": false,
+      "errors": false,
+      "log": "fa4e8413a7ebce6ec51f847ccc712db0af5ba55793d326f8eee7e6a9854bc70e"
+    },
+    "first": {
+      "nether": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      }
+    },
+    "again": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "d43ede375640729a4020bc21370f5b518ecc4c098da3fe37793807c9bbb89e0f"
+    },
+    "second": {
+      "nether": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      }
+    }
+  },
+  "fileTest": "WORLD_IMPORT_OK collision=true interrupted=true archive=true links=true"
+}
