@@ -18,6 +18,7 @@ import org.joml.Vector4f;
 /** 每个采样框都单独还原视线，颜色回调只用冻结的帧信息，不再查询下一帧的世界。 */
 public final class FramePixels {
     private static final AtomicBoolean busy = new AtomicBoolean();
+    private static final boolean NATURAL = Boolean.getBoolean("cocoheart.naturalTrial");
     private static long frames;
     private static long next;
     private static final java.util.Map<Long, Integer> prepared = new java.util.HashMap<>();
@@ -81,6 +82,7 @@ public final class FramePixels {
     private static Spot observe(Minecraft game, Matrix4f inverse, Vec3 eye, int w, int h, int x, int y, long fadeTime) {
         int cx = 0, cz = 0, light = -1, fade = -1, neighbours = 0, drawFade = -1;
         boolean boundary = false, visible = false, built = false;
+        int sectionY = Integer.MIN_VALUE;
         String label = null;
         // 先算中心，再检查框内其他 24 个像素，不能只靠四角推测阶梯遮挡。
         for (int n = 0; n < 25; n++) {
@@ -100,17 +102,22 @@ public final class FramePixels {
             int a = pos.getX() >> 4, b = pos.getZ() >> 4;
             var chunk = game.level.getChunkSource().getChunk(a, b, ChunkStatus.FULL, false);
             String kind;
-            if (chunk == null) kind = "absent";
+            if (NATURAL && hit.getType() != HitResult.Type.BLOCK) {
+                // 自然地形没有固定的地面高度，未命中时不可把射线末端当作目标区块。
+                kind = "unresolved";
+                chunk = null;
+            } else if (chunk == null) kind = "absent";
             else {
-                if (chunk.getBlockState(pos).is(Blocks.CONCRETE.red())) kind = "occluded";
+                if (NATURAL) kind = "natural";
+                else if (chunk.getBlockState(pos).is(Blocks.CONCRETE.red())) kind = "occluded";
                 else if (chunk.getBlockState(pos).is(Blocks.CONCRETE.lime())) kind = pos.getY() > -64 ? "ridge" : "lime";
                 else kind = chunk.getBlockState(pos).isAir() ? "air" : "other";
             }
             if (label != null) {
-                if (a != cx || b != cz || !kind.equals(label)) boundary = true;
+                if (a != cx || b != cz || (pos.getY() >> 4) != sectionY || !kind.equals(label)) boundary = true;
                 continue;
             }
-            label = kind; cx = a; cz = b;
+            label = kind; cx = a; cz = b; sectionY = pos.getY() >> 4;
             if (chunk != null) {
                 long key = SectionPos.asLong(cx, pos.getY() >> 4, cz);
                 drawFade = prepared.getOrDefault(key, -1);

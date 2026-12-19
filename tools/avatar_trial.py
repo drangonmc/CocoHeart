@@ -159,6 +159,8 @@ def customer(root, port, version, cp, assets, process, log, stop, ground, downli
            "--assetIndex", version["assetIndex"]["id"], "--width", "720", "--height", "420",
            "--quickPlayMultiplayer", "127.0.0.1:" + str(port)]
     if args.frames:
+        if args.natural:
+            cmd.insert(1, "-Dcocoheart.naturalTrial=true")
         (folder / "frame-check.trial").touch()
         source = reference.ROOT / "verification/client"
         subprocess.run(["javac", "--release", "25", "-proc:none", "-encoding", "utf8", "-d", probe, "-cp", cp,
@@ -275,8 +277,12 @@ def ground_report(text, begin, end, control):
 
 def frame_report(text, begin, end):
     frames = {}
+    missed_frames = set()
+    def missed(table, key):
+        table[key] = table.get(key, 0) + 1
+
     result = dict(clear=0, partial=0, boundary=0, absent=0, pending=0, fading=0, other=0,
-                  blocked=0, redConfirmed=0, air=0, openConfirmed=0, frames=0, anomalies=[])
+                  blocked=0, redConfirmed=0, air=0, openConfirmed=0, frames=0, anomalies=[], drawn=0, missingDraw={}, edgeMissingDraw={})
     for line in text.splitlines():
         if "FRAME_PROBE " not in line:
             continue
@@ -296,7 +302,15 @@ def frame_report(text, begin, end):
                 raise ValueError("邻区数量或绘制状态超出范围")
             result["drawSamples"] = result.get("drawSamples", 0) + 1
             if draw_fade >= 0:
-                result["drawn"] = result.get("drawn", 0) + 1
+                result["drawn"] += 1
+            else:
+                # 框跨界时，中心区段仍有可核对的状态。单独统计，不把整框像素当作纯色地面。
+                reason = (label if label in ("absent", "air", "outside", "unresolved") else
+                          "missingNeighbours" if neighbours < 8 else "waiting")
+                missed(result["missingDraw"], reason)
+                missed_frames.add(frame)
+                if edge or label == "outside":
+                    missed(result["edgeMissingDraw"], reason)
         if not (0 <= spot < 5 and 0 <= green <= 25 and 0 <= lag < 10000):
             raise ValueError("像素位置、数量或回读延迟异常")
         batch = frames.setdefault(frame, {})
@@ -313,6 +327,17 @@ def frame_report(text, begin, end):
         elif label == "air":
             key = "air"
             result["openConfirmed"] += int(green < 5)
+        elif label in ("natural", "unresolved"):
+            # 自然地形没有规定的地面颜色。只核对命中、绘制和淡入，不宣称像素全部正确。
+            if label == "unresolved":
+                key = "unresolved"
+            elif draw_fade == -1:
+                key = "pending"
+            elif 0 <= draw_fade < 100:
+                key = "fading"
+            else:
+                key = "natural"
+            result.setdefault(key, 0)
         elif green == 25 and label in ("lime", "ridge"):
             key = "clear"
         elif label == "absent":
@@ -326,12 +351,16 @@ def frame_report(text, begin, end):
         else:
             key = "other"
         result[key] += 1
-        if key != "clear":
+        if key not in ("clear", "natural"):
             result["anomalies"].append([frame, stamp-begin, spot, cx, cz, key, label, visible, built,
                                          fade, light, green, red, g, blue, lag, duration, neighbours, draw_fade])
     if any(len(group) != 5 or len(set(group.values())) != 1 for group in frames.values()):
         raise ValueError("同一画面缺采样点或时间不一致")
     result["frames"] = len(frames)
+    if "drawSamples" in result and (result["drawSamples"] != len(frames) * 5
+                                    or result["drawn"] + sum(result["missingDraw"].values()) != result["drawSamples"]):
+        raise ValueError("绘制样本缺失或混用了旧版记录")
+    result["missingDrawFrames"] = len(missed_frames)
     return result
 
 
@@ -355,6 +384,14 @@ def run(args):
             (home / "hole.trial").touch()
         terrain = dict(biome="minecraft:plains", layers=[dict(block="minecraft:lime_concrete", height=1)])
         text = re.sub(r"(?m)^generator-settings=.*$", "generator-settings=" + json.dumps(terrain), text)
+    if args.natural:
+        (home / "natural.trial").touch()
+        if args.high:
+            (home / "high.trial").touch()
+        text = text.replace("level-type=minecraft:flat", "level-type=minecraft:normal")
+        text = re.sub(r"(?m)^generator-settings=.*$", "generator-settings={}", text)
+        if "level-type=minecraft:normal" not in text:
+            raise ValueError("未确认自然世界生成设置")
     backend_zip = args.compressed or args.backend_only
     client_zip = args.compressed or args.client_only
     if args.relief:
@@ -410,7 +447,9 @@ def run(args):
                   samples=[list(map(int, s)) for s in samples], speedWarnings=lines.count("moved too quickly!"))
     if args.frames:
         report["pixels"] = frame_report((root / "client.log").read_text("utf8", errors="replace"), int(begin), int(end))
-        report.update(noFade=args.no_fade, cover=args.cover, hole=args.hole, relief=args.relief)
+        if args.natural:
+            report["altitude"] = 158 if args.high else 112
+        report.update(natural=args.natural, noFade=args.no_fade, cover=args.cover, hole=args.hole, relief=args.relief)
     elif args.ground:
         report["ground"] = ground_report((root / "client.log").read_text("utf8", errors="replace"),
                                          int(begin), int(end), args.hole)
@@ -445,13 +484,16 @@ def run(args):
         raise ValueError("没有确认移动、客户端接收和世界绘制")
     if args.frames:
         result = report["pixels"]
+        if args.natural and ("AVATAR_NATURAL" not in lines or result.get("natural", 0) < 25):
+            raise ValueError("缺少自然地形命中对照")
         if args.relief and ("AVATAR_RELIEF 42" not in lines or result.get("raised", 0) < 20):
             raise ValueError("未验证起伏地形")
         if result.get("drawSamples") != result["frames"] * 5 or not result.get("drawn"):
             raise ValueError("本次没有可靠的绘制清单记录")
         if result["frames"] < 50 or (args.cover and result["redConfirmed"] < 3) or (args.hole and result["openConfirmed"] < 3):
             raise ValueError("没有足够的同帧样本或未识别对照物")
-        if any(result[key] for key in ("absent", "pending", "fading", "other", "partial")):
+        if (any(result.get(key) for key in ("absent", "pending", "fading", "other", "partial", "unresolved"))
+                or any(result["edgeMissingDraw"].get(k) for k in ("absent", "missingNeighbours", "waiting", "unresolved"))):
             raise ValueError("完整地面出现异常，保留同帧测量")
     elif args.ground:
         result = report["ground"]
@@ -472,6 +514,8 @@ if __name__ == "__main__":
     parser.add_argument("--frames", action="store_true", help="仅给本次试验客户端加装内存中的帧末观察器")
     parser.add_argument("--cover", action="store_true", help="使用红色遮挡条作阳性对照")
     parser.add_argument("--no-fade", action="store_true", help="只在临时客户端关闭区块淡入")
+    parser.add_argument("--high", action="store_true", help="自然地形的高空对照，起点从 112 提升到 158")
+    parser.add_argument("--natural", action="store_true", help="使用固定种子的自然地形，单列未命中的视线")
     parser.add_argument("--ground", action="store_true", help="在独立客户端采样试验地面，不读取桌面")
     parser.add_argument("--pause", action="store_true", help="图形试验中额外暂停下行 3.5 秒，保留所有失败记录")
     parser.add_argument("--hole", action="store_true", help="只在地面对照中移除两块试验地面")
@@ -484,6 +528,10 @@ if __name__ == "__main__":
     compression.add_argument("--backend-only", action="store_true", help="只在代理至游戏服一段压缩")
     parser.add_argument("--accept-eula", action="store_true", required=True)
     args = parser.parse_args()
+    if args.high and not args.natural:
+        parser.error("--high 仅供自然地形对照")
+    if args.natural and (not args.frames or args.hole or args.cover or args.relief):
+        parser.error("--natural 需要 --ground --frames，不能混用预设地形")
     if args.relief and (not args.frames or args.cover or args.hole):
         parser.error("--relief 只用于独立帧末地形对照")
     if args.frames and not args.ground or (args.no_fade or args.cover) and not args.frames or args.cover and args.hole:
