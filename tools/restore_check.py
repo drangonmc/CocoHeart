@@ -60,6 +60,13 @@ def files(folder):
 
 def ledger_revision(path):
     # 只用于已冻结且无日志的副本。只读打开，不能在这里生成数据库、日志或共享内存。
+    # immutable 只读连接不一定能反映停机前的日志模式。先读主文件头的写入与读取版本。
+    with path.open("rb") as stream:
+        header = stream.read(20)
+    if header[:16] != b"SQLite format 3\0" or len(header) != 20:
+        raise ValueError("无法识别交易文件头，请保留原件")
+    if header[18:20] != b"\x01\x01":
+        raise ValueError("本地交易簿不接受 WAL 或未知日志模式，请保留配套文件并检查来源")
     try:
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
             db.execute("PRAGMA trusted_schema=OFF")
@@ -81,7 +88,8 @@ def check_books(folder, inventory, books):
         for path in paths:
             if not path.resolve(strict=True).is_relative_to(folder) or not stat.S_ISREG(reject_link(path).st_mode):
                 raise ValueError("交易文件位置不符")
-            if any(path.with_name(path.name + suffix).exists() for suffix in ("-wal", "-shm", "-journal")):
+            if (any(path.with_name(path.name + suffix).exists() for suffix in ("-wal", "-shm", "-journal"))
+                    or any(p.name.startswith(path.name + "-mj") for p in path.parent.iterdir())):
                 raise ValueError("仍有交易日志或共享内存，先在独立副本完成恢复并正常停机")
         if ledger_revision(paths[0]) != ledger_revision(paths[1]):
             raise ValueError("交易簿与配套文件版本不同，请保留原件核对备份时点")
