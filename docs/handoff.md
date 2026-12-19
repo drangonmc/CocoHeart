@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-第九阶段继续。先核对[持续验收进度](qualification.md)、[置物架和存档复测](stage9-shelves.md)及最新主分支。正式高峰为 200 人同时在线。GitHub 上已合并 #188 至 #195 的八项独立改动，后续复核报告单独提交。正式服未切换。
+第九阶段继续，已推进旧维度导入及服主管理。先看[持续验收进度](qualification.md)、[旧维度导入](stage10-import.md)和[本地诊断](diagnose.md)。#197 至 #200 已合并，另有交付记录。仍未切换正式服。
 
 更新于 2026-12-19。**第九阶段继续。** 先读[上轮账本配对](stage9-matched-restore.md)、[启动及迁移](startup.md)和[交易说明](trades.md)。[上一轮](stage9-safety.md)的玩家核对目录仅作历史参考。正式服未切换。
 
@@ -10,7 +10,7 @@
 
 1. 先核对用户最新要求、当前分支、本地未提交内容和远端主分支。若上次中断，先查对应拉取请求、运行中的任务和测试日志。不要重复推送、覆盖半成品或拿上一次的成功日志顶替本次结果。
 2. 读[路线图](../ROADMAP.md)中的当前编号，按需打开[复测入口](../CONTRIBUTING.md)。版本与上游来源只以 [baseline.json](../baseline.json) 为准，当前为 26.3、Folia 第 31 版、Java 25。
-3. 当前交付指纹开头 `13ba3733576c8697`，构建 `.work/candidate-39ttfjlg`，交付 `.work/delivery/26.3-shelves-20261219`。记录在 `.work/records/nineV-*.log`。优先复查新回传的 Neon Linux 测试，分开云容器和目标机。云端进行 50、100、200 人及长跑，本机只做小规模复现与交付核对。已给服主任务单，未确认云端是否开始。4 人集中和 8 人分散已验证，不能外推到 200 人。查 release-order、release-verify、release-shelf、release-join、release-start、peak-scatter、draft-before、fix-PendingDepositCheck、boot。20 份主题、65 份上游文件。旧版无标记资料和多份共同回退仍依赖停机清单。后续验证跨区传送开关容器、两份确认记录同退、旧世界插件额外文件保留与分世界管理。未在本机安排后台长跑。
+3. 当前候选指纹开头 `0950eb844e395796`，构建 `.work/candidate-fx09asyp`，交付 `.work/delivery/26.3-import-20261219`。查 `.work/records/nineW-*.log` 的 import-old、import-official、import-refusals、copy-before、release-import、release-verify、release-order、release-diagnose、release-scripts、release-recheck、release-boot。20 份主题，66 份上游文件。正式高峰 200 人。Neon 任务单已交服主，云端是否开跑需据回执确认，不能假设有活跃进程。云端做分档和长跑，本机只做小规模复现及交付。优先复查云端结果、跨区传送时关窗、旧版自定义内容与分世界管理。#196 的 4 人集中和 8 人分散仅证明小规模入服。旧目录导入只测重排的 26.3 副本，须保留完整旧版。没有本机后台长测。
 4. 第九阶段已验多文件文字辅助类、主动取消、普通玩家默认公告、特定发行版定时公告与回城。复跑 `cancel_trial.py`、`audience_trial.py`、`bulletin_trial.py --reviewed`、`publisher_trial.py`、`soak_trial.py`，参考贡献说明与 `.work/records/nineF-*.log`。已确认 TP Spawn 1.3.1 的冷却漏记，独立修订版在两个核心各通过 32 轮双人试验。见 `.work/records/nineG-*.log`，后续优先复测作者新版。领地与箱锁待提供正式副本。三人同区退出时等盘会叠加，旧告警的逐笔时长未知。见 `logout_trial.py`、`logout_report.py` 和 `.work/records/nineG-disk-*.log`、`nineG-retry-*.log`、`nineG-final-*.log`。只在隔离测试中模拟慢盘，未改生产核心。下一步按补丁清单补足目标 Linux 高峰、插件和前三名证据，先查配置，不取消写盘确认。
 5. 另保留第八阶段跑图缺口。用 `--bend` 比较一个、两个、三个地形线程，记录每个角色当前区块及前方 1 至 3 区块的实际接收。首批交付包 `0bccc3f2` 单线程有 14 步脚下缺口，前方 1 至 3 块缺口的步数分别为单线程 160、两线程 47、三线程 0。三场都完整跑完，不要用重跑掩盖失败。继续在授权的目标机副本核对满盘、长跑、备份账号、真实公网和客户端画面。GitHub Ubuntu 已验普通账号替换外来文件。没有在正式服或真实玩家数据上测试。查 `.work/records/n9*.log` 和首批报告，未安排后台长测。
 
