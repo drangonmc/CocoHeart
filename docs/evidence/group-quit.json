@@ -1,0 +1,215 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "samples": {
+    "same": {
+      "application": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "timeline": {
+        "elapsedMs": 338.36,
+        "playersMs": [
+          90.2639,
+          50.2637,
+          83.0771,
+          113.8984
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 340,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "readBack": true,
+      "log": "9a9faf3d6f8ab9c8725ec62ff51b131e5a81a4b97a1d581013ff9a275891a5f9",
+      "recording": "dca0ef47075035b5be66781091b245f70340c24e7fd25ab2b161ac74c7ef3108"
+    },
+    "spread": {
+      "application": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "timeline": {
+        "elapsedMs": 217.8,
+        "playersMs": [
+          59.8427,
+          87.2655,
+          115.4506,
+          157.3369
+        ],
+        "batchSizes": [
+          2,
+          1,
+          1
+        ],
+        "largestIntervalMs": {
+          "1": 220,
+          "2": 89,
+          "3": 118
+        },
+        "competingForces": 0,
+        "overlap": true
+      },
+      "readBack": true,
+      "log": "25fdbc339ae5e7f0126266edf600cecfafc05f893b696a764a7c10740887c8a9",
+      "recording": "24ff0c8b00c92b43d09b683d7f4363be31c2aea5e2c724ac577065b066dfe421"
+    },
+    "same-peak": {
+      "application": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "timeline": {
+        "elapsedMs": 767.1,
+        "playersMs": [
+          196.332,
+          184.1894,
+          242.4777,
+          143.2144
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 770,
+          "2": 51,
+          "3": 52
+        },
+        "competingForces": 29,
+        "overlap": false
+      },
+      "readBack": true,
+      "log": "2cb808739c2a4fae64c6e09d804cc864528eb938b6b0891733ed3b47753a9c75",
+      "recording": "19c7b96cc192dfdd128b49dd272f66c69b782ae10dfc17f0f82d3df7fa25162a"
+    },
+    "spread-peak": {
+      "application": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "timeline": {
+        "elapsedMs": 465.22,
+        "playersMs": [
+          253.1221,
+          250.0808,
+          248.1316,
+          211.1511
+        ],
+        "batchSizes": [
+          2,
+          1,
+          1
+        ],
+        "largestIntervalMs": {
+          "1": 461,
+          "2": 255,
+          "3": 253
+        },
+        "competingForces": 12,
+        "overlap": true
+      },
+      "readBack": true,
+      "log": "a0d5b2f4d8ed62f17b3ce69c062c4814e043e97ec98a8c8d2ef63827b33e935b",
+      "recording": "ed68d6e60957e93579d49ebe4ff683d53f8152fadab02e97c8ca5d6f89d50bdc"
+    },
+    "same-official": {
+      "application": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "timeline": {
+        "elapsedMs": 63.36,
+        "playersMs": [
+          26.3882,
+          12.5408,
+          11.3597,
+          11.9536
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 64,
+          "2": 51,
+          "3": 50
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "readBack": true,
+      "log": "202acffe3436060144187ed605ad9be7af2a8dfd38c68ea838a13ea44384182d",
+      "recording": "9b186980d76d7fe94a75f946e180e194b9be7cc2a90e0ac8b2d05f7c8a3d3c33"
+    },
+    "same-official-peak": {
+      "application": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "timeline": {
+        "elapsedMs": 510.47,
+        "playersMs": [
+          87.8981,
+          146.2309,
+          143.214,
+          132.2874
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 512,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 17,
+        "overlap": false
+      },
+      "readBack": true,
+      "log": "faddecd9ff951f736a89fc64857460386e376ed0dbad0c00a2555f0988d41540",
+      "recording": "ff8ed74671295e467fe49bf7389ec4897b036e4cbbad3590cf70d34d15aec70c"
+    },
+    "spread-official-peak": {
+      "application": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "timeline": {
+        "elapsedMs": 224.8,
+        "playersMs": [
+          137.5889,
+          136.3336,
+          135.5995,
+          86.3425
+        ],
+        "batchSizes": [
+          2,
+          1,
+          1
+        ],
+        "largestIntervalMs": {
+          "1": 225,
+          "2": 139,
+          "3": 137
+        },
+        "competingForces": 9,
+        "overlap": true
+      },
+      "readBack": true,
+      "log": "dc1c62b212de723c4a7f041f3365417ea91ebe1efddb03bfb009013b125cc602",
+      "recording": "6940c45798af45934e13d69f950d1f3f377e4af7ba20d32271aa15fd60ba98f7"
+    },
+    "single": {
+      "application": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "timeline": {
+        "leaveMs": 425.1304,
+        "playerForceMs": 128.432,
+        "statisticsMs": 9.0397,
+        "forceStartMs": 17.458,
+        "statsStartMs": 147.226,
+        "competingForces": 0,
+        "competingOverlapMs": 0,
+        "regions": {
+          "same": {
+            "largestGapMs": 427,
+            "ticksInside": 1
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 8
+          },
+          "remoteB": {
+            "largestGapMs": 52,
+            "ticksInside": 8
+          }
+        }
+      },
+      "readBack": true,
+      "log": "eeda80c7071ca5601f1b67ba96d93caf101018671b5d8e2e809bc6d0a59b977a",
+      "recording": "e71bbde5c136287800ff75200a91e9140f0126d300b8a34d03a60902717daa37"
+    }
+  }
+}

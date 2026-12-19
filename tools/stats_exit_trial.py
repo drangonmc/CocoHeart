@@ -23,7 +23,9 @@ import player_trial
 import reference
 import world_trial
 
-ACTORS = ["StatTrial" + str(i) for i in range(4)]
+def actors(layout):
+    return ["StatTrial" + str(i) for i in range(4 if layout == "single" else 7)]
+
 SOURCE = "net/minecraft/stats/ServerStatsCounter.java"
 
 
@@ -117,7 +119,33 @@ def compare_clocks(calls, text, samples):
                 competingForces=len(spans), competingOverlapMs=round(overlap / 1e6, 3) if force else None, regions=result)
 
 
-def interact(home, log, proc, port, phase, delayed, pressure, samples):
+def group_clock(calls, text, samples):
+    # 前四人发出退出请求，确认三个留下来的玩家都恢复推进，再让他们离开。
+    leaves = sorted((s for s in calls if s.name == logout_report.LEAVE), key=lambda s: s.start)
+    first = leaves[:4]
+    start = first[0].start
+    end = max(s.end for s in first)
+    if len(leaves) != 7 or leaves[4].start <= end:
+        raise ValueError("对照角色提前离开")
+    intervals = {}
+    for site in (1, 2, 3):
+        data, = re.findall(r"STATS_CLOCK " + str(site) + r" ([0-9,]+)", text)
+        times = [int(t) * 1_000_000 for t in data.split(",") if t]
+        if not times[0] <= start < end < times[-1] or times != sorted(times):
+            raise ValueError("对照地区计时不完整")
+        intervals[str(site)] = max((b - a) // 1_000_000 for a, b in zip(times, times[1:]) if a < end and b > start)
+    groups = {}
+    for item in first:
+        group, = [x for x in calls if x.name == logout_report.TICK and x.contains(item)]
+        groups[group] = groups.get(group, 0) + 1
+    overlap = sum(1 for a, b in samples if a < end and b > start)
+    return dict(elapsedMs=round((end - start) / 1e6, 2), playersMs=[x.ms() for x in first],
+                batchSizes=sorted(groups.values(), reverse=True), largestIntervalMs=intervals,
+                competingForces=overlap, overlap=any(x.start < y.end and y.start < x.end
+                                                    for i, x in enumerate(first) for y in first[i + 1:]))
+
+
+def interact(home, log, proc, port, phase, delayed, pressure, samples, layout):
     until = time.monotonic() + 150
     def status():
         text = log.read_text("utf8", errors="replace")
@@ -133,7 +161,7 @@ def interact(home, log, proc, port, phase, delayed, pressure, samples):
     clients = {}
     departed = False
     with ExitStack() as stack:
-        for name in ACTORS:
+        for name in actors(layout):
             sock = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=20))
             reader = stack.enter_context(sock.makefile("rb", buffering=0))
             clients[sock] = (player_trial.LocalPlayer(sock, port, name=name, player_id=item_trial.profile(name)), reader)
@@ -149,25 +177,26 @@ def interact(home, log, proc, port, phase, delayed, pressure, samples):
                 if delayed:
                     (home / "stats-delay.trial").touch()
                 stack.enter_context(busy_disk(home, pressure, samples))
-                sock = next(iter(clients))
-                clients.pop(sock)
-                sock.shutdown(socket.SHUT_RDWR)
+                peers = list(clients)
+                for sock in [peers[0], *peers[4:]]:
+                    clients.pop(sock)
+                    sock.shutdown(socket.SHUT_RDWR)
                 departed = True
             if departed and "StatTrial0 lost connection" in lines:
                 if delayed and "STATS_WAIT_END" not in lines:
                     continue
-                if "STATS_RESUMED" in lines:
+                if all(f"STATS_RESUMED {site}" in lines for site in (1, 2, 3)):
                     break
-    while not all(name + " lost connection" in status() for name in ACTORS):
+    while not all(name + " lost connection" in status() for name in actors(layout)):
         time.sleep(.1)
     time.sleep(.6)
 
 
-def session(home, jar, phase, overlay, pressure=False, samples=None):
+def session(home, jar, phase, overlay, layout, pressure=False, samples=None):
     port = player_trial.configure_port(home)
     log = home.parent / (phase + ".log")
     options = ["java", "-Xmx2300M", "-XX:ActiveProcessorCount=5", "-Dterminal.ansi=false", "-Dterminal.jline=false",
-               "-Dtrial.phase=" + phase, "-Dtrial.player=" + str(item_trial.profile(ACTORS[0])) + ".json"]
+               "-Dtrial.phase=" + phase, "-Dtrial.layout=" + layout, "-Dtrial.player=" + str(item_trial.profile(actors(layout)[0])) + ".json"]
     if sys.platform == "win32":
         options.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     if phase == "stall":
@@ -177,7 +206,7 @@ def session(home, jar, phase, overlay, pressure=False, samples=None):
         proc = subprocess.Popen([*options, *program, "--nogui"], cwd=home, stdin=subprocess.PIPE, stdout=output,
                                 stderr=subprocess.STDOUT)
         try:
-            interact(home, log, proc, port, phase, bool(overlay), pressure, samples)
+            interact(home, log, proc, port, phase, bool(overlay), pressure, samples, layout)
         finally:
             if proc.poll() is None:
                 try:
@@ -201,6 +230,7 @@ def session(home, jar, phase, overlay, pressure=False, samples=None):
 
 
 def run(args):
+    layout = args.layout
     if args.official:
         reference.check_inputs()
         jar, meta = reference.SERVER, None
@@ -212,19 +242,20 @@ def run(args):
     overlay = build_probe(args.source or args.candidate, jar, meta, root) if args.delay else None
     home = root / "test"
     world_trial.prepare(home, "stats")
-    (home / "whitelist.json").write_text(json.dumps([dict(name=n, uuid=str(item_trial.profile(n))) for n in ACTORS]), "utf8")
+    (home / "whitelist.json").write_text(json.dumps([dict(name=n, uuid=str(item_trial.profile(n))) for n in actors(layout)]), "utf8")
     shutil.copyfile(reference.ROOT / "verification/logout.jfc", home / "logout.jfc")
-    session(home, jar, "seed", None)
-    stats = home / "cocoheart_trial_stats/players/stats" / (str(item_trial.profile(ACTORS[0])) + ".json")
+    session(home, jar, "seed", None, layout)
+    stats = home / "cocoheart_trial_stats/players/stats" / (str(item_trial.profile(actors(layout)[0])) + ".json")
     old = stats.stat().st_size
     if json.loads(stats.read_text("utf8"))["stats"]["minecraft:custom"]["minecraft:jump"] != 30:
         raise ValueError("初始统计不符")
     samples = []
-    text = session(home, jar, "stall", overlay, args.pressure, samples)
+    text = session(home, jar, "stall", overlay, layout, args.pressure, samples)
     calls = logout_report.read_events(home / "leave.jfr")
-    measurements = logout_report.summarize(calls, not args.official, expected=4)
+    measurements = logout_report.summarize(calls, not args.official, expected=len(actors(layout)))
     data = dict(program=legacy_trial.sha(jar), simulated=args.delay, before=old, measurements=measurements)
-    data["timeline"] = compare_clocks(calls, text, samples)
+    data["layout"] = layout
+    data["timeline"] = (compare_clocks if layout == "single" else group_clock)(calls, text, samples)
     data["pressure"] = args.pressure
     if args.pressure and not data["timeline"]["competingForces"]:
         raise ValueError("压力文件的实际写入时段没有重叠")
@@ -239,7 +270,7 @@ def run(args):
             raise ValueError("地区等待情况不符")
     if json.loads(stats.read_text("utf8"))["stats"]["minecraft:custom"]["minecraft:jump"] != 31:
         raise ValueError("统计没有更新")
-    session(home, jar, "read", None)
+    session(home, jar, "read", None, layout)
     data["verified"] = True
     (root / "report.json").write_text(json.dumps(data, indent=2) + "\n", "utf8")
     print("STATS_OK", data.get("during"), data.get("ticks"), [g["connectionMs"] for g in measurements])
@@ -251,11 +282,15 @@ if __name__ == "__main__":
     version.add_argument("--candidate", type=Path)
     version.add_argument("--official", action="store_true")
     parser.add_argument("--source", type=Path, help="仅用于模拟等待，提供同一份内部核心的源码目录")
+    parser.add_argument("--layout", choices=["single", "same", "spread"], default="single",
+                        help="单人、四人同区退出或四人分散在三个地区退出")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--pressure", action="store_true", help="在真实退出时刻对同一磁盘上的独立试验文件做限量写入")
     mode.add_argument("--delay", action="store_true", help="只在中间轮的一个角色插入 10.31 秒可识别等待")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
+    if options.delay and options.layout != "single":
+        parser.error("人为等待只用于单人对照")
     if options.official and (options.delay or options.source):
         parser.error("官方对照只允许实际运行，不接受修改程序的参数")
     if not options.accept_eula:
