@@ -1,0 +1,38 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "files": 16,
+  "activeAfterLoginAndReboot": 11,
+  "unavailable": 5,
+  "errorsPerLaunch": 5,
+  "shownItems": [
+    [
+      6,
+      9,
+      24,
+      27,
+      33
+    ],
+    [
+      9,
+      24,
+      27,
+      33
+    ]
+  ],
+  "accounts": [
+    "87.50",
+    "12.50"
+  ],
+  "transfers": 1,
+  "clientMessages": [
+    1,
+    1
+  ],
+  "onlineRecords": 2,
+  "visits": 4,
+  "warehouseRows": 0,
+  "first": "e5da63d28810149b0ef2aec1b64cc779a74440c99a627b3071839afc25560b5e",
+  "second": "61675a3dc4702892c6bab0acb405a26718fad6f5135d060d3830a3dc30d7a63c",
+  "dataSource": "isolated SQLite plus temporary Redis",
+  "sampleDistribution": "26.2 for Linux x64, tested with Windows SQLite runtime"
+}
