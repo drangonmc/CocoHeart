@@ -1,0 +1,335 @@
+{
+  "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+  "platform": "Windows",
+  "game": "26.3",
+  "targetAccepted": false,
+  "firstAttempt": {
+    "step": "sell",
+    "exit": 1,
+    "log": "7038f546bdccdc01b4889c34d6764fe558050f838e5a3edd90f88303b1c2125f",
+    "reason": "客户端检查使用了完整消息标记，期望值只含后半段。核对日志后修正接收端并从新世界重跑。"
+  },
+  "amount": 1250,
+  "itemCount": 7,
+  "slot": 1,
+  "occupiedSlot": 0,
+  "occupiedBread": 2,
+  "sharedRows": 1,
+  "privateRows": 2,
+  "runs": {
+    "sqlite": {
+      "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+      "plugins": {
+        "CocoCounter": "040081c0333ebe2f25572ffd2a0f628af32a8b6ff0d651aa16bdc532b2773152",
+        "CocoHeartReceipts-0.2.0": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+        "CocoParcel": "77e5ed5c5d0ccca5cb68942ed8c39cd6d617641e51add0c288e9aaa7845ed62e"
+      },
+      "backend": "sqlite",
+      "targetAccepted": false,
+      "phases": {
+        "sell": {
+          "log": "04b14f756ade764ee74e66fbb920ed9fbba9bea73c325ceb7ac2460d956bbebf",
+          "seller": [
+            "LISTED"
+          ],
+          "buyer": [
+            "PAID"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY sell",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE sell pending"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2
+        },
+        "empty": {
+          "log": "8ffbc0f6c1cddea8badf0d561fe0363db978263269bd7102f578e15a157f5101",
+          "seller": [],
+          "buyer": [
+            "HOLD"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY empty",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE empty held"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2
+        },
+        "wrong": {
+          "log": "8c38d559f95ebd5dcce9c37ad034e2143f0390f11dca040a1aef5617de920aa2",
+          "seller": [],
+          "buyer": [
+            "HOLD"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY wrong",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE wrong held"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2
+        },
+        "claim": {
+          "log": "62323ce322912bc528b524cd8f797296640b7d213c53bf9b7341d35ca3292996",
+          "seller": [],
+          "buyer": [
+            "RECEIVED"
+          ],
+          "exit": 1,
+          "interrupted": true,
+          "oldLoginRejected": true,
+          "markers": [
+            "COUNTER_READY claim",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_REJOIN_READY",
+            "COUNTER_OLD_REJECTED",
+            "COUNTER_DONE claim full-then-inserted"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2
+        },
+        "recover": {
+          "log": "c657b3dbbfb63aca7bd106fa6eed0335459c9cd7304b69dae7723ae764a1f42d",
+          "seller": [],
+          "buyer": [
+            "ALREADY"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY recover",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE recover ADDED"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 3
+        },
+        "again": {
+          "log": "1f2aa5f7a84cb27ddd3837e061b96584c22d861a5713dad3bbc41717610c9b83",
+          "seller": [],
+          "buyer": [
+            "ALREADY"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY again",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE again REPEATED"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 3
+        }
+      }
+    },
+    "mysql-redis": {
+      "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+      "plugins": {
+        "CocoCounter": "040081c0333ebe2f25572ffd2a0f628af32a8b6ff0d651aa16bdc532b2773152",
+        "CocoHeartReceipts-0.2.0": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+        "CocoParcel": "77e5ed5c5d0ccca5cb68942ed8c39cd6d617641e51add0c288e9aaa7845ed62e"
+      },
+      "backend": "mysql-redis",
+      "targetAccepted": false,
+      "phases": {
+        "sell": {
+          "log": "a4c9ac885d06fddb059ca494fb9f55da75383f6b354a94528ef78a4e287a270e",
+          "seller": [
+            "LISTED"
+          ],
+          "buyer": [
+            "PAID"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY sell",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE sell pending"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2,
+          "reminders": 2
+        },
+        "empty": {
+          "log": "3118ca474dcd765a79aa17559a6eb0aa79c79bf34f0b0f46e060cc121117841e",
+          "seller": [],
+          "buyer": [
+            "HOLD"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY empty",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE empty held"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2,
+          "reminders": 2
+        },
+        "wrong": {
+          "log": "5227f564054e5ebcb2a85c7ec90aee1d1c56c4845a31e4b44b3f6911625bc3a5",
+          "seller": [],
+          "buyer": [
+            "HOLD"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY wrong",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE wrong held"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2,
+          "reminders": 2
+        },
+        "claim": {
+          "log": "4681358136fede13dcc40e381261ed1b1332a367d632a8dfc1f235ee2c5363db",
+          "seller": [],
+          "buyer": [
+            "RECEIVED"
+          ],
+          "exit": 1,
+          "interrupted": true,
+          "oldLoginRejected": true,
+          "markers": [
+            "COUNTER_READY claim",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_REJOIN_READY",
+            "COUNTER_OLD_REJECTED",
+            "COUNTER_DONE claim full-then-inserted"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2,
+          "reminders": 2
+        },
+        "recover": {
+          "log": "5d377db2f0247454dc4b43a35a6299a121af25bfb6f6eca5d3f54d7ceb514489",
+          "seller": [],
+          "buyer": [
+            "ALREADY"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY recover",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE recover ADDED"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 3,
+          "reminders": 3
+        },
+        "again": {
+          "log": "0b03690bc24b6dda1577d45e86138fcdd69eb49621168a5396f9eeaa1b188daa",
+          "seller": [],
+          "buyer": [
+            "ALREADY"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY again",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE again REPEATED"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 3,
+          "reminders": 3
+        }
+      },
+      "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+      "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61"
+    }
+  }
+}
