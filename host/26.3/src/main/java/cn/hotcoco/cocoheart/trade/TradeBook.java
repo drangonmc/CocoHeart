@@ -36,6 +36,7 @@ public final class TradeBook implements AutoCloseable {
     private final Path path;
     private final UUID bookId;
     private volatile String identity;
+    private volatile boolean paired;
     private volatile boolean closed;
     private final java.util.concurrent.locks.ReentrantReadWriteLock lifetime = new java.util.concurrent.locks.ReentrantReadWriteLock();
 
@@ -58,6 +59,9 @@ public final class TradeBook implements AutoCloseable {
         Objects.requireNonNull(bookId);
         Path target = path.toAbsolutePath().normalize();
         if (!Files.notExists(target, LinkOption.NOFOLLOW_LINKS)) throw new java.nio.file.FileAlreadyExistsException(target.toString());
+        if (!Files.notExists(LedgerCheckpoint.file(target), LinkOption.NOFOLLOW_LINKS)) {
+            throw new java.nio.file.FileAlreadyExistsException("Trade checkpoint exists for " + target);
+        }
         Path temporary = Files.createTempFile(target.getParent(), ".creating-trade-", ".sqlite");
         try {
             new TradeBook(temporary, bookId).initialize();
@@ -100,12 +104,22 @@ public final class TradeBook implements AutoCloseable {
         var book = new TradeBook(path, bookId);
         try (var db = book.connect()) {
             book.verify(db);
+            LedgerCheckpoint.checkMode(db, "main");
             if (exists(db, "SELECT 1 FROM sqlite_master WHERE type='table' AND name='ledger_id'")) {
                 book.identity = readIdentity(db);
-                return book;
             }
         }
-        book.write(false, db -> { book.upgrade(db); return null; });
+        if (book.identity == null) {
+            if (!Files.notExists(LedgerCheckpoint.file(book.path), LinkOption.NOFOLLOW_LINKS)) {
+                throw new SQLException("Unexpected checkpoint for an older trade file");
+            }
+            book.write(false, db -> { book.upgrade(db); return null; });
+        }
+        try (var db = book.connect()) {
+            book.verify(db);
+            LedgerCheckpoint.activate(db, book.path);
+            book.paired = true;
+        }
         return book;
     }
 
@@ -199,6 +213,13 @@ public final class TradeBook implements AutoCloseable {
         checkThread();
         validate(item);
         write(false, db -> {
+            // 只跟踪真正从玩家背包扣除并发布的寄存。外部托管的报价不代表玩家已交货。
+            try (var query = statement(db, "SELECT offer FROM last_deposit WHERE seller=?", seller);
+                 var rows = query.executeQuery()) {
+                if (rows.next() && (previous == null || !previous.toString().equals(rows.getString(1)))) {
+                    throw new IllegalStateException("Previous deposit differs from latest physical listing");
+                }
+            }
             if (previous != null) {
                 if (exists(db, "SELECT 1 FROM intake WHERE id=?", previous)) {
                     throw new IllegalStateException("Complete the previous deposit first");
@@ -222,6 +243,10 @@ public final class TradeBook implements AutoCloseable {
             if (exists(db, "SELECT 1 FROM offer WHERE id=? AND seller=?", id, seller)) return false;
             changeOne(db, "INSERT INTO offer SELECT * FROM intake WHERE id=? AND seller=?", id, seller);
             changeOne(db, "DELETE FROM intake WHERE id=? AND seller=?", id, seller);
+            changeOne(db, """
+                    INSERT INTO last_deposit(seller,offer) VALUES(?,?)
+                    ON CONFLICT(seller) DO UPDATE SET offer=excluded.offer
+                    """, seller, id);
             return true;
         });
     }
@@ -420,11 +445,12 @@ public final class TradeBook implements AutoCloseable {
         }
     }
 
-    private static Connection configure(Connection db) throws SQLException {
+    private Connection configure(Connection db) throws SQLException {
         try (var statement = db.createStatement()) {
             statement.execute("PRAGMA busy_timeout=750");
             statement.execute("PRAGMA foreign_keys=ON");
             statement.execute("PRAGMA synchronous=FULL");
+            if (paired) LedgerCheckpoint.attach(db, LedgerCheckpoint.file(path));
             return db;
         } catch (SQLException | RuntimeException | Error failure) {
             try { db.close(); } catch (SQLException close) { failure.addSuppressed(close); }
@@ -439,6 +465,7 @@ public final class TradeBook implements AutoCloseable {
             }
         }
         if (identity != null && !identity.equals(readIdentity(db))) throw new SQLException("Trade file changed");
+        if (paired) LedgerCheckpoint.verify(db);
     }
 
     @FunctionalInterface
@@ -453,6 +480,7 @@ public final class TradeBook implements AutoCloseable {
             try {
                 if (!creating) verify(db);
                 T result = action.run(db);
+                if (paired) LedgerCheckpoint.changed(db);
                 sql.execute("COMMIT");
                 return result;
             } catch (SQLException | RuntimeException | Error failure) {

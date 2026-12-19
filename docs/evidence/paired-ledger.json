@@ -1,0 +1,114 @@
+{
+  "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+  "base": "8463dad9e56f14d82455ff84a912c44cebd2e32c98032c5b75b7449a0b91c2ec",
+  "preSale": [
+    "ROLLBACK_ACCEPTED second=PAID balance=8750",
+    "LEDGER_RESTORE_OK preSale=blocked missing=blocked divergent=blocked previous=paid second=sold"
+  ],
+  "seller": [
+    "DEPOSIT_ROLLBACK missingBlocked=false olderBlocked=false current=accepted",
+    "DEPOSIT_ROLLBACK missingBlocked=true olderBlocked=true current=accepted"
+  ],
+  "oldCheck": "SELLER_HISTORY_OK old=blocked wrongOwner=blocked current=published",
+  "processStop": "LEDGER_INTERRUPT_OK before=10000 after=11250 empty=blocked upgrade=11250",
+  "storageFaults": {
+    "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+    "checks": [
+      {
+        "step": "prepare",
+        "exit": 0,
+        "events": [
+          "TRADE_GUARD invalid oversized cancel closed ok",
+          "TRADE_ERRORS busy rollback restart conflict insufficient overflow missing wrongBook ok",
+          "TRADE_RACE same=true charges=1 sold=1",
+          "TRADE_RACE same=false charges=1 sold=1"
+        ]
+      },
+      {
+        "step": "debit",
+        "exit": 71,
+        "events": []
+      },
+      {
+        "step": "commit",
+        "exit": 72,
+        "events": [
+          "TRADE_RECOVER buyer=10000 seller=10000 paid=0"
+        ]
+      },
+      {
+        "step": "read",
+        "exit": 0,
+        "events": [
+          "TRADE_FINAL buyer=8750 seller=11250 receipts=1 replay=true"
+        ]
+      }
+    ],
+    "verifiedFiles": 4
+  },
+  "firstAttempt": {
+    "timeoutSeconds": 90,
+    "stage": "empty test MySQL initialization after negative controls"
+  },
+  "mysqlRedis": {
+    "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+    "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+    "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+    "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+    "checkpoint": [
+      "TRADE_READY",
+      "TRADE_BOX 1 given",
+      "TRADE_BOX 2 pending",
+      "TRADE_DONE checkpoint verified"
+    ],
+    "rejectedDatabases": {
+      "empty": {
+        "log": "86c54c52bc230b47623bab0b3f6d8b19086b21266c8af4d433b7f328d4bf58ed",
+        "rows": 0,
+        "enteredDelivery": false
+      },
+      "wrong-buyer": {
+        "log": "013ca453a9ab5fe1477930e19e94a7c21956d7373eb720c9760e4d52dfb8a7c4",
+        "rows": 2,
+        "enteredDelivery": false
+      }
+    },
+    "swappedActorsRejected": true,
+    "write": [
+      "TRADE_READY",
+      "TRADE_REPAIRED 2",
+      "TRADE_STALE rejected",
+      "TRADE_BOX 1 already",
+      "TRADE_BOX 2 given",
+      "TRADE_DONE write verified"
+    ],
+    "replays": [
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "e547bf50569e1ee7e78d2599d73dfeab3b6914c8f0c3560345ee4fecf58d1fb6"
+      },
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "c94b1a26735e0859c97e621853232de065365ac4243da6e2a5c3b39d42062e5c"
+      }
+    ],
+    "files": 224,
+    "amounts": [
+      12500,
+      8750,
+      8750
+    ],
+    "mysqlRows": 2,
+    "reminders": 2
+  }
+}

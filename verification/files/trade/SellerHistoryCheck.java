@@ -26,6 +26,7 @@ public final class SellerHistoryCheck {
             book.addAccount(seller, 10000);
             book.addAccount(other, 10000);
             Files.copy(dir.resolve("current.sqlite"), dir.resolve("earlier.sqlite"));
+            Files.copy(dir.resolve("current.sqlite.checkpoint"), dir.resolve("earlier.sqlite.checkpoint"));
             book.stage(previous, seller, 1250, item, null);
             if (!book.publish(seller, previous)) throw new AssertionError("not published");
             try (var earlier = TradeBook.open(dir.resolve("earlier.sqlite"), id)) {
