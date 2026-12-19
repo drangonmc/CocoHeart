@@ -2,7 +2,7 @@
 
 目标是让 HotcocoServer 的老玩家换版本后还能找到自己的家，拿到原来的东西，照常开机器。人多时能看清哪里开始卡，出了故障能恢复，下一次换版能说明每项改动的去留。
 
-**当前开发到第九阶段。** 新一轮[生产风险复查](docs/production-review.md)包含[实物入库](docs/intake.md)、[数据库进程恢复](docs/database-recovery.md)、[仓库维护](docs/maintenance.md)和[三款末影箱插件](docs/public-plugins.md)。已核对[卸载、拆箱、机械和回执服务](docs/handoff-verification.md)。[13 项复查](docs/stage9-review.md)已覆盖跨区双箱、半满溢出和写入途中停用。[压缩及退出测量](docs/flight-diagnosis.md)保留实际数据。[本轮复测](docs/stage9-lab.md)已将完整游戏服接入独立的本机数据库，核对同区两人交接、统计中断和[四人弱网收包](docs/reader-comparison.md)。下一步测真实代理及客户端、目标机退出时的系统等待和整组交易备份恢复。 [保护规则更换试验](docs/guard-recheck.md)记录两项服务同时参与时的移物结果。 [复审和容器保护](docs/stage9.md)记录已验证的保存、弱网与权限边界。 [专项复查](docs/stage8-closeout.md)记录本轮已解决的问题和前方地形仍不齐的场次。 [14 项反馈和第八阶段实测](docs/acceptance-8.md)记录中断恢复、玩家操作、地形接收及尚未完成的验收。[接手卡](docs/handoff.md)记录当前做到哪里、下一件事、用哪份包复测和哪些结论仍然缺证据。[性能实测](docs/performance.md)记录已测场景、效果和局限。若旧文档中的先后顺序与这里不同，以用户最新决定和这份路线图为准。
+**当前开发到第九阶段。** 新一轮[生产风险复查](docs/production-review.md)包含[实物入库](docs/intake.md)、[数据库进程恢复](docs/database-recovery.md)、[仓库维护](docs/maintenance.md)和[三款末影箱插件](docs/public-plugins.md)。已核对[卸载、拆箱、机械和回执服务](docs/handoff-verification.md)。[13 项复查](docs/stage9-review.md)已覆盖跨区双箱、半满溢出和写入途中停用。[压缩及退出测量](docs/flight-diagnosis.md)保留实际数据。[本轮复测](docs/stage9-lab.md)已将完整游戏服接入独立的本机数据库，核对同区两人交接、统计中断和[四人弱网收包](docs/reader-comparison.md)。[三地区与整套还原](docs/stage9-restore.md)已测 Windows 同盘等待、Velocity 和原版客户端、双地区停服还原及启动自检。下一步在目标机核对系统等待、正式插件组合与实际线路，扩展到多笔订单同一时点备份。 [保护规则更换试验](docs/guard-recheck.md)记录两项服务同时参与时的移物结果。 [复审和容器保护](docs/stage9.md)记录已验证的保存、弱网与权限边界。 [专项复查](docs/stage8-closeout.md)记录本轮已解决的问题和前方地形仍不齐的场次。 [14 项反馈和第八阶段实测](docs/acceptance-8.md)记录中断恢复、玩家操作、地形接收及尚未完成的验收。[接手卡](docs/handoff.md)记录当前做到哪里、下一件事、用哪份包复测和哪些结论仍然缺证据。[性能实测](docs/performance.md)记录已测场景、效果和局限。若旧文档中的先后顺序与这里不同，以用户最新决定和这份路线图为准。
 
 ## 每次改动之前
 

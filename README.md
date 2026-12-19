@@ -4,7 +4,9 @@
 
 **第九阶段继续验证插件兼容和故障隔离。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[旧插件试用范围](docs/legacy-messages.md)、[两地同时故障](docs/plugin-outages.md)、[跨地区与假人试验](docs/region-fairness.md)、[讲台物品恢复](docs/lectern.md)、[特殊菜单](docs/special-menus.md)、[熔炉配方中断恢复](docs/furnace-recovery.md)和[移动中的车船](docs/moving-cargo.md)。当前开发包仅供隔离测试，正式服未切换。
 
-[最新实测](docs/stage9-lab.md)涵盖 12 组交接中断、退出统计保护和完整游戏服接入独立 MySQL 与 Redis。[四人弱网复测](docs/reader-comparison.md)修正了旧工具对关闭压缩结果的影响。十秒停顿尚未自然复现，保留同区等待风险。
+本地开发版加入[启动前自检和下载停滞保护](docs/startup.md)。[本轮实测](docs/stage9-restore.md)覆盖原版图形客户端、Velocity、三地区退出与整套交易还原。原先十秒的自然长停顿仍需追查。仅用于隔离试验。
+
+[上轮实测](docs/stage9-lab.md)涵盖 12 组交接中断、退出统计保护和完整游戏服接入独立 MySQL 与 Redis。[四人弱网复测](docs/reader-comparison.md)修正了旧工具对关闭压缩结果的影响。十秒停顿尚未自然复现，保留同区等待风险。
 
 此前[13 项复查](docs/stage9-review.md)已补测同区块搬运、拒写后的重登及跨区双箱。[四人压缩对照](docs/flight-diagnosis.md)保留未压缩链路的缺口和退出测量。旧版结果见[拆箱、机械、卸载和联调](docs/handoff-verification.md)、[回执试用组件](docs/receipts.md)和[四人跑图](docs/flights-team.md)。此前记录见[第九阶段 40 项复查](docs/production-review.md)、[卖家实物入库](docs/intake.md)与[仓库维护](docs/maintenance.md)。试验交易簿采用新的玩家交易记录。需要回退时须一并还原同一时刻的世界、玩家档、插件和交易库。
 
