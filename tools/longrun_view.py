@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 
-from longrun_report import GAP, Invalid, PHASES, require
+from longrun_report import GAP, Invalid, PHASES, continuity, require
 
 # 时间跨度自适应。短测保留每份样本，长场次只聚合绘图，核验、峰值与告警始终由逐行分析器计算。
 LIMIT = 4096
@@ -63,9 +63,7 @@ class Timeline:
         prev = self.prev
         if prev is None:
             self.start = row["elapsedMs"]
-        gap = row["elapsedMs"] - prev["elapsedMs"] if prev else 0
-        lost = row["seq"] != (prev["seq"] + 1 if prev else 1)
-        clock = bool(prev and abs(row["wallMs"] - prev["wallMs"] - gap) > 5000)
+        gap, lost, clock = continuity(prev, row)
         broken = gap > GAP or lost or clock
         if broken:
             self.breaks += 1

@@ -191,6 +191,15 @@ def show_process(numbers):
         print("记录器报错，请检查写入权限、空间和记录文件。")
 
 
+def continuity(previous, row):
+    """数字与时间图共用相邻样本定义。序号断一次后，可以从本次样本重新开始累计。"""
+    if previous is None:
+        return 0, row["seq"] != 1, False
+    gap = row["elapsedMs"] - previous["elapsedMs"]
+    wall = row["wallMs"] - previous["wallMs"]
+    return gap, row["seq"] != previous["seq"] + 1, wall <= 0 or abs(wall - gap) > 5000
+
+
 class Run:
     def __init__(self, begin):
         self.begin = begin
@@ -217,8 +226,11 @@ class Run:
 
     def add(self, row):
         prev = self.last
-        if row["seq"] != self.count + 1:
+        gap, lost, clock = continuity(prev, row)
+        if lost:
             self.warn("采样序号中断或重复")
+        if lost or clock or gap > GAP:
+            self.since200 = None
         if prev is None:
             self.first = row
             require(self.begin["startedMs"] - 5000 <= row["jvmStartMs"] <= row["wallMs"] + 5000,
@@ -227,19 +239,17 @@ class Run:
                 self.warn("启用后首份样本迟到")
         else:
             require(prev["jvmStartMs"] == row["jvmStartMs"], "虚拟机已重启")
-            gap = row["elapsedMs"] - prev["elapsedMs"]
             require(gap > 0, "单调计时倒退或重复")
             self.max_gap = max(gap, self.max_gap)
             if gap > GAP:
                 self.gaps += 1
                 self.warn("采样相隔超过 30 秒")
-                self.since200 = None
-            if row["wallMs"] <= prev["wallMs"] or abs(row["wallMs"] - prev["wallMs"] - gap) > 5000:
+            if clock:
                 self.warn("系统时钟跳变或机器休眠")
             for field in COUNTERS:
                 if 0 <= row[field] < prev[field]:
                     self.warn("累计计数发生回退")
-            if prev["gcMs"] >= 0:
+            if not lost and not clock and gap <= GAP and 0 <= prev["gcMs"] <= row["gcMs"]:
                 maximum(self.peaks, "gcDeltaMs", row["gcMs"] - prev["gcMs"])
         if row["queueMs"] > GAP:
             self.warn("记录写入排队超过 30 秒")

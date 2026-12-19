@@ -1,0 +1,241 @@
+{
+  "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+  "targetAccepted": false,
+  "synthetic": {
+    "clean": {
+      "previous": {
+        "span": 20000,
+        "at200": 3,
+        "gcMax": 60001,
+        "breaks": 0,
+        "intact": true
+      },
+      "current": {
+        "span": 20000,
+        "at200": 3,
+        "gcMax": 60001,
+        "breaks": 0,
+        "intact": true
+      }
+    },
+    "lost": {
+      "previous": {
+        "span": 20000,
+        "at200": 3,
+        "gcMax": 60001,
+        "breaks": 1,
+        "intact": false
+      },
+      "current": {
+        "span": 10000,
+        "at200": 3,
+        "gcMax": 1,
+        "breaks": 1,
+        "intact": false
+      }
+    },
+    "duplicate": {
+      "previous": {
+        "span": 20000,
+        "at200": 3,
+        "gcMax": 60001,
+        "breaks": 1,
+        "intact": false
+      },
+      "current": {
+        "span": 10000,
+        "at200": 3,
+        "gcMax": 1,
+        "breaks": 1,
+        "intact": false
+      }
+    },
+    "clock": {
+      "previous": {
+        "span": 20000,
+        "at200": 3,
+        "gcMax": 60001,
+        "breaks": 1,
+        "intact": false
+      },
+      "current": {
+        "span": 10000,
+        "at200": 3,
+        "gcMax": 1,
+        "breaks": 1,
+        "intact": false
+      }
+    },
+    "long-gap": {
+      "previous": {
+        "span": 10000,
+        "at200": 3,
+        "gcMax": 60001,
+        "breaks": 1,
+        "intact": false
+      },
+      "current": {
+        "span": 10000,
+        "at200": 3,
+        "gcMax": 1,
+        "breaks": 1,
+        "intact": false
+      }
+    },
+    "repeated-time": {
+      "previous": {
+        "span": 14000,
+        "at200": 3,
+        "gcMax": 60001,
+        "breaks": 0,
+        "intact": false
+      },
+      "current": {
+        "span": 10000,
+        "at200": 3,
+        "gcMax": 1,
+        "breaks": 1,
+        "intact": false
+      }
+    }
+  },
+  "actualReports": [
+    {
+      "players": 4,
+      "phase": "build",
+      "run": "6e19f7bd66ebd981476b6d79403ce523",
+      "samples": 5,
+      "source": "0d9500ce2ce19c4da9d9ce4cd6058129a6ae870c3eafd7ce6e11242f68066c39",
+      "maxSpan": 0,
+      "maxGC": 90
+    },
+    {
+      "players": 4,
+      "phase": "refill",
+      "run": "e02e19867ace3a94b56be0cf6f646bc1",
+      "samples": 5,
+      "source": "c7eb90f8b5967687a975495c4fe706d52973bdbe24dac9f17e8a5f1d1e1b491b",
+      "maxSpan": 0,
+      "maxGC": 59
+    },
+    {
+      "players": 4,
+      "phase": "verify",
+      "run": "5b57227992f7c31c09ac31b7b208aa74",
+      "samples": 5,
+      "source": "98cf09d537a201bdcb9a30b17b15826207ec2d3172bda9bedfb514e20e096a44",
+      "maxSpan": 0,
+      "maxGC": 38
+    },
+    {
+      "players": 8,
+      "phase": "build",
+      "run": "94ddd99766c181ac9d7c2089dce9f691",
+      "samples": 5,
+      "source": "1ed2ba111b93104a7b35717b79c20ae39a8ae623ff3a9e161cd263f634959208",
+      "maxSpan": 0,
+      "maxGC": 120
+    },
+    {
+      "players": 8,
+      "phase": "refill",
+      "run": "016460f44b8e01823ff9269ebdcd316c",
+      "samples": 5,
+      "source": "a659c1550e6e8946688c24e423b4f36a8b7b9b4f45d1e76dc7407184d044c459",
+      "maxSpan": 0,
+      "maxGC": 55
+    },
+    {
+      "players": 8,
+      "phase": "verify",
+      "run": "adcc4cafed21d3fc3f8899c1e9ba2fa7",
+      "samples": 5,
+      "source": "d96b97fa7dc6732efbf1eb9d72def81c0c12d89b7a1732c4b44d9a3e5ce0546d",
+      "maxSpan": 0,
+      "maxGC": 54
+    },
+    {
+      "players": 50,
+      "phase": "build",
+      "run": "f8964fee057c2f57d3872a81ecc6489b",
+      "samples": 7,
+      "source": "e1dcaa54b293eef7c1a0eab465b59cfd4e04161bb3ac0cc5abadf44f8e07e7fc",
+      "maxSpan": 0,
+      "maxGC": 178
+    },
+    {
+      "players": 50,
+      "phase": "refill",
+      "run": "74b965c2c653a8fcc86ab8061db38583",
+      "samples": 7,
+      "source": "f524871ef8c02b9b5bed8d44aac0081ca6d6db43715b9ee0697acec39919b979",
+      "maxSpan": 0,
+      "maxGC": 93
+    },
+    {
+      "players": 50,
+      "phase": "verify",
+      "run": "26634597e4f43da7ce9c9a23c5eacdbf",
+      "samples": 7,
+      "source": "7d758ff1e28a2cd1d843d0874f288f6d02e7fd3e3044d1d191d22fa1de74dcad",
+      "maxSpan": 0,
+      "maxGC": 128
+    },
+    {
+      "players": 100,
+      "phase": "build",
+      "run": "a0a2527ce3ee0a3ffde1b93a28672a5a",
+      "samples": 9,
+      "source": "a2dc96e5cca66f3198ef91aa640271d4dc5fa51f0fb34eb0c70a4aea16b4b8d7",
+      "maxSpan": 0,
+      "maxGC": 146
+    },
+    {
+      "players": 100,
+      "phase": "refill",
+      "run": "f7a3f5856a4aaa571e8e4159059157af",
+      "samples": 9,
+      "source": "4cae650e39765abede1c221834935ab47372dcec0bb29be5a3df57c2cdf857be",
+      "maxSpan": 0,
+      "maxGC": 73
+    },
+    {
+      "players": 100,
+      "phase": "verify",
+      "run": "8807f2a205c03d79e80d289208358c97",
+      "samples": 9,
+      "source": "8f11ebcd3972d246e6dc4ae2495938dacff324450872ca2cfecbdb5ba8bf43e1",
+      "maxSpan": 0,
+      "maxGC": 91
+    },
+    {
+      "players": 200,
+      "phase": "build",
+      "run": "f6dfbef7dd031092c2e4e0dfe47e6b75",
+      "samples": 13,
+      "source": "dbd7c3765c041486b764d687b1cf8631302a743fee495475589ad3977e4dce73",
+      "maxSpan": 20000,
+      "maxGC": 167
+    },
+    {
+      "players": 200,
+      "phase": "refill",
+      "run": "fbad61e202b37cd1b4387f55159855c7",
+      "samples": 13,
+      "source": "c268c416627e197fc45f0b6530a106afe3d49907c0915a69019a259afee63e0d",
+      "maxSpan": 20001,
+      "maxGC": 91
+    },
+    {
+      "players": 200,
+      "phase": "verify",
+      "run": "42810e52f8b455b69153a24a067671ce",
+      "samples": 13,
+      "source": "1f43b49eb7a0b8efca4014d066d7454b3571bf75e82cd988184e8de411693065",
+      "maxSpan": 19998,
+      "maxGC": 113
+    }
+  ],
+  "oldAnalyzer": "9de71ef966c4a74f0829baeb6f317542ee5d32898af5bbbe816a6ecc364757f4",
+  "newAnalyzer": "7891401e8fea5a125b0ad2419e44e8dc5dbd66c01b7d4a84d83d88078a0d3ed8"
+}

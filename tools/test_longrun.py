@@ -167,6 +167,47 @@ class LongrunReportTest(unittest.TestCase):
                 finally:
                     self.rows[-1][key] = old
 
+    def test_missing_sequence_or_clock_splits_peak_span_and_gc_delta(self):
+        import longrun_view
+        for issue in ("lost", "duplicate", "clock", "long-gap", "clean"):
+            with self.subTest(issue=issue):
+                self.rows = [dict(self.row, seq=i + 1, elapsedMs=i * 10000,
+                                  wallMs=self.begin["startedMs"] + 1000 + i * 10000, online=200,
+                                  gcMs=0 if i == 0 else 60000 + i) for i in range(3)]
+                for row in self.rows[1:]:
+                    if issue == "lost":
+                        row["seq"] += 1
+                    if issue == "duplicate":
+                        row["seq"] -= 1
+                    if issue in ("clock", "long-gap"):
+                        row["wallMs"] += 60000
+                    if issue == "long-gap":
+                        row["elapsedMs"] += 60000
+                self.write()
+                timeline = longrun_view.Timeline()
+                result = report.analyze(self.folder, timeline=timeline)
+                clean = issue == "clean"
+                self.assertEqual(result["intact"], clean)
+                self.assertEqual(result["samplesAt200"], 3)
+                self.assertEqual(result["consecutive200SampleSpanMs"], 20000 if clean else 10000)
+                self.assertEqual(result["peak"].get("gcDeltaMs"), 60001 if clean else 1)
+                self.assertEqual(timeline.breaks, 0 if clean else 1)
+                self.assertEqual(timeline.rows[1].broken, not clean)
+
+    def test_repeated_wall_time_breaks_chart_and_count_together(self):
+        import longrun_view
+        self.rows = self.rows[:2]
+        self.rows[0]["online"] = 200
+        self.rows[1].update(elapsedMs=4000, wallMs=self.rows[0]["wallMs"], gcMs=789)
+        self.write()
+        timeline = longrun_view.Timeline()
+        result = report.analyze(self.folder, timeline=timeline)
+        self.assertFalse(result["intact"])
+        self.assertEqual(result["consecutive200SampleSpanMs"], 0)
+        self.assertNotIn("gcDeltaMs", result["peak"])
+        self.assertEqual(timeline.breaks, 1)
+        self.assertTrue(timeline.display()["gaps"][0]["clock"])
+
     def test_missing_rows_and_wrong_order(self):
         for target, key, value in ((self.rows[-1], "seq", 4), (self.rows[-1], "joins", 0),
                                    (self.rows[-1], "wallMs", self.rows[-2]["wallMs"] - 1),
