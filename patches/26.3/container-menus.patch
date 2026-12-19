@@ -71,23 +71,66 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventF
                              long newTotal = (long)xp.getValue() + (long)loopItem.getValue();
                              if ((int) newTotal < 0) continue; // Overflow
                              if (!mergeUnconditionally && newTotal > maxValue) {
-@@ -1416,11 +1417,15 @@
-         CraftPlayer craftPlayer = player.getBukkitEntity();
-         player.containerMenu.transferTo(container, craftPlayer);
+@@ -1407,25 +1408,40 @@
+     }
 
-+        if (!cn.hotcoco.cocoheart.protection.ContainerAccess.menu(container, player, false)) {
-+            container.transferTo(player.containerMenu, craftPlayer);
+     public static com.mojang.datafixers.util.Pair<net.kyori.adventure.text.@Nullable Component, @Nullable AbstractContainerMenu> callInventoryOpenEventWithTitle(ServerPlayer player, AbstractContainerMenu container, boolean cancelled) {
+-        container.startOpen(); // delegate start open logic to before InventoryOpenEvent is fired
+-        if (player.containerMenu != player.inventoryMenu) { // fire INVENTORY_CLOSE if one already open
+-            player.connection.handleContainerClose(new ServerboundContainerClosePacket(player.containerMenu.containerId), InventoryCloseEvent.Reason.OPEN_NEW); // Paper - Inventory close reason
+-        }
+-
+-        CraftServer server = player.level().getCraftServer();
+-        CraftPlayer craftPlayer = player.getBukkitEntity();
+-        player.containerMenu.transferTo(container, craftPlayer);
+-
+-        InventoryOpenEvent event = new InventoryOpenEvent(container.getBukkitView());
+-        event.setCancelled(cancelled);
+-        server.getPluginManager().callEvent(event);
+-
+-        if (event.isCancelled()) {
+-            container.transferTo(player.containerMenu, craftPlayer);
+-            return com.mojang.datafixers.util.Pair.of(null, null); // Paper - Add titleOverride to InventoryOpenEvent
+-        }
+-
+-        return com.mojang.datafixers.util.Pair.of(event.titleOverride(), container); // Paper - Add titleOverride to InventoryOpenEvent
++        if (!cn.hotcoco.cocoheart.protection.WindowOpening.present(player)) {
 +            return com.mojang.datafixers.util.Pair.of(null, null);
 +        }
-         InventoryOpenEvent event = new InventoryOpenEvent(container.getBukkitView());
-         event.setCancelled(cancelled);
-         server.getPluginManager().callEvent(event);
++        try (var attempt = new cn.hotcoco.cocoheart.protection.WindowOpening(player, container)) {
++            container.startOpen();
++            if (attempt.departed()) return com.mojang.datafixers.util.Pair.of(null, null);
++            if (player.containerMenu != player.inventoryMenu) {
++                player.connection.handleContainerClose(new ServerboundContainerClosePacket(player.containerMenu.containerId), InventoryCloseEvent.Reason.OPEN_NEW);
++                if (attempt.departed()) return com.mojang.datafixers.util.Pair.of(null, null);
++            }
++
++            CraftServer server = player.level().getCraftServer();
++            CraftPlayer craftPlayer = player.getBukkitEntity();
++            attempt.transfer();
++            if (attempt.departed()) return com.mojang.datafixers.util.Pair.of(null, null);
++            boolean allowed = cn.hotcoco.cocoheart.protection.ContainerAccess.menu(container, player, false);
++            if (attempt.departed()) return com.mojang.datafixers.util.Pair.of(null, null);
++            if (!allowed) {
++                container.transferTo(player.containerMenu, craftPlayer);
++                return com.mojang.datafixers.util.Pair.of(null, null);
++            }
++            InventoryOpenEvent event = new InventoryOpenEvent(container.getBukkitView());
++            event.setCancelled(cancelled);
++            server.getPluginManager().callEvent(event);
++            if (attempt.departed()) return com.mojang.datafixers.util.Pair.of(null, null);
++
++            allowed = !event.isCancelled() && cn.hotcoco.cocoheart.protection.ContainerAccess.menu(container, player, false);
++            if (attempt.departed()) return com.mojang.datafixers.util.Pair.of(null, null);
++            if (!allowed) {
++                container.transferTo(player.containerMenu, craftPlayer);
++                return com.mojang.datafixers.util.Pair.of(null, null);
++            }
++            return com.mojang.datafixers.util.Pair.of(event.titleOverride(), container);
++        }
+     }
 
--        if (event.isCancelled()) {
-+        if (event.isCancelled() || !cn.hotcoco.cocoheart.protection.ContainerAccess.menu(container, player, false)) {
-             container.transferTo(player.containerMenu, craftPlayer);
-             return com.mojang.datafixers.util.Pair.of(null, null); // Paper - Add titleOverride to InventoryOpenEvent
-         }
+     public static ItemStack callPreCraftEvent(CraftingContainer matrix, Container resultInventory, ItemStack result, InventoryView lastCraftView, boolean isRepair) {
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/LecternMenu.java b/folia-server/src/minecraft/java/net/minecraft/world/inventory/LecternMenu.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/inventory/LecternMenu.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/inventory/LecternMenu.java

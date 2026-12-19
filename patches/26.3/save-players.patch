@@ -160,7 +160,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/P
 diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
 --- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPlayer.java
-@@ -212,6 +212,14 @@
+@@ -212,6 +212,15 @@
 
  public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patches.chunk_system.player.ChunkSystemServerPlayer { // Paper - rewrite chunk system
      private static final Logger LOGGER = LogUtils.getLogger();
@@ -171,11 +171,12 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
 +    public java.util.concurrent.CompletableFuture<Boolean> cocoheart$autoSave;
 +    public boolean cocoheart$arrivalDue;
 +    public long cocoheart$nextAccessNotice;
++    public cn.hotcoco.cocoheart.protection.WindowOpening cocoheart$opening;
 +    public boolean cocoheart$writingArrival;
      public long lastSave = System.nanoTime(); // Paper // Folia - threaded regions - changed to nanoTime
      private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
      private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_Y = 10;
-@@ -653,6 +661,7 @@
+@@ -653,6 +662,7 @@
      @Override
      protected void readAdditionalSaveData(final ValueInput input) {
          super.readAdditionalSaveData(input);
@@ -183,7 +184,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          this.wardenSpawnTracker = input.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
          this.enteredNetherPosition = input.read("entered_nether_pos", Vec3.CODEC).orElse(null);
          this.currentExplosionImpactPos = input.read("last_explosion_impact_pos", Vec3.CODEC).orElse(null);
-@@ -691,6 +700,9 @@
+@@ -691,6 +701,9 @@
      @Override
      protected void addAdditionalSaveData(final ValueOutput output) {
          super.addAdditionalSaveData(output);
@@ -193,7 +194,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          output.store("warden_spawn_tracker", WardenSpawnTracker.CODEC, this.wardenSpawnTracker);
          this.storeGameTypes(output);
          output.putBoolean("seenCredits", this.seenCredits);
-@@ -887,6 +899,9 @@
+@@ -887,6 +900,9 @@
 
      @Override
      public void tick() {
@@ -203,7 +204,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          // CraftBukkit start
          if (this.joining) {
              this.joining = false;
-@@ -909,7 +924,8 @@
+@@ -909,7 +925,8 @@
              this.containerUpdateDelay = this.level().paperConfig().tickRates.containerUpdate;
          }
          // Paper end - Configurable container update tick rate
@@ -213,7 +214,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
              this.closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason.CANT_USE); // Paper - Inventory close reason
              this.containerMenu = this.inventoryMenu;
          }
-@@ -1326,11 +1342,15 @@
+@@ -1326,11 +1343,15 @@
              return;
          }
          List<DefaultDrop> loot = new java.util.ArrayList<>(this.getInventory().getContainerSize()); // Paper - Restore vanilla drops behavior
@@ -230,7 +231,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
                  }
              }
          }
-@@ -1413,6 +1433,7 @@
+@@ -1413,6 +1434,7 @@
              // Paper end - PlayerDeathEvent#getItemsToKeep
          }
 
@@ -238,7 +239,32 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          this.setCamera(this); // Remove spectated target
          // CraftBukkit end
 
-@@ -2709,6 +2730,7 @@
+@@ -1755,6 +1777,7 @@
+
+         EntityTreeNode passengerTree = this.makePassengerTree();
+
++        cn.hotcoco.cocoheart.protection.WindowOpening.leave(this);
+         this.isChangingDimension = true;
+         origin.removePlayerImmediately(this, RemovalReason.CHANGED_DIMENSION);
+         // reset player if needed, only after removal from world
+@@ -1885,6 +1908,7 @@
+
+     @Override
+     public void preChangeDimension() {
++        cn.hotcoco.cocoheart.protection.WindowOpening.leave(this);
+         super.preChangeDimension();
+         this.stopUsingItem();
+     }
+@@ -2361,7 +2385,7 @@
+
+     @Override
+     public OptionalInt openMenu(final @Nullable MenuProvider provider) {
+-        if (provider == null) {
++        if (provider == null || !cn.hotcoco.cocoheart.protection.WindowOpening.present(this)) {
+             return OptionalInt.empty();
+         }
+
+@@ -2709,6 +2733,7 @@
 
      public void restoreFrom(final ServerPlayer oldPlayer, final boolean restoreAll) {
          this.wardenSpawnTracker = oldPlayer.wardenSpawnTracker;
@@ -246,7 +272,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          this.chatSession = oldPlayer.chatSession;
          this.gameMode.setGameModeForPlayer(oldPlayer.gameMode.getGameModeForPlayer(), oldPlayer.gameMode.getPreviousGameModeForPlayer());
          this.onUpdateAbilities();
-@@ -3262,6 +3284,9 @@
+@@ -3262,6 +3287,9 @@
      @Override
      public @Nullable ItemEntity drop(final ItemStack itemStack, final boolean thrownFromHand, final Prediction prediction, final boolean callEvent, final java.util.function.@Nullable Consumer<org.bukkit.entity.Item> entityOperation) { // Paper - Extend dropItem API
          ItemEntity entity = super.drop(itemStack, thrownFromHand, prediction, callEvent, entityOperation); // Paper - Extend dropItem API
