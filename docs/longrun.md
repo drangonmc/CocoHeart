@@ -12,6 +12,8 @@
 
 ### Linux
 
+Shell 启动脚本先确认可用的 Python 版本。通常优先查找 `python3`，Git Bash 优先 `python`。都不符合时提示需要 Python 3.11 以上并返回 3。实际试验只执行一次，任何退出码都会原样交回。Windows 日常使用下方的 `.cmd` 入口。
+
 ```sh
 sh Longrun.sh verify
 sh Longrun.sh init trial-a --port 25576 --accept-eula
