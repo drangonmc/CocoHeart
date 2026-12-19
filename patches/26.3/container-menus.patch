@@ -214,3 +214,53 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/ent
                  this.onSongChanged();
              }
          }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/ShelfBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/ShelfBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/ShelfBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/ShelfBlock.java
+@@ -171,8 +171,15 @@
+                 return inventory.getSelectedItem().isEmpty() ? InteractionResult.PASS : InteractionResult.CONSUME;
+             }
+
++            if (!(player instanceof net.minecraft.server.level.ServerPlayer user) || !(level instanceof ServerLevel world)) {
++                return InteractionResult.FAIL;
++            }
++            var parts = cn.hotcoco.cocoheart.protection.ContainerAccess.shelves(user, world, pos, state, shelfBlockEntity);
++            if (parts.isEmpty()) return InteractionResult.CONSUME;
++            var exchange = cn.hotcoco.cocoheart.items.ItemHandoffs.beforeShelves(user, parts);
+             if (!state.getValue(POWERED)) {
+                 boolean itemRemoved = swapSingleItem(itemStack, player, shelfBlockEntity, hitSlot.getAsInt(), inventory);
++                if (exchange != null) exchange.finish(user);
+                 if (itemRemoved) {
+                     this.playSound(level, pos, itemStack.isEmpty() ? SoundEvents.SHELF_TAKE_ITEM : SoundEvents.SHELF_SINGLE_SWAP);
+                 } else {
+@@ -186,7 +193,8 @@
+                 return InteractionResult.SUCCESS_SERVER.heldItemTransformedTo(itemStack);
+             } else {
+                 ItemStack previousItem = inventory.getSelectedItem();
+-                boolean anySwapped = this.swapHotbar(level, pos, inventory);
++                boolean anySwapped = this.swapHotbar(level, parts, inventory);
++                if (exchange != null) exchange.finish(user);
+                 if (!anySwapped) {
+                     return InteractionResult.CONSUME;
+                 }
+@@ -216,8 +224,7 @@
+         return !removedItem.isEmpty();
+     }
+
+-    private boolean swapHotbar(final Level level, final BlockPos pos, final Inventory inventory) {
+-        List<BlockPos> connectedBlocks = this.getAllBlocksConnectedTo(level, pos);
++    private boolean swapHotbar(final Level level, final List<ShelfBlockEntity> connectedBlocks, final Inventory inventory) {
+         if (connectedBlocks.isEmpty()) {
+             return false;
+         }
+@@ -225,8 +232,8 @@
+         boolean anySwapped = false;
+
+         for (int shelfPartIndex = 0; shelfPartIndex < connectedBlocks.size(); shelfPartIndex++) {
+-            ShelfBlockEntity shelfPart = (ShelfBlockEntity)level.getBlockEntity(connectedBlocks.get(shelfPartIndex));
+-            if (shelfPart != null) {
++            ShelfBlockEntity shelfPart = connectedBlocks.get(shelfPartIndex);
++            if (!shelfPart.isRemoved() && level.getBlockEntity(shelfPart.getBlockPos()) == shelfPart) {
+                 for (int slot = 0; slot < shelfPart.getContainerSize(); slot++) {
+                     int inventorySlot = 9 - (connectedBlocks.size() - shelfPartIndex) * shelfPart.getContainerSize() + slot;
+                     if (inventorySlot >= 0 && inventorySlot <= inventory.getContainerSize()) {

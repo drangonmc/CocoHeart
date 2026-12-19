@@ -1,10 +1,12 @@
 package cn.hotcoco.cocoheart.protection;
 
 import ca.spottedleaf.moonrise.common.util.TickThread;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,7 +16,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import net.minecraft.world.level.block.entity.ShelfBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicePriority;
@@ -186,6 +191,59 @@ public final class ContainerAccess {
         var result = check(storage, Action.OPEN, user);
         if (result == Result.ALLOW && change) result = check(storage, Action.CHANGE, user);
         return notifyPlayer(user, result);
+    }
+
+    /** 先取得原版会交换的全部置物架。任何一侧拒绝时，不能先交换另一侧。 */
+    public static List<ShelfBlockEntity> shelves(ServerPlayer user, ServerLevel level,
+                                                 BlockPos pos, BlockState state, ShelfBlockEntity clicked) {
+        // 侧链更新后，方块实体仍可能记着连接前的形态。以当前区块的方块为准。
+        if (!(state.getBlock() instanceof ShelfBlock shelf) || !present(user, level, clicked)
+                || level.getBlockState(pos) != state) return unavailableShelves(user);
+        boolean powered = state.getValue(ShelfBlock.POWERED);
+        if (powered) {
+            // 原版侧链最多向每侧探测两格，先确保这一步不会跨地区或强载地形。
+            var side = shelf.getFacing(state).getClockWise();
+            for (int step = 1; step < shelf.getMaxChainLength(); step++) {
+                if (!local(level, pos.relative(side, step)) || !local(level, pos.relative(side, -step))) {
+                    return unavailableShelves(user);
+                }
+            }
+        }
+        var positions = powered ? shelf.getAllBlocksConnectedTo(level, pos) : List.of(pos);
+        if (positions.isEmpty() || positions.size() > shelf.getMaxChainLength()) return unavailableShelves(user);
+        var parts = new java.util.ArrayList<ShelfBlockEntity>(positions.size());
+        for (var location : positions) {
+            if (!(level.getBlockEntity(location) instanceof ShelfBlockEntity part) || !present(user, level, part)) {
+                return unavailableShelves(user);
+            }
+            parts.add(part);
+        }
+        if (active()) {
+            for (var part : parts) {
+                if (!access(part, user, true)) return List.of();
+            }
+            // 回答期间插件可能移动玩家或改变架子。不能拿旧的许可操作替换后的方块。
+            for (var part : parts) if (!present(user, level, part)) return unavailableShelves(user);
+            if (level.getBlockState(pos) != state || (powered && !shelf.getAllBlocksConnectedTo(level, pos).equals(positions))) {
+                return unavailableShelves(user);
+            }
+        }
+        return parts;
+    }
+
+    private static boolean local(ServerLevel level, BlockPos pos) {
+        return TickThread.isTickThreadFor(level, pos) && level.getChunkIfLoaded(pos) != null;
+    }
+
+    private static boolean present(ServerPlayer user, ServerLevel level, ShelfBlockEntity part) {
+        return user.level() == level && !user.isRemoved() && TickThread.isTickThreadFor(user)
+                && !part.isRemoved() && part.getLevel() == level && local(level, part.getBlockPos())
+                && level.getBlockEntity(part.getBlockPos()) == part;
+    }
+
+    private static List<ShelfBlockEntity> unavailableShelves(ServerPlayer user) {
+        if (!user.isRemoved() && TickThread.isTickThreadFor(user)) notifyPlayer(user, Result.UNAVAILABLE);
+        return List.of();
     }
 
     public static boolean direct(ServerPlayer player, ServerLevel level, net.minecraft.core.BlockPos pos) {

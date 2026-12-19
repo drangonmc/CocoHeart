@@ -34,6 +34,8 @@ def prepare(home, case, *, cooldown=None, receipts=False, paired=False, traded=F
     probe = {"api": "ApiTrial", "paperapi": "ApiTrial", "piston": "PistonHandoffTrial", "automation": "MachineTrial",
              "order": "MachineTrial"}.get(case, case.title() + "Trial")
     files = sorted(reference.CLASSES.rglob(probe + "*.class"))
+    if case == "shelf":
+        files.extend(sorted(reference.CLASSES.rglob("BoxRule*.class")))
     if case == "stability":
         files.extend(sorted(reference.CLASSES.rglob("PerformanceTrial*.class")))
     if not files:
