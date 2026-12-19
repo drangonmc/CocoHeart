@@ -9,7 +9,12 @@ import java.nio.file.attribute.PosixFilePermissions;
 public final class FileAccessCheck {
     public static void main(String[] args) throws Exception {
         Path dir = Files.createTempDirectory(Path.of("."), "access-");
-        // 即使开发机不提供 POSIX 视图，也用 Java 自带的文件系统验证替换前后的权限位。
+        // 有原生 POSIX 时直接测试真实目录。压缩包目录没有可用于 Linux 目录确认的文件通道。
+        if (Files.getFileAttributeView(dir, PosixFileAttributeView.class) == null) checkArchive(dir);
+        checkLocal(dir);
+    }
+
+    private static void checkArchive(Path dir) throws Exception {
         try (var archive = java.nio.file.FileSystems.newFileSystem(dir.resolve("access.zip"),
                 java.util.Map.of("create", "true", "enablePosixFileAttributes", "true"))) {
             Path saved = Files.writeString(archive.getPath("/level.dat"), "first");
@@ -19,6 +24,9 @@ public final class FileAccessCheck {
             require(Files.getPosixFilePermissions(saved).equals(mode) && Files.readString(saved).equals("second"));
             System.out.println("ARCHIVE_ACCESS_OK mode=0640");
         }
+    }
+
+    private static void checkLocal(Path dir) throws Exception {
         Path file = Files.writeString(dir.resolve("player.dat"), "one");
         Path old = dir.resolve("player.dat_old");
         var view = Files.getFileAttributeView(file, PosixFileAttributeView.class);
