@@ -133,6 +133,7 @@ public final class RegionTrial extends JavaPlugin implements Listener {
         private long initialDue;
         private long earlyDue;
         private long expectedDue;
+        private int pulses, executions;
 
         Site(int x) {
             this.x = x;
@@ -161,6 +162,22 @@ public final class RegionTrial extends JavaPlugin implements Listener {
                 return;
             }
             require(!Bukkit.isOwnedByCurrentRegion(world, -x, Z), "sites already connected");
+            if (phase.equals("live") && java.nio.file.Files.isRegularFile(java.nio.file.Path.of("merge-clock.trial"))) {
+                // 两个任务在连接两地之前排入。同一地点留一个逐刻对照，避免用现实时间判定游戏刻。
+                Bukkit.getRegionScheduler().runAtFixedRate(RegionTrial.this, world, x, Z, task -> {
+                    if (++pulses == 130) {
+                        task.cancel();
+                        require(executions == 1, "delayed task not executed exactly once");
+                    }
+                }, 1, 1);
+                Bukkit.getRegionScheduler().runDelayed(RegionTrial.this, world, x, Z, task -> {
+                    require(Bukkit.isOwnedByCurrentRegion(world, x, Z) && ++executions == 1, "task owner or count");
+                    // 同刻先后由任务队列决定，允许该刻的计数任务尚未运行。
+                    require(pulses == 119 || pulses == 120, "delayed task shifted at merge");
+                    getLogger().info("CLOCK_DELIVERY x=" + x + " pulses=" + pulses + " merged="
+                            + Bukkit.isOwnedByCurrentRegion(world, -x, Z));
+                }, 120);
+            }
             initialDue = level.getRedstoneGameTime() + DELAY;
             prepare(level);
             inspect("BEFORE");
@@ -176,6 +193,18 @@ public final class RegionTrial extends JavaPlugin implements Listener {
                     level().setBlock(pos, Blocks.REDSTONE_LAMP.defaultBlockState()
                             .setValue(RedstoneLampBlock.LIT, true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     earlyDue = level().getRedstoneGameTime() + 5;
+                    if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("merge-clock.trial"))) {
+                        Bukkit.getRegionScheduler().runAtFixedRate(RegionTrial.this, world, x, Z, observer -> {
+                            long now = level().getRedstoneGameTime();
+                            if (now > earlyDue + 3) {
+                                observer.cancel();
+                                return;
+                            }
+                            boolean ready = level().isPositionTickingWithEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(pos));
+                            getLogger().info("EARLY_SITE x=" + x + " time=" + now + " due=" + earlyDue + " ready=" + ready
+                                    + " owner=" + TickRegionScheduler.getCurrentRegion().id);
+                        }, 1, 1);
+                    }
                     level().getBlockTicks().schedule(new ScheduledTick<>(Blocks.REDSTONE_LAMP, pos,
                             earlyDue, TickPriority.NORMAL, level().nextSubTickCount()));
                     Bukkit.getRegionScheduler().runDelayed(RegionTrial.this, world, x, Z, ignored -> afterEarly(), 10);
@@ -251,7 +280,9 @@ public final class RegionTrial extends JavaPlugin implements Listener {
                 return;
             }
             long due = lamp && index == 7 ? earlyDue : expectedDue;
-            require(level().getRedstoneGameTime() == due, "wrong execution time");
+            long actual = level().getRedstoneGameTime();
+            require(actual == due, "wrong execution time x=" + x + " index=" + index
+                    + " expected=" + due + " actual=" + actual + " owner=" + TickRegionScheduler.getCurrentRegion().id);
             (lamp ? lamps : water).add(index);
         }
 

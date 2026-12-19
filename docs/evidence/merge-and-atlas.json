@@ -1,0 +1,402 @@
+{
+  "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+  "atlas": {
+    "atlas-base": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "maps": {
+        "0.dat": "279f0cb6f2ae8e8306ebb63ba7c067847b955f15cd7474a727b1d024c248ecd6",
+        "1.dat": "107b1f31a4ec9eab8af5c1a292d21bb14b65086415c1de8ee69a57c997aa0cdd",
+        "2.dat": "cc6c9a75f17da279300df81ba6f050afa98fdd9bb3c2e91ae1c02ffd6723ce2b",
+        "3.dat": "dd602434f0f62e99cddaf146619743c95ffd31ac11790a1a2050634b24245a7f",
+        "4.dat": "2af1339480accb70f2dbe065db12a6f9eea5f0c988e639342e2dcd616180638c",
+        "5.dat": "4616784754c1cb6d7acde06c76e198276758dbcf496022f158983a847ceb0e02",
+        "6.dat": "5813fe63e0c08d29945c770dd3730478a3e35dbca2502b81dd07bf6a9a411bfd",
+        "7.dat": "9d731503e53b12472566e2f4e0e32ba3c8eab50e875e434510e2bd8c57ca2662",
+        "last_id.dat": "ee33cf9e8ed609244ad5c96e3f5f5a0a073abf5a3532304144dca7793ca3c636"
+      },
+      "nextId": 8,
+      "verifiedPixels": 16,
+      "readLog": "ddf4d64dba4cac20ad76554b698a34e05462ad243fcc844a2e704c34a1a0a555"
+    },
+    "atlas-final": {
+      "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+      "maps": {
+        "0.dat": "782dfa5868544e429c9f2416c51e4306e4b3d2f76002ecfd0b20d19b2d046a9a",
+        "1.dat": "7145e6cd6cd9a1a38683c774e4f7530f24a409a18401067a832b419e1fbf6bcc",
+        "2.dat": "8409737257ad80480feb2a6a8dd431ee52c5347b91d3d948de56490d1ec57a93",
+        "3.dat": "63b92544d61cb818624072f648207bf988b2361b40bd929fb8c0b4313ac68bcf",
+        "4.dat": "20f4668ffe4b0b7ee5ebbacbd646e76e533549b8da4042b86119e0f588bc45dc",
+        "5.dat": "b2dcfb7fef02cf625315d6046a43f42e4adb140d0e9bf46b019b8d7202ca6cfc",
+        "6.dat": "0242f4cc725d980711ffec6165b93995ae796c1c03c13892f6d1da0d27ce75af",
+        "7.dat": "9eb2163ceedbe3e1faf9344b1644396c2ca04b303217caa75a470e1ce64954fa",
+        "last_id.dat": "ee33cf9e8ed609244ad5c96e3f5f5a0a073abf5a3532304144dca7793ca3c636"
+      },
+      "nextId": 8,
+      "verifiedPixels": 16,
+      "readLog": "eab6cdc0598087ef7428bd3620ed0745966edea7147c5444d765c9e4a0609c79"
+    }
+  },
+  "runs": {
+    "ticks2": {
+      "official": false,
+      "clocks": [
+        [
+          64,
+          19,
+          -45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "f5db71ce67ba9dc40297c0b269d264102f67a38ff5cbfc71e4750bf9aa7de100",
+      "unready": 0,
+      "readinessSamples": 0
+    },
+    "ticks3": {
+      "official": true,
+      "clocks": [
+        [
+          64,
+          19,
+          -45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": false,
+      "log": "92a0cd9ecaffed89b870bbe8059adf9c8b1f2f0bccb5cc27b55bd3d235c305bb",
+      "unready": 0,
+      "readinessSamples": 0
+    },
+    "ticks4": {
+      "official": true,
+      "clocks": [
+        [
+          64,
+          19,
+          -45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": false,
+      "log": "576c222de92ed67cc538aa09d2a3702ea01cfe43f8d7b5cd96a492d58175ad9f",
+      "unready": 0,
+      "readinessSamples": 0
+    },
+    "ticks5": {
+      "official": false,
+      "clocks": [
+        [
+          64,
+          20,
+          -44
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "370b53be1aa31600272128153a3eaa3178f5592128777f46a756ec59e4f74bfe",
+      "unready": 0,
+      "readinessSamples": 0
+    },
+    "ticks6": {
+      "official": false,
+      "clocks": [
+        [
+          64,
+          19,
+          -45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "2ead2a46ca72e64fc85bf3a87d3d8e1ce892a396020fcc9d204fb3919eaadd1a",
+      "unready": 0,
+      "readinessSamples": 0
+    },
+    "early1": {
+      "official": false,
+      "clocks": [
+        [
+          64,
+          20,
+          -44
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "342ec586471b48890d73f7f6bcf8bcf840683a87f3a81f7ffe03048d4ded4a2b",
+      "unready": 0,
+      "readinessSamples": 16
+    },
+    "early2": {
+      "official": false,
+      "clocks": [
+        [
+          19,
+          64,
+          45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "6064fdb9787d1b1139dcaab198ca50a2a8d212d8a1c741f429a489d04da1b1a7",
+      "unready": 0,
+      "readinessSamples": 16
+    },
+    "early3": {
+      "official": false,
+      "clocks": [
+        [
+          19,
+          64,
+          45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "eb7733ca49adc3672b075ccd2de65d5713add3882811a205dd69d365d2895795",
+      "unready": 0,
+      "readinessSamples": 16
+    },
+    "early4": {
+      "official": true,
+      "clocks": [
+        [
+          64,
+          19,
+          -45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": false,
+      "log": "ef93bb3a32efef0ad58d35af9fd8b2af1e6c52bd9814f489aca9be6bd5dea5e5",
+      "unready": 0,
+      "readinessSamples": 16
+    },
+    "early5": {
+      "official": false,
+      "clocks": [
+        [
+          19,
+          64,
+          45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "99a6d2a171cf0082fbf36945aec2e4132316f69cfd9633b2da6f1f19e12c12a4",
+      "unready": 0,
+      "readinessSamples": 16
+    },
+    "early6": {
+      "official": false,
+      "clocks": [
+        [
+          19,
+          64,
+          45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "dff0d4d78dd7ae2511eebbb1f14d3289df30e4841a032c69dffa58c1dd7742b2",
+      "unready": 0,
+      "readinessSamples": 16
+    },
+    "early7": {
+      "official": false,
+      "clocks": [
+        [
+          64,
+          19,
+          -45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "ffcbe470d575e17f660d81c3cb7a90b0cd7354a0fcf6c45a2aa8b88695f62b4b",
+      "unready": 0,
+      "readinessSamples": 16
+    },
+    "early8": {
+      "official": false,
+      "clocks": [
+        [
+          64,
+          19,
+          -45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "e02daadc8e918d4014b56baa23a5e84a335d1aa204c4978b11042cd8612ed683",
+      "unready": 0,
+      "readinessSamples": 16
+    },
+    "early9": {
+      "official": false,
+      "clocks": [
+        [
+          64,
+          19,
+          -45
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "redstone": true,
+      "log": "40e2e5e6ce5750a2ec669543c3b24ff3e3d3ea74b5cef29c67fb80ff0225d96c",
+      "unready": 0,
+      "readinessSamples": 16
+    }
+  },
+  "incomplete": {
+    "ticks1": {
+      "log": "7c65cc406db19857423cfc0cfbe2cad5deadd8ad0b5822a7e6716cf41467228f",
+      "clocks": [
+        [
+          20,
+          68,
+          48
+        ]
+      ],
+      "earlyLampFailure": true
+    },
+    "clock-forward": {
+      "log": "f06663fa51c5d0ba2ab08670aad35322cc0d81b2ccce86ac6c68c7df7982f700",
+      "clocks": [
+        [
+          20,
+          54,
+          34
+        ]
+      ],
+      "earlyLampFailure": true
+    }
+  },
+  "restartLog": "48c68e190f587fc99c981deddb06687c3e1fe22db5290e32792dcdaed1c87cd0"
+}

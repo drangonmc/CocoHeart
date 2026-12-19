@@ -50,6 +50,8 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
     cmd = ["java", "-Xms512M", "-Xmx2500M", "-XX:ActiveProcessorCount=5",
            "-Dterminal.jline=false", "-Dterminal.ansi=false",
            f"-Dcocoheart.regionTrial={phase}", f"-Dcocoheart.reverse={str(reverse).lower()}"]
+    if phase == "live" and (home / "merge-clock.trial").is_file():
+        cmd.append("-javaagent:clock.jar")
     if phase in ("boundary", "haul", "haul-read", "fair", "outage-free", "outage-full", "outage-shared", "outage-read"):
         cmd.append("-Dcocoheart.requiredContainerRules=CocoHeartBoxRule")
     if phase == "flights" and (home / "logout.jfc").is_file():
@@ -184,11 +186,39 @@ def run(args):
     print(root, flush=True)
     home = root / "test"
     prepare(home, args.unload)
+    if args.clocks:
+        probe = reference.ROOT / "verification/scheduler/MergeObservation.java"
+        compiled = root / "probe"
+        subprocess.run(["javac", "--release", "25", "-encoding", "utf8", "-proc:none", "-d", compiled, probe], check=True)
+        with ZipFile(home / "clock.jar", "x") as jar:
+            jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\n"
+                         "Premain-Class: cn.hotcoco.cocoheart.verify.MergeObservation\r\n\r\n")
+            for cls in compiled.rglob("MergeObservation*.class"):
+                jar.write(cls, cls.relative_to(compiled).as_posix())
+        (home / "merge-clock.trial").touch()
     phases = ("save", "read") if args.restart else ("unload" if args.unload else "live",)
     report = {}
     for phase in phases:
         report[phase] = inspect(launch(home, server, brand, phase, args.reverse), phase)
     passed = ordered(report)
+    if args.clocks:
+        log = (root / "live.log").read_text("utf8", errors="replace")
+        points = [list(map(int, match)) for match in re.findall(r"SCHED_CLOCK (-?\d+) (-?\d+) (-?\d+)", log)]
+        if not any(third != 0 for _, _, third in points):
+            raise ValueError("未命中有时间差的地区合并")
+        callbacks = sorted((int(x), int(pulses)) for x, pulses in
+                           re.findall(r"CLOCK_DELIVERY x=(-?\d+) pulses=(\d+) merged=true", log))
+        if [x for x, _ in callbacks] != [-40, 40] or not all(t in (119, 120) for _, t in callbacks):
+            raise ValueError("两侧的延时任务未按期在合并后各执行一次")
+        report["earlyReady"] = [[int(side), int(now), int(due), ready == "true", int(owner)] for side, now, due, ready, owner in
+                                re.findall(r"EARLY_SITE x=(-?\d+) time=(\d+) due=(\d+) ready=(\w+) owner=(\d+)", log)]
+        report["delivered"] = callbacks
+        report["clocks"] = points
+        report["sameOffsets"] = all(target - source == offset for source, target, offset in points)
+        report["redstoneOrder"] = passed
+        print("CLOCK_RESULT", len(points), report["sameOffsets"], "REDSTONE", passed)
+        if not report["sameOffsets"]:
+            passed = False
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return 0 if passed else 2
 
@@ -201,6 +231,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--restart", action="store_true")
     mode.add_argument("--unload", action="store_true")
+    mode.add_argument("--clocks", action="store_true", help="只在本机测量合并时的两个调度时钟")
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
