@@ -55,3 +55,9 @@ Windows x64、Java 25、官方 26.3 图形程序，专用空白游戏目录、�
 最初按线程名字筛选遗漏了改名线程，另有一项模拟距离低于客户端允许值。改成按实际执行绘制的线程编号，使用允许的距离。两次探索场在结束图形进程后出现转发连接重置，修正结束顺序后才记录上表。离线身份不具有在线资料，客户端请求账号属性时有 401 提示。未使用个人账号和启动器资料，未验证正版登录、皮肤和真实公网。
 
 运行 `python tools/avatar_trial.py --candidate "<交付目录>" --files "<试验输入目录>" --velocity "<官方代理.jar>" --accept-eula`。另测 `--compressed` 和 `--official`。需桌面可用，程序会打开独立的图形窗口。输入目录应含项目锁定的 `26.3.json`、`game-files/client.jar`、按原路径摆放的 `game-files/libraries` 与 `game-files/assets`，包含 34 号索引和对应资源。先对照清单逐项校验。仅在测试世界执行，结束后关闭本次客户端进程。不分发客户端、资源、代理和原始记录。
+
+## 双击检查文件，并修复 Windows 无窗口启动丢日志
+
+Windows 使用 `Check-CocoHeart.cmd`，其他系统可用 `sh Check-CocoHeart.sh`。使用默认程序目录，不自动加载额外 Java 参数。[自检说明](startup.md)
+
+上轮诊断脚本在本机无窗口批处理下把 powershell.exe 截为 ll.exe，退出码 9009，未创建日志。保留同一份脚本作对照，调整启动说明的位置后，普通及无窗口模式都能对损坏的试验程序生成日志并返回 1。空目录自检返回 2。另在两个全新隔离世界分别验证诊断启动和日常启动，首次从缓存展开、无缓存复用 105 份库均正常关服。使用 Windows 自带命令环境和 Git Bash，未在 Linux 验证该脚本。复测命令为 `python tools/launcher_scripts_trial.py --candidate "<交付目录>"`，只破坏新建的临时文件。
