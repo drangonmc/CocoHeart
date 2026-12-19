@@ -6,6 +6,8 @@
 
 ## 当前可复测的入口
 
+[四地生电和个人末影箱短测](docs/base-drill-results.md)已从同一解压件跑完五档，200 人三次分别完整退出，每次满员样本仅覆盖 20 秒。真实业务和长期验收仍单独进行。
+
 [四座基地同时开机器](docs/four-bases.md)按同一张操作表比对 Mojang、官方 Folia 和 #216 候选。两次重开分开核对库存。短时试验没有替代生电高峰或长期验收。
 
 [本批记录](docs/stage9-cargo.md)使用含[载货船乘客恢复](docs/cargo-riders.md)的 #216 核心。两个独立的[商店和领货试验插件](docs/two-counters.md)已在 SQLite 和独立 MySQL、Redis 上复核商品、余额、回执和旧登录。仍需目标环境及正式业务验证。

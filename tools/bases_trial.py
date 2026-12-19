@@ -2,7 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 from zipfile import ZipFile, ZipInfo
@@ -11,7 +10,7 @@ import base_plan
 import base_reference
 import item_trial
 import legacy_trial
-import machine_reference
+from base_samples import inspect
 import plugin_trial
 import reference
 import region_trial
@@ -24,46 +23,21 @@ def machines(root, cp):
     classes = root / "classes"
     folder = reference.SOURCES / "java/cn/hotcoco/cocoheart/verify"
     subprocess.run(["javac", "--release", "25", "-encoding", "utf8", "-proc:none", "-cp", cp, "-d", classes,
-                    folder / "MachineTrial.java", folder / "BasesTrial.java"], check=True)
+                    folder / "MachineTrial.java", folder / "BaseMachines.java", folder / "BasesTrial.java"], check=True)
     return classes
 
 
-def install(plugins, classes, stage, *, expect_extra=False):
+def install(plugins, classes, stage, *, expect_extra=False, batch_fuel=False):
     path = plugins / "bases.jar"
     with ZipFile(path, "w") as bundle:
         bundle.writestr(ZipInfo("plugin.yml"), "name: CocoBasesTrial\nversion: '1'\napi-version: '26.3'\n"
                         "main: cn.hotcoco.cocoheart.verify.BasesTrial\nfolia-supported: true\n")
         for i in range(base_plan.SITES):
-            bundle.writestr(ZipInfo(f"site-{i}.txt"), base_plan.as_text(i, stage, expect_extra=expect_extra))
+            script = base_plan.as_text(i, stage, expect_extra=expect_extra, batch_fuel=batch_fuel)
+            bundle.writestr(ZipInfo(f"site-{i}.txt"), script)
         for file in sorted(classes.rglob("*.class")):
             bundle.writestr(ZipInfo(file.relative_to(classes).as_posix()), file.read_bytes())
     return legacy_trial.sha(path)
-
-
-def inspect(text, stage):
-    found = re.findall(r"BASE_RESULT (\d+) region=(\d+) warm=(\d+) ticks=(\d+) checks=(\d+) diff=(\d+)"
-                       r" first=(\d+) last=(\d+) median=(\d+) p95=(\d+) p99=(\d+) max=(\d+) over=(\d+)", text)
-    rows = []
-    for match in found:
-        i, region, warm, ticks, count, failures, first, end, median, p95, p99, maximum, over = map(int, match)
-        plan = base_plan.plan(i, stage)
-        if (count != machine_reference.expected(plan) or ticks != max(plan) or warm < 40 or warm >= 600
-                or not 0 < median <= p95 <= p99 <= maximum
-                or not 0 <= over <= ticks or not 0 < first < end):
-            raise ValueError("未取得完整刻数、核对次数或计时")
-        rows.append(dict(site=i, region=region, warmup=warm, ticks=ticks, checks=count, differences=failures,
-                         startNs=first, endNs=end, over100ms=over,
-                         intervalMs=[round(t / 1e6, 3) for t in (median, p95, p99, maximum)]))
-    if (sorted(r["site"] for r in rows) != list(range(base_plan.SITES))
-            or len({r["region"] for r in rows}) != base_plan.SITES
-            or text.count("BASE_DONE " + stage) != 1):
-        raise ValueError("缺少独立地区、重复地点或未结束")
-    overlap = min(r["endNs"] for r in rows) - max(r["startNs"] for r in rows)
-    if overlap <= 0:
-        raise ValueError("四地没有同时运行")
-    diffs = re.findall(r"BASE_DIFF ([^\r\n]+)", text)
-    return dict(passed=not diffs and not any(r["differences"] for r in rows), overlapMs=round(overlap/1e6, 3),
-                sites=sorted(rows, key=lambda v: v["site"]), firstMismatches=diffs[:16])
 
 
 def run(args):
@@ -79,11 +53,12 @@ def run(args):
     (home / "config/paper-global.yml").write_text("_version: 31\nthreaded-regions:\n  grid-exponent: 2\n  threads: 3\n", "ascii")
     classes = machines(root, reference.classpath())
     expected_files = {str(item_trial.profile(name)) for name in NAMES}
-    result = dict(program=legacy_trial.sha(server), brand=brand, plan=base_plan.signature(expect_extra=args.expect_extra),
+    result = dict(program=legacy_trial.sha(server), brand=brand,
+                  plan=base_plan.signature(expect_extra=args.expect_extra, batch_fuel=args.batch_fuel),
                   players=len(NAMES), view=3, simulation=3, phases={}, passed=False,
-                  negativeControl=args.expect_extra, targetAccepted=False)
+                  negativeControl=args.expect_extra, batchFuel=args.batch_fuel, targetAccepted=False)
     for stage in base_plan.STAGES:
-        plugin = install(plugins, classes, stage, expect_extra=args.expect_extra)
+        plugin = install(plugins, classes, stage, expect_extra=args.expect_extra, batch_fuel=args.batch_fuel)
 
         def observe(log, proc, port):
             actors = NAMES[::-1] if stage == "refill" else NAMES
@@ -124,4 +99,5 @@ if __name__ == "__main__":
     group.add_argument("--official", action="store_true")
     parser.add_argument("--expect-extra", action="store_true", help="反例，在最后一次读档故意多要求一份绿染料，应失败")
     parser.add_argument("--accept-eula", action="store_true", required=True)
+    parser.add_argument("--batch-fuel", action="store_true", help="按独立演练包每批供燃料")
     run(parser.parse_args())

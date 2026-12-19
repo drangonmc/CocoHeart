@@ -28,7 +28,7 @@ def shell_entry(tool):
     )
 
 
-def assemble(folder, source, recorder, *, manual=True):
+def assemble(folder, source, recorder, *, manual=True, introduction=""):
     server, manifest = candidate.verified_jar(source)
     folder.mkdir()
     shutil.copyfile(server, folder / longrun.CORE)
@@ -43,7 +43,8 @@ def assemble(folder, source, recorder, *, manual=True):
             '@echo off\nsetlocal\ncd /d "%~dp0" || exit /b 1\npython -X utf8 -B ' + tool +
             ' %*\nexit /b %ERRORLEVEL%\n', encoding="ascii", newline="\r\n")
     if manual:
-        shutil.copyfile(reference.ROOT / "docs/longrun.md", folder / "README.md")
+        text = (reference.ROOT / "docs/longrun.md").read_bytes()
+        (folder / "README.md").write_bytes(introduction.encode("utf8") + text)
         shutil.copyfile(reference.ROOT / "LICENSE", folder / "LICENSE")
     hashes = "".join(f"{longrun.digest(p)}  {p.name}\n" for p in sorted(folder.iterdir()))
     (folder / "SHA256SUMS").write_text(hashes, encoding="ascii", newline="\n")
