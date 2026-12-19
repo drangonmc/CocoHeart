@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-第九阶段继续。上轮本地 8 项已经通过 #148 至 #155 合入，保留了原整合分支。最新工作见[本轮记录](stage9-operations.md)，修复退出时多次保存导致诊断中断的问题。试验日志见 `.work/records/nineP-*.log`。
+第九阶段继续。上轮本地 8 项已经通过 #148 至 #155 合入，保留了原整合分支。最新工作见[本轮记录](stage9-operations.md)，已成交但外部回执暂缺时补登记，拦住错误归属。试验日志见 `.work/records/nineP-*.log`。
 
 更新于 2026-12-19。**第九阶段继续。** 先读[本轮记录](stage9-restore.md)、[启动说明](startup.md)和[回执服务](receipts.md)。[上轮对照](stage9-lab.md)基于 #139 到 #147，正式服未切换。
 

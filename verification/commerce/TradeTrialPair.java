@@ -34,6 +34,8 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
     private final Set<Long> owners = ConcurrentHashMap.newKeySet();
     private final AtomicInteger ready = new AtomicInteger();
     private final String phase = System.getProperty("trial.phase");
+    private static final NamespacedKey CHECK = new NamespacedKey("trial", "other");
+    private final boolean reconcile = Files.isRegularFile(Path.of("reconcile.trial"));
     private final boolean seed = "checkpoint".equals(phase);
     private ReceiptService.Book audit;
     private TradeBook book;
@@ -71,6 +73,10 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
         if (seed) {
             block.setType(mark, false);
             p.getInventory().setItem(7, new ItemStack(Material.EMERALD, 10 + site));
+            if (reconcile) {
+                if (site == 2) p.getInventory().setItem(0, new ItemStack(Material.BREAD, 2));
+                p.getPersistentDataContainer().set(CHECK, PersistentDataType.INTEGER, 80 + site);
+            }
             if (site == 0) for (int i : List.of(1, 2)) p.getInventory().setItem(3 + i, cargo(i));
             p.saveData();
         }
@@ -84,6 +90,13 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
             book = seed ? TradeBook.create(file, BOOK) : TradeBook.open(file, BOOK);
             if (seed) {
                 for (UUID id : ids) check(book.addAccount(id, 10000));
+                if (reconcile) {
+                    // 只把本轮新建并已入账的空账簿留作对照。保留原账本身份和所有人的初始余额。
+                    try (var db = java.sql.DriverManager.getConnection("jdbc:sqlite:trial.sqlite");
+                         var statement = db.createStatement()) {
+                        statement.execute("VACUUM INTO 'before-sale.sqlite'");
+                    }
+                }
                 later(players[0], () -> list(1));
             } else verifyPaid();
         });
@@ -124,13 +137,36 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
         check(book.balance(ids[0]) == 12500);
         for (int i : List.of(1, 2)) {
             var order = order(i);
+            check(book.lookup(order).orElseThrow() == TradeBook.Result.PAID);
             var replay = book.buy(order);
             check(replay.replay() && replay.result() == TradeBook.Result.PAID && book.balance(ids[i]) == 8750);
             check(book.itemFor(order.id(), ids[3-i]).isEmpty());
-            check(audit.record(order.id(), receipt(i)) == ReceiptService.Result.REPEATED);
+            // 本地已成交，外部记录可能还没写入。只有同一单的同一买家、金额均核对成功才允许继续。
+            var result = audit.record(order.id(), receipt(i));
+            check(result == ReceiptService.Result.REPEATED || result == ReceiptService.Result.ADDED);
+            if (result == ReceiptService.Result.ADDED) getLogger().info("TRADE_REPAIRED " + i);
             check(audit.record(order.id(), receipt(3-i)) == ReceiptService.Result.CONFLICT);
             check(audit.find(order.id()).orElseThrow().equals(receipt(i)));
         }
+        if (reconcile && phase.equals("write")) {
+            var older = TradeBook.open(Path.of("before-sale.sqlite"), BOOK);
+            later(players[1], () -> {
+                var request = TradeMailbox.begin(older, players[1]);
+                background(() -> {
+                    try (older) {
+                        request.fetch();
+                        throw new IllegalStateException("accepted old history");
+                    } catch (java.sql.SQLException expected) {
+                        check("Player receipt is missing from trade history".equals(expected.getMessage()));
+                    }
+                    getLogger().info("TRADE_STALE rejected");
+                    dispatch();
+                });
+            });
+        } else dispatch();
+    }
+
+    private void dispatch() {
         later(players[0], () -> {
             verifyBag(0, false);
             later(players[1], () -> receive(1));
@@ -163,7 +199,11 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
         var p = players[site];
         check(Bukkit.isOwnedByCurrentRegion(p));
         var inv = p.getInventory();
-        check(inv.all(Material.DIAMOND).size() == (received ? 1 : 0) && (!received || cargo(site).equals(inv.getItem(0)))
+        boolean occupied = reconcile && site == 2;
+        if (reconcile) check(p.getPersistentDataContainer().getOrDefault(CHECK, PersistentDataType.INTEGER, -1) == 80 + site);
+        if (occupied) check(new ItemStack(Material.BREAD, 2).equals(inv.getItem(0)));
+        check(inv.all(Material.DIAMOND).size() == (received ? 1 : 0)
+                && (!received || cargo(site).equals(inv.getItem(occupied ? 1 : 0)))
                 && new ItemStack(Material.EMERALD, 10 + site).equals(inv.getItem(7))
                 && p.getEnderChest().all(Material.DIAMOND).isEmpty() && p.getItemOnCursor().getType().isAir());
     }

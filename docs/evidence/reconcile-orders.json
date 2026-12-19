@@ -1,0 +1,54 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "before": "4aa961b0a80c0509f1f8f2971333ba14bfe2e4f1c4352ebfa26c1e766268c7ce",
+  "beforeStoppedBeforeDelivery": true,
+  "after": {
+    "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+    "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+    "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+    "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+    "checkpoint": [
+      "TRADE_READY",
+      "TRADE_BOX 1 given",
+      "TRADE_BOX 2 pending",
+      "TRADE_DONE checkpoint verified"
+    ],
+    "swappedActorsRejected": true,
+    "write": [
+      "TRADE_READY",
+      "TRADE_REPAIRED 2",
+      "TRADE_STALE rejected",
+      "TRADE_BOX 1 already",
+      "TRADE_BOX 2 given",
+      "TRADE_DONE write verified"
+    ],
+    "replays": [
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "de97e34d9ef53be627e29c3ec5b1c87312b5fcca70d124b2e220bcdbcff224f7"
+      },
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "63c328055e078eb69df68c29e95f2e650285bd381cf1b7258fd24d4b2dcf4c7e"
+      }
+    ],
+    "files": 220,
+    "amounts": [
+      12500,
+      8750,
+      8750
+    ],
+    "mysqlRows": 2,
+    "reminders": 2
+  }
+}
