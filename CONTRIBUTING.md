@@ -91,6 +91,7 @@ python tools/storage_trial.py --candidate "<候选目录>" --accept-eula
 python tools/storage_trial.py --accept-eula
 python tools/storage_trial.py --accept-eula --empty-control
 python tools/migration_trial.py "<本机符合清单的旧版 Lophine 文件>" --accept-eula
+python tools/migration_trial.py "<本机符合清单的旧版 Lophine 文件>" --candidate "<候选目录>" --accept-eula
 ```
 
 第二条故意不给木桶，只有明确拒绝并正常停服才算达到目的。第三条只接受符合清单的旧程序，不能传入世界或正式服目录。旧版和新版各自写入临时目录。读回阶段禁止重新放置标记。
