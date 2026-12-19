@@ -49,7 +49,7 @@ def check_files(kit):
 def verify_kit(kit):
     check_files(kit)
     names = {CORE, PLUGIN, "kit.json", "longrun.py", "longrun_report.py", "Longrun.cmd", "Longrun.sh",
-             "Report-Longrun.cmd", "Report-Longrun.sh", "README.md", "LICENSE"}
+             "Report-Longrun.cmd", "Report-Longrun.sh", "longrun_view.py", "longrun_view.html", "README.md", "LICENSE"}
     listing = kit / "SHA256SUMS"
     regular(listing, 65536)
     for line in listing.read_text("ascii").splitlines():
