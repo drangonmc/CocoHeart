@@ -1,0 +1,138 @@
+{
+  "program": "604d55f684d92faa564b288eb5b9f5ad3d7d900621dcc6263b7de6e9797e66a7",
+  "base": "1a73099b8456c03da6bcfb0161e2c46d6c939e56ffda1936efda88cf5f0977a2",
+  "results": {
+    "official": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "brand": "Folia",
+      "save": "player",
+      "rules": false,
+      "phases": {
+        "seed": {
+          "state": "seeded",
+          "log": "224e78342e97d42ed97f390725ecc45b79c8a1fae607944856e9c36cc3d18282"
+        },
+        "write": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "7cbd17d1533e56b0777872322fa57ab696efa830f1a820c38d6cc4737b884aa2"
+        },
+        "read": {
+          "state": "bag=9:shelf=0:slots=9",
+          "log": "721bc8071b7ba3da3b5129067e86f8307d88a814790421dd8e60b7d7dea7a84f"
+        }
+      }
+    },
+    "previous": {
+      "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+      "brand": "CocoHeart",
+      "save": "player",
+      "rules": false,
+      "phases": {
+        "seed": {
+          "state": "seeded",
+          "log": "dd15f770f50557c6cccf463cdc78e211ba71e7fc8c4d32d83e6eaeaf127ba259"
+        },
+        "write": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "c3d3a4fb29ffb0f0f2e8d60ac8da5401b32c635023ad6f378adb796790d63563"
+        },
+        "read": {
+          "state": "bag=9:shelf=0:slots=9",
+          "log": "034970ec93680c09b764e32c5d58f216326460039e8e2530ff25fab1f8ff8e24"
+        }
+      }
+    },
+    "previousRule": {
+      "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+      "brand": "CocoHeart",
+      "save": "player",
+      "rules": true,
+      "phases": {
+        "seed": {
+          "state": "denied-changed=1:bag=0:shelf=0:slots=0:checks=0",
+          "log": "fc66a51571256bb044b9bdd0aad15c82f57b89dbedeac20e15c23905ee38f372"
+        }
+      }
+    },
+    "player": {
+      "program": "604d55f684d92faa564b288eb5b9f5ad3d7d900621dcc6263b7de6e9797e66a7",
+      "brand": "CocoHeart",
+      "save": "player",
+      "rules": true,
+      "phases": {
+        "seed": {
+          "state": "seeded",
+          "log": "143cef143ecd077cfd0e54f65c4090a7918980e33fbfbb6c960f032481fd9ee9"
+        },
+        "write": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "b34002ddc63b4fa2d1f4352819a0cd439e23660dc0f0aec6ce94dc0cedd62864"
+        },
+        "read": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "5f94179a88dec415c9475114a2c6a670ee142a62ab453482880527c823317f37"
+        },
+        "again": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "53aae5282ed44a49c4782af5a1e0ffdc3dc1632c9c2c7e94aed1bb4d43f2a30a"
+        }
+      }
+    },
+    "west": {
+      "program": "604d55f684d92faa564b288eb5b9f5ad3d7d900621dcc6263b7de6e9797e66a7",
+      "brand": "CocoHeart",
+      "save": "west",
+      "rules": true,
+      "phases": {
+        "seed": {
+          "state": "seeded",
+          "log": "e7200404875095f23ec3cbf91235d1a2b40dfa7a3a70a8eb88ae317836ba7c18"
+        },
+        "write": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "8227d98f2cc0c1f62fa8b67e1b6a5b7c4b6c2b9562a4ef54f10ba3415f3519d7"
+        },
+        "read": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "d9f8caa590e231c3e1eb7b7e1417bffa7644f6952d2f3421b404502393ad7ffa"
+        },
+        "again": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "de8230de72f853da71dabb4b48584552aa6842a34e6a42226064e847a2da434f"
+        }
+      }
+    },
+    "east": {
+      "program": "604d55f684d92faa564b288eb5b9f5ad3d7d900621dcc6263b7de6e9797e66a7",
+      "brand": "CocoHeart",
+      "save": "east",
+      "rules": false,
+      "phases": {
+        "seed": {
+          "state": "seeded",
+          "log": "db0a6d4181553b2536ef10beb77bd15e6d98735cf062308111cd36aa41a27037"
+        },
+        "write": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "338abf53709d89df3836d4b9e1d05f55cb6752a014cc0b54f73429c842cf895d"
+        },
+        "read": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "9bfd37c883382792df4bf5dea46ce39b019d1df1c6ded565bddd14ada0ec1320"
+        },
+        "again": {
+          "state": "bag=9:shelf=9:slots=18",
+          "log": "53af023245bb15aada6c3edba87d86061b7257953861924b99dc310a6464ec1d"
+        }
+      }
+    }
+  },
+  "earlyRejectedControl": {
+    "reason": "cached shelf block state differs from current world state",
+    "log": "1be6653964625b4548802b768908d5c5f5bec1b62782eaed9724f6260148b873"
+  },
+  "interruptedRetry": {
+    "reason": "Minecraft Services public key request failed on second restart",
+    "log": "277735429c3831ac261ac8b7e8e7ffbcaf8ccbe7e0acc1385e43b1d9112f068e"
+  }
+}

@@ -103,23 +103,34 @@ public final class ItemHandoffs {
 
     /** 这些方块不经过菜单。只观察实际使用的方块，事件取消、空操作都不会产生记录。 */
     public static final class DirectUse {
-        private final Container storage;
-        private final ItemStack[] previous;
+        private final List<? extends Container> parts;
+        private final ItemStack[][] previous;
 
-        private DirectUse(Container storage) {
-            this.storage = storage;
-            this.previous = new ItemStack[storage.getContainerSize()];
-            for (int i = 0; i < previous.length; i++) previous[i] = storage.getItem(i).copy();
+        private DirectUse(List<? extends Container> parts) {
+            this.parts = parts;
+            this.previous = new ItemStack[parts.size()][];
+            for (int index = 0; index < parts.size(); index++) {
+                var storage = parts.get(index);
+                var image = new ItemStack[storage.getContainerSize()];
+                for (int i = 0; i < image.length; i++) image[i] = storage.getItem(i).copy();
+                previous[index] = image;
+            }
         }
 
         public void finish(ServerPlayer player) {
             if (!storedPlayer(player)) return;
             var change = new Change(player.level());
-            change.changedSide(storage, previous, 0);
+            // 一次热键交换可能横跨两个区块，必须在同一份交接里结算全部变化。
+            for (int i = 0; i < parts.size(); i++) change.changedSide(parts.get(i), previous[i], 0);
             if (change.updates.isEmpty()) return;
             change.player(player);
             change.commit();
         }
+    }
+
+    public static DirectUse beforeShelves(ServerPlayer player,
+            List<net.minecraft.world.level.block.entity.ShelfBlockEntity> parts) {
+        return storedPlayer(player) ? new DirectUse(List.copyOf(parts)) : null;
     }
 
     public static DirectUse beforeUse(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, ServerPlayer player) {
@@ -127,7 +138,7 @@ public final class ItemHandoffs {
                 || state.getBlock() instanceof net.minecraft.world.level.block.ChiseledBookShelfBlock
                 || state.getBlock() instanceof net.minecraft.world.level.block.JukeboxBlock)) return null;
         if (!storedPlayer(player) || player.level() != level) return null;
-        return level.getBlockEntity(pos) instanceof Container storage ? new DirectUse(storage) : null;
+        return level.getBlockEntity(pos) instanceof Container storage ? new DirectUse(List.of(storage)) : null;
     }
 
     // 只比较真实容器的格子。菜单上半部分有变化才登记，不把整理背包当成从仓库取物。
@@ -789,7 +800,9 @@ public final class ItemHandoffs {
                     block.saveWithFullMetadata(out);
                     data = out.buildResult();
                 }
-                data.store("CocoHeartState", BlockState.CODEC, block.getBlockState());
+                var state = block instanceof net.minecraft.world.level.block.entity.ShelfBlockEntity
+                        ? loaded.getBlockState(pos) : block.getBlockState();
+                data.store("CocoHeartState", BlockState.CODEC, state);
                 block(pos, data);
             } else if (container instanceof ContainerEntity && container instanceof Entity entity && entity.level() == level) {
                 var rider = soleRider(entity);
