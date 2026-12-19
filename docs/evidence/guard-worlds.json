@@ -1,0 +1,441 @@
+{
+  "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+  "targetAccepted": false,
+  "oldWorld": {
+    "from": "e99f7a5e524f36e121597a24adabc189179f62da02d2ba16b338ea2edec19a86",
+    "to": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "brand": "CocoHeart",
+    "backupManifestSha256": "3498b4ca88582d4e48623b9a1db2327eefe42995118d880f60f93c04f112169a",
+    "backup_files": 58,
+    "steps": [
+      "old-write",
+      "upgrade-read",
+      "restart-read",
+      "old-backup-read"
+    ],
+    "scope": "synthetic overworld only, no Hotcoco content or real players",
+    "passed": true,
+    "targetAccepted": false,
+    "failures": {},
+    "logs": {
+      "01-old-write.log": "c18b3fa1b541933d4a75f7433064d13c895e56665fd5009d90b54f2860001df4",
+      "02-upgrade.log": "98972b1bc9832bdeb2ba1a2a7b9c3a00f1505d85f8cec3d3076a7968c70b396b",
+      "03-restart.log": "8128e120572138b814910ce1d7fc47eedee4f2ab6a750899abdff9648c001ff5",
+      "04-rollback.log": "d86e5ec3cbba65c4bf0342de03fe779f495be2aba7b2f3e81b64d11d67101bf7"
+    },
+    "sourceUnchanged": true
+  },
+  "regular": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "1a2406bf2befb9e437c94ca19d4f2db33ecd2013262713cc003eee5662e94f7b"
+    },
+    "sourceFiles": {
+      "nether": 23,
+      "the_end": 24
+    },
+    "refusals": {
+      "conflict": {
+        "ready": false,
+        "code": 70,
+        "saved": false,
+        "barrels": [],
+        "imports": 0,
+        "finished": 0,
+        "refused": true,
+        "errors": true,
+        "log": "0510a02fdb9eacf2d2c549ad25b821ef996e67796fe96552b0d67edcc18466dd"
+      },
+      "interrupted": {
+        "ready": false,
+        "code": 70,
+        "saved": false,
+        "barrels": [],
+        "imports": 0,
+        "finished": 0,
+        "refused": true,
+        "errors": true,
+        "log": "776646ae172af9adf2c795e500189f7b52a013785f6a53bfb0aa6bc923fff1ec"
+      }
+    },
+    "migrate": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 2,
+      "finished": 2,
+      "refused": false,
+      "errors": false,
+      "log": "8d67784042d57411203446345e209d37f2a838188c4a510b3c528443d85ed42f"
+    },
+    "first": {
+      "nether": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      }
+    },
+    "again": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "bf434688a3cb3ccbfbc26616d0ceeede84b462799bf744fb14db105933462b55"
+    },
+    "second": {
+      "nether": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      }
+    }
+  },
+  "sky": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "de7c28f52663961066d5a5f723cb68a1a836dafb421de51ea857339d2d841b64"
+    },
+    "refused": {
+      "ready": false,
+      "code": 70,
+      "saved": false,
+      "barrels": [],
+      "imports": 0,
+      "finished": 0,
+      "refused": true,
+      "errors": true,
+      "log": "70059d1c37da160241610defe3d13699c29ce9aa1d70befcd3c428b6845cae2e"
+    },
+    "moved": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 1,
+      "finished": 1,
+      "refused": false,
+      "errors": false,
+      "log": "58758e10dd5d41450f6b68ca04cad9af7846008670cced39b4521d8ae252c1e7"
+    },
+    "again": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "8d5fd4bbbec3f73b91250c4b1ab25c850c59f0d481a180d1bafec682659ca977"
+    },
+    "estimatedBytes": 2202337,
+    "sourceFiles": 18,
+    "unknownFlagged": true,
+    "declaredAccepted": true,
+    "conflictFlagged": true
+  },
+  "metadata": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "504466e3c682860400d6f040e67b04bf95883dfffa8e9ead777f8223e0a51b0c"
+    },
+    "cases": {
+      "empty": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "d965ec2a5efc036db6d52cecca8764c8da9f073788baab1b25e6ae685af688e9"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "broken": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "a9eda367c1bc7f4a8a37ef69374c5ec401982521075ab881392a9210b944eb3f"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "truncated": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "416df239366f51b7d4a1f985008540108b559da10d160a99b79d97e33044beb9"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "no-data": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "90ae01edb57bb33d392e2b45a4574a57c360a777762180b14fcfbac9550671e6"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "fallback": {
+        "boot": {
+          "ready": true,
+          "code": 0,
+          "saved": true,
+          "barrels": [
+            [
+              "NETHER",
+              "2",
+              "17"
+            ],
+            [
+              "THE_END",
+              "21",
+              "29"
+            ]
+          ],
+          "imports": 2,
+          "finished": 2,
+          "refused": true,
+          "errors": false,
+          "log": "9b9eebdc64864f98e68e164a133ec52fa6f0ccd237c21f8dc80565dfdc500baa"
+        },
+        "planBlocked": false,
+        "archives": 1,
+        "targetExists": true,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "only-old": {
+        "boot": {
+          "ready": true,
+          "code": 0,
+          "saved": true,
+          "barrels": [
+            [
+              "NETHER",
+              "2",
+              "17"
+            ],
+            [
+              "THE_END",
+              "21",
+              "29"
+            ]
+          ],
+          "imports": 2,
+          "finished": 2,
+          "refused": true,
+          "errors": false,
+          "log": "d18c278d598f8e57d6099de904b85fd254ac405babbbee118e9ffded914d4300"
+        },
+        "planBlocked": false,
+        "archives": 1,
+        "targetExists": true,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "checksum": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "500554db4a76b61ff0ee142a170502d2e72463d0956f8234d13d1eaa7067dfd3"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "newer": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "fa377ee4d10019444941da1b868a5c52db5cfd735c8c2dbf48466bfd2ef101e2"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      }
+    }
+  }
+}

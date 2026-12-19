@@ -1,0 +1,466 @@
+{
+  "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+  "targetAccepted": false,
+  "single": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+    "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+    "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+    "write": [
+      "TRADE_READY",
+      "TRADE_DONE write debited"
+    ],
+    "read": [
+      "TRADE_READY",
+      "TRADE_MARK east",
+      "TRADE_MARK west",
+      "TRADE_PAID buyer=8750 seller=11250 replay=false",
+      "TRADE_WAIT_MYSQL",
+      "TRADE_DB_DOWN",
+      "TRADE_TICKS east=430 west=430",
+      "TRADE_SQL_COMMITTED",
+      "TRADE_DONE read delivered"
+    ],
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "again": [
+      "TRADE_READY",
+      "TRADE_MARK west",
+      "TRADE_MARK east",
+      "TRADE_PAID buyer=8750 seller=11250 replay=true",
+      "TRADE_AUDIT_OK replay=true",
+      "TRADE_DONE again already"
+    ],
+    "mysqlRows": 1,
+    "redisKeys": 1,
+    "restored": {
+      "files": 219,
+      "sourceIntact": true,
+      "rejected": [
+        ".dat",
+        ".sqlite",
+        ".checkpoint",
+        ".tsv"
+      ],
+      "ledger": {
+        "receiptsPaid": 1,
+        "pendingIntake": 0,
+        "balances": [
+          8750,
+          11250
+        ]
+      },
+      "mysqlRows": 1,
+      "redisBefore": 0,
+      "redisAfter": 1,
+      "replays": [
+        {
+          "log": "a3d9a2726af3ecdec0b6699589afdf7d465a295c53efc4e937875b21c1122b0a",
+          "checks": [
+            "TRADE_AUDIT_OK replay=true",
+            "TRADE_DONE again already",
+            "TRADE_MARK east",
+            "TRADE_MARK west",
+            "TRADE_PAID buyer=8750 seller=11250 replay=true",
+            "TRADE_READY"
+          ]
+        },
+        {
+          "log": "eb65d139d7fdac86da24b7366ac07ae1638665fd24d1c82a5e72fff339f8215d",
+          "checks": [
+            "TRADE_AUDIT_OK replay=true",
+            "TRADE_DONE again already",
+            "TRADE_MARK east",
+            "TRADE_MARK west",
+            "TRADE_PAID buyer=8750 seller=11250 replay=true",
+            "TRADE_READY"
+          ]
+        }
+      ]
+    }
+  },
+  "paired": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+    "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+    "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+    "checkpoint": [
+      "TRADE_READY",
+      "TRADE_BOX 1 given",
+      "TRADE_BOX 2 pending",
+      "TRADE_DONE checkpoint verified"
+    ],
+    "rejectedDatabases": {
+      "empty": {
+        "log": "f4ba50276012c8fa5c9871507c1d9f7f17040ac41e34dfb6468883475b4f7164",
+        "rows": 0,
+        "enteredDelivery": false
+      },
+      "wrong-buyer": {
+        "log": "b37b632c643ed30e7c27b6e3b5579592b0aeccdf3d88b8d3b2d1e1a844f5b888",
+        "rows": 2,
+        "enteredDelivery": false
+      }
+    },
+    "swappedActorsRejected": true,
+    "write": [
+      "TRADE_READY",
+      "TRADE_REPAIRED 2",
+      "TRADE_STALE rejected",
+      "TRADE_BOX 1 already",
+      "TRADE_BOX 2 given",
+      "TRADE_DONE write verified"
+    ],
+    "replays": [
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "7d4d77b444ad173cb4c995d3670e48783f20ef906428c113c54b310b3a7bf724"
+      },
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "e387ada86684837134ac890b411a2da83138db55541a75205239ffa29f9943ae"
+      }
+    ],
+    "files": 225,
+    "amounts": [
+      12500,
+      8750,
+      8750
+    ],
+    "mysqlRows": 2,
+    "reminders": 2
+  },
+  "counters": {
+    "sqlite": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "plugins": {
+        "CocoCounter": "040081c0333ebe2f25572ffd2a0f628af32a8b6ff0d651aa16bdc532b2773152",
+        "CocoHeartReceipts-0.2.0": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+        "CocoParcel": "77e5ed5c5d0ccca5cb68942ed8c39cd6d617641e51add0c288e9aaa7845ed62e"
+      },
+      "backend": "sqlite",
+      "targetAccepted": false,
+      "phases": {
+        "sell": {
+          "log": "b93bb9b44481e98a21434ba8ab6e18daaf36f1b1119e4e57fc0d74bc9c93fd46",
+          "seller": [
+            "LISTED"
+          ],
+          "buyer": [
+            "PAID"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY sell",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE sell pending"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2
+        },
+        "empty": {
+          "log": "2af56eae1b80183ccd3ffbc0c20893c64f5c58bd23648f125f67e7e7350cea82",
+          "seller": [],
+          "buyer": [
+            "HOLD"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY empty",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE empty held"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2
+        },
+        "wrong": {
+          "log": "f8ef542835381520661e62b7ce00483a6105751255c4858a1a29dca42de93273",
+          "seller": [],
+          "buyer": [
+            "HOLD"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY wrong",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE wrong held"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2
+        },
+        "claim": {
+          "log": "2266f99df034ead6ebb3fc418268bcf6455529bd267c6ff6b02e130d0f18166b",
+          "seller": [],
+          "buyer": [
+            "RECEIVED"
+          ],
+          "exit": 1,
+          "interrupted": true,
+          "oldLoginRejected": true,
+          "markers": [
+            "COUNTER_READY claim",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_REJOIN_READY",
+            "COUNTER_OLD_REJECTED",
+            "COUNTER_DONE claim full-then-inserted"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2
+        },
+        "recover": {
+          "log": "ad06bb7eac13064d273dcce01bb30f0dbf2a348e03a68caa01f5a23009cde54d",
+          "seller": [],
+          "buyer": [
+            "ALREADY"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY recover",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE recover ADDED"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 3
+        },
+        "again": {
+          "log": "05451cba802442b17752b77371156bb71ec67a9c64c206acddee38479f71c9cf",
+          "seller": [],
+          "buyer": [
+            "ALREADY"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY again",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE again REPEATED"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 3
+        }
+      }
+    },
+    "mysql-redis": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "plugins": {
+        "CocoCounter": "040081c0333ebe2f25572ffd2a0f628af32a8b6ff0d651aa16bdc532b2773152",
+        "CocoHeartReceipts-0.2.0": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+        "CocoParcel": "77e5ed5c5d0ccca5cb68942ed8c39cd6d617641e51add0c288e9aaa7845ed62e"
+      },
+      "backend": "mysql-redis",
+      "targetAccepted": false,
+      "phases": {
+        "sell": {
+          "log": "7c31a50413e282ec706dd424b127031a1f8965e65ec2ac932eb9c503880380b8",
+          "seller": [
+            "LISTED"
+          ],
+          "buyer": [
+            "PAID"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY sell",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE sell pending"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2,
+          "reminders": 2
+        },
+        "empty": {
+          "log": "c5634728a983f042691fc412515dcd40d518ff162ab2dd22faea3c946f28b0ed",
+          "seller": [],
+          "buyer": [
+            "HOLD"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY empty",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE empty held"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2,
+          "reminders": 2
+        },
+        "wrong": {
+          "log": "da2d60813de3c5ab86b6f099ac439ad889e32c27b303799a6e1212bdcf722e07",
+          "seller": [],
+          "buyer": [
+            "HOLD"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY wrong",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE wrong held"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2,
+          "reminders": 2
+        },
+        "claim": {
+          "log": "a582ade86c6c54d95aaf04282adedad62321a2f9eb53ff7d4af9ac8d22607ab2",
+          "seller": [],
+          "buyer": [
+            "RECEIVED"
+          ],
+          "exit": 1,
+          "interrupted": true,
+          "oldLoginRejected": true,
+          "markers": [
+            "COUNTER_READY claim",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_REJOIN_READY",
+            "COUNTER_OLD_REJECTED",
+            "COUNTER_DONE claim full-then-inserted"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 2,
+          "reminders": 2
+        },
+        "recover": {
+          "log": "9592dc746f16784dec1d806f9e87311a97969a122fe054648ae2ef467f59ce4b",
+          "seller": [],
+          "buyer": [
+            "ALREADY"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY recover",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE recover ADDED"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 3,
+          "reminders": 3
+        },
+        "again": {
+          "log": "238335c9c15ba8729b40959944bc697001c20472a96bf468c4044cf066af3e1b",
+          "seller": [],
+          "buyer": [
+            "ALREADY"
+          ],
+          "exit": 0,
+          "interrupted": false,
+          "oldLoginRejected": false,
+          "markers": [
+            "COUNTER_READY again",
+            "COUNTER_REGIONS independent=true",
+            "COUNTER_LEDGER_CLOSED",
+            "COUNTER_DONE again REPEATED"
+          ],
+          "ledger": {
+            "seller": 11250,
+            "buyer": 8750,
+            "paid": 1,
+            "intake": 0
+          },
+          "mainReceiptRows": 3,
+          "reminders": 3
+        }
+      },
+      "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+      "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61"
+    }
+  },
+  "scope": "isolated local ledger, SQLite or MySQL receipts and Redis reminders"
+}
