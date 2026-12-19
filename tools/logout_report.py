@@ -106,6 +106,16 @@ def file_costs(parts):
             values["tradeForceMs"] = union_ms(proof)
         if parents:
             values["tradeDirectoryMs"] = union_ms(parents)
+    # confirm 嵌套的凭据读取只计一次。旧模板没采集读取，不能把缺失当作零。
+    proof_reads = [s for s in parts if s.name == "TradeGuard.read"]
+    disk_reads = [s for s in parts if s.name == "TradeGuard.diskState"]
+    if proof_reads:
+        values["tradeReadMs"] = union_ms(proof_reads)
+        values["tradeReads"] = len(proof_reads)
+    if disk_reads:
+        values["oldPlayerReadMs"] = union_ms(disk_reads)
+    if proof_reads and guards:
+        values["tradeObservedMs"] = union_ms([*proof_reads, *disk_reads, *guards])
     values["playerForces"] = len(result.get("forceMs", []))
     values["directoryCount"] = len(result.get("directoryForceMs", []))
     values["backupDirectoryCount"] = len(result.get("backupDirectoryForceMs", []))
@@ -234,8 +244,10 @@ def readable(groups):
             lines.append(f"   第 {number} 次 {w['durationMs']:.2f}，主文件确认 {amount(w, 'forceMs')}，"
                          f"创建 {amount(w, 'tempMs')}，打开通道 {amount(w, 'channelOpenMs')}，移动 {amount(w, 'playerMoveMs')}，"
                          f"目录确认 {amount(w, 'directoryForceMs')}，备份目录确认 {amount(w, 'backupDirectoryForceMs')}，"
-                         f"交易核对 {amount(w, 'tradeCheckMs')}（内含文件确认 {amount(w, 'tradeForceMs')}、"
+                         f"交易核对 {amount(w, 'tradeCheckMs')}（确认步骤，内含文件确认 {amount(w, 'tradeForceMs')}、"
                          f"目录确认 {amount(w, 'tradeDirectoryMs')}）。")
+            lines.append(f"   读取凭据 {amount(w, 'tradeReadMs')}，读取并解压旧档 {amount(w, 'oldPlayerReadMs')}，"
+                         f"所测读取和确认去重后 {amount(w, 'tradeObservedMs')}。")
         lines.append(f"   玩家档共 {row['saveCount']} 次，前面各次合计 {row['priorSaveMs']:.2f}，最后一次 {row['lastSaveMs']:.2f}。")
         lines.append(f"   收集数据 {amount(row, 'collectMs')}，准备临时文件 {amount(row, 'tempMs')}，打开文件通道 {amount(row, 'channelOpenMs')}，"
                      f"移动文件 {amount(row, 'playerMoveMs')}。")

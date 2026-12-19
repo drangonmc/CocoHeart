@@ -123,6 +123,19 @@ class LogoutTiming(unittest.TestCase):
         row = group["players"][0]
         self.assertEqual((row["encodeWriteMs"], row["tradeCheckMs"], row["statisticsPathMs"]), (1, 3.5, .7))
 
+    def test_old_player_and_proof_reads_exclude_nested_confirmation(self):
+        extra = [Span("TradeGuard.read", 7, 100_000, 300_000),
+                 Span("TradeGuard.diskState", 7, 300_000, 600_000),
+                 Span("TradeGuard.confirm", 7, 4_000_000, 7_000_000),
+                 Span("TradeGuard.read", 7, 4_100_000, 4_700_000),
+                 Span("TradeGuard.diskState", 9, 0, 7_000_000)]
+        group, = summarize(samples() + extra, True)
+        row = group["players"][0]
+        self.assertEqual((row["tradeReads"], row["tradeReadMs"], row["oldPlayerReadMs"]), (2, .8, .3))
+        self.assertEqual((row["tradeCheckMs"], row["tradeObservedMs"]), (3, 3.5))
+        self.assertNotIn("tradeObservedMs", group["players"][1])
+        self.assertIn("读取并解压旧档 未测", readable([group]))
+
     def test_partial_recording_never_passes_as_zero(self):
         with self.assertRaises(ValueError):
             summarize([], False, expected=None)
