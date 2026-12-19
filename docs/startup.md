@@ -6,6 +6,8 @@ Windows 日常运行用 [Run-CocoHeart.cmd](../launcher/Run-CocoHeart.cmd)，让
 
 ## 启动前自检
 
+Windows 双击 [Check-CocoHeart.cmd](../launcher/Check-CocoHeart.cmd)。Linux 使用 `sh Check-CocoHeart.sh` 运行[检查脚本](../launcher/Check-CocoHeart.sh)。两份检查脚本只用系统 Java 和当前目录，忽略可选参数文件。若平时把缓存放在另一个目录，请在命令行明确指定该目录。
+
 使用 Java 25，在开服目录运行 `java -jar CocoHeart-26.3-dev.jar --check`。可以与 `--nogui` 一起使用。只要带有 `--check` 就不会开服。想检查纯离线条件，在 `-jar` 前加 `-Dcocoheart.offline=true`。如果平时使用 `-DbundlerRepoDir`，检查时也传相同路径。旧 Java 可能在进入自检前退出，请先用 `java -version` 核对。
 
 - 退出码 0 表示已有完整 Mojang 缓存，或缓存缺失但展开的核心和库全部匹配。
