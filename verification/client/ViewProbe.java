@@ -48,7 +48,10 @@ public final class ViewProbe {
         var direction = camera.forwardVector();
         if (camera.isInitialized() && eye.x() >= 795) {
             boolean cached = game.level.getChunkSource().getChunk(52, 0, ChunkStatus.FULL, false) != null;
-            boolean inView = camera.getCullFrustum().isVisible(new net.minecraft.world.phys.AABB(841, -64, 6, 846, -63, 11));
+            var target = Boolean.getBoolean("cocoheart.naturalTrial")
+                    ? new net.minecraft.world.phys.AABB(854, 67, 6, 913, 74, 11)
+                    : new net.minecraft.world.phys.AABB(841, -64, 6, 846, -63, 11);
+            boolean inView = camera.getCullFrustum().isVisible(target);
             System.out.println("CAMERA " + System.currentTimeMillis() + " " + Math.round(camera.yRot())
                     + " " + Math.round(camera.xRot()) + " " + cached + " " + inView);
         }

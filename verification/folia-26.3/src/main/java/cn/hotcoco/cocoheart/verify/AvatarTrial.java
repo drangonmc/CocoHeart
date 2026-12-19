@@ -16,6 +16,8 @@ import org.bukkit.util.Vector;
 
 /** 独立的图形客户端。只给一次起点传送和两段推力，后续位置均由客户端回传。 */
 public final class AvatarTrial extends JavaPlugin implements Listener {
+    private final boolean natural = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("natural.trial"));
+    private final int altitude = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("high.trial")) ? 158 : 112;
     private final boolean ground = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("ground.trial"));
     private final boolean settle = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("settle.trial"));
     private final boolean turn = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("turn.trial"));
@@ -86,7 +88,7 @@ public final class AvatarTrial extends JavaPlugin implements Listener {
         pilot.setGravity(false);
         pilot.getInventory().setChestplate(new ItemStack(Material.ELYTRA));
         pilot.getScheduler().runDelayed(this, task -> pilot.teleportAsync(
-                new Location(pilot.getWorld(), 800.5, ground ? -29 : 170, 8.5, -90, turn ? -25 : ground ? 38 : 0)).thenAccept(ok -> {
+                new Location(pilot.getWorld(), 800.5, natural ? altitude : ground ? -29 : 170, 8.5, -90, turn ? -25 : ground ? 38 : 0)).thenAccept(ok -> {
             if (!ok) throw new IllegalStateException("teleport");
             if (turn) pilot.getScheduler().runDelayed(this, job -> look(pilot, -90), null, settle ? 230 : 78);
             pilot.getScheduler().runDelayed(this, job -> glide(pilot), null, settle ? 285 : 120);
@@ -107,6 +109,7 @@ public final class AvatarTrial extends JavaPlugin implements Listener {
             if (ridges.get() != HILLS) throw new IllegalStateException("incomplete relief");
             getLogger().info("AVATAR_RELIEF " + ridges.get());
         }
+        if (natural) getLogger().info("AVATAR_NATURAL seed=" + pilot.getWorld().getSeed() + " altitude=" + altitude);
         int[] steps = {0};
         double[] origin = {pilot.getX(), pilot.getZ()};
         moves = 0;
