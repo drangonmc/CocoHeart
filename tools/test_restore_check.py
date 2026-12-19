@@ -81,3 +81,42 @@ class BackupFiles(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "交易"):
                 inspect(folder, file)
             self.assertFalse(proof.exists())
+
+    def test_clean_wal_and_orphan_master_log_cannot_establish_trust(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            frozen = root / "closed"
+            frozen.mkdir()
+            book = frozen / "store.sqlite"
+            proof = frozen / "store.sqlite.checkpoint"
+            for path in (book, proof):
+                with closing(sqlite3.connect(path)) as db:
+                    db.execute("CREATE TABLE ledger_checkpoint (slot INTEGER PRIMARY KEY, revision TEXT)")
+                    db.execute("INSERT INTO ledger_checkpoint VALUES(1, ?)", ("a" * 32,))
+                    db.commit()
+            for path in (book, proof):
+                with self.subTest(path=path.name, case="no live WAL files"):
+                    with closing(sqlite3.connect(path)) as db:
+                        self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone(), ("wal",))
+                    self.assertEqual(set(frozen.iterdir()), {book, proof})
+                    before = path.read_bytes()
+                    manifest = root / (path.name + ".wal.json")
+                    with self.assertRaisesRegex(ValueError, "WAL"):
+                        inspect(frozen, manifest, True, [book.name])
+                    self.assertEqual(before, path.read_bytes())
+                    self.assertFalse(manifest.exists())
+                    self.assertEqual(set(frozen.iterdir()), {book, proof})
+                with closing(sqlite3.connect(path)) as db:
+                    db.execute("PRAGMA journal_mode=DELETE")
+                with self.subTest(path=path.name, case="master journal"):
+                    log = frozen / (path.name + "-mj00000001")
+                    log.write_bytes(b"interrupted")
+                    manifest = root / (path.name + ".master.json")
+                    with self.assertRaisesRegex(ValueError, "日志"):
+                        inspect(frozen, manifest, True, [book.name])
+                    self.assertEqual(log.read_bytes(), b"interrupted")
+                    self.assertFalse(manifest.exists())
+                if log.exists():
+                    log.unlink()
+            (frozen / "other.sqlite-mj00000001").touch()
+            self.assertEqual(inspect(frozen, root / "clean.json", True, [book.name]), 3)
