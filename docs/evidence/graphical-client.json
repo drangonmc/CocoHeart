@@ -1,0 +1,413 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "runs": {
+    "avatar-final-raw": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "client": "e877b6a07acd633fb3bb475002175cec036e7b87",
+      "velocity": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "compressed": false,
+      "counts": {
+        "render": 599,
+        "handleLevelChunkWithLight": 411,
+        "p95IntervalMs": 18.55,
+        "longestIntervalMs": 20.36
+      },
+      "millis": 10050,
+      "x": 222,
+      "z": 143,
+      "moves": 198,
+      "samples": [
+        [
+          0,
+          23,
+          800,
+          8,
+          137
+        ],
+        [
+          20,
+          23,
+          833,
+          8,
+          131
+        ],
+        [
+          40,
+          23,
+          871,
+          8,
+          141
+        ],
+        [
+          60,
+          23,
+          908,
+          8,
+          151
+        ],
+        [
+          80,
+          23,
+          945,
+          8,
+          143
+        ],
+        [
+          100,
+          23,
+          982,
+          8,
+          140
+        ],
+        [
+          120,
+          23,
+          995,
+          34,
+          146
+        ],
+        [
+          140,
+          23,
+          1002,
+          63,
+          147
+        ],
+        [
+          160,
+          23,
+          1008,
+          92,
+          138
+        ],
+        [
+          180,
+          23,
+          1015,
+          122,
+          140
+        ],
+        [
+          200,
+          23,
+          1022,
+          151,
+          126
+        ]
+      ],
+      "speedWarnings": 0,
+      "recording": "4355ece55b98929804b4ef00adcd86047f0d7357cafee03519cd13cc2449515c",
+      "localLogs": {
+        "avatar": "10f7fdfb5cf6b2a4003f255c466968645e8fc9c55dbf0b46bbaa4dfef1aafd0a",
+        "proxy": "a2f2e4388fea3665eae5f9421337374c136ad5291eb6f06220139d8dc3ea6820",
+        "client": "aa16195effcd26a2acf503e685858e4a20600304788724a4a43c822653ed0347"
+      }
+    },
+    "avatar-final-zip": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "client": "e877b6a07acd633fb3bb475002175cec036e7b87",
+      "velocity": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "compressed": true,
+      "counts": {
+        "render": 600,
+        "handleLevelChunkWithLight": 417,
+        "p95IntervalMs": 18.79,
+        "longestIntervalMs": 20.11
+      },
+      "millis": 10052,
+      "x": 222,
+      "z": 143,
+      "moves": 198,
+      "samples": [
+        [
+          0,
+          23,
+          800,
+          8,
+          127
+        ],
+        [
+          20,
+          23,
+          832,
+          8,
+          120
+        ],
+        [
+          40,
+          23,
+          871,
+          8,
+          124
+        ],
+        [
+          60,
+          23,
+          908,
+          8,
+          132
+        ],
+        [
+          80,
+          23,
+          943,
+          8,
+          134
+        ],
+        [
+          100,
+          23,
+          982,
+          8,
+          128
+        ],
+        [
+          120,
+          23,
+          995,
+          30,
+          133
+        ],
+        [
+          140,
+          23,
+          1002,
+          62,
+          140
+        ],
+        [
+          160,
+          23,
+          1008,
+          90,
+          137
+        ],
+        [
+          180,
+          23,
+          1015,
+          120,
+          138
+        ],
+        [
+          200,
+          23,
+          1022,
+          152,
+          141
+        ]
+      ],
+      "speedWarnings": 0,
+      "recording": "26151036c4f2f7534949ddde6f1dd21ac533972736c1943c25b521294cdb65f5",
+      "localLogs": {
+        "avatar": "ce5217680fa34ff24e60b633aed7fcb44e6c9ab83d0ebc5d663ad20e53ab732a",
+        "proxy": "ff94fc3b0e83f2441b5bd9477f2796bb642b5550f8d12a2c8a8cc79b142bd655",
+        "client": "321297d51928ffe0b61b0152e23ff4feb5cc014d73d10b095a0d3db90efc6347"
+      }
+    },
+    "avatar-folia-raw": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "client": "e877b6a07acd633fb3bb475002175cec036e7b87",
+      "velocity": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "compressed": false,
+      "counts": {
+        "render": 598,
+        "handleLevelChunkWithLight": 396,
+        "p95IntervalMs": 18.83,
+        "longestIntervalMs": 27.68
+      },
+      "millis": 10051,
+      "x": 221,
+      "z": 144,
+      "moves": 198,
+      "samples": [
+        [
+          0,
+          24,
+          800,
+          8,
+          114
+        ],
+        [
+          20,
+          24,
+          834,
+          8,
+          102
+        ],
+        [
+          40,
+          24,
+          871,
+          8,
+          96
+        ],
+        [
+          60,
+          24,
+          908,
+          8,
+          104
+        ],
+        [
+          80,
+          24,
+          945,
+          8,
+          112
+        ],
+        [
+          100,
+          24,
+          980,
+          8,
+          112
+        ],
+        [
+          120,
+          24,
+          995,
+          32,
+          120
+        ],
+        [
+          140,
+          24,
+          1001,
+          61,
+          118
+        ],
+        [
+          160,
+          24,
+          1008,
+          92,
+          110
+        ],
+        [
+          180,
+          24,
+          1015,
+          122,
+          102
+        ],
+        [
+          200,
+          24,
+          1022,
+          152,
+          100
+        ]
+      ],
+      "speedWarnings": 0,
+      "recording": "daa7790b93f65d0e35e93ea13724395b1fc3dff8ff7116bcce077d85a7e4b5d2",
+      "localLogs": {
+        "avatar": "88aa197face7d40c84512bbc728a01919dac8a85d03f536c70691f0646a4854d",
+        "proxy": "9b18eb1df2f3043cc8e217ea1850b34b083aedc1d9af5ac69561bf77c7f52698",
+        "client": "2208dc1b02022f0a58ac3fed4d199dc58bb31b3915d32f73a017ca30604f21c6"
+      }
+    },
+    "avatar-folia-zip": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "client": "e877b6a07acd633fb3bb475002175cec036e7b87",
+      "velocity": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "compressed": true,
+      "counts": {
+        "render": 599,
+        "handleLevelChunkWithLight": 399,
+        "p95IntervalMs": 18.37,
+        "longestIntervalMs": 22.49
+      },
+      "millis": 10050,
+      "x": 223,
+      "z": 142,
+      "moves": 198,
+      "samples": [
+        [
+          0,
+          25,
+          800,
+          8,
+          116
+        ],
+        [
+          20,
+          25,
+          833,
+          8,
+          110
+        ],
+        [
+          40,
+          25,
+          871,
+          8,
+          107
+        ],
+        [
+          60,
+          25,
+          908,
+          8,
+          119
+        ],
+        [
+          80,
+          25,
+          947,
+          8,
+          117
+        ],
+        [
+          100,
+          25,
+          984,
+          8,
+          116
+        ],
+        [
+          120,
+          25,
+          997,
+          32,
+          127
+        ],
+        [
+          140,
+          25,
+          1003,
+          62,
+          129
+        ],
+        [
+          160,
+          25,
+          1010,
+          91,
+          130
+        ],
+        [
+          180,
+          25,
+          1017,
+          122,
+          136
+        ],
+        [
+          200,
+          25,
+          1023,
+          151,
+          128
+        ]
+      ],
+      "speedWarnings": 0,
+      "recording": "92934db628f275ba57cc095dc9e21c1389236cbc439b73eac4924b35a4591d7a",
+      "localLogs": {
+        "avatar": "dca73264d4669b5d804cc361aa7dab303284650a078901faf5fa5085a1ab8ced",
+        "proxy": "a4ae386391a87d2aede5be009226b8fcc01264e511877a27eddce287c4c8db4a",
+        "client": "b399f427b3d716ee8f44e6dc8ffa20760426fc7f9b24df285c593706ea96f3ab"
+      }
+    }
+  }
+}
