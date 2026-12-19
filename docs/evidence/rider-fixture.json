@@ -1,0 +1,56 @@
+{
+  "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+  "paymentAsFixture": {
+    "failedBefore": true,
+    "log": "95041e6e9a96f81f0b76d1f469061c1463a3c0d3680134eb13613ecc7844dc1a",
+    "reason": "单笔付款后只有买家核对记录，试验需要双方交易状态。",
+    "rejectedBeforeLaunch": true
+  },
+  "trade": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "emptyJournal": true,
+    "runs": {
+      "oldBuyer": {
+        "status": "blocked",
+        "log": "62b0d5fb70105abd75aeaf2aab99bfb4bd7efbf5588e2b26560d73b6727595ef"
+      },
+      "oldSeller": {
+        "status": "blocked",
+        "log": "d4c67ee8b23c43eafac57c2bffd9e2f6fc2293bb0d43f67cfdb9c9c3bfbd0451"
+      },
+      "afterMove": {
+        "status": "blocked",
+        "log": "29a477724c26fa97436525b3f0638d35731758a01f3747c2d7381b42784e540c"
+      },
+      "again": {
+        "status": "already",
+        "log": "b76ae881657285ec38a36fb2fede28f49b2c8fb88c15c5d3f8a17101c32c8627"
+      },
+      "noProof": {
+        "status": "blocked",
+        "log": "90ef6d03295917c820b0c577d78aed7ad18da642c3bc38bf7e8b941ffcbe86a3"
+      },
+      "oldFallback": {
+        "status": "blocked",
+        "log": "156c550daa5fa224b76ecb0bd5d001ce1fe5a4137b0208c9dee9ffab90ddf462"
+      }
+    }
+  },
+  "rider": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "events": [
+      "TRADE_READY",
+      "TRADE_DONE rider unchanged"
+    ],
+    "log": "3c1d3a2056aba5dcd80a3aeeaacbba06ed7b73984a6af14eca17ecdc36d24ac5"
+  },
+  "unitTests": 86
+}
