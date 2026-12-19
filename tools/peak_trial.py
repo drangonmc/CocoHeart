@@ -12,6 +12,7 @@ import time
 import item_trial
 import legacy_trial
 import player_trial
+from peak_reader import Monitor, PeakClient
 import reference
 import region_trial
 import world_trial
@@ -37,14 +38,6 @@ def intervals(text, sites, pulses):
     return sorted(clocks, key=lambda c: c["site"])
 
 
-class PeakClient(legacy_trial.Client):
-    def observe_play(self, kind, packet):
-        if kind == 32:
-            # 只显示游戏自带的断开原因键，不输出聊天内容、角色名或地址。
-            labels = re.findall(rb"(?:multiplayer|disconnect|chat|generic|server)\.[a-z0-9._]+", packet.getvalue())
-            print("PEAK_DISCONNECT", [x.decode("ascii") for x in labels], flush=True)
-
-
 def verify_full(port):
     # 已经有足额角色在线。再发一次普通的本机白名单入服请求，必须明确因满员而拒绝。
     with socket.create_connection(("127.0.0.1", port), timeout=10) as sock, sock.makefile("rb", buffering=0) as stream:
@@ -60,20 +53,34 @@ def verify_full(port):
     raise TimeoutError("额外角色未收到拒绝")
 
 
-def play(log, process, port, names, boundary):
+def play(log, process, port, names, boundary, monitor):
+    try:
+        read_clients(log, process, port, names, boundary, monitor)
+    finally:
+        monitor.stop()
+
+
+def read_clients(log, process, port, names, boundary, monitor):
     deadline = time.monotonic() + 180 + len(names) * 2
     joined = 0
     settled = False
     clients = {}
-    next_join = next_check = 0
+    next_join = next_check = next_sample = 0
+    epoch = None
     with ExitStack() as handles, log.open("r", encoding="utf8", errors="replace") as output:
         lines = ""
         while process.poll() is None and time.monotonic() < deadline:
             now = time.monotonic()
+            if clients:
+                monitor.tick()
             if now >= next_check:
                 lines += output.read()
+                if monitor.trace and epoch is None:
+                    match = re.search(r"PEAK_EPOCH (-?\d+)", lines)
+                    if match:
+                        epoch = int(match[1])
                 next_check = now + .1
-                if "generated an exception" in lines or "Could not pass event" in lines or "ERROR]:" in lines:
+                if "PEAK_EARLY_LEAVE" in lines or "generated an exception" in lines or "Could not pass event" in lines or "ERROR]:" in lines:
                     raise RuntimeError("游戏服或试验插件报错，请保留日志")
                 if f"PEAK_LEFT {len(names)}" in lines and settled and not clients:
                     return
@@ -91,8 +98,10 @@ def play(log, process, port, names, boundary):
                 raise RuntimeError("未确认本机试验端口")
             if not settled and joined < len(names) and now >= next_join:
                 conn = handles.enter_context(socket.create_connection(("127.0.0.1", port), timeout=15))
-                stream = handles.enter_context(conn.makefile("rb", buffering=0))
-                clients[conn] = (PeakClient(conn, port, names[joined]), stream)
+                stream = handles.enter_context(conn.makefile("rb", buffering=0)) if monitor.mode == "single" else None
+                client = PeakClient(conn, port, names[joined], epoch)
+                monitor.clients.append(client)
+                clients[conn] = (client, stream)
                 joined += 1
                 next_join = now + .2
                 if joined % 25 == 0:
@@ -101,14 +110,19 @@ def play(log, process, port, names, boundary):
                 # 每次只退出一个，不把两百人同刻离线当成日常高峰。
                 conn = next(iter(clients))
                 _, stream = clients.pop(conn)
-                stream.close()
+                if stream is not None:
+                    stream.close()
                 conn.close()
                 next_join = now + .22
             if clients:
+                if monitor.trace and now >= next_sample:
+                    for client, _ in clients.values():
+                        client.sample()
+                    next_sample = now + .25
                 for conn in select.select(list(clients), [], [], .02)[0]:
                     client, stream = clients[conn]
                     try:
-                        client.receive(stream)
+                        monitor.receive(client, stream)
                     except (EOFError, OSError, RuntimeError):
                         # 让试验进程写出断开原因，后续仍然判失败。
                         time.sleep(1)
@@ -132,31 +146,59 @@ def run(args):
         [dict(name=name, uuid=str(item_trial.profile(name))) for name in allowed]), "utf8")
     with (home / "server.properties").open("a", encoding="ascii") as props:
         props.write(f"max-players={len(names)}\n")
+    if args.trace:
+        (home / "observe-peak.trial").touch()
     info = dict(program=legacy_trial.sha(jar), brand=brand, players=len(names), sites=args.sites,
-                ticks=args.ticks, view=3, simulation=3, phases={})
+                ticks=args.ticks, view=3, simulation=3, reader=args.reader, trace=args.trace, phases={}, passed=False)
     for action in ("seed", "read"):
         phase = f"{action}-{len(names)}-{args.sites}-{args.ticks}"
         port = player_trial.configure_port(home)
-        lines = region_trial.launch(home, jar, brand, phase, False, marker="PEAK_LEFT ",
-                                    session=lambda log, proc: play(log, proc, port, names, args.check_full))
-        for tag in ("ARRIVED", "DONE", "LEFT"):
-            if lines.count(f"PEAK_{tag} {len(names)}") != 1:
-                raise ValueError("完整进服、稳定在场、退出记录不符")
-        decisions = re.findall(r"PEAK_CAPACITY (CocoPeak\d{3}) allowed=(true|false)", lines)
-        if len(decisions) != 2 * len(names) or any(decisions.count((name, "true")) != 2 for name in names):
-            raise ValueError("没有取得每名角色两次正常的名额核对")
-        if args.check_full and ("PEAK_CAPACITY CocoStandby allowed=false" not in lines
-                                or "PEAK_CAPACITY CocoStandby allowed=true" in lines
-                                or "CocoStandby joined the game" in lines):
-            raise ValueError("未核实额外申请确实因满员被拒")
-        files = home / "cocoheart_trial_peak/players/data"
-        if {p.stem for p in files.glob("*.dat")} != {str(item_trial.profile(n)) for n in names}:
-            raise ValueError("磁盘玩家名单不符")
-        info["phases"][action] = dict(log=legacy_trial.sha(root / (phase + ".log")),
-                                       samples=intervals(lines, args.sites, args.ticks), playerFiles=len(names),
-                                       allowed=len(decisions), extraRefused=True if args.check_full else None)
-        (root / "report.json").write_text(json.dumps(info, indent=2) + "\n", "utf8")
-        print("PEAK_RESULT", action, len(names), args.sites, info["phases"][action]["samples"], flush=True)
+        monitor = Monitor(args.reader, args.trace)
+        source = root / (phase + ".log")
+        try:
+            lines = region_trial.launch(home, jar, brand, phase, False, marker="PEAK_LEFT ",
+                                        session=lambda log, proc: play(log, proc, port, names, args.check_full, monitor))
+            for tag in ("ARRIVED", "DONE", "LEFT"):
+                if lines.count(f"PEAK_{tag} {len(names)}") != 1:
+                    raise ValueError("完整进服、稳定在场、退出记录不符")
+            decisions = re.findall(r"PEAK_CAPACITY (CocoPeak\d{3}) allowed=(true|false)", lines)
+            if len(decisions) != 2 * len(names) or any(decisions.count((name, "true")) != 2 for name in names):
+                raise ValueError("没有取得每名角色两次正常的名额核对")
+            if args.check_full and ("PEAK_CAPACITY CocoStandby allowed=false" not in lines
+                                    or "PEAK_CAPACITY CocoStandby allowed=true" in lines
+                                    or "CocoStandby joined the game" in lines):
+                raise ValueError("未核实额外申请确实因满员被拒")
+            files = home / "cocoheart_trial_peak/players/data"
+            if {p.stem for p in files.glob("*.dat")} != {str(item_trial.profile(n)) for n in names}:
+                raise ValueError("磁盘玩家名单不符")
+            info["phases"][action] = dict(log=legacy_trial.sha(root / (phase + ".log")),
+                                           samples=intervals(lines, args.sites, args.ticks), playerFiles=len(names),
+                                           allowed=len(decisions), extraRefused=True if args.check_full else None)
+            if monitor.trace:
+                trace = monitor.report(lines)
+                if (len(trace["clients"]) != len(names) or trace["timeouts"] or trace["earlyLeaves"]
+                        or any(not entry["server"] or entry["replies"] != entry["beats"]
+                               or entry["server"]["failedWrites"]
+                           or (args.ticks >= 60 and (not entry["beats"] or not entry["server"]["writes"]
+                                                     or not entry["server"]["replies"]))
+                           for entry in trace["clients"])):
+                    raise ValueError("本次未取得全部角色的服务端与客户端记录")
+            print("PEAK_RESULT", action, len(names), args.sites, info["phases"][action]["samples"], flush=True)
+        except Exception as error:
+            info["failedPhase"] = action
+            info["failure"] = type(error).__name__
+            raise
+        finally:
+            # 验收失败仍写明已完成到哪一步。不能让第一阶段的成功掩盖读档时的断线。
+            raw = source.read_text("utf8", errors="replace") if source.is_file() else ""
+            row = info["phases"].setdefault(action, {})
+            row["traffic"] = monitor.report(raw)
+            if source.is_file():
+                row["log"] = legacy_trial.sha(source)
+            info["passed"] = action == "read" and "failedPhase" not in info and len(info["phases"]) == 2
+            pending = root / "report.tmp"
+            pending.write_text(json.dumps(info, indent=2) + "\n", "utf8")
+            pending.replace(root / "report.json")
 
 
 if __name__ == "__main__":
@@ -167,6 +209,9 @@ if __name__ == "__main__":
     parser.add_argument("--players", type=int, default=8)
     parser.add_argument("--sites", type=int, choices=(1, 4), default=4)
     parser.add_argument("--ticks", type=int, default=200)
+    parser.add_argument("--reader", choices=("single", "buffered"), default="buffered",
+                        help="single 保留原读法作对照，buffered 每个角色独立收齐后才处理")
+    parser.add_argument("--trace", action="store_true", help="仅在隔离试验中记录心跳、收发等待和各角色接收进度")
     parser.add_argument("--check-full", action="store_true", help="小规模满员后增加一次名额拒绝对照")
     parser.add_argument("--accept-eula", action="store_true", required=True)
     options = parser.parse_args()

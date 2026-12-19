@@ -2,6 +2,15 @@ package cn.hotcoco.cocoheart.verify;
 
 import io.papermc.paper.threadedregions.TickRegionScheduler;
 import java.util.Arrays;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicReferenceArray;
+import io.netty.channel.ChannelDuplexHandler;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPromise;
+import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
+import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -29,6 +38,69 @@ public final class PeakTrial extends JavaPlugin implements Listener {
     private final AtomicInteger finished = new AtomicInteger();
     private final AtomicIntegerArray states = new AtomicIntegerArray(size);
     private volatile boolean running;
+    private final boolean observe = Files.isRegularFile(Path.of("observe-peak.trial"));
+    private final AtomicReferenceArray<Link> links = new AtomicReferenceArray<>(size);
+
+    // 只在专用白名单试验服装入。只记心跳次数和等待时间，不保存网络内容或游戏对象。
+    private static final class Link extends ChannelDuplexHandler {
+        private volatile long sent, writes, replies, lastReply, dispatchMax, writeMax, roundTripMax, failedWrites;
+        private volatile long blockedWrites, backlogMax;
+
+        @Override
+        public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+            if (msg instanceof ClientboundKeepAlivePacket pulse) {
+                long issued = pulse.getId();
+                sent++;
+                dispatchMax = Math.max(dispatchMax, age(issued));
+                if (!ctx.channel().isWritable()) {
+                    blockedWrites++;
+                    backlogMax = Math.max(backlogMax, ctx.channel().bytesBeforeWritable());
+                }
+                // 游戏正常路径常省略完成通知。只有本试验的心跳需要旁听本地写完成。
+                promise = promise.unvoid();
+                promise.addListener(done -> {
+                    if (done.isSuccess()) {
+                        writes++;
+                        writeMax = Math.max(writeMax, age(issued));
+                    } else failedWrites++;
+                });
+            }
+            super.write(ctx, msg, promise);
+        }
+
+        @Override
+        public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+            if (msg instanceof ServerboundKeepAlivePacket response) {
+                replies++;
+                lastReply = System.nanoTime() / 1_000_000L;
+                roundTripMax = Math.max(roundTripMax, age(response.getId()));
+            }
+            super.channelRead(ctx, msg);
+        }
+
+        // 锁定 Folia 31 的心跳编号来自 Util.getMillis()。超出本次短测的输入不作为耗时。
+        private static long age(long issued) {
+            long delta = System.nanoTime() / 1_000_000L - issued;
+            return delta >= 0 && delta <= 900_000 ? delta : -1;
+        }
+
+        String summary() {
+            return " sent=" + sent + " writes=" + writes + " replies=" + replies + " failedWrites=" + failedWrites
+                    + " blockedWrites=" + blockedWrites + " backlogMax=" + (blockedWrites == 0 ? -1 : backlogMax)
+                    + " dispatchMax=" + (sent == 0 ? -1 : dispatchMax) + " writeMax=" + (writes == 0 ? -1 : writeMax)
+                    + " roundTripMax=" + (replies == 0 ? -1 : roundTripMax)
+                    + " sinceReply=" + (lastReply == 0 ? -1 : age(lastReply));
+        }
+    }
+
+    private void clock() {
+        getLogger().info("PEAK_EPOCH " + (System.currentTimeMillis() - System.nanoTime() / 1_000_000L));
+    }
+
+    @Override
+    public void onDisable() {
+        if (observe) clock();
+    }
 
     @Override
     public void onEnable() {
@@ -36,6 +108,7 @@ public final class PeakTrial extends JavaPlugin implements Listener {
                 && Bukkit.getWorlds().getFirst().getName().equals("cocoheart_trial_peak"));
         require(size >= sites && size <= 200 && (sites == 1 || sites == 4) && pulses >= 40 && pulses <= 1200);
         Bukkit.getPluginManager().registerEvents(this, this);
+        if (observe) clock();
         getLogger().info("PEAK_READY");
     }
 
@@ -74,6 +147,15 @@ public final class PeakTrial extends JavaPlugin implements Listener {
         var player = event.getPlayer();
         int i = index(player);
         require(states.compareAndSet(i, 0, 1));
+        if (observe) {
+            var connection = ((CraftPlayer)player).getHandle().connection.connection;
+            var pipeline = connection.channel.pipeline();
+            var handle = pipeline.context(connection);
+            require(handle != null);
+            var link = new Link();
+            links.set(i, link);
+            pipeline.addBefore(handle.name(), "cocoheart_peak_clock", link);
+        }
         int site = i % sites;
         int local = i / sites;
         var dest = new Location(player.getWorld(), 1536.5 + site * 1536 + 2 * (local % 15), -60, 8.5 + 2 * (local / 15));
@@ -87,6 +169,7 @@ public final class PeakTrial extends JavaPlugin implements Listener {
                     if (i < sites) startClock(player, site);
                     if (arrived.incrementAndGet() == size) {
                         require(quit.get() == 0 && Bukkit.getOnlinePlayers().size() == size);
+                        if (observe) clock();
                         getLogger().info("PEAK_ARRIVED " + size);
                         running = true;
                     }
@@ -127,7 +210,17 @@ public final class PeakTrial extends JavaPlugin implements Listener {
 
     @EventHandler
     public void quit(PlayerQuitEvent event) {
-        require(finished.get() == sites && states.compareAndSet(index(event.getPlayer()), 2, 3));
+        int i = index(event.getPlayer());
+        if (observe) {
+            var link = links.getAndSet(i, null);
+            if (link != null) getLogger().info("PEAK_LINK i=" + i + link.summary());
+        }
+        if (finished.get() != sites) {
+            if (observe) clock();
+            getLogger().warning("PEAK_EARLY_LEAVE i=" + i);
+            return;
+        }
+        require(states.compareAndSet(i, 2, 3));
         if (quit.incrementAndGet() == size) getLogger().info("PEAK_LEFT " + size);
     }
 }
