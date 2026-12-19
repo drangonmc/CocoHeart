@@ -48,3 +48,31 @@ class PublishedEvidence(unittest.TestCase):
         for key in ["conflict", "interrupted"]:
             self.assertEqual(migration["refusals"][key]["code"], 70)
             self.assertFalse(migration["refusals"][key]["saved"])
+
+    def test_metadata_and_capacity_sources(self):
+        root = Path(__file__).resolve().parents[1] / "docs/evidence"
+        release = json.loads((root / "metadata-build.json").read_text("utf8"))
+        self.assertEqual(set(release["evidence"]), {"import-metadata", "peak-linux-195", "peak-readers", "metadata-diagnosis"})
+        for name, expected in release["evidence"].items():
+            self.assertEqual(hashlib.sha256((root / (name + ".json")).read_bytes()).hexdigest(), expected, name)
+        imported = json.loads((root / "import-metadata.json").read_text("utf8"))
+        self.assertEqual(imported["program"], release["program"])
+        for k in ("checked", "extra", "custom"):
+            self.assertEqual(imported[k]["program"], release["program"])
+        cases = {**imported["checked"]["cases"], **imported["extra"]["cases"]}
+        self.assertEqual(set(cases), {"empty", "broken", "no-data", "truncated", "checksum", "newer", "fallback", "only-old"})
+        for name, case in cases.items():
+            self.assertTrue(case["originalMatches"])
+            if name not in ("fallback", "only-old"):
+                self.assertFalse(case["targetExists"] or case["pending"] or case["archives"])
+                self.assertTrue(case["planBlocked"])
+                self.assertEqual(case["boot"]["code"], 70)
+            else:
+                self.assertEqual(case["boot"]["code"], 0)
+                self.assertEqual(case["boot"]["finished"], 2)
+        cloud = json.loads((root / "peak-linux-195.json").read_text("utf8"))
+        self.assertFalse(cloud["targetAccepted"])
+        self.assertFalse(cloud["rawCloudLogsAvailable"])
+        self.assertEqual(len(cloud["cases"]), 8)
+        self.assertEqual([(r["players"], r["sites"], r["timeoutCount"]) for r in cloud["cases"]
+                          if not r["readPassed"]], [(200, 1, 2)])
