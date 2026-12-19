@@ -1,7 +1,11 @@
 package cn.hotcoco.cocoheart.verify;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.component.CustomData;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -26,7 +30,16 @@ public final class PlayerReturnProbe extends JavaPlugin implements Listener {
             require(Bukkit.isOwnedByCurrentRegion(player) && player.isConnected()
                     && player.getWorld().getName().equals("cocoheart_trial_legacy_player")
                     && player.getItemOnCursor().isEmpty());
-            verify(player.getInventory(), 7, new ItemStack(Material.DIAMOND, 17));
+            ItemStack expected = new ItemStack(Material.DIAMOND, 17);
+            if (Boolean.getBoolean("playerCheck.pockets")) {
+                var nms = CraftItemStack.asNMSCopy(expected);
+                var tag = new CompoundTag();
+                tag.putString("id", "hotcocodaily:calendar");
+                tag.putInt("count", 1);
+                nms.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+                expected = CraftItemStack.asBukkitCopy(nms);
+            }
+            verify(player.getInventory(), 7, expected);
             verify(player.getEnderChest(), 17, new ItemStack(Material.GOLD_INGOT, 23));
             getLogger().info("RETURN_OK pack=17 box=23");
         }, null, 8);
