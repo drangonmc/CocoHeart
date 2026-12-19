@@ -1,0 +1,11 @@
+{
+  "verified": 225,
+  "cases": {
+    "buyer": "blocked",
+    "chunk": "blocked",
+    "trade": "blocked",
+    "external": "blocked",
+    "proof": "blocked"
+  },
+  "unchanged": true
+}
