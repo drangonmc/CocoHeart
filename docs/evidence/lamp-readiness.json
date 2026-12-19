@@ -1,0 +1,912 @@
+{
+  "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+  "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+  "runs": {
+    "clock34": {
+      "log": "2bfee6857135b910752e7098272f8b1e5adedd6751c6a98170c7dc9b97df09e2",
+      "brand": "CocoHeart",
+      "events": [
+        "REGION_TRIAL x=-40 owner=3 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REDSTONE_CLOCK 54 20 -34",
+        "SCHED_CLOCK 53 19 -34",
+        "REGION_TRIAL x=-40 owner=4 time=20 MERGED due=194 lamps=6543210 water=6543210",
+        "EARLY_SITE x=-40 time=20 due=25 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=40 owner=4 time=20 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=20 due=25 ready=true owner=4 entities=true",
+        "REDSTONE_CLOCK 1 21 20",
+        "REDSTONE_CLOCK 1 21 20",
+        "EARLY_SITE x=-40 time=21 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=21 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=22 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=22 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=23 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=23 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=24 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=24 due=25 ready=true owner=4 entities=true",
+        "LAMP_EVENT x=-40 due=25 actual=25 ready=true entities=true",
+        "LAMP_EVENT x=40 due=25 actual=25 ready=true entities=true",
+        "EARLY_SITE x=-40 time=25 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=25 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=26 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=26 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=27 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=27 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=28 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=28 due=25 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=-40 owner=4 time=30 EARLY_OK due=194 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=30 EARLY_OK due=228 lamps=6543210 water=6543210",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=4 time=204 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]",
+        "REGION_TRIAL x=40 owner=4 time=238 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]"
+      ],
+      "requestedGap": 34,
+      "clocks": [
+        [
+          53,
+          19,
+          -34
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          54,
+          20,
+          -34
+        ],
+        [
+          1,
+          21,
+          20
+        ],
+        [
+          1,
+          21,
+          20
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "lampEvents": [
+        [
+          -40,
+          25,
+          25,
+          true,
+          true
+        ],
+        [
+          40,
+          25,
+          25,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": true,
+      "status": "pass"
+    },
+    "clock48r": {
+      "log": "d09f84ce7ec8e443ba4b4bb31ce38cdf813a8158e05e1bd66fb4a9bcb190ab59",
+      "brand": "CocoHeart",
+      "events": [
+        "REGION_TRIAL x=-40 owner=3 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REDSTONE_CLOCK 1 1 0",
+        "REDSTONE_CLOCK 1 18 17",
+        "SCHED_CLOCK 67 0 -67",
+        "REDSTONE_CLOCK 68 1 -67",
+        "SCHED_CLOCK 0 20 20",
+        "REDSTONE_CLOCK 1 21 20",
+        "REGION_TRIAL x=-40 owner=4 time=21 MERGED due=181 lamps=6543210 water=6543210",
+        "EARLY_SITE x=-40 time=21 due=26 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=40 owner=4 time=21 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=21 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=22 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=22 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=23 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=23 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=24 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=24 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=25 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=25 due=26 ready=true owner=4 entities=true",
+        "LAMP_EVENT x=-40 due=26 actual=26 ready=true entities=true",
+        "LAMP_EVENT x=40 due=26 actual=26 ready=true entities=true",
+        "EARLY_SITE x=-40 time=26 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=26 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=27 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=27 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=28 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=28 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=29 due=26 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=29 due=26 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=-40 owner=4 time=31 EARLY_OK due=181 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=31 EARLY_OK due=228 lamps=6543210 water=6543210",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=4 time=191 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]",
+        "REGION_TRIAL x=40 owner=4 time=238 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]"
+      ],
+      "requestedGap": 48,
+      "clocks": [
+        [
+          67,
+          0,
+          -67
+        ],
+        [
+          0,
+          20,
+          20
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          18,
+          17
+        ],
+        [
+          68,
+          1,
+          -67
+        ],
+        [
+          1,
+          21,
+          20
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "lampEvents": [
+        [
+          -40,
+          26,
+          26,
+          true,
+          true
+        ],
+        [
+          40,
+          26,
+          26,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": true,
+      "status": "pass"
+    },
+    "clock48": {
+      "log": "d818d64f48c5be0c272d68e7670daba61e6249351926666b97e430353a62035a",
+      "brand": "CocoHeart",
+      "events": [
+        "REGION_TRIAL x=-40 owner=3 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REDSTONE_CLOCK 21 69 48",
+        "SCHED_CLOCK 20 68 48",
+        "REGION_TRIAL x=-40 owner=3 time=69 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=-40 time=69 due=74 ready=false owner=3 entities=false",
+        "REGION_TRIAL x=40 owner=3 time=69 MERGED due=276 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=69 due=74 ready=false owner=3 entities=false",
+        "REDSTONE_CLOCK 1 70 69",
+        "REDSTONE_CLOCK 1 70 69",
+        "EARLY_SITE x=-40 time=70 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=40 time=70 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=-40 time=71 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=40 time=71 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=-40 time=72 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=40 time=72 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=-40 time=73 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=40 time=73 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=-40 time=74 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=40 time=74 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=-40 time=75 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=40 time=75 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=-40 time=76 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=40 time=76 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=-40 time=77 due=74 ready=false owner=3 entities=false",
+        "EARLY_SITE x=40 time=77 due=74 ready=false owner=3 entities=false",
+        "new earliest tick not delivered once x=-40 due=74 actual=79 lamps=[]",
+        "new earliest tick not delivered once x=40 due=74 actual=79 lamps=[]",
+        "LAMP_EVENT x=-40 due=74 actual=83 ready=true entities=false",
+        "wrong execution time x=-40 index=7 expected=74 actual=83 owner=3"
+      ],
+      "status": "failed",
+      "requestedGap": 48
+    },
+    "clock34r": {
+      "log": "adbe7b818bf727ec775ed5fab86e2e1522410af09ebb268b1a4386c365cf7163",
+      "brand": "CocoHeart",
+      "events": [
+        "REGION_TRIAL x=-40 owner=3 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REDSTONE_CLOCK 1 18 17",
+        "REDSTONE_CLOCK 20 54 34",
+        "SCHED_CLOCK 19 53 34",
+        "REGION_TRIAL x=-40 owner=3 time=54 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=-40 time=54 due=59 ready=true owner=3 entities=true",
+        "REGION_TRIAL x=40 owner=3 time=54 MERGED due=262 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=54 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=55 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=55 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=56 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=56 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=57 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=57 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=58 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=58 due=59 ready=true owner=3 entities=true",
+        "LAMP_EVENT x=-40 due=59 actual=59 ready=true entities=true",
+        "LAMP_EVENT x=40 due=59 actual=59 ready=true entities=true",
+        "EARLY_SITE x=-40 time=59 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=59 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=60 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=60 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=61 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=61 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=62 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=62 due=59 ready=true owner=3 entities=true",
+        "REGION_TRIAL x=-40 owner=3 time=64 EARLY_OK due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=3 time=64 EARLY_OK due=262 lamps=6543210 water=6543210",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=3 time=238 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]",
+        "REGION_TRIAL x=40 owner=3 time=272 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]"
+      ],
+      "requestedGap": 34,
+      "clocks": [
+        [
+          19,
+          53,
+          34
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          1,
+          18,
+          17
+        ],
+        [
+          20,
+          54,
+          34
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "lampEvents": [
+        [
+          -40,
+          59,
+          59,
+          true,
+          true
+        ],
+        [
+          40,
+          59,
+          59,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": true,
+      "status": "pass"
+    },
+    "folia48": {
+      "log": "91661e95510cc81325c9589f05948dfc7faeb12ca4e624e3bbf7f2d743bade6d",
+      "brand": "Folia",
+      "events": [
+        "REGION_TRIAL x=-40 owner=3 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "SCHED_CLOCK 67 19 -48",
+        "REDSTONE_CLOCK 68 20 -48",
+        "REGION_TRIAL x=-40 owner=4 time=20 MERGED due=180 lamps=3333333 water=3333333",
+        "EARLY_SITE x=-40 time=20 due=25 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=40 owner=4 time=20 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=20 due=25 ready=true owner=4 entities=true",
+        "REDSTONE_CLOCK 1 21 20",
+        "REDSTONE_CLOCK 1 21 20",
+        "EARLY_SITE x=-40 time=21 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=21 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=22 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=22 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=23 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=23 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=24 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=24 due=25 ready=true owner=4 entities=true",
+        "LAMP_EVENT x=-40 due=25 actual=25 ready=true entities=true",
+        "LAMP_EVENT x=40 due=25 actual=25 ready=true entities=true",
+        "EARLY_SITE x=-40 time=25 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=25 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=26 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=26 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=27 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=27 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=28 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=28 due=25 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=-40 owner=4 time=30 EARLY_OK due=180 lamps=3333333 water=3333333",
+        "REGION_TRIAL x=40 owner=4 time=30 EARLY_OK due=228 lamps=6543210 water=6543210",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=4 time=190 RESULT lamps=[0, 1, 2, 3, 4, 5, 6] water=[0, 1, 2, 3, 4, 5, 6]",
+        "REGION_TRIAL x=40 owner=4 time=238 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]"
+      ],
+      "requestedGap": 48,
+      "clocks": [
+        [
+          67,
+          19,
+          -48
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          68,
+          20,
+          -48
+        ],
+        [
+          1,
+          21,
+          20
+        ],
+        [
+          1,
+          21,
+          20
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "lampEvents": [
+        [
+          -40,
+          25,
+          25,
+          true,
+          true
+        ],
+        [
+          40,
+          25,
+          25,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": false,
+      "status": "priority-difference"
+    },
+    "folia34r": {
+      "log": "93c4b5bb2796d4daf2ce5e8e7bfef1d53b3ea00175762643eda2cd49102d8cb8",
+      "brand": "Folia",
+      "events": [
+        "REGION_TRIAL x=-40 owner=3 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REDSTONE_CLOCK 1 1 0",
+        "REDSTONE_CLOCK 1 18 17",
+        "REDSTONE_CLOCK 20 54 34",
+        "SCHED_CLOCK 19 53 34",
+        "REGION_TRIAL x=-40 owner=3 time=54 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=-40 time=54 due=59 ready=true owner=3 entities=true",
+        "REGION_TRIAL x=40 owner=3 time=54 MERGED due=262 lamps=3333333 water=3333333",
+        "EARLY_SITE x=40 time=54 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=55 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=55 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=56 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=56 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=57 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=57 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=58 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=58 due=59 ready=true owner=3 entities=true",
+        "LAMP_EVENT x=-40 due=59 actual=59 ready=true entities=true",
+        "LAMP_EVENT x=40 due=59 actual=59 ready=true entities=true",
+        "EARLY_SITE x=-40 time=59 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=59 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=60 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=60 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=61 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=61 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=62 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=62 due=59 ready=true owner=3 entities=true",
+        "REGION_TRIAL x=-40 owner=3 time=64 EARLY_OK due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=3 time=64 EARLY_OK due=262 lamps=3333333 water=3333333",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=3 time=238 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]",
+        "REGION_TRIAL x=40 owner=3 time=272 RESULT lamps=[0, 1, 2, 3, 4, 5, 6] water=[0, 1, 2, 3, 4, 5, 6]"
+      ],
+      "requestedGap": 34,
+      "clocks": [
+        [
+          19,
+          53,
+          34
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          18,
+          17
+        ],
+        [
+          20,
+          54,
+          34
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "lampEvents": [
+        [
+          -40,
+          59,
+          59,
+          true,
+          true
+        ],
+        [
+          40,
+          59,
+          59,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": false,
+      "status": "priority-difference"
+    },
+    "ready48": {
+      "log": "5a9c4f4f6040e73eabe24618eb98acdfcc4b5850ffcef4d3a4efb4ca14fa5b48",
+      "brand": "CocoHeart",
+      "events": [
+        "CLOCK_READY x=-40 waited=0",
+        "REGION_TRIAL x=-40 owner=3 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "CLOCK_READY x=40 waited=0",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REDSTONE_CLOCK 68 20 -48",
+        "SCHED_CLOCK 67 19 -48",
+        "REGION_TRIAL x=-40 owner=4 time=20 MERGED due=180 lamps=6543210 water=6543210",
+        "EARLY_SITE x=-40 time=20 due=25 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=40 owner=4 time=20 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=20 due=25 ready=true owner=4 entities=true",
+        "REDSTONE_CLOCK 1 21 20",
+        "REDSTONE_CLOCK 1 21 20",
+        "EARLY_SITE x=-40 time=21 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=21 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=22 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=22 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=23 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=23 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=24 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=24 due=25 ready=true owner=4 entities=true",
+        "LAMP_EVENT x=-40 due=25 actual=25 ready=true entities=true",
+        "LAMP_EVENT x=40 due=25 actual=25 ready=true entities=true",
+        "EARLY_SITE x=-40 time=25 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=25 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=26 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=26 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=27 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=27 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=28 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=28 due=25 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=-40 owner=4 time=30 EARLY_OK due=180 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=30 EARLY_OK due=228 lamps=6543210 water=6543210",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=4 time=190 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]",
+        "REGION_TRIAL x=40 owner=4 time=238 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]"
+      ],
+      "requestedGap": 48,
+      "clocks": [
+        [
+          67,
+          19,
+          -48
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          68,
+          20,
+          -48
+        ],
+        [
+          1,
+          21,
+          20
+        ],
+        [
+          1,
+          21,
+          20
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "waited": [
+        [
+          -40,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ],
+      "lampEvents": [
+        [
+          -40,
+          25,
+          25,
+          true,
+          true
+        ],
+        [
+          40,
+          25,
+          25,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": true,
+      "status": "pass"
+    },
+    "ready34": {
+      "log": "a18e75b433186c2c1c5dc851a2fcf063c3d4de247be64f36f8dd51811d1bd238",
+      "brand": "CocoHeart",
+      "events": [
+        "CLOCK_READY x=-40 waited=4",
+        "REGION_TRIAL x=-40 owner=3 time=12 BEFORE due=232 lamps=6543210 water=6543210",
+        "CLOCK_READY x=40 waited=0",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REDSTONE_CLOCK 1 1 0",
+        "REDSTONE_CLOCK 1 18 17",
+        "SCHED_CLOCK 19 53 34",
+        "REDSTONE_CLOCK 20 54 34",
+        "REGION_TRIAL x=-40 owner=3 time=54 MERGED due=232 lamps=6543210 water=6543210",
+        "EARLY_SITE x=-40 time=54 due=59 ready=true owner=3 entities=true",
+        "REGION_TRIAL x=40 owner=3 time=54 MERGED due=262 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=54 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=55 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=55 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=56 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=56 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=57 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=57 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=58 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=58 due=59 ready=true owner=3 entities=true",
+        "LAMP_EVENT x=-40 due=59 actual=59 ready=true entities=true",
+        "LAMP_EVENT x=40 due=59 actual=59 ready=true entities=true",
+        "EARLY_SITE x=-40 time=59 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=59 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=60 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=60 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=61 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=61 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=62 due=59 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=62 due=59 ready=true owner=3 entities=true",
+        "REGION_TRIAL x=-40 owner=3 time=64 EARLY_OK due=232 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=3 time=64 EARLY_OK due=262 lamps=6543210 water=6543210",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=3 time=242 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]",
+        "REGION_TRIAL x=40 owner=3 time=272 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]"
+      ],
+      "requestedGap": 34,
+      "clocks": [
+        [
+          19,
+          53,
+          34
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          18,
+          17
+        ],
+        [
+          20,
+          54,
+          34
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "waited": [
+        [
+          -40,
+          4
+        ],
+        [
+          40,
+          0
+        ]
+      ],
+      "lampEvents": [
+        [
+          -40,
+          59,
+          59,
+          true,
+          true
+        ],
+        [
+          40,
+          59,
+          59,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": true,
+      "status": "pass"
+    },
+    "ready-official": {
+      "log": "9612aaec830d337bea620133cf4b8629390ee9266ba1019e6c91d685f522140c",
+      "brand": "Folia",
+      "events": [
+        "CLOCK_READY x=-40 waited=1",
+        "REGION_TRIAL x=-40 owner=3 time=9 BEFORE due=229 lamps=6543210 water=6543210",
+        "CLOCK_READY x=40 waited=0",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "SCHED_CLOCK 67 19 -48",
+        "REDSTONE_CLOCK 68 20 -48",
+        "REGION_TRIAL x=-40 owner=4 time=20 MERGED due=181 lamps=3333333 water=3333333",
+        "EARLY_SITE x=-40 time=20 due=25 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=40 owner=4 time=20 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=20 due=25 ready=true owner=4 entities=true",
+        "REDSTONE_CLOCK 1 21 20",
+        "REDSTONE_CLOCK 1 21 20",
+        "EARLY_SITE x=-40 time=21 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=21 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=22 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=22 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=23 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=23 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=24 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=24 due=25 ready=true owner=4 entities=true",
+        "LAMP_EVENT x=-40 due=25 actual=25 ready=true entities=true",
+        "LAMP_EVENT x=40 due=25 actual=25 ready=true entities=true",
+        "EARLY_SITE x=-40 time=25 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=25 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=26 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=26 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=27 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=27 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=-40 time=28 due=25 ready=true owner=4 entities=true",
+        "EARLY_SITE x=40 time=28 due=25 ready=true owner=4 entities=true",
+        "REGION_TRIAL x=-40 owner=4 time=30 EARLY_OK due=181 lamps=3333333 water=3333333",
+        "REGION_TRIAL x=40 owner=4 time=30 EARLY_OK due=228 lamps=6543210 water=6543210",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=4 time=191 RESULT lamps=[0, 1, 2, 3, 4, 5, 6] water=[0, 1, 2, 3, 4, 5, 6]",
+        "REGION_TRIAL x=40 owner=4 time=238 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]"
+      ],
+      "requestedGap": 48,
+      "clocks": [
+        [
+          67,
+          19,
+          -48
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          68,
+          20,
+          -48
+        ],
+        [
+          1,
+          21,
+          20
+        ],
+        [
+          1,
+          21,
+          20
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "waited": [
+        [
+          -40,
+          1
+        ],
+        [
+          40,
+          0
+        ]
+      ],
+      "lampEvents": [
+        [
+          -40,
+          25,
+          25,
+          true,
+          true
+        ],
+        [
+          40,
+          25,
+          25,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": false,
+      "status": "priority-difference"
+    },
+    "raw48": {
+      "log": "74c2e52f67c9c5d7cefa42ce6421aeafd31752de7a635ec1cefea4a6838cbbab",
+      "brand": "CocoHeart",
+      "events": [
+        "REGION_TRIAL x=-40 owner=3 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=4 time=8 BEFORE due=228 lamps=6543210 water=6543210",
+        "REDSTONE_CLOCK 20 67 47",
+        "SCHED_CLOCK 19 66 47",
+        "REGION_TRIAL x=-40 owner=3 time=67 MERGED due=228 lamps=6543210 water=6543210",
+        "EARLY_SITE x=-40 time=67 due=72 ready=true owner=3 entities=true",
+        "REGION_TRIAL x=40 owner=3 time=67 MERGED due=275 lamps=6543210 water=6543210",
+        "EARLY_SITE x=40 time=67 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=68 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=68 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=69 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=69 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=70 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=70 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=71 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=71 due=72 ready=true owner=3 entities=true",
+        "LAMP_EVENT x=-40 due=72 actual=72 ready=true entities=true",
+        "LAMP_EVENT x=40 due=72 actual=72 ready=true entities=true",
+        "EARLY_SITE x=-40 time=72 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=72 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=73 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=73 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=74 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=74 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=-40 time=75 due=72 ready=true owner=3 entities=true",
+        "EARLY_SITE x=40 time=75 due=72 ready=true owner=3 entities=true",
+        "REGION_TRIAL x=-40 owner=3 time=77 EARLY_OK due=228 lamps=6543210 water=6543210",
+        "REGION_TRIAL x=40 owner=3 time=77 EARLY_OK due=275 lamps=6543210 water=6543210",
+        "CLOCK_DELIVERY x=-40 pulses=119 merged=true",
+        "CLOCK_DELIVERY x=40 pulses=119 merged=true",
+        "REGION_TRIAL x=-40 owner=3 time=238 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]",
+        "REGION_TRIAL x=40 owner=3 time=285 RESULT lamps=[6, 5, 4, 3, 2, 1, 0] water=[6, 5, 4, 3, 2, 1, 0]"
+      ],
+      "requestedGap": 48,
+      "clocks": [
+        [
+          19,
+          66,
+          47
+        ]
+      ],
+      "redstoneClocks": [
+        [
+          20,
+          67,
+          47
+        ]
+      ],
+      "delivered": [
+        [
+          -40,
+          119
+        ],
+        [
+          40,
+          119
+        ]
+      ],
+      "waited": [],
+      "lampEvents": [
+        [
+          -40,
+          72,
+          72,
+          true,
+          true
+        ],
+        [
+          40,
+          72,
+          72,
+          true,
+          true
+        ]
+      ],
+      "redstoneOrder": true,
+      "status": "pass"
+    }
+  }
+}

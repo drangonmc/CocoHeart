@@ -18,6 +18,8 @@ import static java.lang.constant.ConstantDescs.*;
 public final class MergeObservation implements ClassFileTransformer {
     private static final String SCHEDULER = "io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler$Scheduler";
 
+    private static final String REGION = "io/papermc/paper/threadedregions/RegionizedWorldData";
+
     public static void premain(String args, Instrumentation instrumentation) {
         if (!Files.isRegularFile(Path.of("merge-clock.trial"))) throw new IllegalStateException("test only");
         instrumentation.addTransformer(new MergeObservation());
@@ -25,14 +27,17 @@ public final class MergeObservation implements ClassFileTransformer {
 
     @Override
     public byte[] transform(ClassLoader loader, String name, Class<?> type, ProtectionDomain protection, byte[] bytes) {
-        if (!(SCHEDULER + "$1").equals(name)) return null;
+        boolean world = (REGION + "$1").equals(name);
+        if (!world && !(SCHEDULER + "$1").equals(name)) return null;
+        String target = world ? REGION : SCHEDULER;
+        String field = world ? "redstoneTime" : "tickCount";
         var classes = ClassFile.of();
         return classes.transformClass(classes.parse(bytes), ClassTransform.transformingMethodBodies(
-                m -> m.methodName().equalsString("merge") && m.methodType().stringValue().startsWith("(L" + SCHEDULER + ";"),
+                m -> m.methodName().equalsString("merge") && m.methodType().stringValue().startsWith("(L" + target + ";"),
                 new CodeTransform() {
                     @Override public void accept(CodeBuilder builder, CodeElement element) { builder.with(element); }
                     @Override public void atStart(CodeBuilder b) {
-                        ClassDesc clock = ClassDesc.of(SCHEDULER.replace('/', '.'));
+                        ClassDesc clock = ClassDesc.of(target.replace('/', '.'));
                         ClassDesc output = ClassDesc.of("java.io.PrintStream");
                         ClassDesc strings = ClassDesc.of("java.lang.StringBuilder");
                         ClassDesc system = ClassDesc.of("java.lang.System");
@@ -40,10 +45,10 @@ public final class MergeObservation implements ClassFileTransformer {
                         var appendLong = MethodTypeDesc.of(strings, CD_long);
                         b.getstatic(system, "out", output).new_(strings).dup()
                                 .invokespecial(strings, "<init>", MethodTypeDesc.of(CD_void))
-                                .ldc("SCHED_CLOCK ").invokevirtual(strings, "append", appendText)
-                                .aload(1).getfield(clock, "tickCount", CD_long).invokevirtual(strings, "append", appendLong)
+                                .ldc(world ? "REDSTONE_CLOCK " : "SCHED_CLOCK ").invokevirtual(strings, "append", appendText)
+                                .aload(1).getfield(clock, field, CD_long).invokevirtual(strings, "append", appendLong)
                                 .ldc(" ").invokevirtual(strings, "append", appendText)
-                                .aload(2).getfield(clock, "tickCount", CD_long).invokevirtual(strings, "append", appendLong)
+                                .aload(2).getfield(clock, field, CD_long).invokevirtual(strings, "append", appendLong)
                                 .ldc(" ").invokevirtual(strings, "append", appendText)
                                 .lload(3).invokevirtual(strings, "append", appendLong)
                                 .invokevirtual(strings, "toString", MethodTypeDesc.of(CD_String))
