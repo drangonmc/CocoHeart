@@ -1,7 +1,7 @@
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java
-@@ -30,19 +30,148 @@
+@@ -30,19 +30,146 @@
          this.playerDir.mkdirs();
      }
 
@@ -62,7 +62,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/P
 +            if (logout) {
 +                this.cocoheart$pendingLogouts.putIfAbsent(player.getUUID(), new PendingLogout(data == null ? null : data.copy(), checkpoint));
 +            }
-+            LOGGER.error("CocoHeart: failed to save player data for {}. Last confirmed file retained.", player.getStringUUID(), failure);
++            LOGGER.error("CocoHeart: failed to save player data for {}. Check both the player file and the trade checkpoint before restoring.", player.getStringUUID(), failure);
 +        }
 +        if (player instanceof net.minecraft.server.level.ServerPlayer online) this.cocoheart$result(online, saved);
 +    }
@@ -86,9 +86,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/P
 +
 +    private void cocoheart$write(String id, CompoundTag data) throws java.io.IOException {
 +        Path dir = this.playerDir.toPath();
-+        cn.hotcoco.cocoheart.storage.SaveFile.replaceKeepingBackup(dir.resolve(id + ".dat"), dir.resolve(id + ".dat_old"),
-+                tmp -> NbtIo.writeCompressed(data, tmp));
-+        cn.hotcoco.cocoheart.items.TradeGuard.confirm(dir, id, data);
++        cn.hotcoco.cocoheart.items.TradeGuard.save(dir, id, data, tmp -> NbtIo.writeCompressed(data, tmp));
 +    }
 +
 +    // A second crossing invalidates only the old arrival receipt. Never join an unfinished
@@ -140,7 +138,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/storage/P
 +                player.cocoheart$retrySaveAt = System.nanoTime() + 1000000000L;
 +            }
 +        } catch (java.util.concurrent.CompletionException failure) {
-+            LOGGER.error("CocoHeart: failed to save player data for {}. Last confirmed file retained.", player.getStringUUID(), failure.getCause());
++            LOGGER.error("CocoHeart: failed to save player data for {}. Check both the player file and the trade checkpoint before restoring.", player.getStringUUID(), failure.getCause());
 +            this.cocoheart$result(player, false);
 +        }
 +        return true;
@@ -369,23 +367,33 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/network/config
              // Paper start - move logic in Entity to here, to use bukkit supplied world UUID & reset to main world spawn if no valid world is found
              this.newPlayer = loadedData.isEmpty(); // New players don't have saved data!
              net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> resourceKey = null; // Paper
-@@ -146,6 +151,15 @@
+@@ -146,6 +151,25 @@
          };
      }
 
 +    private boolean cocoheart$currentTrade(Optional<ValueInput> input) {
-+        var io = this.server.getPlayerList().playerIo;
-+        if (cn.hotcoco.cocoheart.items.TradeGuard.mayJoin(io.getPlayerDir().toPath(), this.nameAndId.id(), input)) {
++        var storage = this.server.getPlayerList().playerIo;
++        if (cn.hotcoco.cocoheart.items.TradeGuard.mayJoin(storage.getPlayerDir().toPath(), this.nameAndId.id(), input)) {
 +            return true;
 +        }
-+        this.listener.disconnect(net.minecraft.network.chat.Component.literal("玩家档和世界交易记录不一致，请联系服主核对同一时间的备份。"));
++        var reason = net.minecraft.network.chat.Component.literal("玩家档和世界交易记录不一致，请联系服主核对同一时间的备份。");
++        if (this.listener.switchToMain == null) {
++            this.listener.disconnect(reason);
++        } else {
++            // Rejected before placeNewPlayer. No region owns this connection yet.
++            // Return it to Folia's global connection tick for the normal close and removal path.
++            io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> {
++                this.listener.switchToMain = null;
++                this.listener.disconnect(reason);
++            });
++        }
 +        return false;
 +    }
 +
      public ServerPlayer spawnPlayer(final Connection connection, final CommonListenerCookie cookie, final ServerPlayer player) { // Folia - add ServerPlayer param
          if (this.state instanceof PrepareSpawnTask.Ready ready) {
              return ready.spawn(connection, cookie, player); // Folia - add ServerPlayer param
-@@ -354,6 +368,7 @@
+@@ -354,6 +378,7 @@
                      })
                      // CraftBukkit end
                      .map(tag -> TagValueInput.create(reporter, PrepareSpawnTask.this.server.registryAccess(), tag));

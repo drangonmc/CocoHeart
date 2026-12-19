@@ -12,7 +12,8 @@ import net.minecraft.nbt.CompoundTag;
 public final class TradeCheckCost {
     public static void main(String[] args) throws Exception {
         Path root = Files.createTempDirectory(Path.of(args[0]), "cost-");
-        Path dir = Files.createDirectory(root.resolve("data"));
+        Path dir = Files.createDirectories(root.resolve("players/data"));
+        Files.createDirectory(root.resolve("cocoheart-trade-checks"));
         String id = UUID.randomUUID().toString();
         var state = new CompoundTag();
         state.putString("book/" + UUID.randomUUID(), UUID.randomUUID().toString());
