@@ -1,0 +1,22 @@
+name: CocoHeartStatus
+version: '1.0.0'
+api-version: '26.3'
+main: cn.hotcoco.cocoheart.status.StatusPlugin
+folia-supported: true
+commands:
+  cocostatus:
+    description: "查看当前地区状态、显示个人延迟或由管理员查看各地区"
+    usage: "/cocostatus [here|show|hide|report|reload]"
+permissions:
+  cocoheart.status.self:
+    description: "查询本人延迟和所在地区的运行情况"
+    default: true
+  cocoheart.status.bar:
+    description: "临时显示本人的延迟栏"
+    default: true
+  cocoheart.status.report:
+    description: "查看地区运行报告和地区中心区块"
+    default: op
+  cocoheart.status.reload:
+    description: "从磁盘重新读取本组件配置"
+    default: op

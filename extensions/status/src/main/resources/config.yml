@@ -1,0 +1,15 @@
+# CocoHeartStatus 1.0 · 修改后用 /cocostatus reload，无需重启。
+# 默认按玩家语言显示。可以改成 zh 或 en。控制台始终用中文。
+language: auto
+# report 按近期慢刻耗时排序，最多列出多少个地区。可填 1 至 10。
+report-limit: 3
+# 允许显示不等于自动打开。玩家自己输入 /cocostatus show 才显示。
+world-defaults:
+  ping-bar: true
+  region-details: true
+# 使用游戏维度标识。每项可以填 true、false、default，省略时继承上面的设置。
+# 想在下界关闭个人延迟栏，把下面的 ping-bar 改成 false。
+worlds:
+  "minecraft:the_nether":
+    ping-bar: default
+    region-details: default
