@@ -138,7 +138,7 @@ class Console:
     def __init__(self, run):
         self.run = run.encode("ascii")
         self.counts = dict(ready=0, start=0, closed=0, stop=0, saved=0, saveErrors=0, errors=0,
-                           warnings=0, exceptions=0, timeouts=0)
+                           warnings=0, exceptions=0, timeouts=0, invalidLists=0, incomplete=0, recorderErrors=0)
         self.expected = ["start", "ready", "stop", "closed", "saving", "saved"]
         self.order = []
         self.stamps = {}
@@ -152,10 +152,16 @@ class Console:
     def observe(self, line):
         match = PREFIX.fullmatch(line.rstrip(b"\r\n"))
         if not match:
+            if line.startswith(b"java.lang.IllegalStateException: CocoHeart: invalid user list "):
+                self.counts["invalidLists"] += 1
             return
         level, message = match.groups()
         if level in (b"ERROR", b"FATAL"):
             self.counts["errors"] += 1
+            if message.startswith(b"CocoHeart: shutdown incomplete"):
+                self.counts["incomplete"] += 1
+            if message.startswith(b"[CocoHeartRecorder] "):
+                self.counts["recorderErrors"] += 1
         if level == b"WARN":
             self.counts["warnings"] += 1
         if level != b"INFO":
@@ -256,17 +262,20 @@ def launch(home, info, heap):
         code = proc.wait()
     summary = observer.summary()
     summary.update(run=run, pid=proc.pid, runtimeMs=(time.monotonic_ns() - origin) // 1_000_000,
-                   exitCode=code, finishedMs=utc_now(), freeBytes=shutil.disk_usage(home).free,
-                   samples=optional_hash(folder / "samples.tsv"), marker=optional_hash(folder / "closed.json"),
-                   begin=optional_hash(folder / "begin.json"))
-    create_json(folder / "exit.json", summary)
+                   exitCode=code, finishedMs=utc_now())
     print("EXIT", code, "RUN", run, flush=True)
+    try:
+        summary.update(freeBytes=shutil.disk_usage(home).free, samples=optional_hash(folder / "samples.tsv"),
+                       marker=optional_hash(folder / "closed.json"), begin=optional_hash(folder / "begin.json"))
+        create_json(folder / "exit.json", summary)
+    except (OSError, Invalid):
+        print("退出单写入失败，请保留现场并核对权限和空间。", file=sys.stderr, flush=True)
+        return code if 0 < code <= 255 else 3
+    from longrun_report import main as report_session
+    status = report_session([str(folder)])
     if code:
         return code if 0 < code <= 255 else 3
-    from longrun_report import analyze, describe
-    result = analyze(folder)
-    describe(result)
-    return 0 if result["intact"] else 3
+    return status
 
 
 def main(argv=None):

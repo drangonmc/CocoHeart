@@ -102,6 +102,49 @@ class LongrunReportTest(unittest.TestCase):
             self.assertFalse(row["intact"] or row["warnings"])
         self.assertFalse(self.read()["intact"])
 
+    def test_before_recorder_retain_matching_exit_never_invent_sample(self):
+        self.end.update(exitCode=70, ready=0, start=0, closed=0, saved=0, invalidLists=1, incomplete=1,
+                        errors=3, saveErrors=1, ordered=False, secret="never-print-this")
+        self.write(shutdown=False)
+        (self.folder / "samples.tsv").unlink()
+        record = report.incomplete(self.folder, FileNotFoundError("secret path"))
+        self.assertEqual(record["process"]["exitCode"], 70)
+        self.assertEqual(record["durationTier"], "未确认")
+        self.assertNotIn("observedMs", record)
+        self.assertTrue(record["finished"])
+        self.assertFalse(record["intact"])
+        stream = io.StringIO()
+        with redirect_stdout(stream):
+            self.assertEqual(report.main([str(self.folder)]), 3)
+        self.assertIn("退出码 70", stream.getvalue())
+        self.assertIn("名单读取失败", stream.getvalue())
+        self.assertNotIn("never-print-this", stream.getvalue())
+        self.assertNotIn("never-print-this", json.dumps(record))
+
+    def test_foreign_exit_and_broken_fingerprint_are_not_claimed(self):
+        for key, value in (("pid", 99), ("begin", "0"*64), ("run", "b"*32), ("exitCode", "private")):
+            with self.subTest(key=key):
+                self.write(shutdown=False)
+                (self.folder / "samples.tsv").unlink()
+                wrong = dict(self.end)
+                wrong[key] = value
+                (self.folder / "exit.json").write_text(json.dumps(wrong), "utf8")
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    self.assertEqual(report.main([str(self.folder), "--json"]), 3)
+                data = json.loads(out.getvalue())
+                self.assertTrue(data["processUnverified"])
+                self.assertFalse(data["finished"] or data["process"] or data["intact"])
+
+    def test_invalid_list_marker_in_chat_is_not_an_error(self):
+        capture = longrun.Console(self.folder.name)
+        line = b"java.lang.IllegalStateException: CocoHeart: invalid user list filename-private"
+        capture.observe(b"[10:20:30 INFO]: System chat: " + line)
+        self.assertEqual(capture.summary()["invalidLists"], 0)
+        capture.observe(line)
+        self.assertEqual(capture.summary()["invalidLists"], 1)
+        self.assertNotIn("filename-private", str(capture.summary()))
+
     def test_no_close_or_nonzero_exit(self):
         self.end["exitCode"] = 70
         self.end["saved"] = 0

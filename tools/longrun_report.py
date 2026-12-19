@@ -139,6 +139,58 @@ def utc_now():
     return time.time_ns() // 1_000_000
 
 
+def process_numbers(end):
+    data = {key: integer(end, key) for key in (
+        "saveErrors", "warnings", "errors", "exceptions", "timeouts", "freeBytes", "ready", "start", "saved")}
+    data["exitCode"] = integer(end, "exitCode", -2**31)
+    for key in ("shutdownMs", "saveMs"):
+        data[key] = integer(end, key, -1)
+    for key in ("invalidLists", "incomplete", "recorderErrors"):
+        if key in end:
+            data[key] = integer(end, key)
+    return data
+
+
+def incomplete(folder, error):
+    """失败时从与本次开服相符的退出单中恢复数字，不读取或回显用户日志。"""
+    reason = str(error) if isinstance(error, Invalid) else "记录缺失或无法读取"
+    result = dict(error=reason, intact=False, finished=False, targetAccepted=False, durationTier="未确认", process={})
+    try:
+        directory(folder)
+        require(RUN.fullmatch(folder.name), "无效场次")
+        before = folder / "begin.json"
+        begin = metadata(before)
+        check_begin(begin, folder.name)
+        end = metadata(folder / "exit.json")
+        require(begin["run"] == end.get("run") and begin["pid"] == integer(end, "pid", 1)
+                and digest(before) == fingerprint(end, "begin"), "未核对同场进程")
+        numbers = process_numbers(end)
+        result.update(finished=True, process=numbers, program=begin["program"], run=begin["run"])
+        if not os.path.lexists(folder / "samples.tsv") and not numbers["start"]:
+            result["error"] = "进程在记录器启用前结束，没有采样"
+    except (OSError, Invalid):
+        # 无法证明退出单来自该进程时，不认领退出码。
+        result["processUnverified"] = True
+    return result
+
+
+def show_process(numbers):
+    if not numbers:
+        print("没有可与本次开服配对的退出码。")
+        return
+    print(f"退出码 {numbers['exitCode']}，保存异常 {numbers['saveErrors']} 行，"
+          f"错误 {numbers['errors']} 行，警告 {numbers['warnings']} 行，心跳超时 {numbers['timeouts']} 行，"
+          f"关服至退出 {compact(numbers['shutdownMs'], 1000)} 秒，其中保存段 {compact(numbers['saveMs'], 1000)} 秒。")
+    if numbers["ready"] != 1:
+        print("未确认开服完成。")
+    if numbers["saved"] != 1 or numbers.get("incomplete"):
+        print("未确认完整保存，停止自动重启并保留现场。")
+    if numbers.get("invalidLists"):
+        print("名单读取失败。保留原件，检查白名单、管理员和封禁名单，从已核实的同一批备份恢复。")
+    if numbers.get("recorderErrors"):
+        print("记录器报错，请检查写入权限、空间和记录文件。")
+
+
 class Run:
     def __init__(self, begin):
         self.begin = begin
@@ -252,8 +304,10 @@ class Run:
                               ("exceptions", "插件抛出异常"), ("timeouts", "出现心跳超时")):
             if integer(end, field):
                 self.warn(reason)
-        for name in ("warnings", "freeBytes", "shutdownMs", "saveMs"):
-            integer(end, name, -1 if name in ("shutdownMs", "saveMs") else 0)
+        for key, reason in (("invalidLists", "名单读取失败"), ("incomplete", "停机保存未完成"),
+                            ("recorderErrors", "记录器报错")):
+            if key in end and integer(end, key):
+                self.warn(reason)
 
     def result(self, end):
         duration = self.last["elapsedMs"] - self.first["elapsedMs"]
@@ -278,8 +332,7 @@ class Run:
                     slowestP95=self.slowest, longestInterval=self.longest, windowsOver100ms=self.slow_windows,
                     days=self.days, phases=self.phases, samplesAt200=self.at200,
                     consecutive200SampleSpanMs=self.span200, totals={k: self.last[k] for k in COUNTERS if self.last[k] >= 0},
-                    process={k: end[k] for k in ("exitCode", "saveErrors", "warnings", "errors", "exceptions", "timeouts",
-                                                "shutdownMs", "saveMs", "freeBytes") if end and k in end},
+                    process=process_numbers(end) if end is not None else {},
                     targetAccepted=False)
 
 
@@ -363,9 +416,7 @@ def describe(row):
     print(f"最后样本累计进入 {row['totals']['joins']}，退出 {row['totals']['quits']}，"
           f"踢出 {row['totals']['kicks']}，传送事件 {row['totals']['teleports']}，开窗事件 {row['totals']['opens']}。")
     if process:
-        print(f"退出码 {process['exitCode']}，保存异常 {process['saveErrors']} 行，"
-              f"错误 {process['errors']} 行，警告 {process['warnings']} 行，心跳超时 {process['timeouts']} 行，"
-              f"关服至退出 {compact(process['shutdownMs'], 1000)} 秒，其中保存段 {compact(process['saveMs'], 1000)} 秒。")
+        show_process(process)
     for reason in row["warnings"]:
         print("需查 ·", reason)
     print("只复核本次采样。时长、在线读数和人工负载标记不能证明真实业务、高峰稳定性或迁服通过。")
@@ -380,9 +431,12 @@ def main(argv=None):
     try:
         result = analyze(args.session, args.live)
     except (OSError, Invalid) as error:
-        reason = str(error) if isinstance(error, Invalid) else "记录缺失或无法读取"
-        print(json.dumps(dict(error=reason, targetAccepted=False), ensure_ascii=False) if args.json
-              else "无法确认本次运行 · " + reason)
+        failure = incomplete(args.session, error)
+        if args.json:
+            print(json.dumps(failure, ensure_ascii=False))
+        else:
+            print("无法确认本次运行 · " + failure["error"])
+            show_process(failure["process"])
         return 3
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
