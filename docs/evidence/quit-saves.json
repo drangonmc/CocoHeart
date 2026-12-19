@@ -1,0 +1,406 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "oldRecording": "4bd3933d255172490dbf2d8de7dd09b0dc8b2243f2a2fb2039a8bdfc75c36105",
+  "recoveredCounts": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1
+  ],
+  "runs": {
+    "extra": {
+      "recording": "974445108bb3d345b35aa8a2368b9a3c95ba5dcd263e24e7ef107e2f8f3e7fae",
+      "phase": {
+        "regionClock": "JFR",
+        "elapsedMs": 461.32,
+        "playersMs": [
+          143.6612,
+          107.985,
+          142.4067,
+          66.4487
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 463,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "simulated": false,
+      "pressure": false,
+      "reopened": true,
+      "saves": [
+        {
+          "count": 2,
+          "durationMs": 121.8658,
+          "firstMs": 20.9015,
+          "lastMs": 100.9643,
+          "fileForces": 2,
+          "tempMs": 1.0267,
+          "moveMs": 1.9969
+        },
+        {
+          "count": 2,
+          "durationMs": 78.3371,
+          "firstMs": 7.6057,
+          "lastMs": 70.7314,
+          "fileForces": 2,
+          "tempMs": 1.2277,
+          "moveMs": 1.8949
+        },
+        {
+          "count": 2,
+          "durationMs": 81.2551,
+          "firstMs": 48.3839,
+          "lastMs": 32.8712,
+          "fileForces": 2,
+          "tempMs": 1.0563,
+          "moveMs": 2.0023
+        },
+        {
+          "count": 2,
+          "durationMs": 60.4705,
+          "firstMs": 7.1365,
+          "lastMs": 53.334,
+          "fileForces": 2,
+          "tempMs": 0.9344,
+          "moveMs": 1.652
+        },
+        {
+          "count": 1,
+          "durationMs": 32.1109,
+          "firstMs": 0,
+          "lastMs": 32.1109,
+          "fileForces": 1,
+          "tempMs": 0.5336,
+          "moveMs": 2.5825
+        },
+        {
+          "count": 1,
+          "durationMs": 72.7124,
+          "firstMs": 0,
+          "lastMs": 72.7124,
+          "fileForces": 1,
+          "tempMs": 0.7561,
+          "moveMs": 0.9077
+        },
+        {
+          "count": 1,
+          "durationMs": 56.185,
+          "firstMs": 0,
+          "lastMs": 56.185,
+          "fileForces": 1,
+          "tempMs": 4.0718,
+          "moveMs": 0.7447
+        }
+      ]
+    },
+    "extra-pressure": {
+      "recording": "0b391d017e260100ae563ea58b22b027a8aa0f40b4f8e487b217c78e4dbdb5e6",
+      "phase": {
+        "regionClock": "JFR",
+        "elapsedMs": 1092.73,
+        "playersMs": [
+          231.5795,
+          307.4473,
+          289.4844,
+          263.3863
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 1094,
+          "2": 51,
+          "3": 52
+        },
+        "competingForces": 39,
+        "overlap": false
+      },
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "simulated": false,
+      "pressure": true,
+      "reopened": true,
+      "saves": [
+        {
+          "count": 2,
+          "durationMs": 214.6292,
+          "firstMs": 122.3492,
+          "lastMs": 92.28,
+          "fileForces": 2,
+          "tempMs": 1.0626,
+          "moveMs": 1.8588
+        },
+        {
+          "count": 2,
+          "durationMs": 300.9672,
+          "firstMs": 131.8469,
+          "lastMs": 169.1203,
+          "fileForces": 2,
+          "tempMs": 1.0949,
+          "moveMs": 1.9799
+        },
+        {
+          "count": 2,
+          "durationMs": 263.7662,
+          "firstMs": 141.0883,
+          "lastMs": 122.6779,
+          "fileForces": 2,
+          "tempMs": 0.9758,
+          "moveMs": 1.8883
+        },
+        {
+          "count": 2,
+          "durationMs": 256.3083,
+          "firstMs": 155.6033,
+          "lastMs": 100.705,
+          "fileForces": 2,
+          "tempMs": 0.8818,
+          "moveMs": 1.8377
+        },
+        {
+          "count": 1,
+          "durationMs": 9.3757,
+          "firstMs": 0,
+          "lastMs": 9.3757,
+          "fileForces": 1,
+          "tempMs": 0.6316,
+          "moveMs": 0.8267
+        },
+        {
+          "count": 1,
+          "durationMs": 13.9546,
+          "firstMs": 0,
+          "lastMs": 13.9546,
+          "fileForces": 1,
+          "tempMs": 0.6234,
+          "moveMs": 0.789
+        },
+        {
+          "count": 1,
+          "durationMs": 13.8701,
+          "firstMs": 0,
+          "lastMs": 13.8701,
+          "fileForces": 1,
+          "tempMs": 1.6332,
+          "moveMs": 0.8496
+        }
+      ]
+    },
+    "aligned": {
+      "recording": "c0261020d5af1aa2fcc00c5b4515bc324e6f438b7ef20796686cb9343bfa9cbf",
+      "phase": {
+        "leaveMs": 98.6736,
+        "playerForceMs": 46.1394,
+        "statisticsMs": 7.376,
+        "regionClock": "JFR",
+        "forceStartMs": 14.084,
+        "statsStartMs": 61.725,
+        "competingForces": 0,
+        "competingVsPlayerForceMs": 0,
+        "regions": {
+          "same": {
+            "largestGapMs": 101.0149,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 51.2448,
+            "ticksInside": 1
+          },
+          "remoteB": {
+            "largestGapMs": 50.3772,
+            "ticksInside": 2
+          }
+        }
+      },
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "simulated": false,
+      "pressure": false,
+      "reopened": true,
+      "saves": [
+        {
+          "count": 1,
+          "durationMs": 60.4853,
+          "firstMs": 0,
+          "lastMs": 60.4853,
+          "fileForces": 1,
+          "tempMs": 2.6074,
+          "moveMs": 0.977
+        },
+        {
+          "count": 1,
+          "durationMs": 55.7607,
+          "firstMs": 0,
+          "lastMs": 55.7607,
+          "fileForces": 1,
+          "tempMs": 0.7691,
+          "moveMs": 1.2579
+        },
+        {
+          "count": 1,
+          "durationMs": 54.005,
+          "firstMs": 0,
+          "lastMs": 54.005,
+          "fileForces": 1,
+          "tempMs": 0.6893,
+          "moveMs": 0.837
+        },
+        {
+          "count": 1,
+          "durationMs": 73.3362,
+          "firstMs": 0,
+          "lastMs": 73.3362,
+          "fileForces": 1,
+          "tempMs": 2.3659,
+          "moveMs": 0.9198
+        }
+      ]
+    },
+    "aligned-hold": {
+      "recording": "7d400a74531e026e762e3344e911931db18c03ac3bbbbad00cbddc2bb52da377",
+      "phase": {
+        "leaveMs": 10373.3847,
+        "playerForceMs": 25.4601,
+        "statisticsMs": 10320.0513,
+        "regionClock": "JFR",
+        "forceStartMs": 16.244,
+        "statsStartMs": 43.235,
+        "competingForces": 0,
+        "competingVsPlayerForceMs": 0,
+        "regions": {
+          "same": {
+            "largestGapMs": 10376.7091,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 51.7506,
+            "ticksInside": 207
+          },
+          "remoteB": {
+            "largestGapMs": 51.8749,
+            "ticksInside": 207
+          }
+        }
+      },
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "simulated": true,
+      "pressure": false,
+      "reopened": true,
+      "saves": [
+        {
+          "count": 1,
+          "durationMs": 41.8038,
+          "firstMs": 0,
+          "lastMs": 41.8038,
+          "fileForces": 1,
+          "tempMs": 3.38,
+          "moveMs": 0.9257
+        },
+        {
+          "count": 1,
+          "durationMs": 45.5771,
+          "firstMs": 0,
+          "lastMs": 45.5771,
+          "fileForces": 1,
+          "tempMs": 1.2189,
+          "moveMs": 1.0571
+        },
+        {
+          "count": 1,
+          "durationMs": 43.715,
+          "firstMs": 0,
+          "lastMs": 43.715,
+          "fileForces": 1,
+          "tempMs": 0.95,
+          "moveMs": 1.0907
+        },
+        {
+          "count": 1,
+          "durationMs": 43.0356,
+          "firstMs": 0,
+          "lastMs": 43.0356,
+          "fileForces": 1,
+          "tempMs": 0.9488,
+          "moveMs": 1.1902
+        }
+      ]
+    },
+    "official": {
+      "recording": "41bec52b62e14a2f80333bf2215a4d65a51bebc453d127b10a7909fb466d59dd",
+      "phase": {
+        "leaveMs": 185.6355,
+        "playerForceMs": null,
+        "statisticsMs": 5.9011,
+        "regionClock": "JFR",
+        "forceStartMs": null,
+        "statsStartMs": 164.007,
+        "competingForces": 6,
+        "competingVsPlayerForceMs": null,
+        "regions": {
+          "same": {
+            "largestGapMs": 189.6523,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 51.7119,
+            "ticksInside": 3
+          },
+          "remoteB": {
+            "largestGapMs": 50.9749,
+            "ticksInside": 3
+          }
+        }
+      },
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "simulated": false,
+      "pressure": true,
+      "reopened": true,
+      "saves": [
+        {
+          "count": 1,
+          "durationMs": 163.1078,
+          "firstMs": 0,
+          "lastMs": 163.1078,
+          "fileForces": 0,
+          "tempMs": 0.7836,
+          "moveMs": 1.023
+        },
+        {
+          "count": 1,
+          "durationMs": 24.2889,
+          "firstMs": 0,
+          "lastMs": 24.2889,
+          "fileForces": 0,
+          "tempMs": 0.6496,
+          "moveMs": 2.8048
+        },
+        {
+          "count": 1,
+          "durationMs": 21.6694,
+          "firstMs": 0,
+          "lastMs": 21.6694,
+          "fileForces": 0,
+          "tempMs": 6.0372,
+          "moveMs": 1.3005
+        },
+        {
+          "count": 1,
+          "durationMs": 21.6848,
+          "firstMs": 0,
+          "lastMs": 21.6848,
+          "fileForces": 0,
+          "tempMs": 6.0343,
+          "moveMs": 1.4064
+        }
+      ]
+    }
+  }
+}

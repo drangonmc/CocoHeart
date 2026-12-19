@@ -94,32 +94,44 @@ def busy_disk(home, enabled, samples):
             task.result()
 
 
-def compare_clocks(calls, text, samples):
+def region_times(calls, site):
+    name = "StatsTrial." + ("tickOne", "tickTwo", "tickThree")[site - 1]
+    times = sorted(c.start for c in calls if c.name == name)
+    if len(times) < 2:
+        raise ValueError("缺少同源时钟的地区记录")
+    return times
+
+
+def compare_clocks(calls, samples):
     # 同一主机的系统时钟。只比较指定角色离开所在的实际时段，不能把几个地区的时间相加。
     leaves = sorted((s for s in calls if s.name == logout_report.LEAVE), key=lambda s: s.start)
     leave = leaves[0]
     if any(other.start <= leave.end for other in leaves[1:]):
         raise ValueError("首位玩家尚未退出，其余角色已离开")
     forces = [s for s in calls if s.name == "playerForce" and leave.contains(s)]
-    force = forces[0] if len(forces) == 1 else None
-    stats, = [s for s in calls if s.name == "ServerStatsCounter.save" and leave.contains(s)]
+    rotations = [s for s in calls if s.name == "SaveFile.rotate" and leave.contains(s)]
+    forces = sorted((s for s in forces if not any(r.contains(s) for r in rotations)), key=lambda s: s.start)
+    force = forces[0] if forces else None
+    stats = sorted((s for s in calls if s.name == "ServerStatsCounter.save" and leave.contains(s)), key=lambda s: s.start)
+    if not stats:
+        raise ValueError("无统计记录")
     result = {}
     for index, label in enumerate(("same", "remoteA", "remoteB"), 1):
-        raw, = re.findall(r"STATS_CLOCK " + str(index) + r" ([0-9,]+)", text)
-        times = [int(t) * 1_000_000 for t in raw.split(",") if t]
+        times = region_times(calls, index)
         if not (times[0] < leave.start < leave.end < times[-1]) or any(b < a for a, b in zip(times, times[1:])):
             raise ValueError("地区时钟范围不足或倒退")
         gaps = [(b - a) / 1e6 for a, b in zip(times, times[1:]) if a < leave.end and b > leave.start]
         result[label] = dict(largestGapMs=max(gaps), ticksInside=sum(leave.start < t < leave.end for t in times))
     spans = [(a, b) for a, b in samples if a < leave.end and b > leave.start]
-    overlap = sum(max(0, min(force.end, b) - max(force.start, a)) for a, b in spans) if force else 0
-    return dict(leaveMs=leave.ms(), playerForceMs=force.ms() if force else None, statisticsMs=stats.ms(),
+    overlap = sum(max(0, min(f.end, b) - max(f.start, a)) for a, b in spans for f in forces)
+    return dict(leaveMs=leave.ms(), playerForceMs=sum(f.ms() for f in forces) if force else None,
+                statisticsMs=sum(s.ms() for s in stats), regionClock="JFR",
                 forceStartMs=round((force.start - leave.start) / 1e6, 3) if force else None,
-                statsStartMs=round((stats.start - leave.start) / 1e6, 3),
-                competingForces=len(spans), competingOverlapMs=round(overlap / 1e6, 3) if force else None, regions=result)
+                statsStartMs=round((stats[0].start - leave.start) / 1e6, 3),
+                competingForces=len(spans), competingVsPlayerForceMs=round(overlap / 1e6, 3) if force else None, regions=result)
 
 
-def group_clock(calls, text, samples):
+def group_clock(calls, samples):
     # 前四人发出退出请求，确认三个留下来的玩家都恢复推进，再让他们离开。
     leaves = sorted((s for s in calls if s.name == logout_report.LEAVE), key=lambda s: s.start)
     first = leaves[:4]
@@ -129,8 +141,7 @@ def group_clock(calls, text, samples):
         raise ValueError("对照角色提前离开")
     intervals = {}
     for site in (1, 2, 3):
-        data, = re.findall(r"STATS_CLOCK " + str(site) + r" ([0-9,]+)", text)
-        times = [int(t) * 1_000_000 for t in data.split(",") if t]
+        times = region_times(calls, site)
         if not times[0] <= start < end < times[-1] or times != sorted(times):
             raise ValueError("对照地区计时不完整")
         intervals[str(site)] = max((b - a) // 1_000_000 for a, b in zip(times, times[1:]) if a < end and b > start)
@@ -139,7 +150,7 @@ def group_clock(calls, text, samples):
         group, = [x for x in calls if x.name == logout_report.TICK and x.contains(item)]
         groups[group] = groups.get(group, 0) + 1
     overlap = sum(1 for a, b in samples if a < end and b > start)
-    return dict(elapsedMs=round((end - start) / 1e6, 2), playersMs=[x.ms() for x in first],
+    return dict(regionClock="JFR", elapsedMs=round((end - start) / 1e6, 2), playersMs=[x.ms() for x in first],
                 batchSizes=sorted(groups.values(), reverse=True), largestIntervalMs=intervals,
                 competingForces=overlap, overlap=any(x.start < y.end and y.start < x.end
                                                     for i, x in enumerate(first) for y in first[i + 1:]))
@@ -199,6 +210,8 @@ def session(home, jar, phase, overlay, layout, pressure=False, samples=None):
                "-Dtrial.phase=" + phase, "-Dtrial.layout=" + layout, "-Dtrial.player=" + str(item_trial.profile(actors(layout)[0])) + ".json"]
     if sys.platform == "win32":
         options.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
+    if phase == "stall" and (home / "quit-save.trial").is_file():
+        options.append("-Dtrial.saveOnQuit=true")
     if phase == "stall":
         options.append("-XX:StartFlightRecording=settings=logout.jfc,filename=leave.jfr,dumponexit=true")
     program = ["-cp", overlay, "org.bukkit.craftbukkit.Main"] if overlay else ["-jar", jar]
@@ -244,6 +257,8 @@ def run(args):
     world_trial.prepare(home, "stats")
     (home / "whitelist.json").write_text(json.dumps([dict(name=n, uuid=str(item_trial.profile(n))) for n in actors(layout)]), "utf8")
     shutil.copyfile(reference.ROOT / "verification/logout.jfc", home / "logout.jfc")
+    if args.save_on_quit:
+        (home / "quit-save.trial").touch()
     session(home, jar, "seed", None, layout)
     stats = home / "cocoheart_trial_stats/players/stats" / (str(item_trial.profile(actors(layout)[0])) + ".json")
     old = stats.stat().st_size
@@ -255,8 +270,13 @@ def run(args):
     measurements = logout_report.summarize(calls, not args.official, expected=len(actors(layout)))
     data = dict(program=legacy_trial.sha(jar), simulated=args.delay, before=old, measurements=measurements)
     data["layout"] = layout
-    data["timeline"] = (compare_clocks if layout == "single" else group_clock)(calls, text, samples)
+    data["timeline"] = (compare_clocks if layout == "single" else group_clock)(calls, samples)
     data["pressure"] = args.pressure
+    data["saveOnQuit"] = args.save_on_quit
+    if args.save_on_quit:
+        counts = [p["saveCount"] for group in measurements for p in group["players"]]
+        if counts.count(2) != len(actors(layout)) - 3:
+            raise ValueError("退出时额外保存次数不符")
     if args.pressure and not data["timeline"]["competingForces"]:
         raise ValueError("压力文件的实际写入时段没有重叠")
     if args.delay:
@@ -281,6 +301,7 @@ if __name__ == "__main__":
     version = parser.add_mutually_exclusive_group(required=True)
     version.add_argument("--candidate", type=Path)
     version.add_argument("--official", action="store_true")
+    parser.add_argument("--save-on-quit", action="store_true", help="模拟插件在退出事件中主动要求另存一次")
     parser.add_argument("--source", type=Path, help="仅用于模拟等待，提供同一份内部核心的源码目录")
     parser.add_argument("--layout", choices=["single", "same", "spread"], default="single",
                         help="单人、四人同区退出或四人分散在三个地区退出")

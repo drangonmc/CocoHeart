@@ -56,6 +56,33 @@ class LogoutTiming(unittest.TestCase):
         self.assertNotIn("playerLongWriteMs", second)
         self.assertIn("打开 未测", readable([group]))
 
+    def test_two_complete_saves_and_directory_confirmation(self):
+        direct = "PlayerDataStorage.cocoheart$save"
+        events = [Span(TICK, 4, 0, 55_000_000), Span(LEAVE, 4, 0, 51_000_000),
+                  Span(SAVE, 4, 500_000, 18_000_000), Span(direct, 4, 1_000_000, 17_000_000),
+                  Span("playerForce", 4, 2_000_000, 4_000_000),
+                  Span("SaveFile.rotate", 4, 6_000_000, 10_000_000),
+                  Span("playerForce", 4, 7_000_000, 8_000_000),
+                  Span("playerDirectoryForce", 4, 12_000_000, 15_000_000),
+                  Span(direct, 4, 21_000_000, 49_000_000),
+                  Span("playerForce", 4, 24_000_000, 28_000_000)]
+        group, = summarize(events, True, expected=1)
+        row, = group["players"]
+        self.assertEqual((2, 44, 16, 28), (row["saveCount"], row["saveMs"], row["priorSaveMs"], row["lastSaveMs"]))
+        self.assertEqual((2, 6, 1, 3), (row["playerForces"], row["forceMs"], row["backupForceMs"], row["directoryForceMs"]))
+        self.assertIn("玩家档共 2 次", readable([group]))
+        with self.assertRaises(ValueError):
+            summarize(events[:-1], True, expected=1)
+        with self.assertRaises(ValueError):
+            summarize(events + [Span(direct, 4, 5_000_000, 40_000_000)], False, expected=1)
+
+    def test_directory_path_is_not_a_player_or_ledger_file(self):
+        for path in ["/srv/world/players/data", "players/data/", r"w\players\data"]:
+            event = dict(type="jdk.FileForce", values=dict(path=path, startTime="2026-12-17T10:00:00Z", duration="PT0.2S"))
+            self.assertEqual(parse(event).name, "playerDirectoryForce")
+        event = dict(type="jdk.FileWrite", values=dict(path="/test/other.dat", startTime="2026-12-17T10:00:00Z", duration="PT0.004S"))
+        self.assertEqual(parse(event).name, "otherWrite")
+
     def test_missing_or_double_confirmation(self):
         for events in [samples()[:-2], samples() + [samples()[4]]]:
             with self.assertRaises(ValueError):

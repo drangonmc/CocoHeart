@@ -25,8 +25,6 @@ public final class StatsTrial extends JavaPlugin implements Listener {
     private final AtomicIntegerArray ticks = new AtomicIntegerArray(size);
     private final AtomicLongArray owners = new AtomicLongArray(size);
     private final int[] x = {1540, 1543, -1540, 3100, 1545, spread ? -1543 : 1547, spread ? 3104 : 1549};
-    // 每个地区只向自己的序列追加。退出时一次输出，避免每刻都写日志。
-    private final StringBuilder[] clocks = {null, new StringBuilder(), new StringBuilder(), new StringBuilder()};
     private final AtomicInteger departing = new AtomicInteger();
     private final int[] after = new int[4];
     private final String phase = System.getProperty("trial.phase");
@@ -54,8 +52,10 @@ public final class StatsTrial extends JavaPlugin implements Listener {
     public void quit(PlayerQuitEvent event) {
         if (!"stall".equals(phase)) return;
         int site = event.getPlayer().getName().charAt(9) - '0';
-        if (site == 0 || site >= 4) departing.incrementAndGet();
-        else getLogger().info("STATS_CLOCK " + site + " " + clocks[site]);
+        if (site == 0 || site >= 4) {
+            if (Boolean.getBoolean("trial.saveOnQuit")) event.getPlayer().saveData();
+            departing.incrementAndGet();
+        }
     }
 
     private void ready(Player p, int site) {
@@ -82,9 +82,13 @@ public final class StatsTrial extends JavaPlugin implements Listener {
         owners.set(site, owner);
         p.getScheduler().runAtFixedRate(this, job -> {
             require(Bukkit.isOwnedByCurrentRegion(p) && TickRegionScheduler.getCurrentRegion().id == owner);
-            int count = ticks.incrementAndGet(site);
+            int count = switch (site) {
+                case 1 -> tickOne();
+                case 2 -> tickTwo();
+                case 3 -> tickThree();
+                default -> ticks.incrementAndGet(site);
+            };
             if (site > 0 && site < 4 && phase.equals("stall")) {
-                clocks[site].append(System.currentTimeMillis()).append(',');
                 if (departing.get() == size - 3 && ++after[site] == 12) getLogger().info("STATS_RESUMED " + site);
             }
             if (site == 3 && count % 5 == 0 && ready.get() == size) {
@@ -101,6 +105,11 @@ public final class StatsTrial extends JavaPlugin implements Listener {
             getLogger().info("STATS_READY " + phase);
         }
     }
+
+    // 三个独立记录点均使用 Java 记录器自身的时钟。
+    private int tickOne() { return ticks.incrementAndGet(1); }
+    private int tickTwo() { return ticks.incrementAndGet(2); }
+    private int tickThree() { return ticks.incrementAndGet(3); }
 
     private static void require(boolean ok) {
         if (!ok) throw new IllegalStateException("stats trial");

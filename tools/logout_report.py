@@ -35,8 +35,18 @@ def parse(event):
         name = method["type"]["name"].split("/")[-1] + "." + method["name"]
     if name == "jdk.FileForce":
         path = (value.get("path") or "").replace("\\", "/")
-        if "/players/data/" in path:
+        if ("/" + path).rstrip("/").endswith("/players/data"):
+            name = "playerDirectoryForce"
+        elif "/players/data/" in "/" + path:
             name = "playerForce"
+    if name == "jdk.FileWrite" and value.get("path"):
+        path = "/" + value["path"].replace("\\", "/")
+        if "/players/data/" in path:
+            name = "playerWrite"
+        elif "/players/advancements/" in path:
+            name = "advancementWrite"
+        else:
+            name = "otherWrite"
     # 保留纳秒精度，尤其在嵌套调用相距不到一微秒时。
     raw = value["startTime"]
     stamp = datetime.fromisoformat(raw.replace("Z", "+00:00"))
@@ -58,8 +68,14 @@ def summarize(calls, core, expected=3):
         tick, = [c for c in calls if c.name == TICK and c.contains(leave)]
         # 新版退出走最终存档专用入口，旧版仍有 save。不要把外层入口和内部实现相加。
         direct = [c for c in calls if c.name == "PlayerDataStorage.cocoheart$save" and leave.contains(c)]
-        save, = direct or [c for c in calls if c.name == SAVE and leave.contains(c)]
-        parts = [c for c in calls if save.contains(c)]
+        saves = sorted(direct or [c for c in calls if c.name == SAVE and leave.contains(c)], key=lambda s: s.start)
+        if not saves or any(a.end > b.start for a, b in zip(saves, saves[1:])):
+            raise ValueError("找不到完整、独立的玩家保存")
+        parts = [c for c in calls if any(save.contains(c) for save in saves)]
+        # 如果硬链接不可用，轮换备份时还会复制并确认一次。这不算第二次提交主文件。
+        rotations = [s for s in parts if s.name == "SaveFile.rotate"]
+        main_forces = [s for s in parts if s.name == "playerForce" and not any(r.contains(s) for r in rotations)]
+        backup_forces = [s for s in parts if s.name == "playerForce" and s not in main_forces]
 
         def total(*names, spans=None):
             selected = sorted((x for x in (parts if spans is None else spans) if x.name in names), key=lambda c: (c.start, -c.end))
@@ -70,23 +86,32 @@ def summarize(calls, core, expected=3):
                 end = max(end, part.end)
             return round(elapsed / 1e6, 4)
 
-        count = sum(c.name == "playerForce" for c in parts)
-        if core and count != 1:
-            raise ValueError(f"玩家档磁盘确认次数异常 {count}")
-        row = dict(leaveMs=leave.ms(), saveMs=save.ms(), playerForces=count,
-                   forceMs=total("playerForce"), encodeWriteMs=total("NbtIo.writeCompressed"),
+        if core and any(sum(save.contains(s) for s in main_forces) != 1 for save in saves):
+            raise ValueError("玩家档磁盘确认次数异常")
+        row = dict(leaveMs=leave.ms(), saveMs=total(SAVE, "PlayerDataStorage.cocoheart$save", spans=saves),
+                   saveCount=len(saves), lastSaveMs=saves[-1].ms(), priorSaveMs=round(sum(s.ms() for s in saves[:-1]), 4),
+                   playerForces=len(main_forces), forceMs=total("playerForce", spans=main_forces),
+                   encodeWriteMs=total("NbtIo.writeCompressed"),
                    collectMs=total("PlayerDataStorage.cocoheart$collect"),
                    snapshotMs=total("PlayerDataStorage.cocoheart$snapshot"),
                    receiptsMs=total("ItemHandoffs.beforePlayer", "ItemHandoffs.completePlayer"),
                    rotateMs=total("SaveFile.rotate"), otherForceMs=total("jdk.FileForce"))
+        if backup_forces:
+            row["backupForceMs"] = total("playerForce", spans=backup_forces)
+        for name, key in [("playerDirectoryForce", "directoryForceMs"), ("Files.move", "playerMoveMs"),
+                          ("Files.createTempFile", "tempMs"), ("FileChannel.open", "channelOpenMs"),
+                          ("SaveFile.replaceKeepingBackup", "publishMs")]:
+            if any(c.name == name for c in parts):
+                row[key] = total(name)
         # writeCompressed 同时包含打开、编码和实际写入。只算它内部同线程的操作。
         encodes = [c for c in parts if c.name == "NbtIo.writeCompressed"]
         if encodes:
             io = [c for c in parts if any(parent.contains(c) for parent in encodes)]
-            row["compressedTotalMs"] = total("NbtIo.writeCompressed", spans=encodes)
-            for part, key in [("Files.newOutputStream", "playerOpenMs"), ("jdk.FileWrite", "playerLongWriteMs")]:
-                if any(c.name == part for c in io):
-                    row[key] = total(part, spans=io)
+            row["compressedTotalMs"] = row["encodeWriteMs"]  # 兼容旧报告，表示同一时间。
+            if any(c.name in ("playerWrite", "jdk.FileWrite") for c in io):
+                row["playerLongWriteMs"] = total("playerWrite", "jdk.FileWrite", spans=io)
+            if any(c.name == "Files.newOutputStream" for c in io):
+                row["playerOpenMs"] = total("Files.newOutputStream", spans=io)
         if any(c.name == "SaveFile.trialWait" for c in parts):
             row["simulatedMs"] = total("SaveFile.trialWait")
         stats = [c for c in calls if c.name == "ServerStatsCounter.save" and leave.contains(c)]
@@ -100,7 +125,12 @@ def summarize(calls, core, expected=3):
         advances = [c for c in calls if c.name == "PlayerAdvancements.save" and leave.contains(c)]
         if advances:
             row["advancementsMs"] = total("PlayerAdvancements.save", spans=advances)
-        row["beforeSaveMs"] = round((save.start - leave.start) / 1e6, 4)
+            children = [c for c in calls if any(s.contains(c) for s in advances)]
+            for name, key in [("Files.newBufferedWriter", "advancementOpenMs"), ("BufferedWriter.close", "advancementCloseMs"),
+                              ("advancementWrite", "advancementWriteMs")]:
+                if any(c.name == name for c in children):
+                    row[key] = total(name, spans=children)
+        row["beforeSaveMs"] = round((saves[0].start - leave.start) / 1e6, 4)
         groups.setdefault(tick, []).append(row)
     result = []
     for tick, rows in groups.items():
@@ -139,6 +169,11 @@ def readable(groups):
         lines.append(f"{index}. 退出 {amount(row, 'leaveMs')}，进入保存前 {amount(row, 'beforeSaveMs')}，"
                      f"玩家档 {amount(row, 'saveMs')}，统计 {amount(row, 'statisticsMs')}，"
                      f"进度 {amount(row, 'advancementsMs')}。")
+        lines.append(f"   玩家档共 {row['saveCount']} 次，前面各次合计 {row['priorSaveMs']:.2f}，最后一次 {row['lastSaveMs']:.2f}。")
+        lines.append(f"   收集数据 {amount(row, 'collectMs')}，准备临时文件 {amount(row, 'tempMs')}，打开文件通道 {amount(row, 'channelOpenMs')}，"
+                     f"移动文件 {amount(row, 'playerMoveMs')}。")
+        lines.append(f"   备份确认 {amount(row, 'backupForceMs')}，目录确认 {amount(row, 'directoryForceMs')}，其他确认 {amount(row, 'otherForceMs')}。")
+        lines.append(f"   进度文件的打开 {amount(row, 'advancementOpenMs')}，写入 {amount(row, 'advancementWriteMs')}，关闭 {amount(row, 'advancementCloseMs')}。")
         force = amount(row, 'forceMs') if row.get('playerForces') else '未测'
         lines.append(f"   玩家档内压缩和写入共 {amount(row, 'compressedTotalMs')}，其中打开 {amount(row, 'playerOpenMs')}，"
                      f"已记录的较慢写入 {amount(row, 'playerLongWriteMs')}。")
