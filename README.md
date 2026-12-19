@@ -4,7 +4,7 @@
 
 **第九阶段继续验证插件兼容和故障隔离。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[旧插件试用范围](docs/legacy-messages.md)、[两地同时故障](docs/plugin-outages.md)、[跨地区与假人试验](docs/region-fairness.md)、[讲台物品恢复](docs/lectern.md)、[特殊菜单](docs/special-menus.md)、[熔炉配方中断恢复](docs/furnace-recovery.md)和[移动中的车船](docs/moving-cargo.md)。当前开发包仅供隔离测试，正式服未切换。
 
-**升级前先看[本轮中断恢复与备份要求](docs/stage9-continuity.md)。** 新交易核对目录位于世界根目录，和 `level.dat` 同级。第一次启动会迁移旧位置。必须备份整个世界和同一时点的交易资料。名单损坏会保留文件并停止启动。这里只建议独立验证，旧自研插件不作为迁移前提。
+**升级前先看[交易簿配对与停服还原](docs/stage9-matched-restore.md)。** 本地交易簿将增加同名的 `.checkpoint` 文件。请与原库一起保存，旧版不可直接接管升级后的交易资料。 [玩家交易核对目录](docs/stage9-continuity.md)位于世界根目录，和 `level.dat` 同级。第一次启动会迁移旧位置。必须备份整个世界和同一时点的交易资料。名单损坏会保留文件并停止启动。这里只建议独立验证，旧自研插件不作为迁移前提。
 
 [上轮多人和交易实测](docs/stage9-operations.md)记录同区四人退出、双买家同价交易恢复、16 件旧插件组合及客户端真实地面采样。正常网络波动与主动断流分别报告。已有插件组合仍有 5 件未能正常使用，未验收生产迁移。
 
