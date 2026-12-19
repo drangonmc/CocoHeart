@@ -17,8 +17,10 @@ public final class StorageCheck extends JavaPlugin {
         if (!operation.equals("write") && !operation.equals("read")) {
             throw new IllegalStateException("请通过隔离测试脚本启动");
         }
-        World world = getServer().getWorlds().getFirst();
-        if (!world.getName().startsWith("cocoheart_trial_")) {
+        // 旧服的世界列表可能把下界排在第一位。此处只验主世界，不能在另一个维度放标记。
+        World world = getServer().getWorld(org.bukkit.NamespacedKey.minecraft("overworld"));
+        if (world == null || world.getEnvironment() != World.Environment.NORMAL
+                || !world.getName().startsWith("cocoheart_trial_")) {
             throw new IllegalStateException("拒绝操作非测试世界");
         }
         // 读写均由方块所在的地区执行，避免在服务器刚启动时从外部改动世界。
