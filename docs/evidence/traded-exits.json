@@ -1,0 +1,716 @@
+{
+  "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+  "spike": {
+    "clock": {
+      "regionClock": "JFR",
+      "elapsedMs": 9507.68,
+      "playersMs": [
+        3311.6872,
+        1403.5166,
+        2659.3132,
+        2132.2418
+      ],
+      "batchSizes": [
+        4
+      ],
+      "largestIntervalMs": {
+        "1": 9509,
+        "2": 56,
+        "3": 52
+      },
+      "competingForces": 0,
+      "overlap": false
+    },
+    "totals": {
+      "leaveMs": 9506.76,
+      "saveMs": 4429.67,
+      "statisticsMs": 3597.18,
+      "advancementsMs": 1463.35,
+      "forceMs": 302.84,
+      "tradeCheckMs": 0.01
+    },
+    "recording": "15217e7596aab385fd62bdca9be249adfd3ae85bffa1c4bedd67cd1d22578d33",
+    "log": "6fda3a675aa31889ade332ca98a0f43eda26a846343ef3183376bc02e8963e12",
+    "watchdogSeconds": 5.9568962,
+    "readBack": true,
+    "archive": "d28f90b8dc04885ad7e9d20b51eab317be51d04c0434a7a34c7e3be8adc9d892",
+    "overlapWithOtherTrials": true
+  },
+  "trials": {
+    "traded": {
+      "pressure": false,
+      "saveOnQuit": false,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 632.01,
+        "playersMs": [
+          213.1151,
+          131.8357,
+          132.0238,
+          153.8998
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 634,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "recording": "c7ad17ad286d8db0b88812b8f0164780cc54365d0cb071229742f2cfd9be4bd3",
+      "confirmations": 4,
+      "tradeCheckMs": 327.062,
+      "tradeForceMs": 126.367,
+      "details": [
+        {
+          "saveCount": 1,
+          "leaveMs": 213.1151,
+          "saveMs": 193.7764,
+          "tradeCheckMs": 90.1813,
+          "tradeForceMs": 23.8189,
+          "statisticsMs": 5.9921,
+          "statisticsPathMs": null,
+          "advancementsMs": 3.6,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 131.8357,
+          "saveMs": 124.8418,
+          "tradeCheckMs": 79.5307,
+          "tradeForceMs": 23.8882,
+          "statisticsMs": 2.2726,
+          "statisticsPathMs": null,
+          "advancementsMs": 2.2465,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 132.0238,
+          "saveMs": 125.3364,
+          "tradeCheckMs": 90.2095,
+          "tradeForceMs": 45.6432,
+          "statisticsMs": 2.356,
+          "statisticsPathMs": null,
+          "advancementsMs": 2.0953,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 153.8998,
+          "saveMs": 147.7486,
+          "tradeCheckMs": 67.1355,
+          "tradeForceMs": 33.0167,
+          "statisticsMs": 1.6248,
+          "statisticsPathMs": null,
+          "advancementsMs": 1.9608,
+          "advancementPathMs": null
+        }
+      ]
+    },
+    "traded-busy": {
+      "pressure": true,
+      "saveOnQuit": false,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 1395.57,
+        "playersMs": [
+          460.3677,
+          292.1674,
+          271.3846,
+          370.4533
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 1397,
+          "2": 57,
+          "3": 54
+        },
+        "competingForces": 37,
+        "overlap": false
+      },
+      "recording": "cd6620a2dd3ef5f6530bdb30bac004bf74a1c7a672a20b69c2b9e037c046aae2",
+      "confirmations": 4,
+      "tradeCheckMs": 708.367,
+      "tradeForceMs": 185.517,
+      "details": [
+        {
+          "saveCount": 1,
+          "leaveMs": 460.3677,
+          "saveMs": 442.1826,
+          "tradeCheckMs": 188.7013,
+          "tradeForceMs": 43.8967,
+          "statisticsMs": 5.7845,
+          "statisticsPathMs": null,
+          "advancementsMs": 3.2496,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 292.1674,
+          "saveMs": 282.4622,
+          "tradeCheckMs": 147.8024,
+          "tradeForceMs": 57.2835,
+          "statisticsMs": 1.9376,
+          "statisticsPathMs": null,
+          "advancementsMs": 2.6587,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 271.3846,
+          "saveMs": 264.1514,
+          "tradeCheckMs": 159.2858,
+          "tradeForceMs": 32.7833,
+          "statisticsMs": 2.1269,
+          "statisticsPathMs": null,
+          "advancementsMs": 2.3297,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 370.4533,
+          "saveMs": 365.0783,
+          "tradeCheckMs": 212.5734,
+          "tradeForceMs": 51.5533,
+          "statisticsMs": 1.8242,
+          "statisticsPathMs": null,
+          "advancementsMs": 1.2872,
+          "advancementPathMs": null
+        }
+      ]
+    },
+    "traded-repeat": {
+      "pressure": false,
+      "saveOnQuit": true,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 850.69,
+        "playersMs": [
+          212.8723,
+          217.8897,
+          175.9946,
+          242.7424
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 852,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "recording": "6ef7acac00eeac9514d0bffc79da327b028f8d19e59a65534fe210b269dcd944",
+      "confirmations": 4,
+      "tradeCheckMs": 387.415,
+      "tradeForceMs": 176.835,
+      "details": [
+        {
+          "saveCount": 2,
+          "leaveMs": 212.8723,
+          "saveMs": 169.5226,
+          "tradeCheckMs": 80.4609,
+          "tradeForceMs": 42.342,
+          "statisticsMs": 6.3814,
+          "statisticsPathMs": null,
+          "advancementsMs": 29.1784,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 2,
+          "leaveMs": 217.8897,
+          "saveMs": 170.7881,
+          "tradeCheckMs": 94.0515,
+          "tradeForceMs": 30.9294,
+          "statisticsMs": 1.447,
+          "statisticsPathMs": null,
+          "advancementsMs": 41.6149,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 2,
+          "leaveMs": 175.9946,
+          "saveMs": 123.9924,
+          "tradeCheckMs": 86.702,
+          "tradeForceMs": 30.6095,
+          "statisticsMs": 1.6849,
+          "statisticsPathMs": null,
+          "advancementsMs": 47.3145,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 2,
+          "leaveMs": 242.7424,
+          "saveMs": 190.526,
+          "tradeCheckMs": 126.1955,
+          "tradeForceMs": 72.9543,
+          "statisticsMs": 1.3929,
+          "statisticsPathMs": null,
+          "advancementsMs": 48.6918,
+          "advancementPathMs": null
+        }
+      ]
+    },
+    "alone": {
+      "pressure": false,
+      "saveOnQuit": false,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 465.82,
+        "playersMs": [
+          128.6578,
+          94.1134,
+          120.0946,
+          121.7046
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 467,
+          "2": 51,
+          "3": 50
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "recording": "7ec1d5ccc0bd7d69e5fec140d2561323c0d7a53d9a6e8af5069eee2becadb977",
+      "confirmations": 0,
+      "tradeCheckMs": 0.015,
+      "tradeForceMs": 0,
+      "details": [
+        {
+          "saveCount": 1,
+          "leaveMs": 128.6578,
+          "saveMs": 64.5931,
+          "tradeCheckMs": 0.0043,
+          "tradeForceMs": null,
+          "statisticsMs": 5.5329,
+          "statisticsPathMs": null,
+          "advancementsMs": 49.6638,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 94.1134,
+          "saveMs": 35.9154,
+          "tradeCheckMs": 0.002,
+          "tradeForceMs": null,
+          "statisticsMs": 1.7101,
+          "statisticsPathMs": null,
+          "advancementsMs": 52.6864,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 120.0946,
+          "saveMs": 56.0746,
+          "tradeCheckMs": 0.0017,
+          "tradeForceMs": null,
+          "statisticsMs": 1.5045,
+          "statisticsPathMs": null,
+          "advancementsMs": 60.863,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 121.7046,
+          "saveMs": 54.1197,
+          "tradeCheckMs": 0.0017,
+          "tradeForceMs": null,
+          "statisticsMs": 1.7333,
+          "statisticsPathMs": null,
+          "advancementsMs": 64.0649,
+          "advancementPathMs": null
+        }
+      ]
+    },
+    "alone-traded": {
+      "pressure": false,
+      "saveOnQuit": false,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 597.62,
+        "playersMs": [
+          182.83,
+          106.5574,
+          151.2536,
+          155.4644
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 599,
+          "2": 50,
+          "3": 50
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "recording": "acce507bf5e18f6342c8caf19c72363d8ef292be3fe2aa6818acbdfd46568520",
+      "confirmations": 4,
+      "tradeCheckMs": 362.656,
+      "tradeForceMs": 154.604,
+      "details": [
+        {
+          "saveCount": 1,
+          "leaveMs": 182.83,
+          "saveMs": 137.9574,
+          "tradeCheckMs": 101.4428,
+          "tradeForceMs": 29.651,
+          "statisticsMs": 6.4106,
+          "statisticsPathMs": null,
+          "advancementsMs": 28.3602,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 106.5574,
+          "saveMs": 98.9775,
+          "tradeCheckMs": 88.3473,
+          "tradeForceMs": 40.0501,
+          "statisticsMs": 1.8054,
+          "statisticsPathMs": null,
+          "advancementsMs": 2.1912,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 151.2536,
+          "saveMs": 124.7576,
+          "tradeCheckMs": 63.4588,
+          "tradeForceMs": 28.398,
+          "statisticsMs": 1.9652,
+          "statisticsPathMs": null,
+          "advancementsMs": 22.1877,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 155.4644,
+          "saveMs": 117.2675,
+          "tradeCheckMs": 109.4036,
+          "tradeForceMs": 56.5047,
+          "statisticsMs": 2.036,
+          "statisticsPathMs": null,
+          "advancementsMs": 33.1402,
+          "advancementPathMs": null
+        }
+      ]
+    },
+    "alone-busy": {
+      "pressure": true,
+      "saveOnQuit": false,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 2171.15,
+        "playersMs": [
+          631.3958,
+          478.2592,
+          517.9776,
+          542.6957
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 2173,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 46,
+        "overlap": false
+      },
+      "recording": "cf8fe9dbf513315fc7b744ca2cbe6418872e71d785d8b1cecc9e8d69e758b5d0",
+      "confirmations": 4,
+      "tradeCheckMs": 939.878,
+      "tradeForceMs": 320.656,
+      "details": [
+        {
+          "saveCount": 1,
+          "leaveMs": 631.3958,
+          "saveMs": 533.8807,
+          "tradeCheckMs": 198.8615,
+          "tradeForceMs": 70.5425,
+          "statisticsMs": 5.1204,
+          "statisticsPathMs": null,
+          "advancementsMs": 84.2772,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 478.2592,
+          "saveMs": 406.9158,
+          "tradeCheckMs": 237.0184,
+          "tradeForceMs": 79.1434,
+          "statisticsMs": 1.7679,
+          "statisticsPathMs": null,
+          "advancementsMs": 64.8564,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 517.9776,
+          "saveMs": 447.7312,
+          "tradeCheckMs": 257.4968,
+          "tradeForceMs": 87.6859,
+          "statisticsMs": 2.0935,
+          "statisticsPathMs": null,
+          "advancementsMs": 64.8025,
+          "advancementPathMs": null
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 542.6957,
+          "saveMs": 435.0781,
+          "tradeCheckMs": 246.4937,
+          "tradeForceMs": 83.2838,
+          "statisticsMs": 1.7193,
+          "statisticsPathMs": null,
+          "advancementsMs": 103.9641,
+          "advancementPathMs": null
+        }
+      ]
+    },
+    "paths": {
+      "pressure": false,
+      "saveOnQuit": false,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 530.85,
+        "playersMs": [
+          167.1004,
+          99.9072,
+          163.9699,
+          99.1834
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 532,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "recording": "717aef62b5b3f97da4fe16112f44cbb82ddb64463c4179eed648c25cb48c89d5",
+      "confirmations": 4,
+      "tradeCheckMs": 303.949,
+      "tradeForceMs": 165.947,
+      "details": [
+        {
+          "saveCount": 1,
+          "leaveMs": 167.1004,
+          "saveMs": 149.0971,
+          "tradeCheckMs": 75.5422,
+          "tradeForceMs": 31.9132,
+          "statisticsMs": 7.1109,
+          "statisticsPathMs": 0.4116,
+          "advancementsMs": 3.2619,
+          "advancementPathMs": 0.4193
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 99.9072,
+          "saveMs": 93.0217,
+          "tradeCheckMs": 66.2147,
+          "tradeForceMs": 31.8164,
+          "statisticsMs": 1.7612,
+          "statisticsPathMs": 0.3956,
+          "advancementsMs": 1.7234,
+          "advancementPathMs": 0.3517
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 163.9699,
+          "saveMs": 158.6853,
+          "tradeCheckMs": 108.9914,
+          "tradeForceMs": 72.8079,
+          "statisticsMs": 1.6604,
+          "statisticsPathMs": 0.4133,
+          "advancementsMs": 1.5833,
+          "advancementPathMs": 0.3682
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 99.1834,
+          "saveMs": 94.1549,
+          "tradeCheckMs": 53.1962,
+          "tradeForceMs": 29.4098,
+          "statisticsMs": 1.5395,
+          "statisticsPathMs": 0.3909,
+          "advancementsMs": 1.33,
+          "advancementPathMs": 0.3166
+        }
+      ]
+    },
+    "paths-pressure": {
+      "pressure": true,
+      "saveOnQuit": false,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 1254.93,
+        "playersMs": [
+          388.8596,
+          278.8416,
+          264.8611,
+          321.0197
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 1256,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 50,
+        "overlap": false
+      },
+      "recording": "770e5966a723a90f9c5d466aa6f1dff73fd4775826fb40df8f882b5e684e0c0b",
+      "confirmations": 4,
+      "tradeCheckMs": 634.103,
+      "tradeForceMs": 235.519,
+      "details": [
+        {
+          "saveCount": 1,
+          "leaveMs": 388.8596,
+          "saveMs": 317.3492,
+          "tradeCheckMs": 199.955,
+          "tradeForceMs": 105.3949,
+          "statisticsMs": 5.8228,
+          "statisticsPathMs": 0.3698,
+          "advancementsMs": 58.0201,
+          "advancementPathMs": 0.3796
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 278.8416,
+          "saveMs": 248.1587,
+          "tradeCheckMs": 162.4515,
+          "tradeForceMs": 53.7929,
+          "statisticsMs": 1.8548,
+          "statisticsPathMs": 0.4166,
+          "advancementsMs": 25.2063,
+          "advancementPathMs": 0.3987
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 264.8611,
+          "saveMs": 234.4534,
+          "tradeCheckMs": 143.5286,
+          "tradeForceMs": 30.8601,
+          "statisticsMs": 2.594,
+          "statisticsPathMs": 0.634,
+          "advancementsMs": 25.4122,
+          "advancementPathMs": 0.5019
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 321.0197,
+          "saveMs": 235.1056,
+          "tradeCheckMs": 128.1636,
+          "tradeForceMs": 45.4716,
+          "statisticsMs": 2.0592,
+          "statisticsPathMs": 0.4546,
+          "advancementsMs": 81.503,
+          "advancementPathMs": 0.8351
+        }
+      ]
+    },
+    "paths-plain": {
+      "pressure": false,
+      "saveOnQuit": false,
+      "reopened": true,
+      "timing": {
+        "regionClock": "JFR",
+        "elapsedMs": 238.24,
+        "playersMs": [
+          71.7952,
+          61.4407,
+          41.0727,
+          62.8278
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 240,
+          "2": 51,
+          "3": 50
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "recording": "dccc4e3cde57c1bdece7852dd48bea94bc7d5a1f5967de5031ddf673ea695b5c",
+      "confirmations": 0,
+      "tradeCheckMs": 0.017,
+      "tradeForceMs": 0,
+      "details": [
+        {
+          "saveCount": 1,
+          "leaveMs": 71.7952,
+          "saveMs": 55.1447,
+          "tradeCheckMs": 0.0025,
+          "tradeForceMs": null,
+          "statisticsMs": 5.0026,
+          "statisticsPathMs": 0.2883,
+          "advancementsMs": 2.9831,
+          "advancementPathMs": 0.4216
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 61.4407,
+          "saveMs": 55.3082,
+          "tradeCheckMs": 0.0023,
+          "tradeForceMs": null,
+          "statisticsMs": 1.3528,
+          "statisticsPathMs": 0.3793,
+          "advancementsMs": 1.4071,
+          "advancementPathMs": 0.3289
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 41.0727,
+          "saveMs": 33.5379,
+          "tradeCheckMs": 0.0036,
+          "tradeForceMs": null,
+          "statisticsMs": 1.9432,
+          "statisticsPathMs": 0.4,
+          "advancementsMs": 2.3877,
+          "advancementPathMs": 0.5853
+        },
+        {
+          "saveCount": 1,
+          "leaveMs": 62.8278,
+          "saveMs": 57.1962,
+          "tradeCheckMs": 0.0017,
+          "tradeForceMs": null,
+          "statisticsMs": 1.5389,
+          "statisticsPathMs": 0.3458,
+          "advancementsMs": 2.0932,
+          "advancementPathMs": 0.6867
+        }
+      ]
+    }
+  }
+}

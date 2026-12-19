@@ -12,7 +12,7 @@ import region_trial
 import storage_trial
 
 
-def prepare(home, case, *, cooldown=None, receipts=False, paired=False):
+def prepare(home, case, *, cooldown=None, receipts=False, paired=False, traded=False):
     storage_trial.new_server(home, "cocoheart_trial_" + case)
     config = home / "config"
     config.mkdir()
@@ -39,6 +39,10 @@ def prepare(home, case, *, cooldown=None, receipts=False, paired=False):
     if not files:
         raise ValueError("找不到测试插件")
     dependency = ""
+    if traded:
+        if case != "stats":
+            raise ValueError("交易计时只用于退出试验")
+        probe = "StatsTrialTrades"
     if receipts:
         if case != "trade":
             raise ValueError("回执联调需要交易试验世界")

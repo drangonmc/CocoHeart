@@ -253,8 +253,13 @@ def run(args):
     print(root, flush=True)
     reference.compile_checks()
     overlay = build_probe(args.source or args.candidate, jar, meta, root) if args.delay else None
+    if args.traded:
+        cp = reference.unpack_classpath(jar, root / "trade-runtime", meta["serverSha256"], "CocoHeart")
+        subprocess.run(["javac", "--release", "25", "-encoding", "utf8", "-proc:none", "-cp",
+                        str(reference.CLASSES) + os.pathsep + cp, "-d", reference.CLASSES,
+                        reference.ROOT / "verification/commerce/StatsTrialTrades.java"], check=True)
     home = root / "test"
-    world_trial.prepare(home, "stats")
+    world_trial.prepare(home, "stats", traded=args.traded)
     (home / "whitelist.json").write_text(json.dumps([dict(name=n, uuid=str(item_trial.profile(n))) for n in actors(layout)]), "utf8")
     shutil.copyfile(reference.ROOT / "verification/logout.jfc", home / "logout.jfc")
     if args.save_on_quit:
@@ -265,7 +270,19 @@ def run(args):
     if json.loads(stats.read_text("utf8"))["stats"]["minecraft:custom"]["minecraft:jump"] != 30:
         raise ValueError("初始统计不符")
     samples = []
-    text = session(home, jar, "stall", overlay, layout, args.pressure, samples)
+    try:
+        text = session(home, jar, "stall", overlay, layout, args.pressure, samples)
+    except (ValueError, RuntimeError, TimeoutError):
+        # 不降低失败标准。若计时完整，另外保存可复盘的等待明细，不能混入通过样本。
+        recording = home / "leave.jfr"
+        if recording.is_file():
+            try:
+                partial = logout_report.measure(recording, False, expected=None)
+                (root / "incomplete.json").write_text(json.dumps(dict(verified=False, measurements=partial),
+                                                                indent=2), "utf8")
+            except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as failure:
+                print("退出记录不完整，保留原始文件", type(failure).__name__)
+        raise
     calls = logout_report.read_events(home / "leave.jfr")
     measurements = logout_report.summarize(calls, not args.official, expected=len(actors(layout)))
     data = dict(program=legacy_trial.sha(jar), simulated=args.delay, before=old, measurements=measurements)
@@ -290,7 +307,15 @@ def run(args):
             raise ValueError("地区等待情况不符")
     if json.loads(stats.read_text("utf8"))["stats"]["minecraft:custom"]["minecraft:jump"] != 31:
         raise ValueError("统计没有更新")
-    session(home, jar, "read", None, layout)
+    recovered = session(home, jar, "read", None, layout)
+    if args.traded:
+        for phase, lines in [("stall", text), ("read", recovered)]:
+            if sorted(re.findall(r"TRADED_BARREL " + phase + r" (\d+)", lines)) != ["0", "4", "5", "6"]:
+                raise ValueError("交接试验四只桶不完整")
+        writes = [w for group in measurements for row in group["players"] for w in row["writes"]]
+        data["tradeUpdates"] = sum(w.get("tradeForces", 0) for w in writes)
+        if data["tradeUpdates"] != 4:
+            raise ValueError("应有四次真实核对文件写入")
     data["verified"] = True
     (root / "report.json").write_text(json.dumps(data, indent=2) + "\n", "utf8")
     print("STATS_OK", data.get("during"), data.get("ticks"), [g["connectionMs"] for g in measurements])
@@ -301,6 +326,7 @@ if __name__ == "__main__":
     version = parser.add_mutually_exclusive_group(required=True)
     version.add_argument("--candidate", type=Path)
     version.add_argument("--official", action="store_true")
+    parser.add_argument("--traded", action="store_true", help="先真实领取，再在退出前转入木桶")
     parser.add_argument("--save-on-quit", action="store_true", help="模拟插件在退出事件中主动要求另存一次")
     parser.add_argument("--source", type=Path, help="仅用于模拟等待，提供同一份内部核心的源码目录")
     parser.add_argument("--layout", choices=["single", "same", "spread"], default="single",
@@ -310,6 +336,8 @@ if __name__ == "__main__":
     mode.add_argument("--delay", action="store_true", help="只在中间轮的一个角色插入 10.31 秒可识别等待")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
+    if options.traded and (options.official or options.layout == "single"):
+        parser.error("--traded 需要带交易接口的候选和四人退出")
     if options.delay and options.layout != "single":
         parser.error("人为等待只用于单人对照")
     if options.official and (options.delay or options.source):

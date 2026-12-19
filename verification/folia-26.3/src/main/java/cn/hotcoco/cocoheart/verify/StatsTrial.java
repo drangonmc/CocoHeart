@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** 同区同伴和两个远区对照。只读本地区角色，计数通过原子变量传递。 */
-public final class StatsTrial extends JavaPlugin implements Listener {
+public class StatsTrial extends JavaPlugin implements Listener {
     private final String layout = System.getProperty("trial.layout", "single");
     private final boolean spread = layout.equals("spread");
     private final int size = layout.equals("single") ? 4 : 7;
@@ -44,7 +44,7 @@ public final class StatsTrial extends JavaPlugin implements Listener {
         p.getScheduler().runDelayed(this, task -> p.teleportAsync(new Location(p.getWorld(), x[site] + .5, -60, 6.5))
                 .thenAccept(ok -> {
                     require(ok);
-                    p.getScheduler().runDelayed(this, job -> ready(p, site), null, 16);
+                    p.getScheduler().runDelayed(this, job -> beforeReady(p, site, () -> ready(p, site)), null, 16);
                 }), null, 6);
     }
 
@@ -56,6 +56,10 @@ public final class StatsTrial extends JavaPlugin implements Listener {
             if (Boolean.getBoolean("trial.saveOnQuit")) event.getPlayer().saveData();
             departing.incrementAndGet();
         }
+    }
+
+    protected void beforeReady(Player player, int index, Runnable next) {
+        next.run();
     }
 
     private void ready(Player p, int site) {

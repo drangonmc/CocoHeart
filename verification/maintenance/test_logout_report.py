@@ -95,6 +95,34 @@ class LogoutTiming(unittest.TestCase):
         self.assertEqual(2, group["players"][0]["simulatedMs"])
         self.assertEqual(3, group["players"][0]["forceMs"])
 
+    def test_guard_confirmation_does_not_count_again_as_other_disk_time(self):
+        for path, name in [("/root/cocoheart-trade-checks", "tradeDirectoryForce"),
+                           (r"C:\world\players\cocoheart-trade-checks\1.nbt", "tradeFileForce")]:
+            call = parse({"type": "jdk.FileForce", "values": {"path": path,
+                          "startTime": "2026-12-19T00:00:00Z", "duration": "PT0.003S"}})
+            self.assertEqual(call.name, name)
+        group, = summarize(samples() + [
+            Span("TradeGuard.confirm", 7, 500_000, 4_000_000),
+            Span("tradeFileForce", 7, 1_000_000, 2_000_000),
+            Span("tradeDirectoryForce", 7, 2_000_000, 3_000_000),
+            Span("jdk.FileForce", 7, 3_000_000, 3_500_000),
+            Span("jdk.FileForce", 7, 4_000_000, 5_000_000)], True)
+        row = group["players"][0]
+        self.assertEqual((3.5, 1, 1, 1), (row["tradeCheckMs"], row["tradeForceMs"],
+                                         row["tradeDirectoryMs"], row["otherForceMs"]))
+        self.assertEqual(row["tradeForces"], 1)
+        self.assertEqual(row["tradeDirectoryForces"], 1)
+
+    def test_trade_encoding_and_statistics_path_are_separate(self):
+        group, = summarize(samples() + [
+            Span("NbtIo.writeCompressed", 7, 0, 1_000_000),
+            Span("TradeGuard.confirm", 7, 1_000_000, 4_500_000),
+            Span("NbtIo.writeCompressed", 7, 1_000_000, 3_000_000),
+            Span("ServerStatsCounter.save", 7, 8_000_000, 9_000_000),
+            Span("FileUtil.createDirectoriesSafe", 7, 8_000_000, 8_700_000)], True)
+        row = group["players"][0]
+        self.assertEqual((row["encodeWriteMs"], row["tradeCheckMs"], row["statisticsPathMs"]), (1, 3.5, .7))
+
     def test_partial_recording_never_passes_as_zero(self):
         with self.assertRaises(ValueError):
             summarize([], False, expected=None)
