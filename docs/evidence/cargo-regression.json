@@ -1,0 +1,973 @@
+{
+  "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+  "players": {
+    "ride": true,
+    "portal": false,
+    "errors": [],
+    "itemsChecked": 11,
+    "report": "040926f5d50c803df6b3e378d5cc5e9db541475e940292e90aa4d8ab513c7de3",
+    "logs": {
+      "seed": "024d24762f6b8cdc74ac9be881c38eedc9ec8603ae77cd722c2803e0434eee33",
+      "players": "9cd32e3f67b24c4e754b8ebff9a2718f1ce5975bc31978b004f82baf602955d2",
+      "read": "c8f1979e935f5faadc8b0e29d2f2d0b30bd25dff60788c0a0b674fd4f4070bc1",
+      "again": "9a6c7ab9b43e17101aa9e64681fb3e7eaac41e3be8c9acd5cd6f00c4293a74bf"
+    }
+  },
+  "dropped": {
+    "ride": false,
+    "portal": true,
+    "errors": [],
+    "itemsChecked": 11,
+    "report": "015fe1c638267bc503eaa0dad6ca2671dfb782f4f2d50d6a1bf03fadafe6bc1d",
+    "logs": {
+      "seed": "32686daa6bf78e3d5a4aa3fc3386f46980a9cc02331fbcd510913eba42a10631",
+      "players": "07ac2f74e0dade3aa18cdc680d6404584adfd09dc0114700ff289e88ab47bab6",
+      "read": "9b9ed7e73233fb26392e0c06ba0eea7854b9eabd246d30c3a2160cbed79a7cd9",
+      "again": "624a7e69fc5330f4aea5b5c988894123c790d49b96cca625e67acfbbf063e291"
+    }
+  },
+  "empty": {
+    "v5-shuttle": {
+      "passed": true,
+      "report": "0ce1bc6b3b80a8a3ac20ab3448041efd812d268959df659a07323813263eb282",
+      "cargo": [
+        [
+          "NORMAL",
+          "1",
+          "EMERALD",
+          "21"
+        ],
+        [
+          "NORMAL",
+          "0",
+          "DIAMOND",
+          "17"
+        ]
+      ]
+    },
+    "v5-unattended": {
+      "passed": true,
+      "report": "f747e7e8300d6eca6783aa4ab63ae763dbcfefa24d409933fe02c9ba62d53076",
+      "cargo": [
+        [
+          "NORMAL",
+          "0",
+          "EMERALD",
+          "23"
+        ],
+        [
+          "NORMAL",
+          "0",
+          "DIAMOND",
+          "17"
+        ]
+      ]
+    }
+  },
+  "ownership": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "events": [
+      "OWN_DRAG normal box=8 bag=1",
+      "OWN_DRAG close box=0 bag=9",
+      "OWN_DRAG switch box=0 bag=9",
+      "OWN_DRAG deny box=0 bag=9",
+      "OWN_CUT boxes=27",
+      "OWN_READ boats=0 boxes=27"
+    ],
+    "passed": true
+  },
+  "haul": {
+    "case": "haul",
+    "phase": "haul",
+    "server": "CocoHeart",
+    "evidence": [
+      " haul boat from=15 to=16 blockedAt=16 deniedHeld=9 authorizedTaken=9",
+      " haul cart from=15 to=16 blockedAt=16 deniedHeld=9 authorizedTaken=9",
+      "_DONE haul PASS disabled=true registered=0 closed=true barrel=13",
+      "_DONE haul PASS restarted=true boatSlot5=2 cartSlot5=3 quartz=9 amethyst=9 emerald=13",
+      " haul boat sameVehicle=true bagSlot=8",
+      " haul cart sameVehicle=true bagSlot=7"
+    ]
+  },
+  "teleports": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "brand": "CocoHeart",
+    "old": false,
+    "phases": {
+      "live": {
+        "log": "06e93b4f83ddb4d3e423a00572e05a5c03e307386784d768f1f244fa0d72cf78",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true,
+        "cases": {
+          "cancel-local": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "cancel-far": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "cancel-world": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "cancel-async": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "replace": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "edit": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-local": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "allow-far": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-world": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "invalid-world": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "invalid-number": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "recursive": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": true
+          },
+          "allow-async": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "finish": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          }
+        }
+      },
+      "read": {
+        "log": "6b7973966178af3366baf07f57c36ef521faff8786b0650dd512704a746aac12",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true
+      },
+      "again": {
+        "log": "06cefdea85385ae15662a169c52182a58fb698210f64883b28572036186725ca",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true
+      }
+    }
+  },
+  "cursor": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "brand": "CocoHeart",
+    "case": "held-region",
+    "phases": {
+      "seed": {
+        "log": "8dbd24d3173f50100dc1232ef808de00c7c19aeeb9a2a3165ffbe5d1622cb1ee",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "b61171c60ee05d110a0d96f3eb6ab303f087c107693b4bb01d865ba391c80cc0",
+        "result": "TRADE_DONE live old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=1 closes=1",
+        "returnedMenu": true,
+        "closedAtSource": true
+      },
+      "read": {
+        "log": "506832c66685baa4505c1e17b8f76baa6cbd16f1b2e3dbbf0d882281d73951f5",
+        "result": "TRADE_DONE read old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "a07295b44282b129e671355b989177635171445a9196304a2efa4f23e934ba73",
+        "result": "TRADE_DONE again old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    }
+  },
+  "nested": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "brand": "CocoHeart",
+    "case": "nested-world",
+    "phases": {
+      "seed": {
+        "log": "b3a06b2763b78b9513f066ee563e93f6baa4c69f155868d7671d002a1943edf2",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "041ea27555357c1b86563306e39c2add060d2f27e23fa7f90c08e1cf01292cc4",
+        "result": "TRADE_DONE live old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=1 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "read": {
+        "log": "23182b720f47c2e955045e9eb1f1fc028bd9549f551a730ecf378258ae728ad5",
+        "result": "TRADE_DONE read old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "d74cf290c9bc51bec7eabf2df64811805453ddeee16db644864a2168bddd8b35",
+        "result": "TRADE_DONE again old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    }
+  },
+  "dimensions": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "a3f8407a3f9cd3fd47df85719ff13e9335c305256678e36fbac9695a38343e86"
+    },
+    "sourceFiles": {
+      "nether": 23,
+      "the_end": 24
+    },
+    "refusals": {
+      "conflict": {
+        "ready": false,
+        "code": 70,
+        "saved": false,
+        "barrels": [],
+        "imports": 0,
+        "finished": 0,
+        "refused": true,
+        "errors": true,
+        "log": "784721360bc26365627562bb28b73946b9214cd4e40fef720872d33f73b3ef94"
+      },
+      "interrupted": {
+        "ready": false,
+        "code": 70,
+        "saved": false,
+        "barrels": [],
+        "imports": 0,
+        "finished": 0,
+        "refused": true,
+        "errors": true,
+        "log": "39d4e1af6830ce24b563331696e0cb00243c3d9b0b9931f510ef3bbfeb7f2721"
+      }
+    },
+    "migrate": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 2,
+      "finished": 2,
+      "refused": false,
+      "errors": false,
+      "log": "327336b981699c90d70eeda8c76092aab133835fc88191d354abbfdfdb8124de"
+    },
+    "first": {
+      "nether": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      }
+    },
+    "again": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "23e8feb9f6df0880161f0d7e4e08b2bb865667482f557d15d6cda47447874500"
+    },
+    "second": {
+      "nether": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      }
+    }
+  },
+  "capacity": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "brand": "CocoHeart",
+    "players": 8,
+    "sites": 4,
+    "ticks": 100,
+    "view": 3,
+    "simulation": 3,
+    "reader": "buffered",
+    "trace": true,
+    "phases": {
+      "seed": {
+        "log": "612eae7c39e3e7a716b64236bb19bfd45b6d521728d95fea76ddd3314a0e546d",
+        "samples": [
+          {
+            "site": 0,
+            "region": 4,
+            "ticks": 100,
+            "over100ms": 0,
+            "intervalMs": [
+              50.006,
+              51.183,
+              51.922,
+              53.439
+            ]
+          },
+          {
+            "site": 1,
+            "region": 7,
+            "ticks": 100,
+            "over100ms": 0,
+            "intervalMs": [
+              49.98,
+              51.372,
+              51.617,
+              55.093
+            ]
+          },
+          {
+            "site": 2,
+            "region": 6,
+            "ticks": 100,
+            "over100ms": 0,
+            "intervalMs": [
+              50.033,
+              51.603,
+              58.978,
+              60.086
+            ]
+          },
+          {
+            "site": 3,
+            "region": 5,
+            "ticks": 100,
+            "over100ms": 0,
+            "intervalMs": [
+              50.06,
+              51.772,
+              55.634,
+              62.938
+            ]
+          }
+        ],
+        "playerFiles": 8,
+        "allowed": 16,
+        "extraRefused": true,
+        "traffic": {
+          "reader": "buffered",
+          "observation": true,
+          "elapsedMs": 24656.427,
+          "clientCpuMs": 93.75,
+          "maxLoopMs": 75.351,
+          "maxReadMs": 0.365,
+          "clockDriftMs": 1,
+          "clients": [
+            {
+              "frames": 486,
+              "reads": 140,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 24,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.067,
+              "clientGapMaxMs": 1050.44,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 0,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 1,
+                "writeMax": 23,
+                "roundTripMax": 24,
+                "sinceReply": 300
+              }
+            },
+            {
+              "frames": 474,
+              "reads": 137,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 1,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.07,
+              "clientGapMaxMs": 1049.517,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 1,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 1,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 503
+              }
+            },
+            {
+              "frames": 721,
+              "reads": 154,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 3,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.066,
+              "clientGapMaxMs": 1049.057,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 2,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 2,
+                "writeMax": 2,
+                "roundTripMax": 2,
+                "sinceReply": 649
+              }
+            },
+            {
+              "frames": 275,
+              "reads": 99,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 2,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.066,
+              "clientGapMaxMs": 1047.993,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 3,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 1,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 599
+              }
+            },
+            {
+              "frames": 544,
+              "reads": 153,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 2,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.059,
+              "clientGapMaxMs": 1048.602,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 4,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 0,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 751
+              }
+            },
+            {
+              "frames": 524,
+              "reads": 150,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 2,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.068,
+              "clientGapMaxMs": 1048.961,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 5,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 0,
+                "writeMax": 1,
+                "roundTripMax": 2,
+                "sinceReply": 449
+              }
+            },
+            {
+              "frames": 913,
+              "reads": 168,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 2,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.067,
+              "clientGapMaxMs": 1050.12,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 6,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 0,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 600
+              }
+            },
+            {
+              "frames": 270,
+              "reads": 94,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 2,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.081,
+              "clientGapMaxMs": 1048.927,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 7,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 1,
+                "writeMax": 1,
+                "roundTripMax": 2,
+                "sinceReply": 846
+              }
+            }
+          ],
+          "arrived": true,
+          "completed": true,
+          "earlyLeaves": [],
+          "timeouts": []
+        }
+      },
+      "read": {
+        "log": "4eb86dac74e56b7454ed63ab6318d30d25fcd97953739492d4fc5bdc97472f16",
+        "samples": [
+          {
+            "site": 0,
+            "region": 0,
+            "ticks": 100,
+            "over100ms": 0,
+            "intervalMs": [
+              50.065,
+              51.176,
+              51.587,
+              51.778
+            ]
+          },
+          {
+            "site": 1,
+            "region": 2,
+            "ticks": 100,
+            "over100ms": 0,
+            "intervalMs": [
+              49.958,
+              51.201,
+              51.33,
+              51.647
+            ]
+          },
+          {
+            "site": 2,
+            "region": 4,
+            "ticks": 100,
+            "over100ms": 0,
+            "intervalMs": [
+              50.032,
+              51.166,
+              51.544,
+              51.616
+            ]
+          },
+          {
+            "site": 3,
+            "region": 6,
+            "ticks": 100,
+            "over100ms": 0,
+            "intervalMs": [
+              49.967,
+              51.181,
+              51.556,
+              51.803
+            ]
+          }
+        ],
+        "playerFiles": 8,
+        "allowed": 16,
+        "extraRefused": true,
+        "traffic": {
+          "reader": "buffered",
+          "observation": true,
+          "elapsedMs": 18008.317,
+          "clientCpuMs": 187.5,
+          "maxLoopMs": 67.051,
+          "maxReadMs": 0.417,
+          "clockDriftMs": 1,
+          "clients": [
+            {
+              "frames": 821,
+              "reads": 156,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 1,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.049,
+              "clientGapMaxMs": 1051.198,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 0,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 1,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 450
+              }
+            },
+            {
+              "frames": 939,
+              "reads": 169,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 0,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.055,
+              "clientGapMaxMs": 1049.751,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 1,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 0,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 401
+              }
+            },
+            {
+              "frames": 1665,
+              "reads": 187,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 5,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.049,
+              "clientGapMaxMs": 1049.663,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 2,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 1,
+                "writeMax": 1,
+                "roundTripMax": 6,
+                "sinceReply": 433
+              }
+            },
+            {
+              "frames": 249,
+              "reads": 87,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 0,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.058,
+              "clientGapMaxMs": 1050.386,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 3,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 0,
+                "writeMax": 0,
+                "roundTripMax": 1,
+                "sinceReply": 399
+              }
+            },
+            {
+              "frames": 877,
+              "reads": 166,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 1,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.058,
+              "clientGapMaxMs": 1050.484,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 4,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 0,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 499
+              }
+            },
+            {
+              "frames": 1045,
+              "reads": 185,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 1,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.058,
+              "clientGapMaxMs": 1050.256,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 5,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 0,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 399
+              }
+            },
+            {
+              "frames": 1687,
+              "reads": 191,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 0,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.052,
+              "clientGapMaxMs": 1053.775,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 6,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 0,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 500
+              }
+            },
+            {
+              "frames": 248,
+              "reads": 79,
+              "beats": 7,
+              "replies": 7,
+              "full": false,
+              "clientArrivalMaxMs": 1,
+              "invalidClock": 0,
+              "clientReplyMaxMs": 0.053,
+              "clientGapMaxMs": 1050.518,
+              "unreadMaxBytes": null,
+              "partialBytes": 0,
+              "index": 7,
+              "server": {
+                "sent": 7,
+                "writes": 7,
+                "replies": 7,
+                "failedWrites": 0,
+                "blockedWrites": 0,
+                "backlogMax": null,
+                "dispatchMax": 1,
+                "writeMax": 1,
+                "roundTripMax": 1,
+                "sinceReply": 500
+              }
+            }
+          ],
+          "arrived": true,
+          "completed": true,
+          "earlyLeaves": [],
+          "timeouts": []
+        }
+      }
+    },
+    "passed": true
+  }
+}

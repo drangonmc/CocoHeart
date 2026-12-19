@@ -6,7 +6,9 @@
 
 ## 当前可复测的入口
 
-[跨区开窗](docs/menu-handoff.md)、[控制台提前关服](docs/early-console.md)、[异步玩家传送](docs/player-teleport.md)、[回城结果](docs/confirmed-spawn.md)和[地区状态](docs/status.md)已有隔离服记录。独立[长跑试验包](docs/longrun.md)已备好。等有持久 Linux 环境再做单进程 24 小时和连续 10 至 15 天验收。保留 [#195 失败和 #202 云端复测](docs/peak-transport.md)，正式 200 人仍要覆盖主城、探索、分散与生电负载。近期候选和剩余风险见[本批记录](docs/stage9-travel.md)。
+[本批记录](docs/stage9-cargo.md)使用含[载货船乘客恢复](docs/cargo-riders.md)的 #216 核心。两个独立的[商店和领货试验插件](docs/two-counters.md)已在 SQLite 和独立 MySQL、Redis 上复核商品、余额、回执和旧登录。仍需目标环境及正式业务验证。
+
+[跨区开窗](docs/menu-handoff.md)、[控制台提前关服](docs/early-console.md)、[异步玩家传送](docs/player-teleport.md)、[回城结果](docs/confirmed-spawn.md)和[地区状态](docs/status.md)已有隔离服记录。独立[长跑试验包](docs/longrun.md)已备好。等有持久 Linux 环境再做单进程 24 小时和连续 10 至 15 天验收。保留 [#195 失败和 #202 云端复测](docs/peak-transport.md)，正式 200 人仍要覆盖主城、探索、分散与生电负载。开发历史见[前一批记录](docs/stage9-travel.md)。
 
 ## 每次改动之前
 

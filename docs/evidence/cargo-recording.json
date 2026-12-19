@@ -1,0 +1,339 @@
+{
+  "format": 1,
+  "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+  "server": "1cc88c889fc134d5fbae6b85ba1f1158b986a5934a315314bc9e3b074b96501b",
+  "recorder": "c94896aa33e980e8cb52865a232bc872b0421d5c860d189cc9cf00a0bb600dcf",
+  "sessions": [
+    {
+      "phase": "seed",
+      "samples": 12,
+      "observedMs": 109999,
+      "measured": 11,
+      "phases": {
+        "idle": {
+          "samples": 3,
+          "at200": 0,
+          "online": 0,
+          "p95Ns": 35085300,
+          "maxNs": 35085300,
+          "interval95Ns": 51205600,
+          "intervalMaxNs": 51916000
+        },
+        "bases": {
+          "samples": 4,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 5600100,
+          "maxNs": 360308100,
+          "interval95Ns": 51548400,
+          "intervalMaxNs": 360336900
+        },
+        "mixed": {
+          "samples": 3,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 1919800,
+          "maxNs": 16777300,
+          "interval95Ns": 51428500,
+          "intervalMaxNs": 51943800
+        },
+        "recovery": {
+          "samples": 2,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 2183300,
+          "maxNs": 23799800,
+          "interval95Ns": 51351100,
+          "intervalMaxNs": 51773600
+        }
+      },
+      "selectedEvents": {
+        "joins": 5,
+        "quits": 3,
+        "opens": 5,
+        "teleports": 5
+      },
+      "maxGapMs": 10002,
+      "peak": {
+        "online": 2,
+        "heapBytes": 519897904,
+        "directBytes": 229381,
+        "threads": 48,
+        "p95Ns": 35085300,
+        "p99Ns": 72162000,
+        "maxNs": 360308100,
+        "interval95Ns": 51548400,
+        "interval99Ns": 72189200,
+        "intervalMaxNs": 360336900,
+        "regions": 3,
+        "missing": 0,
+        "queueMs": 0,
+        "scanNs": 1941300,
+        "gcDeltaMs": 53
+      },
+      "process": {
+        "saveErrors": 0,
+        "warnings": 12,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "freeBytes": 2412003995648,
+        "ready": 1,
+        "start": 1,
+        "saved": 1,
+        "exitCode": 0,
+        "shutdownMs": 1485,
+        "saveMs": 969,
+        "invalidLists": 0,
+        "incomplete": 0,
+        "recorderErrors": 0
+      },
+      "warnings": [],
+      "intact": true,
+      "wrapper": 0,
+      "hash": "e3b4648962c4bf7459ac72fefc086d08eae3b381444c400c39ecdc25d728df68",
+      "serverLog": "48d10bf9c3f78c972b4f48002b7fe56538c7be2a1dffa3021e2e6e2de6bc7d4b"
+    },
+    {
+      "phase": "read",
+      "samples": 2,
+      "observedMs": 10049,
+      "measured": 1,
+      "phases": {
+        "idle": {
+          "samples": 1,
+          "at200": 0,
+          "online": 0
+        },
+        "bases": {
+          "samples": 1,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 7597700,
+          "maxNs": 361979000,
+          "interval95Ns": 51512600,
+          "intervalMaxNs": 362004800
+        }
+      },
+      "selectedEvents": {
+        "joins": 2,
+        "quits": 0,
+        "opens": 2,
+        "teleports": 2
+      },
+      "maxGapMs": 10049,
+      "peak": {
+        "online": 2,
+        "heapBytes": 419378536,
+        "directBytes": 131077,
+        "threads": 47,
+        "regions": 2,
+        "missing": 0,
+        "queueMs": 0,
+        "scanNs": 1961000,
+        "gcDeltaMs": 18,
+        "p95Ns": 7597700,
+        "p99Ns": 107317200,
+        "maxNs": 361979000,
+        "interval95Ns": 51512600,
+        "interval99Ns": 107356900,
+        "intervalMaxNs": 362004800
+      },
+      "process": {
+        "saveErrors": 0,
+        "warnings": 12,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "freeBytes": 2412003917824,
+        "ready": 1,
+        "start": 1,
+        "saved": 1,
+        "exitCode": 0,
+        "shutdownMs": 1468,
+        "saveMs": 953,
+        "invalidLists": 0,
+        "incomplete": 0,
+        "recorderErrors": 0
+      },
+      "warnings": [],
+      "intact": true,
+      "wrapper": 0,
+      "hash": "add26b25578ecdba33d580c466dd4fd1de71fbfa7da9201309df02349ee563c6",
+      "serverLog": "a90c41913ec3ea7d00ab1f91b70696f78a1d07bfc8037d4d87d5032a7926c275"
+    },
+    {
+      "phase": "disable",
+      "samples": 2,
+      "observedMs": 10099,
+      "measured": 1,
+      "phases": {
+        "idle": {
+          "samples": 1,
+          "at200": 0,
+          "online": 0
+        },
+        "bases": {
+          "samples": 1,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 11226400,
+          "maxNs": 433266700,
+          "interval95Ns": 51530600,
+          "intervalMaxNs": 433309300
+        }
+      },
+      "selectedEvents": {
+        "joins": 2,
+        "quits": 0,
+        "opens": 2,
+        "teleports": 2
+      },
+      "maxGapMs": 10099,
+      "peak": {
+        "online": 2,
+        "heapBytes": 531874784,
+        "directBytes": 131077,
+        "threads": 47,
+        "regions": 2,
+        "missing": 0,
+        "queueMs": 0,
+        "scanNs": 1622900,
+        "gcDeltaMs": 39,
+        "p95Ns": 11226400,
+        "p99Ns": 162007600,
+        "maxNs": 433266700,
+        "interval95Ns": 51530600,
+        "interval99Ns": 162030200,
+        "intervalMaxNs": 433309300
+      },
+      "process": {
+        "saveErrors": 0,
+        "warnings": 12,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "freeBytes": 2411662188544,
+        "ready": 1,
+        "start": 1,
+        "saved": 1,
+        "exitCode": 0,
+        "shutdownMs": 3516,
+        "saveMs": 3140,
+        "invalidLists": 0,
+        "incomplete": 0,
+        "recorderErrors": 0
+      },
+      "warnings": [
+        "开服、记录器关闭与停服次序异常"
+      ],
+      "intact": false,
+      "wrapper": 3,
+      "hash": "bb39863ecf441132a8d322c2cdf62421a1d12db52b711dd5eb598a85c4b615ca",
+      "serverLog": "9c1214a9067b466896da26b768e16afa113a263c1d65179d8637977b43b16a8d"
+    },
+    {
+      "phase": "public-settings",
+      "samples": 2,
+      "observedMs": 9994,
+      "measured": 1,
+      "phases": {
+        "idle": {
+          "samples": 2,
+          "at200": 0,
+          "online": 0,
+          "p95Ns": 34530300,
+          "maxNs": 34530300,
+          "interval95Ns": 50000000,
+          "intervalMaxNs": 50000000
+        }
+      },
+      "selectedEvents": {
+        "joins": 0,
+        "quits": 0,
+        "opens": 0,
+        "teleports": 0
+      },
+      "maxGapMs": 9994,
+      "peak": {
+        "online": 0,
+        "heapBytes": 571789568,
+        "directBytes": 98309,
+        "threads": 50,
+        "p95Ns": 34530300,
+        "p99Ns": 34530300,
+        "maxNs": 34530300,
+        "interval95Ns": 50000000,
+        "interval99Ns": 50000000,
+        "intervalMaxNs": 50000000,
+        "regions": 3,
+        "missing": 0,
+        "queueMs": 0,
+        "scanNs": 1779100,
+        "gcDeltaMs": 13
+      },
+      "process": {
+        "saveErrors": 0,
+        "warnings": 8,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "freeBytes": 2411414949888,
+        "ready": 1,
+        "start": 1,
+        "saved": 1,
+        "exitCode": 0,
+        "shutdownMs": 4312,
+        "saveMs": 3625,
+        "invalidLists": 0,
+        "incomplete": 0,
+        "recorderErrors": 0
+      },
+      "warnings": [],
+      "intact": true,
+      "wrapper": 0,
+      "hash": "b12ef63fe49799a0765447e447ba7abfa7c1025bb20696bff61a5b336e5ddb82",
+      "serverLog": "bf77b275d7c429ae1f8a7de1e6c58f596358376d29fc58f4f34d6bb56ae8a226"
+    }
+  ],
+  "targetAccepted": false,
+  "earlyExit": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "phases": {
+      "refused": {
+        "exitCode": 70,
+        "wrapper": 70,
+        "reader": 3,
+        "ready": false,
+        "saved": false,
+        "errors": 3,
+        "log": "9c4d4c8c33942ab86fa5fe98472afc77f98d97ce054bb9193d512f45fc925ff1",
+        "hasSamples": false,
+        "exposedCode": 70,
+        "retainedHeader": "2372dd818162ced1352385aa1e2ca301676508c493d95f17e3b7f5f7c34c345e"
+      },
+      "repaired": {
+        "exitCode": 0,
+        "wrapper": 0,
+        "reader": 0,
+        "ready": true,
+        "saved": true,
+        "errors": 0,
+        "log": "8d8536f167f23fe30a4d8388eac86b18838ba3d480d91c829e7e1cea8d411207",
+        "hasSamples": true,
+        "exposedCode": 0,
+        "retainedHeader": "8c1d7cffd274dc6da2388c3c01c117897682488e05a418d34b8a2d676d8f3e2e"
+      }
+    },
+    "targetAccepted": false
+  },
+  "offlinePreview": {
+    "widths": [
+      390,
+      1380
+    ],
+    "cases": 3,
+    "externalRequests": 0
+  },
+  "linuxVerified": false
+}
