@@ -114,14 +114,15 @@ public final class SaveFile {
 
     /** 统计沿用原游戏的普通写入和关闭语义。玩家档、世界和交接账本仍必须强制确认。 */
     public static void replaceStatistics(Path target, Writer writer) throws IOException {
-        if (!Files.notExists(target, LinkOption.NOFOLLOW_LINKS)
-                && !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
-            throw new IOException("Expected a regular statistics file: " + target);
-        }
         publish(target, null, writer, false);
     }
 
     private static void publish(Path target, Path backup, Writer writer, boolean durable) throws IOException {
+        // 断开的链接也占有这个名字。把它视为“新档”会在写完后直接覆盖链接本身。
+        if (!Files.notExists(target, LinkOption.NOFOLLOW_LINKS)
+                && !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Expected a regular save file, refusing to replace a link or special file: " + target);
+        }
         Path temporary = temporary(target);
         try {
             writer.write(temporary);
