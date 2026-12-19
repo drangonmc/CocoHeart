@@ -1,0 +1,60 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "files": 16,
+  "activeAfterLoginAndReboot": 11,
+  "unavailable": 5,
+  "errorsPerLaunch": 5,
+  "shownItems": [
+    [
+      6,
+      9,
+      24,
+      27,
+      33,
+      40
+    ],
+    [
+      9,
+      24,
+      27,
+      33,
+      40
+    ]
+  ],
+  "accounts": [
+    "87.50",
+    "12.50"
+  ],
+  "transfers": 1,
+  "clientMessages": [
+    1,
+    1
+  ],
+  "onlineRecords": 2,
+  "visits": 4,
+  "warehouseRows": 0,
+  "first": "15ea034a9bd5faabbbaa350027b3701c63870fe58bcd6b7161ac33274e909f1c",
+  "second": "8b33cdf3dbf0a896791619da0101b41b39d0802cdedfc56a031c78a1082dfe80",
+  "dataSource": "isolated SQLite plus temporary Redis",
+  "sampleDistribution": "26.2 for Linux x64, tested with Windows SQLite runtime",
+  "previousHomeCount": 0,
+  "enteredHomeCount": 1,
+  "arrivalBlockX": -1536,
+  "startingBlockX": -1456,
+  "quickLogin": {
+    "rejoin": [
+      "REJOIN_LEAVE",
+      "REJOIN_QUIT saved=13 final=17",
+      "REJOIN_REJECTED previous",
+      "REJOIN_SAVED onDisk=29 bothFilesUnchanged=true",
+      "REJOIN_READ level=29 inventory=29 ender=30"
+    ],
+    "rejoin-global": [
+      "REJOIN_LEAVE",
+      "REJOIN_QUIT saved=13 final=17",
+      "REJOIN_REJECTED global",
+      "REJOIN_SAVED onDisk=29 bothFilesUnchanged=true",
+      "REJOIN_READ level=29 inventory=29 ender=30"
+    ]
+  }
+}
