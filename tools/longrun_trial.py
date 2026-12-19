@@ -157,6 +157,7 @@ def run_one(kit, home, port, phase):
     if local:
         check(summary["peak"]["online"] == 2 and summary["peak"]["regions"] >= 2, "地区/人数")
         check(summary["totals"]["joins"] == (3 if phase == "seed" else 2), "进入次数")
+        check(summary["totals"]["teleports"] == summary["totals"]["joins"], "每次进场的插件传送只应触发一次事件")
     clean = b"\n".join(p.read_bytes() for p in session.iterdir())
     check(all(word not in clean for word in (b"CocoWest", b"CocoEast", b"127.0.0.1", b"jdbc:", b"cocoheart_trial_")),
           "匿名范围")

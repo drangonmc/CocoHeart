@@ -1,0 +1,649 @@
+{
+  "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+  "serverSha256": "64e82bbcaa807e0abc578ba75dcfdaabecac0c1695afbb154e786517c4f42115",
+  "targetAccepted": false,
+  "official": {
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "brand": "Folia",
+    "old": true,
+    "phases": {
+      "live": {
+        "log": "9d7e52a5c7feee6596d6fe9dd766e59b2d4870af3c13f7349fc2788179f7e7a0",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true,
+        "cases": {
+          "cancel-local": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "cancel-far": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "cancel-world": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "cancel-async": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "replace": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "edit": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-local": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "allow-far": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-world": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "invalid-world": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "invalid-number": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "recursive": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-async": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "finish": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          }
+        }
+      },
+      "read": {
+        "log": "e9861957611406f9e4b9d9c0677487d58d1f0683db3a24288c49ee26a4baf518",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true
+      },
+      "again": {
+        "log": "a59e2d7c0cab2efcbe126067071f72cf0f204bc21fa128fea43dfd91dd6a35e6",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true
+      }
+    }
+  },
+  "previous": {
+    "program": "3c2eef6d05457aa6da5b4ff80e9a285f98f6044d4a738ce705ef09c5947939af",
+    "brand": "CocoHeart",
+    "old": true,
+    "phases": {
+      "live": {
+        "log": "06db8323879200a479787d09f10cb32bc3e2f73b687487a010ed8d4cb2e81caa",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true,
+        "cases": {
+          "cancel-local": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "cancel-far": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "cancel-world": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "cancel-async": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "replace": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "edit": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-local": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "allow-far": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-world": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "invalid-world": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "invalid-number": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "recursive": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-async": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "finish": {
+            "events": 0,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          }
+        }
+      },
+      "read": {
+        "log": "748cdbc6fc5e965ae007e37799fb436163b417ca8f1168e1e44fbeb42dd80dd1",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true
+      },
+      "again": {
+        "log": "d951187a50704caa5d91695a6e8bdcfb2c9ee2f1f0441b485d8f535b7888ca27",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true
+      }
+    }
+  },
+  "current": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "brand": "CocoHeart",
+    "old": false,
+    "phases": {
+      "live": {
+        "log": "24f60fd8ccef4c7cd47f37f3017df484f2e6acc59730e9abc14bdbafae867ce0",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true,
+        "cases": {
+          "cancel-local": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "cancel-far": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "cancel-world": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "cancel-async": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "replace": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "edit": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-local": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "allow-far": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "allow-world": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "invalid-world": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "invalid-number": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          },
+          "recursive": {
+            "events": 1,
+            "accepted": false,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": true
+          },
+          "allow-async": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": false,
+            "nestedRejected": false
+          },
+          "finish": {
+            "events": 1,
+            "accepted": true,
+            "atExpected": true,
+            "sameOwner": true,
+            "nestedRejected": false
+          }
+        }
+      },
+      "read": {
+        "log": "1d9712db2243f96352e0431b50ece4a69917eea34f707b10731a2c99e1572ae4",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true
+      },
+      "again": {
+        "log": "6f23e1241b526e21fb5633ca48632e718cb1939eff30d360dc24adac21a9f044",
+        "slot17": 13,
+        "otherSlots": 0,
+        "cleanExit": true
+      }
+    }
+  },
+  "windows": {
+    "opening-region": {
+      "seed": {
+        "log": "cfac8958b3777443fdf778dc8c5df30e3568b2a6d521c55a7c85f0bea8ef27dd",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "011e0f221493058c956d1a56e071afec31d01b546d2c186ef513bc5ea5dc5380",
+        "result": "TRADE_DONE live old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=1 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "read": {
+        "log": "ed48ea0adfcb76748a732986f1b515ed6a32b0ceb8bf25441f671793bacdca40",
+        "result": "TRADE_DONE read old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "5160c396c995a93ba9adc457dc692d8103758c508a2e75a07edc1f86d130105b",
+        "result": "TRADE_DONE again old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    },
+    "opening-world": {
+      "seed": {
+        "log": "a4f1b8db657257bbbffe6893cde3267429d999ef4a1b2e755fd2bee5e25722de",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "1e0ff85a30f610b8ba3330320c4ebd32b3291b73180065bcb3d7283a56d9887a",
+        "result": "TRADE_DONE live old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=1 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "read": {
+        "log": "07666c4c21eb9d7a3d5020ca58dd61db5534afa30a44f1cc0e60a9c527fc3487",
+        "result": "TRADE_DONE read old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "77f130f914641983da488f66ffdc4d0b1522961159b92c0cd29c5dfc0c1b05f2",
+        "result": "TRADE_DONE again old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    },
+    "held-region": {
+      "seed": {
+        "log": "9ed5cf19fd9b145157d9003736fc2b1f1919082cb674bd63699a0cbc8e840f2d",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "0ccd9445377de39026dbcfe3bc291dcb0c0339c93cb30c037b863f0a1902c6c8",
+        "result": "TRADE_DONE live old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=1 closes=1",
+        "returnedMenu": true,
+        "closedAtSource": true
+      },
+      "read": {
+        "log": "8ec271d08ec0feef81f5c4aff6d3850d589ea967444f0daf3e484fa74882cc57",
+        "result": "TRADE_DONE read old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "cc902bd90a888a8918031330c66e2d286d8c2c291d6f3dfc0571cfa26236cd72",
+        "result": "TRADE_DONE again old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    },
+    "held-world": {
+      "seed": {
+        "log": "6c4e04fd9b891175573b47323ae68f0da56c7ea709ec4027af92aefeaa125be6",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "8c14da5e8eafeaadb41d735e093efd93baa3a2c6735916594c66494e2a0cc620",
+        "result": "TRADE_DONE live old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=1 closes=1",
+        "returnedMenu": true,
+        "closedAtSource": true
+      },
+      "read": {
+        "log": "9e0f88e3a6fb068e4cccce5e607dff5ea8686d6cda5839f450354b096db60135",
+        "result": "TRADE_DONE read old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "3029b5da85c738e53dc8a9899e2525d982ad8143166d1a0d84813256a4350f28",
+        "result": "TRADE_DONE again old=false viewers=0 source=0 bag=13 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    },
+    "bukkit-region": {
+      "seed": {
+        "log": "f7c1065e9d6a47b2edfa873932b7706e3c2c86855273b5a2bd2bfce3c6fa5252",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "c218d62bd4d48fee102b12e68aae57ad856baa008d5fea1a519f69580ac6ba4e",
+        "result": "TRADE_DONE live old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=1 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "read": {
+        "log": "a9710fd4e4670703e46aebc2d295d7eda819d48b0b5b13695b60ae8f72c2c623",
+        "result": "TRADE_DONE read old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "6313dce0095e64c3364e454e277ce3cf3227d4d0f91d53d3622598144c125a88",
+        "result": "TRADE_DONE again old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    },
+    "bukkit-world": {
+      "seed": {
+        "log": "b1d7147c20c7b51d9c3e6d2a200e0e28f478d7ba904f372c2bcbc2ab9a56fc58",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "cd1fca213c2d3626f0f3c54d218d74122853834d10533bfa0ef9cce00bf4886f",
+        "result": "TRADE_DONE live old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=1 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "read": {
+        "log": "2d81f707d73eee9b35fd325f0b9062023d21b400cd27cda81b1c73e54d032785",
+        "result": "TRADE_DONE read old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "bffd9ee64fbd7054893890a99f67ffe3881c04a9b07c30cf506cd0e48b6fff9d",
+        "result": "TRADE_DONE again old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    },
+    "nested-region": {
+      "seed": {
+        "log": "2659b36b2abb299712a54374b8a42174df553d2c940374f59a5c45b37f62ff6a",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "79d675829205adc69ad93b5a07c4f25f96e38e0b485bb0681efca57bd63b3537",
+        "result": "TRADE_DONE live old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=1 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "read": {
+        "log": "128bb9f092e6005d31d410bb66b574cd585015f8d7879ee7a383f5516ee03fc2",
+        "result": "TRADE_DONE read old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "86e322e3245a21e39a091c668b57f38d4306e17759c1358a3ead7fca09d50086",
+        "result": "TRADE_DONE again old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    },
+    "nested-world": {
+      "seed": {
+        "log": "af60ab7ab4b887651c41159cac2e5b457a5278e544f0168247d1ced3d1190eb0",
+        "result": "TRADE_DONE seed placed"
+      },
+      "live": {
+        "log": "193c61e6a27a513145fa2af002920a9f48fd22144ad6faf02ca1d67e3700b4db",
+        "result": "TRADE_DONE live old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=1 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "read": {
+        "log": "9ef7e40abedebb9699f003972bb3b8ef066a6d9fb2b2eef7b4313604ea6d8e40",
+        "result": "TRADE_DONE read old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      },
+      "again": {
+        "log": "7401b8695f7e5faefc1eb188da84a5e2693a30963bb4a65d122e680e2bc98ae9",
+        "result": "TRADE_DONE again old=false viewers=0 source=13 bag=0 cursor=0 fresh=true opens=0 closes=0",
+        "returnedMenu": false,
+        "closedAtSource": false
+      }
+    }
+  },
+  "compiled": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "serverSha256": "64e82bbcaa807e0abc578ba75dcfdaabecac0c1695afbb154e786517c4f42115",
+    "baseline": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "themes": 20,
+    "paths": 69,
+    "owned": 31,
+    "overlap": 0,
+    "orders": [
+      "forward",
+      "reverse",
+      "compiled-source"
+    ],
+    "byteDifferences": 0,
+    "touched": [
+      "container-menus.patch",
+      "entity-transfers.patch",
+      "save-players.patch",
+      "save-shutdown.patch"
+    ]
+  },
+  "candidateCheck": "11e38168cfa83448d9b7a479bd729b9e5b93fb9a40fce459dd0645049907746d",
+  "recording": {
+    "recorder": "c94896aa33e980e8cb52865a232bc872b0421d5c860d189cc9cf00a0bb600dcf",
+    "cases": [
+      {
+        "phase": "seed",
+        "events": {
+          "joins": 3,
+          "quits": 1,
+          "opens": 3,
+          "teleports": 3
+        },
+        "samples": 3,
+        "hash": "6fc972a336f1a863ed07a027ce514804c529c3f4690a498889284c326fc20b78",
+        "wrapper": 0
+      },
+      {
+        "phase": "read",
+        "events": {
+          "joins": 2,
+          "quits": 0,
+          "opens": 2,
+          "teleports": 2
+        },
+        "samples": 2,
+        "hash": "1a5c96e98e7959aee27714082e9b080d74c0cdf4fee48730a0b0a2effd933a75",
+        "wrapper": 0
+      },
+      {
+        "phase": "disable",
+        "events": {
+          "joins": 2,
+          "quits": 0,
+          "opens": 2,
+          "teleports": 2
+        },
+        "samples": 2,
+        "hash": "19d38d628c7c1a0b9b0a67047d6ff48d33e29c3fac343973ef7042ae4b0d53c1",
+        "wrapper": 3
+      },
+      {
+        "phase": "public-settings",
+        "events": {
+          "joins": 0,
+          "quits": 0,
+          "opens": 0,
+          "teleports": 0
+        },
+        "samples": 2,
+        "hash": "642bf8a6e7a99e5eed9a79b4e17392552028909a753d383dabf5ce73a7fb220f",
+        "wrapper": 0
+      }
+    ]
+  }
+}
