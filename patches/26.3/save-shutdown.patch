@@ -118,3 +118,53 @@ diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/Re
          MinecraftServer.getServer().stopPart2(); // stop part 2: close other resources (io thread, etc)
          // done, part 2 should call exit()
      }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedServer.java b/folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedServer.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedServer.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedServer.java
+@@ -535,6 +535,22 @@
+
+     private static final java.util.concurrent.atomic.AtomicInteger ASYNC_DEBUG_CHUNKS_COUNT = new java.util.concurrent.atomic.AtomicInteger(); // Paper - rewrite chunk system
+
++    // CocoHeart: only the local terminal may queue a line before the primary world exists.
++    // Resolve its normal console source on the global tick, in the same FIFO as later commands.
++    private static final class StartupConsoleInput extends ConsoleInput {
++        private StartupConsoleInput(final String msg) {
++            super(msg, null);
++        }
++    }
++
++    public void cocoheart$handleTerminalLine(final String msg) {
++        if (this.overworld() == null) {
++            this.serverCommandQueue.add(new StartupConsoleInput(msg));
++        } else {
++            this.handleConsoleInput(msg, this.createCommandSourceStack());
++        }
++    }
++
+     public void handleConsoleInput(final String msg, final CommandSourceStack source) {
+         // Paper start - rewrite chunk system
+         if (msg.equalsIgnoreCase("paper debug chunks --async")) {
+@@ -572,7 +588,9 @@
+             org.bukkit.event.server.ServerCommandEvent event = new org.bukkit.event.server.ServerCommandEvent(this.console, input.msg);
+             this.server.getPluginManager().callEvent(event);
+             if (event.isCancelled()) continue;
+-            input = new ConsoleInput(event.getCommand(), input.source);
++            // Never replace a source supplied by another caller or bypass a cancelled command.
++            final CommandSourceStack source = input instanceof StartupConsoleInput ? this.createCommandSourceStack() : input.source;
++            input = new ConsoleInput(event.getCommand(), source);
+             // CraftBukkit end
+             this.getCommands().performPrefixedCommand(input.source, input.msg);
+         }
+diff --git a/paper-server/src/main/java/com/destroystokyo/paper/console/PaperConsole.java b/paper-server/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
+--- a/paper-server/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
++++ b/paper-server/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
+@@ -68,8 +68,8 @@
+                     }
+                 }
+
+-                this.server.handleConsoleInput(line, this.server.createCommandSourceStack());
++                this.server.cocoheart$handleTerminalLine(line);
+             });
+     }
+
+     @Override
