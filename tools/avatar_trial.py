@@ -287,7 +287,16 @@ def frame_report(text, begin, end):
         label, visible, built = row[5:8]
         fade, light = map(int, row[8:10])
         edge = row[10] == "true"
-        green, red, g, blue, lag, duration = map(int, row[11:])
+        green, red, g, blue, lag, duration = map(int, row[11:17])
+        if len(row) not in (17, 19):
+            raise ValueError("画面样本格式不符")
+        neighbours, draw_fade = map(int, row[17:]) if len(row) == 19 else (-1, -2)
+        if len(row) == 19:
+            if not 0 <= neighbours <= 8 or not -1 <= draw_fade <= 100:
+                raise ValueError("邻区数量或绘制状态超出范围")
+            result["drawSamples"] = result.get("drawSamples", 0) + 1
+            if draw_fade >= 0:
+                result["drawn"] = result.get("drawn", 0) + 1
         if not (0 <= spot < 5 and 0 <= green <= 25 and 0 <= lag < 10000):
             raise ValueError("像素位置、数量或回读延迟异常")
         batch = frames.setdefault(frame, {})
@@ -308,9 +317,9 @@ def frame_report(text, begin, end):
             key = "clear"
         elif label == "absent":
             key = "absent"
-        elif built != "true" or visible != "true":
+        elif draw_fade == -1 or (draw_fade == -2 and (built != "true" or visible != "true")):
             key = "pending"
-        elif 0 <= fade < 100:
+        elif 0 <= (draw_fade if draw_fade >= 0 else fade) < 100:
             key = "fading"
         elif green:
             key = "partial"
@@ -319,7 +328,7 @@ def frame_report(text, begin, end):
         result[key] += 1
         if key != "clear":
             result["anomalies"].append([frame, stamp-begin, spot, cx, cz, key, label, visible, built,
-                                         fade, light, green, red, g, blue, lag, duration])
+                                         fade, light, green, red, g, blue, lag, duration, neighbours, draw_fade])
     if any(len(group) != 5 or len(set(group.values())) != 1 for group in frames.values()):
         raise ValueError("同一画面缺采样点或时间不一致")
     result["frames"] = len(frames)
@@ -438,6 +447,8 @@ def run(args):
         result = report["pixels"]
         if args.relief and ("AVATAR_RELIEF 42" not in lines or result.get("raised", 0) < 20):
             raise ValueError("未验证起伏地形")
+        if result.get("drawSamples") != result["frames"] * 5 or not result.get("drawn"):
+            raise ValueError("本次没有可靠的绘制清单记录")
         if result["frames"] < 50 or (args.cover and result["redConfirmed"] < 3) or (args.hole and result["openConfirmed"] < 3):
             raise ValueError("没有足够的同帧样本或未识别对照物")
         if any(result[key] for key in ("absent", "pending", "fading", "other", "partial")):

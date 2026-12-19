@@ -20,9 +20,21 @@ public final class FramePixels {
     private static final AtomicBoolean busy = new AtomicBoolean();
     private static long frames;
     private static long next;
+    private static final java.util.Map<Long, Integer> prepared = new java.util.HashMap<>();
+
+    public static void reset() {
+        prepared.clear();
+    }
+
+    public static float submitted(net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection section,
+                                  long time, long duration) {
+        float alpha = section.getVisibility(time, duration);
+        prepared.put(section.getSectionNode(), Math.round(100 * alpha));
+        return alpha;
+    }
 
     private record Spot(int x, int y, String label, int cx, int cz, boolean visible, boolean compiled,
-                        int fade, int light, boolean boundary) {}
+                        int fade, int light, boolean boundary, int neighbours, int drawFade) {}
 
     public static void capture() {
         long frame = ++frames;
@@ -58,7 +70,7 @@ public final class FramePixels {
                     System.out.println("FRAME_PROBE " + frame + " " + stamp + " " + (spot++) + " " + p.cx + " " + p.cz
                             + " " + p.label + " " + p.visible + " " + p.compiled + " " + p.fade + " " + p.light
                             + " " + p.boundary + " " + lime + " " + red/25 + " " + green/25 + " " + blue/25
-                            + " " + (System.currentTimeMillis()-stamp) + " " + fadeTime);
+                            + " " + (System.currentTimeMillis()-stamp) + " " + fadeTime + " " + p.neighbours + " " + p.drawFade);
                 }
             } finally {
                 busy.set(false);
@@ -67,16 +79,22 @@ public final class FramePixels {
     }
 
     private static Spot observe(Minecraft game, Matrix4f inverse, Vec3 eye, int w, int h, int x, int y, long fadeTime) {
-        int cx = 0, cz = 0, light = -1, fade = -1;
+        int cx = 0, cz = 0, light = -1, fade = -1, neighbours = 0, drawFade = -1;
         boolean boundary = false, visible = false, built = false;
         String label = null;
-        for (int[] offset : new int[][]{{0,0},{-2,-2},{-2,2},{2,-2},{2,2}}) {
+        // 先算中心，再检查框内其他 24 个像素，不能只靠四角推测阶梯遮挡。
+        for (int n = 0; n < 25; n++) {
+            int point = (n + 12) % 25;
+            int[] offset = {point % 5 - 2, point / 5 - 2};
             var ray = new Vector4f((x+offset[0]+.5f)*2/w-1, 1-(y+offset[1]+.5f)*2/h, .5f, 1).mul(inverse);
-            if (ray.y >= 0) return new Spot(x,y,"outside",0,0,false,false,-1,-1,true);
+            if (ray.w != 0) ray.div(ray.w);
+            if (ray.y >= 0) return new Spot(x,y,"outside",0,0,false,false,-1,-1,true,0,-1);
             double scale = (-63 - eye.y) / ray.y;
             var floor = new Vec3(eye.x + scale*ray.x, -63, eye.z + scale*ray.z);
             var pos = BlockPos.containing(floor.x, -64, floor.z);
-            var hit = game.level.clip(new ClipContext(eye, floor.add(0,-.25,0), ClipContext.Block.VISUAL,
+            // 必须沿原射线越过地面。垂直下移终点会把相邻区块错算到近处。
+            var end = floor.add(floor.subtract(eye).normalize().scale(.25));
+            var hit = game.level.clip(new ClipContext(eye, end, ClipContext.Block.VISUAL,
                     ClipContext.Fluid.NONE, game.player));
             if (hit.getType() == HitResult.Type.BLOCK) pos = hit.getBlockPos();
             int a = pos.getX() >> 4, b = pos.getZ() >> 4;
@@ -95,6 +113,11 @@ public final class FramePixels {
             label = kind; cx = a; cz = b;
             if (chunk != null) {
                 long key = SectionPos.asLong(cx, pos.getY() >> 4, cz);
+                drawFade = prepared.getOrDefault(key, -1);
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                    if ((dx != 0 || dz != 0) && game.level.getChunkSource()
+                            .getChunk(cx + dx, cz + dz, ChunkStatus.FULL, false) != null) neighbours++;
+                }
                 for (var section : game.levelRenderer.visibleSections()) {
                     if (section.getSectionNode() == key) {
                         visible = true;
@@ -106,6 +129,6 @@ public final class FramePixels {
                 light = game.level.getMaxLocalRawBrightness(pos.above());
             }
         }
-        return new Spot(x,y,label,cx,cz,visible,built,fade,light,boundary);
+        return new Spot(x,y,label,cx,cz,visible,built,fade,light,boundary,neighbours,drawFade);
     }
 }
