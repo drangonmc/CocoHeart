@@ -104,7 +104,15 @@ final class ItemRecovery {
         if (!target.read("UUID", UUIDUtil.CODEC).orElseThrow().equals(id)) {
             throw new IOException("Player identity mismatch " + id);
         }
-        if (version.equals(target.getStringOr(ItemHandoffs.STAMP, ""))) return;
+        if (version.equals(target.getStringOr(ItemHandoffs.STAMP, ""))) {
+            if (write && data.contains(TradeState.KEY)) {
+                if (!data.getCompound(TradeState.KEY).equals(target.getCompound(TradeState.KEY))) {
+                    throw new IOException("Trade checkpoint does not match player snapshot " + id);
+                }
+                TradeGuard.confirm(path.getParent(), id.toString(), target);
+            }
+            return;
+        }
         for (String name : List.of("Inventory", "EnderItems", "equipment", ItemHandoffs.CURSOR)) {
             replaceField(target, data, name);
         }
@@ -129,6 +137,7 @@ final class ItemRecovery {
         target.putString(ItemHandoffs.STAMP, version);
         if (write) {
             SaveFile.replaceKeepingBackup(path, backup, tmp -> NbtIo.writeCompressed(target, tmp));
+            TradeGuard.confirm(path.getParent(), id.toString(), target);
         }
     }
 

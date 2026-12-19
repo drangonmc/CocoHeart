@@ -24,7 +24,7 @@ import storage_trial
 import world_trial
 
 
-def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS):
+def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS, rejected=None):
     sockets = {}
     deadline = time.monotonic() + 130
     sent = False
@@ -45,9 +45,21 @@ def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS):
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
                     sockets[conn] = (name, legacy_trial.Client(conn, port, name), stream)
+            if rejected:
+                marker = "CocoHeart: trade checkpoint mismatch for " + str(item_trial.profile(rejected))
+                peer = next(name for name in actors if name != rejected)
+                if marker in text and "TRADE_ACTOR " + peer in text:
+                    if "TRADE_ACTOR " + rejected in text or "TRADE_DONE " in text:
+                        raise RuntimeError("错档角色仍然加入")
+                    return
             for conn in select.select(list(sockets), [], [], .03)[0]:
-                _, client, stream = sockets[conn]
-                client.receive(stream)
+                actor, client, stream = sockets[conn]
+                try:
+                    client.receive(stream)
+                except (EOFError, OSError, RuntimeError):
+                    if actor != rejected:
+                        raise
+                    del sockets[conn]
             click = re.search(r"TRADE_CLICK (\d+) (\d+) (\d+)", text)
             if click and not sent:
                 buyer = next(c for name, c, _ in sockets.values() if name == "CocoEast")
@@ -70,7 +82,7 @@ def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS):
     raise TimeoutError(f"交易试验未完成 {log}")
 
 
-def phase(home, jar, cut, action, busy, *, control=None, environment=None, actors=legacy_trial.ACTORS):
+def phase(home, jar, cut, action, busy, *, control=None, environment=None, actors=legacy_trial.ACTORS, rejected=None):
     port = player_trial.configure_port(home)
     log = home.parent / (action + ".log")
     cmd = ["java", "-Xmx2300M", "-XX:ActiveProcessorCount=5", "-Dterminal.ansi=false", "-Dterminal.jline=false",
@@ -81,7 +93,7 @@ def phase(home, jar, cut, action, busy, *, control=None, environment=None, actor
         proc = subprocess.Popen([*cmd, "-jar", jar, "--nogui"], cwd=home, env=environment, stdout=out,
                                 stdin=subprocess.PIPE, stderr=subprocess.STDOUT)
         try:
-            play(log, proc, port, action, control, actors)
+            play(log, proc, port, action, control, actors, rejected)
         finally:
             if proc.poll() is None:
                 try:
@@ -94,8 +106,13 @@ def phase(home, jar, cut, action, busy, *, control=None, environment=None, actor
     if (storage_trial.has_errors(lines) or "generated an exception" in lines
             or (action == "write" and "Stopping server" in lines)
             or (action != "write" and (proc.returncode or "Saved all worlds" not in lines))
-            or lines.count("TRADE_DONE " + action) != 1):
+            or lines.count("TRADE_DONE " + action) != (0 if rejected else 1)):
         raise RuntimeError(f"结束方式或回执错误 {log}")
+    if rejected:
+        if ("CocoHeart: trade checkpoint mismatch for " + str(item_trial.profile(rejected)) not in lines
+                or "TRADE_ACTOR " + rejected in lines):
+            raise RuntimeError("缺少特定玩家的拒绝记录")
+        return ["TRADE_DONE " + action + " blocked"]
     return re.findall(r"TRADE_[^\r\n]+", lines)
 
 

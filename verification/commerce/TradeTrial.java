@@ -63,6 +63,18 @@ public class TradeTrial extends JavaPlugin implements Listener {
         });
     }
 
+    private boolean mixed() { return cut.equals("mixed"); }
+
+    private void remember(Player player, String name) {
+        if (!mixed()) return;
+        try {
+            var dir = ((CraftPlayer) player).getHandle().level().getServer().getPlayerList().playerIo.getPlayerDir();
+            java.nio.file.Files.copy(dir.toPath().resolve(player.getUniqueId() + ".dat"), Path.of(name + ".copy"));
+        } catch (java.io.IOException failure) {
+            throw new IllegalStateException("copy", failure);
+        }
+    }
+
     private void prepare(Player p, boolean west) {
         require(p.getLocation().getBlockX() == (west ? -1536 : 1536), "login position");
         require(regions.add(TickRegionScheduler.getCurrentRegion().id), "two owners");
@@ -82,8 +94,13 @@ public class TradeTrial extends JavaPlugin implements Listener {
                 p.getInventory().setItem(7, new ItemStack(Material.EMERALD, 9));
                 p.saveData();
             }
+            if (mixed() && first()) remember(p, "sellerBefore");
+            if (mixed() && !first() && p.getInventory().all(Material.DIAMOND).size() == 1) {
+                require(item().equals(p.getInventory().getItem(4)), "wrong seller item");
+                getLogger().warning("TRADE_STALE_SELLER admitted");
+            }
             boolean inBag = physical() && (first() || phase.equals("read") && cut.equals("staged"));
-            require(p.getInventory().all(Material.DIAMOND).size() == (inBag ? 1 : 0)
+            require(p.getInventory().all(Material.DIAMOND).size() == (inBag || mixed() && phase.equals("oldSeller") ? 1 : 0)
                     && new ItemStack(Material.EMERALD, 9).equals(p.getInventory().getItem(7)), "seller");
         } else {
             buyer = p;
@@ -91,7 +108,19 @@ public class TradeTrial extends JavaPlugin implements Listener {
                 p.getPersistentDataContainer().set(MARK, PersistentDataType.INTEGER, 81);
                 p.saveData();
             }
+            if (mixed() && first()) remember(p, "buyerBefore");
             require(p.getPersistentDataContainer().getOrDefault(MARK, PersistentDataType.INTEGER, 0) == 81, "other plugin data");
+        }
+        if (mixed()) {
+            getLogger().info("TRADE_ACTOR " + p.getName());
+            if (!first() && (phase.equals("oldSeller") || phase.equals("afterMove"))) {
+                if (ready.incrementAndGet() == 2) later(buyer, 2, () -> {
+                    require(item().equals(barrel().getInventory().getItem(0)), "missing saved barrel");
+                    if (phase.equals("afterMove")) require(item().equals(buyer.getInventory().getItem(0)), "old bag");
+                    done("duplicate");
+                });
+                return;
+            }
         }
         if (ready.incrementAndGet() == 2) {
             var order = new TradeBook.Order(new UUID(3, 2), new UUID(3, 3), buyer.getUniqueId(), seller.getUniqueId(), 1250);
@@ -110,14 +139,15 @@ public class TradeTrial extends JavaPlugin implements Listener {
                 if (!physical()) book.offer(order.offer(), order.seller(), order.price(), escrow);
                 if (Boolean.getBoolean("trial.busy")) busy(book, order, file);
             }
-            if (physical()) later(seller, 1, () -> intake(book, order));
+            if (mixed() && !first()) buy(book, order);
+            else if (physical()) later(seller, 1, () -> intake(book, order));
             else buy(book, order);
         } catch (Exception e) {
             throw new IllegalStateException("trade failed", e);
         }
     }
 
-    private boolean physical() { return cut.equals("stock") || cut.equals("staged"); }
+    private boolean physical() { return mixed() || cut.equals("stock") || cut.equals("staged"); }
 
     private void intake(TradeBook book, TradeBook.Order order) {
         if (!first() && (!phase.equals("read") || cut.equals("stock"))) {
@@ -144,7 +174,7 @@ public class TradeTrial extends JavaPlugin implements Listener {
                     } catch (IllegalStateException expected) {
                         require(expected.getMessage().startsWith("Listing changed"), "different failure");
                     }
-                    if (first()) done("debited");
+                    if (first() && !mixed()) done("debited");
                     else activate(book, order, publication);
                 });
             } catch (Exception e) {
@@ -157,7 +187,7 @@ public class TradeTrial extends JavaPlugin implements Listener {
         Bukkit.getAsyncScheduler().runNow(this, task -> {
             try {
                 require(permission.offer().equals(order.offer()), "deposit identity");
-                require(permission.publish() == phase.equals("read"), "publication count");
+                require(permission.publish() == (phase.equals("read") || mixed()), "publication count");
                 require(!permission.publish(), "duplicate listing");
                 buy(book, order);
             } catch (Exception e) {
@@ -170,7 +200,7 @@ public class TradeTrial extends JavaPlugin implements Listener {
 
     private void buy(TradeBook book, TradeBook.Order order) throws Exception {
         var receipt = book.buy(order);
-        boolean retry = physical() ? phase.equals("again") : !first();
+        boolean retry = physical() && !mixed() ? phase.equals("again") : !first();
         require(receipt.result() == TradeBook.Result.PAID && receipt.replay() == retry, "duplicate purchase");
         require(book.balance(order.buyer()) == 8750 && book.balance(order.seller()) == 11250
                 && book.itemFor(order.id(), order.seller()).isEmpty(), "balances");
@@ -257,6 +287,14 @@ public class TradeTrial extends JavaPlugin implements Listener {
     }
 
     private void receive(TradeMailbox.Parcel parcel, TradeMailbox.Parcel duplicate) {
+        if (mixed() && !first()) {
+            require(phase.equals("oldBuyer") && buyer.getInventory().isEmpty()
+                    && item().equals(barrel().getInventory().getItem(0)), "stale buyer");
+            require(parcel.deliver() == TradeMailbox.Outcome.INSERTED && item().equals(buyer.getInventory().getItem(0))
+                    && item().equals(barrel().getInventory().getItem(0)), "redelivery");
+            done("duplicate");
+            return;
+        }
         require(first() || ((cut.equals("payment") || cut.equals("death") || physical()) && phase.equals("read")), "unexpected redelivery");
         if (first() && cut.equals("death")) {
             buyer.setHealth(0);
@@ -278,7 +316,8 @@ public class TradeTrial extends JavaPlugin implements Listener {
             bag.setHeldItemSlot(0);
             require(buyer.dropItem(cut.equals("drop")), "player drop");
             later(buyer, 5, this::saveDestinationOnly);
-        } else if (cut.equals("barrel")) {
+        } else if (mixed() || cut.equals("barrel")) {
+            remember(buyer, "buyerAfter");
             world.getBlockAt(1537, -60, 8).setType(Material.BARREL, false);
             buyer.openInventory(barrel().getInventory());
             later(buyer, 3, () -> {
@@ -336,7 +375,7 @@ public class TradeTrial extends JavaPlugin implements Listener {
             require(cut.equals("drop") ? bag.all(Material.DIAMOND).isEmpty()
                     : bag.all(Material.DIAMOND).size() == 1 && rest.equals(bag.getItem(0)), "remaining stack");
             getLogger().info("TRADE_SPLIT ground=" + expected.getAmount() + " bag=" + (7 - expected.getAmount()));
-        } else if (cut.equals("barrel")) {
+        } else if (mixed() || cut.equals("barrel")) {
             var inv = barrel().getInventory();
             require(bag.all(Material.DIAMOND).isEmpty() && item().equals(inv.getItem(0))
                     && inv.all(Material.DIAMOND).size() == 1, "barrel");
@@ -345,7 +384,7 @@ public class TradeTrial extends JavaPlugin implements Listener {
     }
 
     private Container barrel() { return (Container) world.getBlockAt(1537, -60, 8).getState(); }
-    private boolean first() { return phase.equals("write"); }
+    private boolean first() { return phase.equals("write") || phase.equals("checkpoint"); }
     private void done(String result) { getLogger().info("TRADE_DONE " + phase + " " + result); }
 
     private static ItemStack item() {
