@@ -76,3 +76,29 @@ class PublishedEvidence(unittest.TestCase):
         self.assertEqual(len(cloud["cases"]), 8)
         self.assertEqual([(r["players"], r["sites"], r["timeoutCount"]) for r in cloud["cases"]
                           if not r["readPassed"]], [(200, 1, 2)])
+
+    def test_travel_build_and_longrun(self):
+        root = Path(__file__).resolve().parents[1] / "docs/evidence"
+        build = json.loads((root / "travel-build.json").read_text("utf8"))
+        self.assertEqual(len(build["evidence"]), 12)
+        for name, expected in build["evidence"].items():
+            raw = (root / (name + ".json")).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), expected, name)
+            if name.startswith("travel-") or name in ("player-teleport", "confirmed-spawn", "rider-fixture"):
+                self.assertEqual(json.loads(raw)["program"], build["program"], name)
+        self.assertFalse(build["targetAccepted"])
+        record = json.loads((root / "travel-recording.json").read_text("utf8"))
+        self.assertFalse(record["targetAccepted"])
+        self.assertFalse(record["linuxVerified"])
+        self.assertEqual(record["syntheticReplay"]["realGameSeconds"], 0)
+        self.assertEqual([r["wrapper"] for r in record["sessions"]], [0, 0, 3, 0])
+        self.assertEqual([r["selectedEvents"]["teleports"] for r in record["sessions"]], [3, 2, 2, 0])
+        trial = json.loads((root / "player-teleport.json").read_text("utf8"))
+        self.assertEqual(len(trial["windows"]), 8)
+        for key in ("official", "previous", "current"):
+            live = trial[key]["phases"]["live"]["cases"]
+            self.assertEqual(len(live), 14)
+            self.assertTrue(all(row["atExpected"] for row in live.values()))
+            for name in ("cancel-local", "cancel-far", "cancel-world", "cancel-async"):
+                self.assertEqual(live[name]["events"], 1 if key == "current" else 0)
+                self.assertEqual(live[name]["accepted"], key != "current")

@@ -1,0 +1,247 @@
+{
+  "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+  "serverSha256": "64e82bbcaa807e0abc578ba75dcfdaabecac0c1695afbb154e786517c4f42115",
+  "coreRevision": "27c927a2893c074d17f00c445f08e810417f724f12e6c66ef4f4aba422f4450c",
+  "targetPlayers": 200,
+  "targetAccepted": false,
+  "releaseTests": {
+    "dependencies": 105,
+    "apiIdentical": 2435,
+    "toolTests": 86,
+    "maintenanceTests": 24,
+    "fileTests": 34,
+    "candidateExit": 0,
+    "candidateLog": "11e38168cfa83448d9b7a479bd729b9e5b93fb9a40fce459dd0645049907746d",
+    "buildLog": "6e7e8aefd437d96b235d699cadf1cf0cb8f22a34fef285c45e7e1e91f438e36d"
+  },
+  "order": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "serverSha256": "64e82bbcaa807e0abc578ba75dcfdaabecac0c1695afbb154e786517c4f42115",
+    "baseline": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "themes": 20,
+    "paths": 69,
+    "owned": 31,
+    "overlap": 0,
+    "orders": [
+      "forward",
+      "reverse",
+      "compiled-source"
+    ],
+    "byteDifferences": 0,
+    "touched": [
+      "container-menus.patch",
+      "entity-transfers.patch",
+      "save-players.patch",
+      "save-shutdown.patch"
+    ]
+  },
+  "preflight": {
+    "unsafePath": 1,
+    "empty": 2,
+    "offline": 2,
+    "badCache": 2,
+    "cacheOnly": 0,
+    "expandedOnly": 0,
+    "badCacheWithExpanded": 2,
+    "badLibrary": 2,
+    "rebuildable": 0,
+    "differentRepo": 2
+  },
+  "console": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "brand": "CocoHeart",
+    "early": {
+      "early": true,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "2a706bb5f4037891b788d498c6abaf3c827ff17e4f600a24fb07eab769a3fb68"
+    },
+    "normal": {
+      "early": false,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "3b861eafc08ea16887ce0e7b5574a32e1c9307bb40085242fcde28ef442feef7"
+    },
+    "events": {
+      "early": true,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "ac15380713ee59fba4b4b9f565e846c8ec21e96d715f1b122563efd9c037545b",
+      "cancelRewriteStop": true
+    }
+  },
+  "status": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "plugin": "01700cb7c0ff129ba743d39541c946f9450b11977796507750770ed9e01dea94",
+    "session": {
+      "events": [
+        "ready",
+        "separate",
+        "local-cn",
+        "local-en",
+        "deny-report",
+        "deny-reload",
+        "admin",
+        "bar-cn",
+        "bar-en",
+        "repeat",
+        "hide",
+        "again",
+        "live-language",
+        "bad-config",
+        "switch",
+        "world-denied",
+        "return",
+        "reopen",
+        "revoke",
+        "allow",
+        "after-grant",
+        "language-restored",
+        "disconnect-open",
+        "no-bar-on-return",
+        "new-session",
+        "disable"
+      ],
+      "west": [
+        [
+          0,
+          "zh"
+        ],
+        [
+          1,
+          ""
+        ],
+        [
+          0,
+          "zh"
+        ],
+        [
+          3,
+          "en"
+        ],
+        [
+          1,
+          ""
+        ],
+        [
+          0,
+          "en"
+        ],
+        [
+          1,
+          ""
+        ],
+        [
+          0,
+          "en"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          1,
+          ""
+        ]
+      ],
+      "beforeQuit": [
+        [
+          0,
+          "en"
+        ],
+        [
+          3,
+          "en"
+        ],
+        [
+          3,
+          "en"
+        ],
+        [
+          3,
+          "en"
+        ],
+        [
+          3,
+          "en"
+        ]
+      ],
+      "east": [
+        [
+          0,
+          "en"
+        ],
+        [
+          1,
+          ""
+        ]
+      ],
+      "remaining": [
+        0,
+        0
+      ]
+    },
+    "serverLog": "1454316bcda4baf2909b335556c33838da12cfe92699bf1429cbcd7efaad41d6",
+    "adminLines": 3
+  },
+  "checks": {
+    "rider-unit": "4892c92679c2d0581aed3ebec7d1be4b5f35d1702f49529400d29b5fdeae45c2",
+    "release-maint-tests": "d5d3fa1d6e3ca85ca9b05d656b314496ac4222e9a46484539b2af5f38fe4021d",
+    "release-boot": "45c2143dc5f937300d47cbf0a8a978c5649c9ded2d717a3c28f74b0499a13796",
+    "release-scripts": "375e007d84199767f5a267a7f7cec8ad36e11305739a82927d94c55cc07775a1",
+    "release-recheck-2": "8c4e40f4b12a9acd3d75241829036842fbae36f7e8d504ca23e9c9178752eff2",
+    "tp-kit-cli": "8cc0c97ec3fb71c43469a6f5bb0e05ea450cccd1ac4f7c1cce26c792095fdf8b"
+  },
+  "retained": [
+    {
+      "reason": "relative path outside build directory",
+      "step": "diagnosis helper",
+      "fixed": true
+    }
+  ],
+  "proofCommits": {
+    "205": "0d44089528941533d5c20477041e30c8a5c7f3ee2e984ca040ba76b484983e05",
+    "206": "ff1cb67c6f90a689905073133ae290ec2f433e1cb28c0e5f40bc92c39cc9061f",
+    "207": "c5b036d446769c21b853b705204cb39950ad2a5e39e560733101da8ee5b4f537",
+    "208": "a9669e7a0034ec407cd1d42f34858b33d8e8b0d871c5a044d60adb8b328509ef",
+    "209": "e47cc3d3161362dc6913980fb65153942f401ac4e8cae0c07c1b705eefeb26d4",
+    "210": "27c927a2893c074d17f00c445f08e810417f724f12e6c66ef4f4aba422f4450c",
+    "211": "2e5ef0031704f452f53932ba84c6db6fca4328201ff588910d8f1afd68fd030a",
+    "212": "7c82112c1e458c9a7bc867ff2372879f26e40f8b98f8f13e66001b216f81975d"
+  },
+  "evidence": {
+    "player-teleport": "314c11a97151d629d3c731444de9c0ef1e32f58c2ca18ded2497d79bb3490e67",
+    "confirmed-spawn": "9037fbd28a9b1f9d11d6bbc18d81f977dd35444563aba1d5d2f5a68c064167f6",
+    "rider-fixture": "84c7901c14260c77db1403d184324a072dc4a7826038df7421503a7ce6f31ed6",
+    "travel-diagnosis": "652c1dd0c1b041d858b47e236805d1b31c9205ed0273191e88e0081d190cc044",
+    "travel-recording": "14ad8e3de311cb630efb17b8ca74227c3b441f00b5e8b483abafe783231c4c33",
+    "travel-restore": "41d1d0e45b5899bdfd0c862b70958a18b0f884ff5bd0a5007ea42c8ff7d094d1",
+    "travel-capacity": "e08568d9330056629eed834d57549840f5fd3e9b91206536621a70e41ac11cbe",
+    "early-console": "cd32fd7e79a9aa1ede9e3e7d386654d07cf3f20990ab984bd2ffbcf09a7f3652",
+    "window-travel": "5c5c574e82ac6d982d4a259889ba86edc3ecbedb894fcf579854ed3e5fd2bc06",
+    "peak-linux-202": "9c3995e74918cef4aacaee7e7bfebcf8d36705ca2d6bc4fb715ebd7583789603",
+    "status": "fed9f736f87bb78541a053582422aab3e4699a1cb1771ab150b44ebf714f22fb",
+    "longrun": "170c6e93fe96a5c56faa5671a7b93bbb13b79d26c35f65e0755f080a5c28b19d"
+  }
+}
