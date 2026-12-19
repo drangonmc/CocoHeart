@@ -34,7 +34,8 @@ def run(args):
         raise ValueError("TP Spawn 发行文件不符")
     if args.fixed:
         source = args.fixed
-        if legacy_trial.sha(source) != "8a30b13843cae594f367e6b49e4e549e660682767728b6f109156567080f8ab1":
+        if legacy_trial.sha(source) not in ("8a30b13843cae594f367e6b49e4e549e660682767728b6f109156567080f8ab1",
+                                           "1ca390ff43603ac9038c4607901405f457e6002cb3e350002ced5c2a69025eb1"):
             raise ValueError("独立试验包指纹不符")
     reference.compile_checks()
     root = Path(tempfile.mkdtemp(prefix="cooldown-", dir=reference.WORK))
