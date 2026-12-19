@@ -1,0 +1,519 @@
+{
+  "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+  "metadata": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "77579eacff55a60d40c5b53d7bfd94059653bd607bc62ef4ea0845fd83babd09"
+    },
+    "cases": {
+      "empty": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "43b442ec72e244960b1a07ae693bf485eed1a2f98d5612d00ecd1fea79d9dcde"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "broken": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "0388bc7c2d5bdff730e40c71facd4ea0c2a15e36f81a87bfc08a3fe40fa89794"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "truncated": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "c9e81df5243ee3ecbfdf688223c2a1b5136d7c5110eab9bf8b537b4cf0d0c45c"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "no-data": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "afc314b958725a4895f937a667e4cbd8aa20a3d5cf388400ebbe7590cd00491b"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "fallback": {
+        "boot": {
+          "ready": true,
+          "code": 0,
+          "saved": true,
+          "barrels": [
+            [
+              "NETHER",
+              "2",
+              "17"
+            ],
+            [
+              "THE_END",
+              "21",
+              "29"
+            ]
+          ],
+          "imports": 2,
+          "finished": 2,
+          "refused": true,
+          "errors": false,
+          "log": "7cf05ea4225f0dd9db7884ae4be76636e6ea70a2d30203f9965ab8cb55f2ea20"
+        },
+        "planBlocked": false,
+        "archives": 1,
+        "targetExists": true,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "only-old": {
+        "boot": {
+          "ready": true,
+          "code": 0,
+          "saved": true,
+          "barrels": [
+            [
+              "NETHER",
+              "2",
+              "17"
+            ],
+            [
+              "THE_END",
+              "21",
+              "29"
+            ]
+          ],
+          "imports": 2,
+          "finished": 2,
+          "refused": true,
+          "errors": false,
+          "log": "8b429d3b0f03c26f7afc7a82dcb92aac71e07fdbb123e3e23973bc7b95a04128"
+        },
+        "planBlocked": false,
+        "archives": 1,
+        "targetExists": true,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "checksum": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "c53b63bb6c8bd4c6801461fd94ecb6366c46a8d3cc2cf752fdc7a5ed69530eb9"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "newer": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "7ce240fde7b231718aa97b423299bda07f53bb2b832e83b4f1ec36cc82014426"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      }
+    }
+  },
+  "dimensions": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "2d416ad33b65a585aacef94f838ea5662c7ca4b40baebaf37e18c70ce1a260ac"
+    },
+    "sourceFiles": {
+      "nether": 23,
+      "the_end": 24
+    },
+    "refusals": {
+      "conflict": {
+        "ready": false,
+        "code": 70,
+        "saved": false,
+        "barrels": [],
+        "imports": 0,
+        "finished": 0,
+        "refused": true,
+        "errors": true,
+        "log": "f005aaa7ab79e2e6fef2cb5d501b1952ae09cbe0449f8cd832c2b43dd2e9f85c"
+      },
+      "interrupted": {
+        "ready": false,
+        "code": 70,
+        "saved": false,
+        "barrels": [],
+        "imports": 0,
+        "finished": 0,
+        "refused": true,
+        "errors": true,
+        "log": "caaeea1305e2eba1ad71303afcc692926503613009bba3c7902edaf1b63a876e"
+      }
+    },
+    "migrate": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 2,
+      "finished": 2,
+      "refused": false,
+      "errors": false,
+      "log": "1003ec1a78aef9d454add1c43fcec6f5e4d6dd792cb68bf37a3882d4869d1d5b"
+    },
+    "first": {
+      "nether": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      }
+    },
+    "again": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "aae48c1ea9f39d09a79d28b7b45dbc7c640d16029b1243f46aa5d1330d712721"
+    },
+    "second": {
+      "nether": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      },
+      "the_end": {
+        "archives": 1,
+        "extras": 5,
+        "active": true,
+        "previous": false
+      }
+    }
+  },
+  "custom": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "eec443e70d3526f2265d682f92d9db78568c5df6322c715ff0ac0ca83aaf2d5d"
+    },
+    "refused": {
+      "ready": false,
+      "code": 70,
+      "saved": false,
+      "barrels": [],
+      "imports": 0,
+      "finished": 0,
+      "refused": true,
+      "errors": true,
+      "log": "54db0296916b5057d76ede87b51e43178b2cb00911792b05c02f4482dc9350a6"
+    },
+    "moved": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 1,
+      "finished": 1,
+      "refused": false,
+      "errors": false,
+      "log": "932ed170b8ad837baaaafd0f468ada00b239a969491bdfadaaf9d03e7185da02"
+    },
+    "again": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "860fedf2444ae0bf13d4b167de03aad74cc64df306ba484a53d3b53798c68307"
+    },
+    "estimatedBytes": 2202341,
+    "sourceFiles": 18,
+    "unknownFlagged": true,
+    "declaredAccepted": true,
+    "conflictFlagged": true
+  },
+  "late": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "first": "disconnected",
+    "retry": "joined",
+    "saved": true,
+    "joins": 1,
+    "duplicate": false
+  },
+  "payment": {
+    "busy": true,
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "cut": "payment",
+    "events": [
+      [
+        "TRADE_READY",
+        "TRADE_BUSY elapsedMs=765 east=16 west=15 buyer=10000 seller=10000 receipts=0",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_DONE write pending"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE read delivered"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ],
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    }
+  },
+  "staged": {
+    "busy": false,
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "cut": "staged",
+    "events": [
+      [
+        "TRADE_READY",
+        "TRADE_DONE write staged"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=false",
+        "TRADE_DONE read delivered"
+      ],
+      [
+        "TRADE_READY",
+        "TRADE_PAID buyer=8750 seller=11250 replay=true",
+        "TRADE_DONE again already"
+      ]
+    ],
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    }
+  },
+  "ledgerFaults": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "checks": [
+      {
+        "step": "prepare",
+        "exit": 0,
+        "events": [
+          "TRADE_GUARD invalid oversized cancel closed ok",
+          "TRADE_ERRORS busy rollback restart conflict insufficient overflow missing wrongBook ok",
+          "TRADE_RACE same=true charges=1 sold=1",
+          "TRADE_RACE same=false charges=1 sold=1"
+        ]
+      },
+      {
+        "step": "debit",
+        "exit": 71,
+        "events": []
+      },
+      {
+        "step": "commit",
+        "exit": 72,
+        "events": [
+          "TRADE_RECOVER buyer=10000 seller=10000 paid=0"
+        ]
+      },
+      {
+        "step": "read",
+        "exit": 0,
+        "events": [
+          "TRADE_FINAL buyer=8750 seller=11250 receipts=1 replay=true"
+        ]
+      }
+    ],
+    "verifiedFiles": 4
+  }
+}
