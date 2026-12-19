@@ -1,0 +1,6 @@
+{
+  "baseline": "c2bd913e50d13e6090d2ed8738e6503c191104da95bdcef1b5c339a1b71cfac5",
+  "before": "IMPORT_CUT partial=1 retained=400 repeatBlocked=false",
+  "fixed": "IMPORT_CUT partial=2 retained=400 repeatBlocked=true",
+  "link": "WORLD_IMPORT_OK collision=true interrupted=true archive=true links=true"
+}

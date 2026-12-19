@@ -72,27 +72,29 @@ public final class WorldImport {
     /** 只在主世界和旧维度都已锁定时调用。复制失败不创建完成标记，也不移动原件。 */
     public static WorldImport prepare(Path source, Path destination) throws IOException {
         Path root = source.toAbsolutePath().normalize();
-        Path archive = Files.createTempDirectory(root.getParent(), root.getFileName() + ".cocoheart-archive-");
+        Path pending = root.resolve(PENDING);
+        if (!Files.notExists(pending, LinkOption.NOFOLLOW_LINKS)) throw refuse("unfinished migration", root);
+        Path archive = root.resolveSibling(root.getFileName() + ".cocoheart-archive-" + java.util.UUID.randomUUID());
         var copy = new WorldImport(root, archive, destination);
         try {
-            copy.copyTree();
-            // 先把“正在迁移”落盘。中断后不允许在部分新资料上再跑一次导入。
-            Path pending = root.resolve(PENDING);
-            if (!Files.notExists(pending, LinkOption.NOFOLLOW_LINKS)) throw refuse("unfinished migration", root);
+            copy.walk(false);
+            // 复制第一份数据前就写明本次归档位置，防止意外中止后反复创建大副本。
             SaveFile.replace(pending, tmp -> Files.writeString(tmp, archive.getFileName().toString()));
+            Files.createDirectory(archive);
             SaveFile.confirmDirectory(archive.getParent());
+            copy.walk(true);
             return copy;
         } catch (IOException failure) {
             throw new IOException("CocoHeart: legacy import could not prepare copy. Keep source and " + archive, failure);
         }
     }
 
-    private void copyTree() throws IOException {
+    private void walk(boolean copying) throws IOException {
         Files.walkFileTree(source, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attributes) throws IOException {
                 if (!attributes.isDirectory() || attributes.isOther()) throw refuse("invalid directory", dir);
-                Files.createDirectory(working.resolve(source.relativize(dir)));
+                if (copying) Files.createDirectory(working.resolve(source.relativize(dir)));
                 return FileVisitResult.CONTINUE;
             }
 
@@ -101,7 +103,9 @@ public final class WorldImport {
                 if (!attributes.isRegularFile() || attributes.isSymbolicLink() || attributes.isOther()) {
                     throw refuse("non-regular entry", path);
                 }
-                if (path.equals(source.resolve("session.lock"))) return FileVisitResult.CONTINUE;
+                if (!copying || path.equals(source.resolve("session.lock")) || path.equals(source.resolve(PENDING))) {
+                    return FileVisitResult.CONTINUE;
+                }
                 Path target = working.resolve(source.relativize(path));
                 Files.copy(path, target, LinkOption.NOFOLLOW_LINKS);
                 if (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) || Files.mismatch(path, target) != -1) {
