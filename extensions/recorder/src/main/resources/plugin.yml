@@ -1,0 +1,13 @@
+name: CocoHeartRecorder
+main: cn.hotcoco.cocoheart.recorder.RecorderPlugin
+version: '1.0.0'
+api-version: '26.3'
+folia-supported: true
+commands:
+  cocophase:
+    description: "仅限试验服控制台标记当前预定负载，不生成玩家或业务"
+    usage: "cocophase idle|city|bases|explore|trade|mixed|recovery"
+    permission: cocoheart.recorder.phase
+permissions:
+  cocoheart.recorder.phase:
+    default: op
