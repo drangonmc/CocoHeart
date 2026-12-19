@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.SocketTimeoutException;
 import java.security.MessageDigest;
 import java.util.regex.Pattern;
 
@@ -12,6 +13,9 @@ final class Download {
     private static final long PART = 8L * 1024 * 1024;
     private static final Pattern RANGE = Pattern.compile("bytes ([0-9]+)-([0-9]+)/([0-9]+)");
     private final Console console;
+    private static final int IDLE_MILLIS = 15_000;
+    private static final long WINDOW_NANOS = 30_000_000_000L;
+    private final int idleMillis;
     private final String name;
     private long total = -1;
     private long received;
@@ -19,8 +23,33 @@ final class Download {
     private long milestone;
 
     Download(Console console, String name) {
+        this(console, name, IDLE_MILLIS);
+    }
+
+    Download(Console console, String name, int idleMillis) {
+        this.idleMillis = idleMillis;
         this.console = console;
         this.name = name;
+    }
+
+    // 屏蔽单次小包和短暂停顿。只有一整个观察期几乎没有前进才停下。
+    static boolean stalled(long nanos, long bytes) {
+        return nanos >= WINDOW_NANOS && bytes < 1024;
+    }
+
+    private void retry(IOException failure) {
+        console.endLine();
+        System.out.println("  Retrying " + name + " at byte " + received + "，原因 " + failure.getMessage());
+    }
+
+    private static IOException responseError(int status, long offset) {
+        String reason = switch (status) {
+            case 403 -> "下载请求被拒绝，请检查网络或使用已校验的官方缓存";
+            case 404 -> "官方文件不存在，请核对服务端版本";
+            case 429 -> "请求过于频繁，请稍后重试";
+            default -> "下载响应异常，已接收 " + offset + " 字节";
+        };
+        return new IOException("HTTP " + status + " " + reason);
     }
 
     long copy(URI address, OutputStream output, MessageDigest hash) throws IOException {
@@ -29,7 +58,7 @@ final class Download {
             long start = received;
             var request = (HttpURLConnection) address.toURL().openConnection();
             request.setConnectTimeout(20000);
-            request.setReadTimeout(60000);
+            request.setReadTimeout(idleMillis);
             request.setRequestProperty("Accept-Encoding", "identity");
             request.setRequestProperty("Range", "bytes=" + start + "-" + (start + PART - 1));
             boolean reuse = false;
@@ -40,8 +69,7 @@ final class Download {
                     if (response >= 500 && response <= 599) throw new IOException("Server response " + response);
                 } catch (IOException error) {
                     if (retries++ >= 2) throw error;
-                    console.endLine();
-                    System.out.println("  Retrying " + name + " at byte " + received);
+                    retry(error);
                     continue;
                 }
                 long end;
@@ -59,23 +87,36 @@ final class Download {
                     total = request.getContentLengthLong();
                     end = total;
                 } else {
-                    throw new IOException("Unexpected response " + response + " at byte " + start);
+                    throw responseError(response, start);
                 }
                 if (nextTime == 0) {
                     console.progress(name, 0, total, false);
                     nextTime = System.nanoTime() + 120_000_000L;
                 }
                 try (var input = request.getInputStream()) {
+                    long windowStart = System.nanoTime();
+                    long position = received;
                     byte[] data = new byte[65536];
                     while (true) {
                         int size;
                         try {
                             size = input.read(data);
+                            long elapsed = System.nanoTime() - windowStart;
+                            if (size >= 0 && (end < 0 || received + size < end)) {
+                                if (stalled(elapsed, received + size - position)) {
+                                    throw new IOException("下载进度过慢，30 秒内收到不足 1 KiB");
+                                }
+                                if (elapsed >= WINDOW_NANOS) {
+                                    windowStart = System.nanoTime();
+                                    position = received + size;
+                                }
+                            }
                             if (size < 0 && end >= 0 && received < end) throw new IOException("Download interrupted");
                         } catch (IOException failure) {
-                            if (response != 206 || retries++ >= 2) throw failure;
-                            console.endLine();
-                            System.out.println("  Retrying " + name + " at byte " + received);
+                            IOException reason = failure instanceof SocketTimeoutException
+                                    ? new IOException("下载等待超时，未收到新的数据", failure) : failure;
+                            if (response != 206 || retries++ >= 2) throw reason;
+                            retry(reason);
                             break;
                         }
                         if (size < 0) { reuse = true; break; }
