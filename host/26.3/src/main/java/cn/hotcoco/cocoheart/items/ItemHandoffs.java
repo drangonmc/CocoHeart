@@ -430,12 +430,14 @@ public final class ItemHandoffs {
             change.commit();
             return item.chunkPosition();
         }
-        if (!(entity instanceof ContainerEntity) || node.parent != null
-                || (node.passengers != null && node.passengers.length != 0)) return null;
-        var origin = (ServerLevel) entity.level();
+        // 动物乘船时只在拆开乘坐关系之前采一次整船。拆开后不能拿空座覆盖它，驾驶者仍归玩家档。
+        if (node.parent != null || entity.isPassenger() || (node.passengers != null && node.passengers.length != 0)
+                || !(entity.level() instanceof ServerLevel origin)) return null;
+        if (!(entity instanceof ContainerEntity) && !pendingRider(entity, origin, entity.chunkPosition())) return null;
+        if (entity.moonrise$hasAnyPlayerPassengers()) return null;
         var change = new Change(origin);
         var pos = entity.chunkPosition();
-        if (!change.cargo(entity, origin, pos, "departing")) return null;
+        if (!change.cargo(entity, origin, pos, "departing", origin, pos)) return null;
         change.commit();
         return pos;
     }
@@ -470,10 +472,35 @@ public final class ItemHandoffs {
         }
     }
 
+    // 先下船再只保存船的终点时，原区块的旧船仍带着这个乘客。两份状态要一起复原。
+    private static void mobSeat(Entity vehicle, Entity passenger, boolean mounted) {
+        if (!(vehicle instanceof ContainerEntity) || !(passenger instanceof net.minecraft.world.entity.Mob)
+                || !vehicle.persist || !passenger.persist || !passenger.valid || !vehicle.valid
+                || vehicle.isPassenger() || vehicle.isRemoved() || passenger.isRemoved()
+                || vehicle.level() != passenger.level() || !(vehicle.level() instanceof ServerLevel level)
+                || level.noSave() || vehicle.moonrise$hasAnyPlayerPassengers() || passenger.moonrise$hasAnyPlayerPassengers()) return;
+        var change = new Change(level);
+        if (!change.cargo(vehicle, level, vehicle.chunkPosition(), "arrived", level, passenger.chunkPosition())) return;
+        if (!mounted && !change.cargo(passenger, level, passenger.chunkPosition(), "arrived")) return;
+        change.commit();
+        passenger.cocoheart$pendingCargoRider = !mounted;
+    }
+
+    private static boolean pendingRider(Entity entity, ServerLevel level, ChunkPos pos) {
+        if (!entity.cocoheart$pendingCargoRider) return false;
+        entity.cocoheart$pendingCargoRider = level.getServer().cocoheart$items.groups.outstanding(
+                key(level, true, pos.x(), pos.z()), image -> image.getCompound("Edits").orElseThrow()
+                        .getCompound(entity.getStringUUID()).map(tag -> tag.contains("CargoSnapshot")).orElse(false));
+        return entity.cocoheart$pendingCargoRider;
+    }
+
     /** 载货船有人驾驶时由玩家档保管。上下船才交接，不在每次跨线时复制整船。 */
     public static void riderChanged(Entity vehicle, Entity passenger, boolean mounted) {
-        if (!(vehicle instanceof ContainerEntity) || !(passenger instanceof ServerPlayer rider)
-                || !vehicle.persist || vehicle.isRemoved() || rider.isRemoved() || !storedPlayer(rider)
+        if (!(passenger instanceof ServerPlayer rider)) {
+            mobSeat(vehicle, passenger, mounted);
+            return;
+        }
+        if (!(vehicle instanceof ContainerEntity) || !vehicle.persist || vehicle.isRemoved() || rider.isRemoved() || !storedPlayer(rider)
                 || rider.connection == null || rider.connection.isDisconnected() || rider.hasDisconnected()
                 || vehicle.level() != rider.level() || vehicle.isPassenger()) return;
         var level = rider.level();
@@ -516,20 +543,31 @@ public final class ItemHandoffs {
             item.cocoheart$tracked = item.cocoheart$storedAt != null;
             return;
         }
-        if (entity instanceof ContainerEntity && !entity.isPassenger() && !entity.isVehicle()
+        if ((entity instanceof ContainerEntity || entity.cocoheart$pendingCargoRider)
+                && !entity.isPassenger() && !entity.moonrise$hasAnyPlayerPassengers()
                 && !entity.isRemoved() && entity.level() instanceof ServerLevel level) {
-            moveCargo(entity, level, new ChunkPos(oldX, oldZ));
+            var before = new ChunkPos(oldX, oldZ);
+            if (entity instanceof ContainerEntity || pendingRider(entity, level, before)) moveCargo(entity, level, before);
         }
     }
 
     private static void moveCargo(Entity entity, ServerLevel origin, ChunkPos from) {
         var destination = (ServerLevel) entity.level();
         var change = new Change(destination);
-        if (!change.cargo(entity, destination, entity.chunkPosition(), "arrived")) return;
+        if (!change.cargo(entity, destination, entity.chunkPosition(), "arrived", origin, from)) return;
         if (origin != destination || !from.equals(entity.chunkPosition())) {
             change.cargo(entity, origin, from, "removed");
         }
         change.commit();
+        if (!(entity instanceof ContainerEntity)) entity.cocoheart$pendingCargoRider = true;
+    }
+
+    /** 下船后的动物仍可能在当前区块内走动。旧快照不能把已写入的新位置拉回船边。 */
+    public static void savingRider(Entity rider) {
+        if (!(rider.level() instanceof ServerLevel level) || level.noSave() || rider.isRemoved()
+                || !rider.shouldBeSaved() || !pendingRider(rider, level, rider.chunkPosition())) return;
+        var change = new Change(level);
+        if (change.cargo(rider, level, rider.chunkPosition(), "arrived")) change.commit();
     }
 
     /** 首次正常保存记住落点，后续的跨区块交接在离开时登记。这里也处理未经过常规移动的保存。 */
@@ -555,7 +593,7 @@ public final class ItemHandoffs {
             gone.commit();
             return;
         }
-        if (!(entity instanceof ContainerEntity)) return;
+        if (!(entity instanceof ContainerEntity) && !pendingRider(entity, level, entity.chunkPosition())) return;
         var change = new Change(level);
         // 销毁通知早于乘客脱离，不能等待已被移除的车船再发一次下车通知。
         var rider = soleRider(entity);
@@ -879,6 +917,10 @@ public final class ItemHandoffs {
         }
 
         boolean cargo(Entity entity, ServerLevel world, ChunkPos pos, String movement) {
+            return cargo(entity, world, pos, movement, null, null);
+        }
+
+        boolean cargo(Entity entity, ServerLevel world, ChunkPos pos, String movement, ServerLevel origin, ChunkPos from) {
             var record = new CompoundTag();
             record.putString("CargoMove", movement);
             record.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
@@ -892,10 +934,26 @@ public final class ItemHandoffs {
                     if (!entity.save(out)) return false;
                     saved = out.buildResult();
                 }
+                // 乘客可能上次还是独立实体。只按整船实际存下的身份清除出发区块的旧副本。
+                if (origin != null && saved.contains("Passengers")) retireRiders(saved, origin, from);
                 record.put("CargoSnapshot", saved);
             }
             edit(world, true, pos.x(), pos.z(), entity.getStringUUID(), record);
             return true;
+        }
+
+        private void retireRiders(CompoundTag vehicle, ServerLevel origin, ChunkPos from) {
+            for (var tag : vehicle.getListOrEmpty("Passengers")) {
+                var rider = (CompoundTag) tag;
+                String type = rider.getString("id").orElseThrow();
+                if ("minecraft:player".equals(type)) throw new IllegalStateException("Player stored as cargo passenger");
+                var id = rider.read("UUID", net.minecraft.core.UUIDUtil.CODEC).orElseThrow();
+                var remove = new CompoundTag();
+                remove.putString("id", type);
+                remove.putString("CargoMove", "removed");
+                edit(origin, true, from.x(), from.z(), id.toString(), remove);
+                if (rider.contains("Passengers")) retireRiders(rider, origin, from);
+            }
         }
 
         void edit(ServerLevel world, boolean entities, int x, int z, String id, CompoundTag value) {

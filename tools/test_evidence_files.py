@@ -102,3 +102,55 @@ class PublishedEvidence(unittest.TestCase):
             for name in ("cancel-local", "cancel-far", "cancel-world", "cancel-async"):
                 self.assertEqual(live[name]["events"], 1 if key == "current" else 0)
                 self.assertEqual(live[name]["accepted"], key != "current")
+
+    def test_cargo_riders_both_reopens_and_retained_failures(self):
+        evidence = Path(__file__).resolve().parents[1] / "docs/evidence/cargo-riders.json"
+        proof = json.loads(evidence.read_text("utf8"))
+        self.assertFalse(proof["targetAccepted"])
+        old = {v["case"]: v for v in proof["older"]}
+        self.assertEqual(old["source"]["gameBothReopens"]["diamonds"], 0)
+        self.assertEqual(old["target"]["gameBothReopens"]["diamonds"], 34)
+        self.assertTrue(old["first-flight"]["originalProbePassed"])
+        self.assertFalse(old["first-flight"]["accepted"])
+        self.assertGreater(old["first-flight"]["duplicateWarnings"], 0)
+        self.assertEqual(len(old["second-board"]["gameBothReopens"]["pigLocations"]), 2)
+        self.assertEqual(old["third-leave"]["gameBothReopens"]["pigLocations"], [])
+        samples = {v["case"]: v for v in proof["current"]}
+        expected = {"source", "target", "flight", "shutdown", "cross", "local"}
+        expected.update(prefix + "-" + mode for prefix in ("board", "leave") for mode in ("source", "target", "flight"))
+        expected.update(prefix + "-" + mode for prefix in ("walk", "remove") for mode in ("source", "target"))
+        self.assertEqual(set(samples), expected)
+        self.assertEqual(len(proof["current"]), len(expected))
+        self.assertEqual(proof["seating"]["beforeTicks"], [["overworld", "0", "boat"], ["overworld", "0", "loose"]])
+        self.assertTrue(proof["seating"]["newBoardingEventMatchesOriginal"])
+        self.assertEqual(proof["seating"]["afterTicks"], proof["seating"]["second"])
+        self.assertEqual(proof["seating"]["recoveredPosition"], [[4.5, 8.5]])
+        self.assertEqual(samples["leave-flight"]["recoveredPigPositions"], [[9.5, 11.5]])
+        self.assertNotEqual(proof["beforeWorldTicks"]["previousSaved"], proof["beforeWorldTicks"]["previousRecovered"])
+        for name, sample in samples.items():
+            with self.subTest(name=name):
+                self.assertEqual(sample["program"], proof["program"])
+                self.assertTrue(sample["accepted"])
+                self.assertEqual(sample["duplicateWarnings"], 0)
+                self.assertEqual(len(sample["logs"]), 4)
+                current = sample["gameBothReopens"]
+                self.assertEqual((current["diamonds"], current["minecartEmeralds"]), (17, 23))
+                self.assertEqual(len(current["boats"]), 1)
+                expected_boat = "NORMAL/0" if name.endswith("flight") else (
+                    "NORMAL/1" if name in ("cross", "local") else "THE_END/8")
+                self.assertEqual(current["boats"], [expected_boat])
+                if name.startswith("remove-"):
+                    self.assertFalse(current["pigLocations"])
+                elif name.startswith("walk-"):
+                    self.assertEqual(current["pigLocations"], ["NORMAL/1/loose"])
+                elif name.startswith("leave-"):
+                    self.assertEqual(current["pigLocations"], ["NORMAL/0/loose"])
+                else:
+                    self.assertEqual(current["pigLocations"], [expected_boat + "/aboard"])
+                    self.assertEqual(current["riderOnBoat"], 1)
+                self.assertEqual(len(current["disk"]), 1 + len(current["pigLocations"]))
+                self.assertEqual(sample["beforeTicks"], current["disk"])
+                if name == "flight":
+                    self.assertEqual(sample["diskBeforeRecovery"], [])
+                if name == "target":
+                    self.assertEqual(len(sample["diskBeforeRecovery"]), 4)

@@ -1,7 +1,17 @@
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.java
-@@ -3428,6 +3428,9 @@
+@@ -2713,7 +2713,8 @@
+     }
+
+     public boolean save(final ValueOutput output) {
+-        return !this.isPassenger() && this.saveAsPassenger(output);
++        // A rider temporarily detached for transfer is already in the vehicle handoff.
++        return !this.cocoheart$movingPassengerTree && !this.isPassenger() && this.saveAsPassenger(output);
+     }
+
+     public void saveWithoutId(final ValueOutput output) {
+@@ -3428,6 +3429,9 @@
              return false;
          }
 
@@ -11,7 +21,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
          if (!entityToRide.couldAcceptPassenger()) {
              return false;
          }
-@@ -3470,6 +3473,9 @@
+@@ -3470,6 +3474,9 @@
                  this.stopRiding();
              }
 
@@ -21,7 +31,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
              this.setPose(Pose.STANDING);
              this.vehicle = entityToRide;
              this.vehicle.addPassenger(this);
-@@ -3547,6 +3553,7 @@
+@@ -3547,6 +3554,7 @@
 
              this.passengers = ImmutableList.copyOf(newPassengers);
          }
@@ -29,7 +39,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
      }
 
      // Paper start - Force entity dismount during teleportation
-@@ -3594,6 +3601,7 @@
+@@ -3594,6 +3602,7 @@
              this.passengers = this.passengers.stream().filter(p -> p != passenger).collect(ImmutableList.toImmutableList());
          }
 
@@ -37,7 +47,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
          passenger.boardingCooldown = 60;
          return true; // CraftBukkit
      }
-@@ -4242,6 +4250,24 @@
+@@ -4242,6 +4251,25 @@
          public Entity root;
          @Nullable
          public EntityTreeNode[] passengers;
@@ -45,6 +55,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
 +        private @Nullable ServerLevel cocoheart$fromWorld;
 +
 +        private void cocoheart$depart() {
++            if (this.cocoheart$origin != null) return;
 +            this.cocoheart$origin = cn.hotcoco.cocoheart.items.ItemHandoffs.departing(this);
 +            if (this.cocoheart$origin != null) this.cocoheart$fromWorld = (ServerLevel)this.root.level();
 +        }
@@ -62,7 +73,50 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
 
          public EntityTreeNode(EntityTreeNode parent, Entity root) {
              this.parent = parent;
-@@ -4463,6 +4489,7 @@
+@@ -4290,6 +4318,7 @@
+                     queue.add(passenger);
+                     newPassengers.add(passenger.root);
+                     passenger.root.vehicle = curr.root;
++                    passenger.root.cocoheart$movingPassengerTree = false;
+                 }
+
+                 curr.root.passengers = ImmutableList.copyOf(newPassengers);
+@@ -4366,10 +4395,25 @@
+         return root;
+     }
+
++    // A local teleport moves each member separately while the usual passenger links are absent.
++    private boolean cocoheart$movingPassengerTree;
++    public boolean cocoheart$pendingCargoRider;
++
++    public final void cocoheart$crossedChunk(final int oldX, final int oldZ) {
++        if (!this.cocoheart$movingPassengerTree) {
++            cn.hotcoco.cocoheart.items.ItemHandoffs.crossedChunk(this, oldX, oldZ);
++        }
++    }
++
+     protected EntityTreeNode detachPassengers() {
+         ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot adjust passengers/vehicle off of the main thread");
+
+         EntityTreeNode root = new EntityTreeNode(null, this);
++        // Before unlinking, the vehicle save still contains its living passengers. A player owns their own vehicle.
++        if (this.isVehicle() && this instanceof net.minecraft.world.entity.vehicle.ContainerEntity
++                && !this.moonrise$hasAnyPlayerPassengers()) {
++            root.cocoheart$depart();
++        }
+         java.util.ArrayDeque<EntityTreeNode> queue = new java.util.ArrayDeque<>();
+         queue.add(root);
+         EntityTreeNode curr;
+@@ -4387,6 +4431,8 @@
+
+             for (int i = 0; i < passengers.size(); ++i) {
+                 Entity passenger = passengers.get(i);
++                // A removal event may synchronously save the origin before the next member leaves.
++                if (root.cocoheart$origin != null) passenger.cocoheart$movingPassengerTree = true;
+                 passenger.vehicle = null;
+                 queue.addLast(treePassengers[i] = new EntityTreeNode(curr, passenger));
+             }
+@@ -4463,6 +4509,7 @@
                      // invoke post dimension change now
                      for (EntityTreeNode node : fullTree) {
                          node.root.postChangeDimension();
@@ -70,7 +124,42 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
                      }
 
                      if (teleportComplete != null) {
-@@ -4660,6 +4687,7 @@
+@@ -4560,6 +4607,7 @@
+
+         Entity copy = this.getType().create(destination, EntitySpawnReason.DIMENSION_TRAVEL);
+         copy.restoreFrom(this);
++        copy.cocoheart$movingPassengerTree = this.cocoheart$movingPassengerTree;
+         copy.transform(pos, yaw, pitch, velocity);
+         // vanilla code used to call remove _after_ copying, and some stuff is required to be after copy - so add hook here
+         // for example, clearing of inventory after switching dimensions
+@@ -4630,7 +4678,17 @@
+             }
+
+             for (EntityTreeNode entity : passengerTree.getFullTree()) {
+-                entity.root.teleportSyncSameRegion(pos, yaw, pitch, velocity);
++                if (!hasPassengers || !(entity.root instanceof net.minecraft.world.entity.vehicle.ContainerEntity)) {
++                    entity.root.teleportSyncSameRegion(pos, yaw, pitch, velocity);
++                } else {
++                    final boolean detached = entity.root.cocoheart$movingPassengerTree;
++                    entity.root.cocoheart$movingPassengerTree = true;
++                    try {
++                        entity.root.teleportSyncSameRegion(pos, yaw, pitch, velocity);
++                    } finally {
++                        entity.root.cocoheart$movingPassengerTree = detached;
++                    }
++                }
+             }
+
+             if (hasPassengers) {
+@@ -4640,6 +4698,7 @@
+
+                 // adjust entities to final position
+                 passengerTree.adjustRiders(true);
++                passengerTree.cocoheart$finishCargo();
+
+                 // the tracker clear/add logic is only used in the same region, as the other logic
+                 // performs add/remove from world logic which will also perform add/remove tracker logic
+@@ -4660,6 +4719,7 @@
          }
 
          for (EntityTreeNode node : fullPassengerTree) {
@@ -78,7 +167,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
              node.root = node.root.transformForAsyncTeleport(destination, pos, yaw, pitch, velocity);
          }
 
-@@ -4956,6 +4984,7 @@
+@@ -4956,6 +5016,7 @@
 
          for (EntityTreeNode node : fullPassengerTree) {
              // we will update pos/rot/speed later
@@ -86,7 +175,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
              node.root = node.root.transformForAsyncTeleport(destination, null, null, null, null);
              // set portal cooldown
              node.root.setPortalCooldown();
-@@ -6266,6 +6295,7 @@
+@@ -6266,6 +6327,7 @@
          // Paper end - rewrite chunk system
          org.bukkit.craftbukkit.event.CraftEventFactory.callEntityRemoveEvent(this, cause); // CraftBukkit
          final boolean alreadyRemoved = this.removalReason != null; // Paper - Folia schedulers
@@ -102,7 +191,7 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
          ((ChunkSystemEntity)entity).moonrise$setSectionY(newSectionY);
          ((ChunkSystemEntity)entity).moonrise$setSectionZ(newSectionZ);
 +        if (sectionX != newSectionX || sectionZ != newSectionZ) {
-+            cn.hotcoco.cocoheart.items.ItemHandoffs.crossedChunk(entity, sectionX, sectionZ);
++            entity.cocoheart$crossedChunk(sectionX, sectionZ);
 +        }
 
          if (old.isEmpty()) {
