@@ -56,6 +56,10 @@ public final class ViewProbe {
             waiting.set(false);
             return;
         }
+        if (Files.isRegularFile(Path.of("frame-check.trial"))) {
+            waiting.set(false);
+            return;
+        }
         // 这张平坦图只有 Y=-64 的一层黄绿色混凝土，地面上表面在 -63。
         double length = (-63 - eye.y()) / direction.y();
         int x = (int) Math.floor(eye.x() + length * direction.x());

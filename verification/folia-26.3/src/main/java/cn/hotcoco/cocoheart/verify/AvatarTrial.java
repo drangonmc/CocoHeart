@@ -20,6 +20,8 @@ public final class AvatarTrial extends JavaPlugin implements Listener {
     private final boolean settle = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("settle.trial"));
     private final boolean turn = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("turn.trial"));
     private final AtomicInteger holes = new AtomicInteger();
+    private final AtomicInteger ridges = new AtomicInteger();
+    private static final int HILLS = 42;
     private int moves;
     private final AtomicInteger joined = new AtomicInteger();
 
@@ -41,7 +43,29 @@ public final class AvatarTrial extends JavaPlugin implements Listener {
     public void joined(PlayerJoinEvent event) {
         Player pilot = event.getPlayer();
         if (!"CocoView".equals(pilot.getName()) || joined.incrementAndGet() != 1) throw new IllegalStateException("actor");
-        if (ground && java.nio.file.Files.isRegularFile(java.nio.file.Path.of("hole.trial"))) {
+        if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("relief.trial"))) {
+            // 两段各七个区块长，三个区块宽。阶梯和凸起与地面同色，遮挡单独测。
+            var world = pilot.getWorld();
+            for (int step = 0; step < 14; step++) {
+                for (int cross = -1; cross <= 1; cross++) {
+                    int a = step < 7 ? 55 + step : 62 + cross;
+                    int b = step < 7 ? cross : 3 + step - 7;
+                    Bukkit.getRegionScheduler().run(this, world, a, b, task -> {
+                        if (!Bukkit.isOwnedByCurrentRegion(world, a, b)) throw new IllegalStateException("relief owner");
+                        for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) {
+                            int x = 16 * a + i, z = 16 * b + j;
+                            int height = 1 + (int) (5 * (1 + Math.sin(x * .15) * Math.cos(z * .14)));
+                            for (int y = 1; y <= height; y++) {
+                                world.getBlockAt(x, -64 + y, z).setType(Material.LIME_CONCRETE, false);
+                            }
+                        }
+                        ridges.incrementAndGet();
+                    });
+                }
+            }
+        }
+        boolean cover = java.nio.file.Files.isRegularFile(java.nio.file.Path.of("cover.trial"));
+        if (ground && (cover || java.nio.file.Files.isRegularFile(java.nio.file.Path.of("hole.trial")))) {
             // 对照用的两个空区块由各自地区处理。已有地面与自然缺口分开核对。
             for (int chunk : new int[]{56, 57}) {
                 var world = pilot.getWorld();
@@ -50,7 +74,9 @@ public final class AvatarTrial extends JavaPlugin implements Listener {
                     for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
                         var block = world.getBlockAt(16 * chunk + x, -64, z);
                         if (block.getType() != Material.LIME_CONCRETE) throw new IllegalStateException("wrong test floor");
-                        block.setType(Material.AIR, false);
+                        if (cover) {
+                            world.getBlockAt(16 * chunk + x, -57, z).setType(Material.RED_CONCRETE, false);
+                        } else block.setType(Material.AIR, false);
                     }
                     holes.incrementAndGet();
                 });
@@ -74,8 +100,12 @@ public final class AvatarTrial extends JavaPlugin implements Listener {
     }
 
     private void glide(Player pilot) {
-        if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("hole.trial")) && holes.get() != 2) {
+        if ((java.nio.file.Files.isRegularFile(java.nio.file.Path.of("hole.trial")) || java.nio.file.Files.isRegularFile(java.nio.file.Path.of("cover.trial"))) && holes.get() != 2) {
             throw new IllegalStateException("control missing");
+        }
+        if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("relief.trial"))) {
+            if (ridges.get() != HILLS) throw new IllegalStateException("incomplete relief");
+            getLogger().info("AVATAR_RELIEF " + ridges.get());
         }
         int[] steps = {0};
         double[] origin = {pilot.getX(), pilot.getZ()};
