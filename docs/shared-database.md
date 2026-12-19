@@ -37,6 +37,10 @@
 
 [本地 SQLite 交易簿](trades.md)已提供可选的同账成交与领货接口，验证中断、锁库和回执丢失。它只负责插件自有的交易文件。以上通用共享服务、MySQL 和 Redis 接入仍需分别验收。
 
+## 最新的双插件对照
+
+[商店和领取插件](two-counters.md)已在 SQLite 和独立 MySQL、Redis 两种配置下各跑六个阶段。已覆盖实物寄存、付款、回执缺失与错买家、断线前取得的旧回执、满背包、交付中断和重开。仍是独立试验插件，SQLite 负责成交，MySQL 只核对回执，Redis 只作提醒。不能据此宣称已有通用数据库服务、生产业务迁移或跨服恢复保证。
+
 ## 当前证据
 
 官方程序和交付包都带有 MySQL Connector/J 9.2.0 与 SQLite JDBC 3.49.1.0。最初未在两份依赖清单中发现独立的 Redis 客户端。首轮只做驱动预检。详见[运行记录](evidence/database-readiness.json)。在已取得游戏使用协议同意的隔离环境可用 `python tools/world_trial.py --case database --candidate "<候选目录>" --accept-eula` 复测。试验只在本轮插件目录建立临时文件。没有读取现有插件的数据配置、没有连 MySQL 或 Redis，也没有在核心中启用数据库服务。
