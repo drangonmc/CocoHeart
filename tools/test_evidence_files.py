@@ -28,3 +28,23 @@ class PublishedEvidence(unittest.TestCase):
             self.assertEqual(current["program"], current[sample]["program"], sample)
         self.assertFalse(current["targetAccepted"])
         self.assertEqual(current["targetPlayers"], 200)
+
+    def test_import_build_and_archives(self):
+        root = Path(__file__).resolve().parents[1] / "docs/evidence"
+        release = json.loads((root / "import-build.json").read_text("utf8"))
+        self.assertEqual(set(release["evidence"]), {"legacy-world-import", "import-cut", "import-plan",
+                                                   "local-diagnosis", "delivery-diagnosis"})
+        for name, expected in release["evidence"].items():
+            self.assertEqual(hashlib.sha256((root / (name + ".json")).read_bytes()).hexdigest(), expected, name)
+        diagnostic = json.loads((root / "delivery-diagnosis.json").read_text("utf8"))
+        self.assertEqual(diagnostic["program"], release["program"])
+        migration = release["migration"]
+        self.assertEqual(migration["program"], release["program"])
+        self.assertEqual(migration["again"]["imports"], 0)
+        self.assertEqual(migration["first"], migration["second"])
+        self.assertEqual(sum(info["extras"] for info in migration["first"].values()), 10)
+        for label in ["seed", "migrate", "again"]:
+            self.assertEqual(migration[label]["barrels"], [["NETHER", "2", "17"], ["THE_END", "21", "29"]])
+        for key in ["conflict", "interrupted"]:
+            self.assertEqual(migration["refusals"][key]["code"], 70)
+            self.assertFalse(migration["refusals"][key]["saved"])
