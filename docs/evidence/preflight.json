@@ -1,0 +1,38 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "cases": {
+    "unsafePath": 1,
+    "empty": 2,
+    "offline": 2,
+    "badCache": 2,
+    "cacheOnly": 0,
+    "expandedOnly": 0,
+    "badCacheWithExpanded": 2,
+    "badLibrary": 2,
+    "rebuildable": 0,
+    "differentRepo": 2
+  },
+  "drip-before": {
+    "slowStopped": false,
+    "previousKept": false,
+    "elapsedMs": 35163,
+    "log": "c366b7522c50813142962744ce8c0fde6a31941f85e4bad0dca97caa161491fb"
+  },
+  "drip-after": {
+    "slowStopped": true,
+    "previousKept": true,
+    "elapsedMs": 30595,
+    "log": "dc7d38706722ba7877491938d83373a3c5b3f1cedae149aa75afe2ca223eb197"
+  },
+  "internal": "aecfc1e58be33e2353f2e2fc4b80a91bbe79c18618235c7cf8b2dc131ab0fa29",
+  "resumedAt": [
+    4096,
+    8200
+  ],
+  "status": [
+    403,
+    404,
+    429,
+    503
+  ]
+}
