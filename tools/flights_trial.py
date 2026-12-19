@@ -25,40 +25,7 @@ import region_trial
 import storage_trial
 import world_trial
 import velocity_trial
-
-
-class FrameBuffer:
-    """每名测试角色只积累自己的半帧，不替其他三个角色等待剩余字节。"""
-    def __init__(self):
-        self.data = bytearray()
-
-    def feed(self, block):
-        if not block:
-            raise EOFError("试验连接关闭")
-        self.data.extend(block)
-        offset = 0
-        while offset < len(self.data):
-            size = 0
-            end = len(self.data) + 1
-            for i in range(3):
-                if offset + i >= len(self.data):
-                    break
-                byte = self.data[offset + i]
-                size |= (byte & 127) << (7 * i)
-                if byte < 128:
-                    if size == 0:
-                        raise ValueError("空帧")
-                    end = offset + i + 1 + size
-                    if end > len(self.data):
-                        break
-                    yield io.BytesIO(self.data[offset:end])
-                    offset = end
-                    break
-            else:
-                raise ValueError("长度前缀超过三字节")
-            if end > len(self.data):
-                break
-        del self.data[:offset]
+from trial_protocol import FrameBuffer
 
 
 class Downstream:

@@ -12,13 +12,13 @@ import subprocess
 import sys
 import tempfile
 import time
-import uuid
 from zipfile import ZipFile
 
 import player_trial as local
 import reference
 import region_trial
 import storage_trial
+from trial_protocol import profile
 
 NAMES = ("CocoA", "CocoB", "CocoC")
 CLICKS = {
@@ -36,10 +36,6 @@ EXTRA = {"boots": ("LEATHER_BOOTS", 1), "offhand": ("GLOWSTONE_DUST", 2)}
 RECIPE_MODES = ("recipe-player", "recipe-chunk")
 BOOK_MODES = ("book-player", "book-chunk")
 INTERRUPT = ("players", "chunks", "transit", "contest", "hopper", *RECIPE_MODES, *BOOK_MODES)
-
-
-def profile(name):
-    return uuid.UUID(bytes=hashlib.md5(("OfflinePlayer:" + name).encode()).digest(), version=3)
 
 
 def prepare(home):
