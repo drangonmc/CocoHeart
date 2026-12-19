@@ -1,0 +1,113 @@
+{
+  "internal": "aecfc1e58be33e2353f2e2fc4b80a91bbe79c18618235c7cf8b2dc131ab0fa29",
+  "runs": {
+    "proxied": {
+      "received": 2533,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "sha256": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "backendThreshold": 256,
+      "clientThreshold": 256,
+      "log": "8fd2526f52e0401cc903494041600851b403329b5c29a57be43519e69e9e564e",
+      "server": "81992fe7823cfb672f943f555fda909ef55260c0bd8c4f34c6908b0ae862bbe3",
+      "logServer": "b317188dc33935c3e11d08157c2a960ab787c3bac16124cfcf03035b9ef2a2cc",
+      "wireWithoutPrefixes": 15916288,
+      "firstGap": null
+    },
+    "proxy-none": {
+      "received": 2268,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "sha256": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "backendThreshold": -1,
+      "clientThreshold": -1,
+      "log": "d09b12c317c16b554aade2ac75cae1eb149678d33d7ea559f67bb6091809d959",
+      "server": "81992fe7823cfb672f943f555fda909ef55260c0bd8c4f34c6908b0ae862bbe3",
+      "logServer": "0d5dd087432851bf7b06e6d3d2641a96374732a60356f7d73266762dd37c1e0e",
+      "wireWithoutPrefixes": 86495450,
+      "firstGap": null
+    },
+    "proxy-front": {
+      "received": 2553,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "sha256": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "backendThreshold": -1,
+      "clientThreshold": 256,
+      "log": "350b9097a19cef69865b88d63e532db35488c4a6448946d15970244900aaae9c",
+      "server": "81992fe7823cfb672f943f555fda909ef55260c0bd8c4f34c6908b0ae862bbe3",
+      "logServer": "6f294b99c20040e4a765ce443ac7e9fc3dd9453efe58655b42a84c5efab33d82",
+      "wireWithoutPrefixes": 16068213,
+      "firstGap": null
+    },
+    "proxy-back": {
+      "received": 2234,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "sha256": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "backendThreshold": 256,
+      "clientThreshold": -1,
+      "log": "8d3902c70ea446ccd57511acd63a039eaee07dc4d2ecd784df80a99d393ee7f0",
+      "server": "81992fe7823cfb672f943f555fda909ef55260c0bd8c4f34c6908b0ae862bbe3",
+      "logServer": "a43042f7d5406a452d3d0511377c0fb9c662f2702fa93537476c6d8d11d08309",
+      "wireWithoutPrefixes": 85446423,
+      "firstGap": null
+    },
+    "proxy-off": {
+      "received": 2020,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 14,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "sha256": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "backendThreshold": -1,
+      "clientThreshold": -1,
+      "log": "dbfaf1491d452d2f729daec2b63bea8154f28f7a45853462b88d6ab97eb686f1",
+      "server": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "logServer": "ef1255979a65eb10b7ede422a9d4798de331091c24d29785b1de74d03553628d",
+      "wireWithoutPrefixes": 77326598,
+      "firstGap": [
+        129,
+        [
+          3
+        ]
+      ]
+    },
+    "proxy-both-off": {
+      "received": 2331,
+      "missing": 0,
+      "ahead": 0,
+      "front3": 0,
+      "serverMissing": 0,
+      "serverAhead": 0,
+      "sha256": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "backendThreshold": 256,
+      "clientThreshold": 256,
+      "log": "afeb9e62b8a4856f3635f26ae0411598d9118b2949efce4c4215830dc8b8d651",
+      "server": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "logServer": "1ebfd2d386ce6f47ee85e75b02845c28266b937b4598f938b08c53495e8e7623",
+      "wireWithoutPrefixes": 14752620,
+      "firstGap": null
+    }
+  },
+  "plugins": {
+    "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1",
+    "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+    "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3",
+    "MintAutoBroadcast": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5",
+    "Quick-EnderChest": "b6128525738b9144a01b70897a9154c6a3c25f9411b3c9ced5a38261d4735605"
+  }
+}
