@@ -99,13 +99,16 @@ final class ItemRecovery {
         UUID id = UUID.fromString(data.getString("Player").orElseThrow());
         Path path = storage.getLevelPath(LevelResource.PLAYER_DATA_DIR).resolve(id + ".dat");
         Path backup = path.resolveSibling(id + ".dat_old");
+        // 先核对主档和轮换位置，不能等上一名玩家已经保存后才发现这里不是普通文件。
+        TradeGuard.checkTarget(path);
+        TradeGuard.checkTarget(backup);
         var target = Files.notExists(path) && Files.notExists(backup)
                 ? data.getCompound("Initial").orElseThrow(() -> new IOException("Missing player " + id)).copy()
                 : NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap());
         if (!target.read("UUID", UUIDUtil.CODEC).orElseThrow().equals(id)) {
             throw new IOException("Player identity mismatch " + id);
         }
-        if (!write) TradeGuard.preflight(path.getParent(), id, data);
+        if (!write) TradeGuard.preflight(path.getParent(), id, data, target);
         if (version.equals(target.getStringOr(ItemHandoffs.STAMP, ""))) {
             if (data.contains(TradeState.KEY)) {
                 if (!data.getCompound(TradeState.KEY).equals(target.getCompound(TradeState.KEY))) {

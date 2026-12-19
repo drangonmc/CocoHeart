@@ -16,6 +16,7 @@ import net.minecraft.world.level.storage.ValueInput;
 /** 核对文件保存在世界根目录。单独恢复 players 时不能把背包和独立凭据一起回退。 */
 public final class TradeGuard {
     private static final String REVISION = "handoff";
+    private static final String CHECKED = "cocoheart:requires_trade_checkpoint";
     private static final String FOLDER = "cocoheart-trade-checks";
     private static final System.Logger LOG = System.getLogger(TradeGuard.class.getName());
 
@@ -105,7 +106,14 @@ public final class TradeGuard {
         return record.getCompound("state").orElseThrow(() -> new IOException("Missing trade state"));
     }
 
-    static void preflight(Path playerDir, UUID id, CompoundTag player) throws IOException {
+    static void checkTarget(Path path) throws IOException {
+        if (!Files.notExists(path, LinkOption.NOFOLLOW_LINKS) && !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Expected regular player save or backup: " + path);
+        }
+    }
+
+    static void preflight(Path playerDir, UUID id, CompoundTag player, CompoundTag current) throws IOException {
+        savedState(current);
         if (player.contains(TradeState.KEY) && player.getCompound(TradeState.KEY).isEmpty()) {
             throw new IOException("Invalid trade snapshot");
         }
@@ -113,8 +121,14 @@ public final class TradeGuard {
         read(file(playerDir, id), id);
     }
 
-    private static CompoundTag diskState(Path target) throws IOException {
+    private record DiskState(CompoundTag state, boolean checked) {}
+
+    private static DiskState diskState(Path target) throws IOException {
         var old = NbtIo.readCompressed(target, NbtAccounter.unlimitedHeap());
+        return new DiskState(savedState(old), old.contains(CHECKED));
+    }
+
+    private static CompoundTag savedState(CompoundTag old) throws IOException {
         if (old.contains(TradeState.KEY)) {
             return old.getCompound(TradeState.KEY).orElseThrow(() -> new IOException("Invalid saved trade state"));
         }
@@ -122,8 +136,8 @@ public final class TradeGuard {
         return legacy != null && legacy.contains(ItemHandoffs.TRADE_RECEIPTS) ? TradeState.convert(legacy) : null;
     }
 
-    private static boolean matches(CompoundTag expected, CompoundTag actual) {
-        return expected == null ? actual == null || !actual.contains(REVISION) : expected.equals(actual);
+    private static boolean matches(CompoundTag expected, CompoundTag actual, boolean checked) {
+        return expected == null ? !checked && (actual == null || !actual.contains(REVISION)) : expected.equals(actual);
     }
 
     /** 主档已替换、核对写入失败后，不能把尚未确认的一代再轮换进备份。 */
@@ -138,12 +152,14 @@ public final class TradeGuard {
             if (Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
                 var onDisk = diskState(target);
                 // 必须检查即将轮换的那一份。新数据回到原有状态时，磁盘上仍可能是上次失败的档。
-                rotate = matches(previous, onDisk);
-                if (previous == null && !state.contains(REVISION) && state.equals(onDisk)) {
+                rotate = matches(previous, onDisk.state(), onDisk.checked());
+                if (previous == null && !state.contains(REVISION) && state.equals(onDisk.state())) {
                     // 首次升级且交易未变，先给现有旧档建立凭据。写失败时主档和备份都不动。
                     confirm(playerDir, playerId, player);
                 }
             }
+            // 未发生新交接时不能虚构版本号。在本次要写的主档中单独记下它已经需要凭据。
+            if (!state.contains(REVISION)) player.putBoolean(CHECKED, true);
         }
         if (rotate) SaveFile.replaceKeepingBackup(target, backup, writer);
         else SaveFile.replace(target, writer);
@@ -167,7 +183,9 @@ public final class TradeGuard {
         try {
             CompoundTag expected = read(file(playerDir, id), id);
             CompoundTag actual = input.map(TradeState::load).orElse(null);
-            if (matches(expected, actual)) return true;
+            boolean checked = input.isPresent()
+                    && input.get().read(CHECKED, com.mojang.serialization.Codec.PASSTHROUGH).isPresent();
+            if (matches(expected, actual, checked)) return true;
         } catch (RuntimeException | IOException failure) {
             LOG.log(System.Logger.Level.ERROR, "CocoHeart: unreadable trade checkpoint for " + id, failure);
         }
