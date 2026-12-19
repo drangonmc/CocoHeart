@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-第九阶段继续。已合并 #179 至 #185 的独立改动，本轮从 #178 出发。先看[错档复测与交付说明](stage9-matched-restore.md)。试验日志在 `.work/records/nineU-*.log`。
+第九阶段继续。本轮从 #178 出发，#179 至 #186 已合并。交付复核时统一用 Git 中实际保存的六份报告计算校验值。先看[错档复测与交付说明](stage9-matched-restore.md)。试验日志在 `.work/records/nineU-*.log`。
 
 更新于 2026-12-19。**第九阶段继续。** 先读[上轮中断复测](stage9-continuity.md)、[启动及迁移](startup.md)和[交易说明](trades.md)。[上一轮](stage9-safety.md)的玩家核对目录仅作历史参考。正式服未切换。
 
