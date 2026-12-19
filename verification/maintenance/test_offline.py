@@ -28,7 +28,8 @@ class OfflineInputs(unittest.TestCase):
             stamp = hashlib.sha1(version.read_bytes()).hexdigest()
             index = data / "McManifest.json"
             index.write_text(json.dumps({"versions": [{"id": upstream.VERSION, "sha1": stamp}]}), "utf8")
-            locked = dict(manifestSha1=stamp, serverSha1=sha, serverSha256=hashlib.sha256(content).hexdigest())
+            locked = dict(manifestSha1=stamp, manifestSha256=hashlib.sha256(version.read_bytes()).hexdigest(),
+                          manifestUpdates={}, serverSha1=sha, serverSha256=hashlib.sha256(content).hexdigest())
             with patch.dict(upstream.BASE, mojang=locked), patch.object(upstream, "gradle_launcher", return_value="gradle"), \
                     patch.object(upstream.subprocess, "run") as run:
                 upstream.run_gradle(folder, ["assemble"], offline=True)

@@ -100,3 +100,11 @@ python tools/restore_check.py restored trusted.json
 另有四场。高空 158 的探索组共 99 帧，93 处邻区缺少，8 处邻区齐全仍未绘制，133 处未命中。低空首次试验有移动和镜头记录但没有有效画面采样，原因待查。压缩首场遇到客户端请求外部公钥失败，不作为有效对照。人工坡面的一次断流关闭淡入对照未发现异常。[各场结果、失败标记和日志指纹](evidence/flight-surfaces.json)
 
 以上没有出现移动过快告警。单场差异不能用于核心性能或压缩模式排名。没有调整正式发包、移动检查或区块调度。复测沿用[图形副本步骤](stage9-restore.md)，在 `--ground --frames --turn --settle --stop-online` 后加 `--natural`，可选 `--high`、`--compressed` 或 `--pause --no-fade`。四人使用 `tools/flights_trial.py --weak --bend --team --workers 3`，另指定本机已核实的代理和试验输入，压缩组加 `--compressed --backend-compressed`。
+
+## 新旧两份 26.3 官方清单
+
+从 [Mojang 版本索引](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)读取[更新的 26.3 清单](https://piston-meta.mojang.com/v1/packages/8a56e718e635b6285e362744be29149f3402cc6c/26.3.json)。这次逐字段比对后，只有资源索引发生了变化。客户端、服务端、库和协议版本没有切换。按原项目中锁定的地址重新下载服务端，得到 62,294,556 字节，与保留的缓存校验值相同。未复现报告中的 404。复制下载地址时请以实际清单中的 `downloads.server.url` 为准。
+
+以前的离线构建只接受旧清单。现在逐份核对两份已确认清单的 SHA-1 和 SHA-256，拒绝索引错配或未知清单。离线构建仍独立核对 Mojang 服务端程序。图形试验也需要对应的资源索引和资源文件，不能混用。图形实测用了原有的完整资源缓存。
+
+在两个独立构建目录分别使用这两份清单。两个核心封装包中 574 个同名条目的解压内容逐字节相同，568 个条目的时间标记不同。内部服务端校验值相同。交付使用参与完整游戏试验的第一份封装。没有修改 Folia 版本或已有官方文件。

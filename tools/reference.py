@@ -20,6 +20,24 @@ SOURCES = ROOT / "verification" / f"folia-{VERSION}" / "src/main"
 CLASSES = WORK / "verification" / "classes"
 
 
+def version_manifest(path, index=None):
+    """只接纳逐份核实过的正式清单，不能把新版索引和旧版清单交叉使用。"""
+    locked = BASE["mojang"]
+    allowed = {locked["manifestSha1"]: locked["manifestSha256"], **locked["manifestUpdates"]}
+    raw = path.read_bytes()
+    sha1 = hashlib.sha1(raw).hexdigest()
+    if allowed.get(sha1) != hashlib.sha256(raw).hexdigest():
+        raise ValueError("未核实的游戏版本清单")
+    entry = json.loads(raw)
+    if entry["id"] != VERSION or entry["downloads"]["server"]["sha1"] != locked["serverSha1"]:
+        raise ValueError("服务端与锁定版本不符")
+    if index is not None:
+        versions = json.loads(index.read_text("utf8"))["versions"]
+        if [v["sha1"] for v in versions if v["id"] == VERSION] != [sha1]:
+            raise ValueError("版本索引与清单不配套")
+    return entry
+
+
 def check_file(path, expected):
     with path.open("rb") as stream:
         actual = hashlib.file_digest(stream, "sha256").hexdigest()
