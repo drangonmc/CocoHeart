@@ -1,0 +1,36 @@
+{
+  "exit-prior": {
+    "program": "604d55f684d92faa564b288eb5b9f5ad3d7d900621dcc6263b7de6e9797e66a7",
+    "refused": {
+      "code": 0,
+      "ready": false,
+      "saved": false,
+      "recoveryFailure": true,
+      "log": "f1a1feb99a0d6a59cd2e5bd804130562cd42225038f28cebf3ae5c46434d2245"
+    },
+    "restored": {
+      "code": 0,
+      "ready": true,
+      "saved": true,
+      "recoveryFailure": false,
+      "log": "2678c83facef7fada1871824efc1b7e4afe3c93332a43928dce00c3b1646949a"
+    }
+  },
+  "exit-correct": {
+    "program": "207a471086bb65029242a4f2a1874a6f9192171d08ecf251a7daa4d5d56ed5b8",
+    "refused": {
+      "code": 70,
+      "ready": false,
+      "saved": false,
+      "recoveryFailure": true,
+      "log": "e66752b5a2440ba624e6392d14a7130ad01848806b7449b2d3a1d7dfa5a94f55"
+    },
+    "restored": {
+      "code": 0,
+      "ready": true,
+      "saved": true,
+      "recoveryFailure": false,
+      "log": "921d57ae554e26e80ffc959efbee4a8438e0b2b89fa2d2c40f06051a58c52866"
+    }
+  }
+}

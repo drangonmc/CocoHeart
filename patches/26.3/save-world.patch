@@ -440,3 +440,15 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/dedicated/Dedi
      }
 
      private void saveOps() {
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/Main.java b/folia-server/src/minecraft/java/net/minecraft/server/Main.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/Main.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/Main.java
+@@ -359,5 +359,8 @@
+             */ // CraftBukkit end
+         } catch (Throwable t) {
+             LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", t);
++            if (t instanceof cn.hotcoco.cocoheart.items.ItemHandoffs.StartupFailure) {
++                System.exit(70);
++            }
+         }
+     }
