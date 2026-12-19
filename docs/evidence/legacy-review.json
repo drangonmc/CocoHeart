@@ -1,0 +1,120 @@
+{
+  "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+  "targetAccepted": false,
+  "offline": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "cases": {
+      "calendar": {
+        "code": 2,
+        "finding": "BLOCK",
+        "scanMs": 89.121,
+        "unchanged": 83
+      },
+      "items": {
+        "code": 2,
+        "finding": "ITEM",
+        "scanMs": 68.551,
+        "unchanged": 83
+      },
+      "inventory": {
+        "code": 2,
+        "finding": "ITEM",
+        "scanMs": 114.589,
+        "unchanged": 84
+      },
+      "ender": {
+        "code": 2,
+        "finding": "ITEM",
+        "scanMs": 144.472,
+        "unchanged": 84
+      },
+      "old-player": {
+        "code": 2,
+        "finding": "ITEM",
+        "scanMs": 158.553,
+        "unchanged": 84
+      },
+      "region": {
+        "code": 2,
+        "finding": "STORAGE",
+        "scanMs": 47.61,
+        "unchanged": 83
+      },
+      "corrupt": {
+        "code": 2,
+        "finding": "STORAGE",
+        "scanMs": 179.755,
+        "unchanged": 84
+      },
+      "plain": {
+        "code": 0,
+        "finding": "CLEAR",
+        "scanMs": 109.702,
+        "unchanged": 83
+      },
+      "dimension-region": {
+        "code": 2,
+        "finding": "BLOCK",
+        "scanMs": 157.597,
+        "unchanged": 88
+      },
+      "dimension-entities": {
+        "code": 2,
+        "finding": "BLOCK",
+        "scanMs": 134.39,
+        "unchanged": 88
+      },
+      "dimension-sky": {
+        "code": 2,
+        "finding": "BLOCK",
+        "scanMs": 157.991,
+        "unchanged": 87
+      },
+      "backup": {
+        "code": 2,
+        "finding": "BACKUP",
+        "scanMs": 121.476,
+        "unchanged": 83
+      },
+      "valid-nether": {
+        "code": 0,
+        "finding": "CLEAR",
+        "scanMs": 49.795,
+        "unchanged": 34
+      },
+      "valid-end": {
+        "code": 0,
+        "finding": "CLEAR",
+        "scanMs": 40.37,
+        "unchanged": 34
+      }
+    },
+    "targetAccepted": false
+  },
+  "combined": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "targetAccepted": false,
+    "directoryOnly": 0,
+    "withContent": 2,
+    "wrongCache": 1,
+    "oldProgram": 1,
+    "main": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "server": "b1deedbc46ec8cfb7f35b45e8ce3c7142f5f123dba1529fffe863088d64a84d6",
+      "finding": "CLEAR",
+      "blocked": false,
+      "scanMs": 154.231,
+      "targetAccepted": false
+    },
+    "sibling": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "server": "b1deedbc46ec8cfb7f35b45e8ce3c7142f5f123dba1529fffe863088d64a84d6",
+      "finding": "ITEM",
+      "blocked": true,
+      "scanMs": 79.23,
+      "targetAccepted": false
+    },
+    "minimumBytes": 6602159,
+    "unchanged": 558
+  }
+}

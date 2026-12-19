@@ -82,11 +82,12 @@ def dimensions(extra):
     return result
 
 
-def inspect(world, extra=()):
+def inspect(world, extra=(), *, review=None):
     world = world.absolute()
     if not world.name or not plain_folder(world):
         raise ValueError("请选择停服副本中的主世界目录")
     primary = check_metadata(world)
+    main_content = review(world) if review else None
     rows = []
     required = 0
     known = dimensions(extra)
@@ -127,6 +128,10 @@ def inspect(world, extra=()):
             if parts is None:
                 raise ValueError("未确认该目录是否为数据包或插件维度，已计入预留空间。请核对实际维度标识")
             row["metadata"] = check_metadata(source)
+            if review:
+                row["content"] = review(source)
+                if row["content"]["blocked"]:
+                    raise ValueError("旧内容检查未通过，先核对定义、版本与备份")
             target = world
             for name in ("dimensions", *parts):
                 target /= name
@@ -141,17 +146,27 @@ def inspect(world, extra=()):
             row["problem"] = str(failure) if isinstance(failure, ValueError) else "文件无法读取或目录正在变化"
     free = shutil.disk_usage(world.parent).free
     blocked = any("problem" in r for r in rows) or required > 0 and required >= free
-    return dict(mainMetadata=primary, dimensions=rows, minimumBytes=required, availableBytes=free, blocked=blocked)
+    if main_content and main_content["blocked"]:
+        blocked = True
+    return dict(mainMetadata=primary, dimensions=rows, minimumBytes=required, availableBytes=free, blocked=blocked,
+                mainContent=main_content)
 
 
 def describe(report):
     print("CocoHeart 旧维度盘点 · 只读")
+    if report["mainContent"] is None:
+        print("尚未检查旧方块或物品定义。可用 --candidate 指定配套候选目录，另加 --cache 指定原版缓存。")
+    else:
+        import content_check
+        print("主世界 ·", content_check.MESSAGES[report["mainContent"]["finding"]])
     if report["mainMetadata"] == "level.dat_old":
         print("主世界将依赖旧备份，请先核对时间。")
     for row in report["dimensions"]:
         summary = row["dimension"] + " " + row["status"]
         if "problem" in row:
             summary += "，" + row["problem"]
+        if "content" in row:
+            summary += " · " + content_check.MESSAGES[row["content"]["finding"]].rstrip("。")
         if row["files"]:
             summary += f'，{row["files"]} 份文件，{row["bytes"]:,} 字节'
         if row.get("metadata") == "level.dat_old":
@@ -165,14 +180,38 @@ def describe(report):
     print("还需留出转换、文件分配和正常存档空间。已核对主文件基础结构，未验证所有区块、数据包注册、备份一致性或运行状态。")
 
 
+def with_content(world, extra, candidate, cache):
+    if candidate is None:
+        return inspect(world, extra)
+    try:
+        import content_check
+        from zipfile import BadZipFile
+    except ImportError:
+        raise ValueError("找不到同目录的 content_check.py，请使用完整工具包") from None
+
+    def review(path):
+        try:
+            return content_check.check(path, candidate, cache)
+        except content_check.Invalid:
+            raise
+        except (OSError, ValueError, TypeError, KeyError, RecursionError, BadZipFile) as error:
+            raise ValueError("未能读完旧内容，请核对 JDK、配套工具、缓存和目录权限") from error
+
+    return inspect(world, extra, review=review)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("world", type=Path, help="已停机的完整副本中的主世界目录")
     parser.add_argument("--dimension", action="append", default=[], help="已确认的数据包维度，如 trial:sky。可重复")
     parser.add_argument("--json", action="store_true", help="供本地脚本读取")
+    parser.add_argument("--candidate", type=Path, help="同时用配套候选的注册表核对主世界和已确认的旧维度")
+    parser.add_argument("--cache", type=Path, help="原版 mojang_26.3.jar，需要 --candidate")
     args = parser.parse_args()
+    if args.cache and not args.candidate:
+        parser.error("--cache 需要 --candidate")
     try:
-        report = inspect(args.world, args.dimension)
+        report = with_content(args.world, args.dimension, args.candidate, args.cache)
     except (ValueError, OSError) as error:
         text = str(error) if isinstance(error, ValueError) else "无法读取目录或获取可用空间"
         print(json.dumps(dict(error=text, blocked=True), ensure_ascii=False) if args.json else text)
