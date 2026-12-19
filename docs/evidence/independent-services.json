@@ -1,0 +1,173 @@
+{
+  "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+  "operations": {
+    "warehouse": {
+      "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+      "sample": "axovaults",
+      "yaml": true,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "AxoVaults": "187c61372625a7f558f23e3ae3b8beb32aa133d8fd8cb9cd6fe1e2f1613bcddd",
+        "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1",
+        "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+        "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3",
+        "MintAutoBroadcast": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5",
+        "CocoHeartMaintenance": "b52a5d406b7253ba79270827d209905b47444740120cefe81819800293d7ed25"
+      },
+      "events": [
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_MONEY CocoEast 112.5",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_CLICK CocoEast 1 1 88",
+        "SERVICE_CLICK CocoWest 1 1 88",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_OPEN CocoEast",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_OPEN CocoWest",
+        "SERVICE_MAINTAIN busy",
+        "SERVICE_MAINTAIN ready",
+        "SERVICE_REOPEN_BLOCKED",
+        "SERVICE_STOPPED AxoVaults",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=false",
+        "TEAM_MONEY CocoEast 112.5",
+        "TEAM_MONEY CocoWest 87.5",
+        "TEAM_HOME CocoWest -1536",
+        "TEAM_HOME CocoEast 1536",
+        "SERVICE_READY AxoVaults",
+        "SERVICE_COUNT CocoEast stacks=1 player=0",
+        "SERVICE_COUNT CocoWest stacks=1 player=0",
+        "SERVICE_ACTOR CocoWest vaultSlot=0 items=9",
+        "SERVICE_ACTOR CocoEast vaultSlot=0 items=7",
+        "SERVICE_DONE AxoVaults read=true"
+      ],
+      "notices": {
+        "write": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-AFTER",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        },
+        "read": {
+          "CocoWest": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ],
+          "CocoEast": [
+            "TEAM-NOTICE",
+            "TEAM-NOTICE"
+          ]
+        }
+      },
+      "probe": null,
+      "checkedPages": 2,
+      "refusedBusy": true,
+      "blockedReopen": true
+    },
+    "pay": {
+      "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+      "sample": "haieconomy",
+      "yaml": false,
+      "stop": true,
+      "closeFirst": false,
+      "plugins": {
+        "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+        "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3"
+      },
+      "events": [
+        "SERVICE_READY HaiEconomy",
+        "SERVICE_BALANCE CocoEast 112.5",
+        "SERVICE_BALANCE CocoWest 87.5",
+        "SERVICE_STOPPED HaiEconomy",
+        "SERVICE_ACTOR CocoEast providerRemoved=true items=7",
+        "SERVICE_ACTOR CocoWest providerRemoved=true items=9",
+        "SERVICE_DONE HaiEconomy read=false",
+        "SERVICE_READY HaiEconomy",
+        "SERVICE_BALANCE CocoWest 87.5",
+        "SERVICE_BALANCE CocoEast 112.5",
+        "SERVICE_ACTOR CocoWest paid=87.5 items=9",
+        "SERVICE_ACTOR CocoEast paid=112.5 items=7",
+        "SERVICE_DONE HaiEconomy read=true"
+      ]
+    },
+    "homes": {
+      "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+      "sample": "serverhomes",
+      "yaml": false,
+      "stop": false,
+      "closeFirst": false,
+      "plugins": {
+        "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1"
+      },
+      "events": [
+        "SERVICE_READY ServerHomes",
+        "SERVICE_ACTOR CocoWest away=-512 items=9",
+        "SERVICE_ACTOR CocoEast away=512 items=7",
+        "SERVICE_DONE ServerHomes read=false",
+        "SERVICE_READY ServerHomes",
+        "SERVICE_ACTOR CocoWest home=-1536 items=9",
+        "SERVICE_ACTOR CocoEast home=1536 items=7",
+        "SERVICE_DONE ServerHomes read=true"
+      ]
+    }
+  },
+  "flight": {
+    "proxy": {
+      "sha256": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "backendThreshold": -1,
+      "clientThreshold": -1,
+      "log": "aee48fd7ad98cc345218369063c78e98ef5defdf888171000b878de1102d8cac"
+    },
+    "plugins": {
+      "ServerHomes": "9ba258ffd2ed4adb5d0909368ead92c592ee16d93ea0065950bfa936968d9ce1",
+      "HaiEconomy": "3cbbadc9b5861096659da29777ae03db64eb094f49f8dd5c4609379ab1e22a8f",
+      "Vault": "4e9fcae67e4fc8253d8025fe82a31ae847b27fff680dcbb29c5af1f7ec9410d3",
+      "MintAutoBroadcast": "05ff83508a15245e71cb128f18b2d7788045bdb156de452f1bf2e9a94c6eb7a5",
+      "Quick-EnderChest": "b6128525738b9144a01b70897a9154c6a3c25f9411b3c9ced5a38261d4735605"
+    },
+    "front3": 0,
+    "feet": 0,
+    "log": "655c93411e80c805509b381ca3a4d1a58f89977153cb5c197247a59dfd420699",
+    "savedHomes": 4
+  },
+  "audit": {
+    "readOnly": true,
+    "jars": 5,
+    "cycle": true,
+    "permissionOverlap": true
+  }
+}
