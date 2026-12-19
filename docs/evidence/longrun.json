@@ -1,0 +1,338 @@
+{
+  "format": 1,
+  "program": "3c2eef6d05457aa6da5b4ff80e9a285f98f6044d4a738ce705ef09c5947939af",
+  "server": "db068a3834c967b8d9e6f629d3d986776ac9b4ea22939bb7748ffc7548047ab2",
+  "recorder": "c94896aa33e980e8cb52865a232bc872b0421d5c860d189cc9cf00a0bb600dcf",
+  "sessions": [
+    {
+      "phase": "seed",
+      "samples": 3,
+      "observedMs": 20049,
+      "measured": 3,
+      "phases": {
+        "idle": {
+          "samples": 1,
+          "at200": 0,
+          "online": 0,
+          "p95Ns": 40247600,
+          "maxNs": 40247600,
+          "interval95Ns": 50000000,
+          "intervalMaxNs": 50000000
+        },
+        "bases": {
+          "samples": 1,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 4057900,
+          "maxNs": 397173800,
+          "interval95Ns": 51416500,
+          "intervalMaxNs": 397205100
+        },
+        "mixed": {
+          "samples": 1,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 2316800,
+          "maxNs": 22677400,
+          "interval95Ns": 51310800,
+          "intervalMaxNs": 54806200
+        }
+      },
+      "selectedEvents": {
+        "joins": 3,
+        "quits": 1,
+        "opens": 3,
+        "teleports": 0
+      },
+      "maxGapMs": 10049,
+      "peak": {
+        "online": 2,
+        "heapBytes": 464519168,
+        "directBytes": 98309,
+        "threads": 48,
+        "p95Ns": 40247600,
+        "p99Ns": 61196700,
+        "maxNs": 397173800,
+        "interval95Ns": 51416500,
+        "interval99Ns": 62102800,
+        "intervalMaxNs": 397205100,
+        "regions": 3,
+        "missing": 0,
+        "queueMs": 0,
+        "scanNs": 2057700,
+        "gcDeltaMs": 58
+      },
+      "process": {
+        "exitCode": 0,
+        "saveErrors": 0,
+        "warnings": 12,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "shutdownMs": 1828,
+        "saveMs": 1313,
+        "freeBytes": 2453783236608
+      },
+      "warnings": [],
+      "intact": true,
+      "wrapper": 0,
+      "hash": "14df016d38acc440daf0cfc28a9bc61584e692f7ef38a21a71980dea86a9a4f4",
+      "serverLog": "3b54ff0912398826390b1a6e2730fe5649db6c43913ca77482a165fe880c9127"
+    },
+    {
+      "phase": "read",
+      "samples": 2,
+      "observedMs": 10099,
+      "measured": 1,
+      "phases": {
+        "idle": {
+          "samples": 1,
+          "at200": 0,
+          "online": 0
+        },
+        "bases": {
+          "samples": 1,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 7323300,
+          "maxNs": 364660400,
+          "interval95Ns": 51308400,
+          "intervalMaxNs": 364694300
+        }
+      },
+      "selectedEvents": {
+        "joins": 2,
+        "quits": 0,
+        "opens": 2,
+        "teleports": 0
+      },
+      "maxGapMs": 10099,
+      "peak": {
+        "online": 2,
+        "heapBytes": 502409152,
+        "directBytes": 114693,
+        "threads": 47,
+        "regions": 2,
+        "missing": 0,
+        "queueMs": 0,
+        "scanNs": 1923500,
+        "gcDeltaMs": 25,
+        "p95Ns": 7323300,
+        "p99Ns": 145832400,
+        "maxNs": 364660400,
+        "interval95Ns": 51308400,
+        "interval99Ns": 145880200,
+        "intervalMaxNs": 364694300
+      },
+      "process": {
+        "exitCode": 0,
+        "saveErrors": 0,
+        "warnings": 12,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "shutdownMs": 1438,
+        "saveMs": 906,
+        "freeBytes": 2453783121920
+      },
+      "warnings": [],
+      "intact": true,
+      "wrapper": 0,
+      "hash": "6c27a4fc212296398673727187a0734045f29aa53442a6ca59824febd63f2163",
+      "serverLog": "66a9f379f5c2a162f97ee06f27d04fb21ed37fb1cf167ea2102bcf45ed5e6697"
+    },
+    {
+      "phase": "disable",
+      "samples": 2,
+      "observedMs": 10097,
+      "measured": 1,
+      "phases": {
+        "idle": {
+          "samples": 1,
+          "at200": 0,
+          "online": 0
+        },
+        "bases": {
+          "samples": 1,
+          "at200": 0,
+          "online": 2,
+          "p95Ns": 7719100,
+          "maxNs": 383692900,
+          "interval95Ns": 51498900,
+          "intervalMaxNs": 383727500
+        }
+      },
+      "selectedEvents": {
+        "joins": 2,
+        "quits": 0,
+        "opens": 2,
+        "teleports": 0
+      },
+      "maxGapMs": 10097,
+      "peak": {
+        "online": 2,
+        "heapBytes": 499336192,
+        "directBytes": 114693,
+        "threads": 47,
+        "regions": 2,
+        "missing": 0,
+        "queueMs": 0,
+        "scanNs": 1773400,
+        "gcDeltaMs": 18,
+        "p95Ns": 7719100,
+        "p99Ns": 106698000,
+        "maxNs": 383692900,
+        "interval95Ns": 51498900,
+        "interval99Ns": 106732500,
+        "intervalMaxNs": 383727500
+      },
+      "process": {
+        "exitCode": 0,
+        "saveErrors": 0,
+        "warnings": 12,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "shutdownMs": 1157,
+        "saveMs": 782,
+        "freeBytes": 2453783060480
+      },
+      "warnings": [
+        "开服、记录器关闭与停服次序异常"
+      ],
+      "intact": false,
+      "wrapper": 3,
+      "hash": "3c6874520179bc958d842e37cf614a2733ac8312d5e792db234ab97f964ab6df",
+      "serverLog": "acefb94d4b75c8a6f0078138a97c3b4b18f83d22d453927ff4c0e700bda60f42"
+    },
+    {
+      "phase": "public-settings",
+      "samples": 2,
+      "observedMs": 9998,
+      "measured": 1,
+      "phases": {
+        "idle": {
+          "samples": 2,
+          "at200": 0,
+          "online": 0,
+          "p95Ns": 36608300,
+          "maxNs": 36608300,
+          "interval95Ns": 50000000,
+          "intervalMaxNs": 50000000
+        }
+      },
+      "selectedEvents": {
+        "joins": 0,
+        "quits": 0,
+        "opens": 0,
+        "teleports": 0
+      },
+      "maxGapMs": 9998,
+      "peak": {
+        "online": 0,
+        "heapBytes": 507749456,
+        "directBytes": 98309,
+        "threads": 50,
+        "p95Ns": 36608300,
+        "p99Ns": 36608300,
+        "maxNs": 36608300,
+        "interval95Ns": 50000000,
+        "interval99Ns": 50000000,
+        "intervalMaxNs": 50000000,
+        "regions": 3,
+        "missing": 0,
+        "queueMs": 0,
+        "scanNs": 2652500,
+        "gcDeltaMs": 0
+      },
+      "process": {
+        "exitCode": 0,
+        "saveErrors": 0,
+        "warnings": 8,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "shutdownMs": 1297,
+        "saveMs": 781,
+        "freeBytes": 2453548548096
+      },
+      "warnings": [],
+      "intact": true,
+      "wrapper": 0,
+      "hash": "b9359c954a633c91ea9e62e21d132a20368ad1b8c982bd76719f368759ff6ab8",
+      "serverLog": "1b77da02dae342eabf84454188d67520144ab5272692c44c77fff46b6fceecc2"
+    }
+  ],
+  "targetAccepted": false,
+  "reference": "Folia 26.3 build 31",
+  "platform": "Windows",
+  "coreRevision": "a9669e7a0034ec407cd1d42f34858b33d8e8b0d871c5a044d60adb8b328509ef",
+  "zipSha256": "b1acf24e05fd9e6bcd50ef4b444d5df2365741893a017796fb1cb93774b3a3b2",
+  "filesVerified": 12,
+  "windowsScripts": {
+    "verify": 0,
+    "report": 0
+  },
+  "shellScripts": {
+    "syntaxOnly": true,
+    "gitBashPython3Exit": 126,
+    "linuxVerified": false
+  },
+  "unitTests": 82,
+  "recorderUnitTests": 15,
+  "synthetic": {
+    "rows": 129601,
+    "bytes": 27412419,
+    "replaySeconds": 8.578,
+    "targetAccepted": false,
+    "realGameSeconds": 0
+  },
+  "writer": {
+    "capacity": 32,
+    "drained": 32,
+    "dropped": 2,
+    "existingUntouched": true,
+    "failedCloseRejected": true
+  },
+  "history": [
+    {
+      "case": "invalidFlatLayers",
+      "see": "early-console.json",
+      "runComplete": false
+    },
+    {
+      "case": "expectedAllTeleportEvents",
+      "serverLog": "67b97522fb030c8aa977d0b4ef9c29cf1eacb81241e70177fe04226baf321948",
+      "timeout": true,
+      "players": 2,
+      "opens": 2,
+      "teleportEvents": 0
+    },
+    {
+      "case": "firstUnitRun",
+      "emptyParentRejectedBy": "FileNotFoundError",
+      "skippedLink": true,
+      "corrected": true
+    },
+    {
+      "case": "fourProcessPrecheck",
+      "recorder": "49f0d58217d36030c4654eac3666a86e7b8252db8da554f0da74b3ffb010f029",
+      "wrapper": [
+        0,
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "case": "addedIntervalMetrics",
+      "recorder": "c94896aa33e980e8cb52865a232bc872b0421d5c860d189cc9cf00a0bb600dcf",
+      "wrapper": [
+        0,
+        0,
+        3,
+        0
+      ]
+    }
+  ]
+}
