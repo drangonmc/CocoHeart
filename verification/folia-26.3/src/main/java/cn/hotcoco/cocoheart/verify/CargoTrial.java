@@ -16,8 +16,12 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** 无乘客载货车船。通过普通传送接口移动，分别只保存出发地或目的地。 */
+/** 载货车船，可选让猪坐船。通过普通传送接口移动，分别只保存出发地或目的地。 */
 public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Listener {
+    private final boolean nearBoat = Boolean.getBoolean("trial.nearBoat");
+    private final boolean leaveFirst = Boolean.getBoolean("trial.leaveFirst");
+    private final boolean boardLater = Boolean.getBoolean("trial.boardLater");
+    private final boolean animal = Boolean.getBoolean("trial.pig");
     private String phase;
     private World overworld;
     private World end;
@@ -30,7 +34,7 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
                 .findFirst().orElseThrow();
         phase = System.getProperty("cocoheart.cargo", "");
         if (!overworld.getName().equals("cocoheart_trial_cargo") || !Bukkit.getIp().equals("127.0.0.1")
-                || !List.of("seed", "source", "target", "flight", "shutdown", "shuttle", "read").contains(phase)) {
+                || !List.of("seed", "source", "target", "flight", "shutdown", "shuttle", "cross", "local", "read").contains(phase)) {
             throw new IllegalStateException("not an isolated test");
         }
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -47,6 +51,7 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
                     if (phase.equals("seed")) setup();
                     else if (phase.equals("shutdown")) holdDestination();
                     else if (phase.equals("shuttle")) shuttle();
+                    else if (phase.equals("cross") || phase.equals("local")) cross();
                     else transfer();
                 }, 25);
             }
@@ -61,6 +66,16 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
             entity.setInvulnerable(true);
             var cargo = ((InventoryHolder) entity).getInventory();
             cargo.setItem(5, new ItemStack(boat ? Material.DIAMOND : Material.EMERALD, boat ? 17 : 23));
+            if (animal && boat) {
+                var point = boardLater ? entity.getLocation().add(3, 0, 0) : entity.getLocation();
+                var pig = (org.bukkit.entity.Pig) overworld.spawnEntity(point, EntityType.PIG);
+                pig.setAI(false);
+                pig.setInvulnerable(true);
+                pig.setPersistent(true);
+                pig.setRemoveWhenFarAway(false);
+                if (boardLater) getLogger().info("CARGO_WAITING " + pig.getUniqueId());
+                else if (!entity.addPassenger(pig)) throw new IllegalStateException("failed to mount pig");
+            }
             record(entity);
         }
         finish();
@@ -86,6 +101,31 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
         });
     }
 
+    private void cross() {
+        for (var entity : overworld.getChunkAt(0, 0).getEntities()) {
+            if (!(entity instanceof ChestBoat)) continue;
+            Runnable done = () -> {
+                record(entity);
+                save(overworld, 0);
+                finish();
+            };
+            if (phase.equals("cross")) {
+                var handle = ((org.bukkit.craftbukkit.entity.CraftEntity) entity).getHandle();
+                handle.setPos(26.5, -60, 8.5);
+                handle.repositionAllPassengers(false);
+                done.run();
+            } else {
+                var result = entity.teleportAsync(new Location(overworld, 26.5, -60, 8.5));
+                if (!result.isDone() || !Boolean.TRUE.equals(result.getNow(false))) {
+                    throw new IllegalStateException("expected synchronous local path");
+                }
+                done.run();
+            }
+            return;
+        }
+        throw new IllegalStateException("missing boat");
+    }
+
     private void shuttle() {
         for (var entity : overworld.getChunkAt(0, 0).getEntities()) {
             if (!(entity instanceof StorageMinecart)) continue;
@@ -107,6 +147,37 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
     }
 
     private void transfer() {
+        if (leaveFirst) {
+            var entities = java.util.Arrays.asList(overworld.getChunkAt(0, 0).getEntities());
+            var boat = entities.stream().filter(ChestBoat.class::isInstance).findFirst().orElseThrow();
+            var pig = boat.getPassengers().getFirst();
+            if (!(pig instanceof org.bukkit.entity.Pig) || !boat.removePassenger(pig) || pig.getVehicle() != null) {
+                throw new IllegalStateException("leaving failed");
+            }
+            getLogger().info("CARGO_LEFT " + pig.getUniqueId());
+            if (Boolean.getBoolean("trial.walk")) {
+                var handle = ((org.bukkit.craftbukkit.entity.CraftEntity) pig).getHandle();
+                handle.setPos(21.5, -60, 10.5);
+                if (pig.getLocation().getBlockX() != 21) throw new IllegalStateException("not moved");
+                getLogger().info("CARGO_WALKED " + pig.getUniqueId());
+            } else if (Boolean.getBoolean("trial.remove")) {
+                pig.remove();
+                if (pig.isValid()) throw new IllegalStateException("not removed");
+                getLogger().info("CARGO_REMOVED " + pig.getUniqueId());
+            } else {
+                var handle = ((org.bukkit.craftbukkit.entity.CraftEntity) pig).getHandle();
+                if (nearBoat) handle.setPos(4.5, -60, 8.5);
+                else handle.setPos(9.5, -60, 11.5);
+                getLogger().info("CARGO_ASHORE " + pig.getUniqueId());
+            }
+        }
+        if (boardLater) {
+            var entities = java.util.Arrays.asList(overworld.getChunkAt(0, 0).getEntities());
+            var boat = entities.stream().filter(ChestBoat.class::isInstance).findFirst().orElseThrow();
+            var pig = entities.stream().filter(org.bukkit.entity.Pig.class::isInstance).findFirst().orElseThrow();
+            if (!boat.addPassenger(pig) || pig.getVehicle() != boat) throw new IllegalStateException("boarding failed");
+            getLogger().info("CARGO_BOARDED " + pig.getUniqueId());
+        }
         for (Entity entity : overworld.getChunkAt(0, 0).getEntities()) {
             if (!(entity instanceof ChestBoat || entity instanceof StorageMinecart)) continue;
             if (phase.equals("flight") && !(entity instanceof ChestBoat)) continue;
@@ -125,6 +196,14 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
                     }
                 }, null, 4);
             });
+        }
+    }
+
+    @org.bukkit.event.EventHandler
+    public void boarded(org.bukkit.event.entity.EntityMountEvent event) {
+        if (phase.equals("read") && event.getMount() instanceof ChestBoat
+                && event.getEntity() instanceof org.bukkit.entity.Pig pig) {
+            getLogger().info("CARGO_NEW_MOUNT " + pig.getUniqueId());
         }
     }
 
@@ -169,6 +248,10 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
         Bukkit.getRegionScheduler().runDelayed(this, world, x, 0, task -> {
             for (var entity : world.getChunkAt(x, 0).getEntities()) {
                 if (entity instanceof ChestBoat || entity instanceof StorageMinecart) record(entity);
+                if (animal && entity instanceof org.bukkit.entity.Pig) {
+                    getLogger().info("CARGO_PIG " + entity.getUniqueId() + " " + world.getEnvironment() + " " + x
+                            + " " + (entity.getVehicle() instanceof ChestBoat));
+                }
             }
             getLogger().info("CARGO_READ " + world.getEnvironment() + " " + x);
             if (steps.incrementAndGet() == 3) finish();
@@ -176,6 +259,12 @@ public final class CargoTrial extends JavaPlugin implements org.bukkit.event.Lis
     }
 
     private void record(Entity entity) {
+        if (animal && entity instanceof ChestBoat) {
+            var riders = entity.getPassengers();
+            String passenger = riders.size() == 1 && riders.getFirst() instanceof org.bukkit.entity.Pig
+                    ? riders.getFirst().getUniqueId().toString() : "absent";
+            getLogger().info("CARGO_RIDER " + passenger);
+        }
         var cargo = ((InventoryHolder) entity).getInventory();
         var stack = cargo.getItem(5);
         if (stack == null || cargo.getContents().length == 0) throw new IllegalStateException("missing cargo");

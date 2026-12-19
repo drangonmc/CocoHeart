@@ -59,7 +59,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/item/Ite
 diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 --- a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-@@ -150,6 +150,16 @@ public final class ChunkEntitySlices {
+@@ -150,6 +150,18 @@ public final class ChunkEntitySlices {
          return !force && entitiesTag.isEmpty() ? null : ret;
      }
 
@@ -69,6 +69,8 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 +            if (raw[i] instanceof net.minecraft.world.entity.item.ItemEntity item && !item.isRemoved()
 +                    && item.shouldBeSaved()) {
 +                cn.hotcoco.cocoheart.items.ItemHandoffs.savingDrop(item);
++            } else if (raw[i].cocoheart$pendingCargoRider) {
++                cn.hotcoco.cocoheart.items.ItemHandoffs.savingRider(raw[i]);
 +            }
 +        }
 +    }
