@@ -1,0 +1,7 @@
+{
+  "base": "1a73099b8456c03da6bcfb0161e2c46d6c939e56ffda1936efda88cf5f0977a2",
+  "old": "RESTORE_TARGET state=false backup=false upgrade=false",
+  "fixed": "RESTORE_TARGET state=true backup=true upgrade=true",
+  "previousMatrix": "RECOVERY_MATRIX disk=true legacy=true retry=true first=true empty=true partial=true",
+  "crashRetry": "CRASH_BOUNDARY legacy=true preflight=true repaired=true cleanup=true separate=true"
+}
