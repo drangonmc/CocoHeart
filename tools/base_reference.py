@@ -1,0 +1,109 @@
+"""四座基地共用相同操作表。原版只发出数据包指令，停服后从同一个世界继续。"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+from zipfile import ZipFile
+
+import base_plan
+import machine_reference
+import reference
+import storage_trial
+
+NAME = "cocoheart_trial_bases"
+
+
+def pack(home, stage):
+    directory = home / NAME / "datapacks"
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / "base-check.zip"
+    if stage == "build" and target.exists():
+        raise ValueError("试验目录已存在")
+    programs = [base_plan.plan(i, stage) for i in range(base_plan.SITES)]
+    checks = [machine_reference.expected(p) for p in programs]
+    ticks = sorted(set(t for plan in programs for t in plan))
+    with ZipFile(target, "w") as archive:
+        def function(name, lines):
+            archive.writestr(f"data/bases/function/{name}.mcfunction", "\n".join(lines) + "\n")
+        archive.writestr("pack.mcmeta", json.dumps({"pack": {"description": "Four isolated bases",
+                                                            "min_format": [121, 0], "max_format": [121, 0]}}))
+        for action in ("load", "tick"):
+            archive.writestr("data/minecraft/tags/function/" + action + ".json", json.dumps({"values": ["bases:" + action]}))
+        load = ["scoreboard objectives add bases dummy"] if stage == "build" else []
+        for i in range(base_plan.SITES):
+            x = base_plan.start(i)
+            if stage == "build":
+                load.append(f"forceload add {x} {base_plan.Z} {x + 47} {base_plan.Z + 31}")
+            load.append(f"scoreboard players set #base{i} bases 0")
+        load.append("scoreboard players set #tick bases -161")
+        function("load", load)
+        function("tick", ["scoreboard players add #tick bases 1"] + [
+            f"execute if score #tick bases matches {t} run function bases:t{t}" for t in ticks])
+        for t in ticks:
+            steps = []
+            for i, program in enumerate(programs):
+                for action in program.get(t, []):
+                    line = machine_reference.vanilla_action(*action).replace("#ok fixture", f"#base{i} bases")
+                    steps.append(line)
+                    if action[0] in ("slot", "block", "empty"):
+                        match = "unless" if line.startswith("execute if ") else "if"
+                        test = line.split(" ", 2)[2].split(" run ", 1)[0]
+                        steps.append(f"execute {match} {test} run say BASE_DIFF {i} {t} " + " ".join(action))
+            if t == ticks[-1]:
+                for i, count in enumerate(checks):
+                    steps.append(f"scoreboard players get #base{i} bases")
+                    steps.append(f"execute if score #base{i} bases matches {count} run say BASE_PASS {i} {count}")
+                steps.append(f"say BASE_END {stage}")
+            function(f"t{t}", steps)
+    return checks
+
+
+def run():
+    reference.check_inputs()
+    root = Path(tempfile.mkdtemp(prefix="vanilla-bases-", dir=reference.WORK))
+    print(root, flush=True)
+    home = root / "test"
+    storage_trial.new_server(home, NAME)
+    report = dict(server="Mojang", program=reference.BASE["mojang"]["serverSha256"], plan=base_plan.signature(), phases={})
+    for stage in base_plan.STAGES:
+        expected = pack(home, stage)
+        log = root / (stage + ".log")
+        command = ["java", "-Xmx2100M", "-XX:ActiveProcessorCount=4", "-Doshi.os.windows.hkeyperfdata=false",
+                   "-Doshi.os.windows.perfproc.disabled=true", "-jar", reference.VANILLA, "--nogui"]
+        with log.open("xb") as output:
+            process = subprocess.Popen(command, cwd=home, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT)
+            try:
+                limit = time.monotonic() + 165
+                while time.monotonic() < limit and process.poll() is None:
+                    text = log.read_text("utf8", errors="replace")
+                    if "BASE_END " in text or storage_trial.has_errors(text):
+                        break
+                    time.sleep(.2)
+                if process.poll() is None:
+                    process.communicate(b"stop\n", timeout=100)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+        text = log.read_text("utf8", errors="replace")
+        matches = [text.count(f"BASE_PASS {i} {count}") for i, count in enumerate(expected)]
+        diff = [line.split("BASE_DIFF ", 1)[1] for line in text.splitlines() if "BASE_DIFF " in line]
+        ok = (process.returncode == 0 and "Starting Minecraft server on 127.0.0.1:" in text and
+              "Stopping server" in text and "Done (" in text and not storage_trial.has_errors(text) and
+              text.count("BASE_END " + stage) == 1 and matches == [1]*base_plan.SITES and not diff)
+        report["phases"][stage] = dict(passed=ok, checked=expected, markers=matches, mismatchCount=len(diff),
+                                      firstMismatches=diff[:10], log=hashlib.sha256(log.read_bytes()).hexdigest())
+        (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", "utf8")
+        print("BASE_VANILLA", stage, ok, sum(expected), "mismatches", len(diff), diff[:2], flush=True)
+        if not ok:
+            raise RuntimeError("原版判定或保存不符，请看本次试验日志")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--accept-eula", action="store_true", required=True)
+    parser.parse_args()
+    run()

@@ -123,12 +123,14 @@ public final class MachineTrial extends JavaPlugin {
 
     private boolean execute(String action) {
         var fields = action.split(" ");
+        if (!fields[1].equals("put") && !fields[1].equals("seed")) checked++;
+        return executeAt(level, action, fields);
+    }
+
+    static boolean executeAt(ServerLevel level, String action, String[] fields) {
         var pos = new BlockPos(Integer.parseInt(fields[2]), Integer.parseInt(fields[3]), Integer.parseInt(fields[4]));
         if (!Bukkit.isOwnedByCurrentRegion(level.getWorld(), pos.getX() >> 4, pos.getZ() >> 4)) {
             throw new IllegalStateException("machine spans unrelated regions");
-        }
-        if (!fields[1].equals("put") && !fields[1].equals("seed")) {
-            checked++;
         }
         if (fields[1].equals("put") || fields[1].equals("block")) {
             try {
@@ -187,6 +189,7 @@ public final class MachineTrial extends JavaPlugin {
             case "cactus" -> Items.CACTUS;
             case "coal" -> Items.COAL;
             case "diamond" -> Items.DIAMOND;
+            case "green_dye" -> Items.DYE.green();
             case "stick" -> Items.STICK;
             case "dirt" -> Items.DIRT;
             default -> throw new IllegalArgumentException(name);
