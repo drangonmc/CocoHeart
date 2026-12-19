@@ -37,6 +37,25 @@ class LogoutTiming(unittest.TestCase):
         with self.assertRaises(ValueError):
             readable([])
 
+    def test_write_nested_open_and_slow_disk_by_thread(self):
+        records = samples() + [
+            Span("NbtIo.writeCompressed", 7, 0, 5_000_000),
+            Span("NbtIo.writeCompressed", 7, 2_000_000, 5_000_000),
+            Span("Files.newOutputStream", 7, 0, 1_500_000),
+            Span("jdk.FileWrite", 7, 2_000_000, 4_000_000),
+            Span("jdk.FileWrite", 9, 0, 5_000_000),
+            Span("jdk.FileWrite", 7, 5_000_000, 7_000_000),
+            Span("ServerStatsCounter.save", 7, 8_000_000, 9_000_000),
+            Span("Files.move", 7, 8_000_000, 8_600_000),
+            Span("Files.move", 7, 1_000_000, 2_000_000),
+        ]
+        group, = summarize(records, True)
+        first, second, _ = group["players"]
+        self.assertEqual((5, 1.5, 2, .6), (first["compressedTotalMs"], first["playerOpenMs"],
+                                         first["playerLongWriteMs"], first["statisticsMoveMs"]))
+        self.assertNotIn("playerLongWriteMs", second)
+        self.assertIn("打开 未测", readable([group]))
+
     def test_missing_or_double_confirmation(self):
         for events in [samples()[:-2], samples() + [samples()[4]]]:
             with self.assertRaises(ValueError):

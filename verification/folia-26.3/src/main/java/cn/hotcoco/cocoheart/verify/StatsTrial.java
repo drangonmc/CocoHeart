@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -21,6 +22,10 @@ public final class StatsTrial extends JavaPlugin implements Listener {
     private final AtomicIntegerArray ticks = new AtomicIntegerArray(4);
     private final AtomicLongArray owners = new AtomicLongArray(4);
     private final int[] x = {1540, 1543, -1540, 3100};
+    // 每个地区只向自己的序列追加。退出时一次输出，避免每刻都写日志。
+    private final StringBuilder[] clocks = {null, new StringBuilder(), new StringBuilder(), new StringBuilder()};
+    private volatile boolean leaving;
+    private int after;
     private final String phase = System.getProperty("trial.phase");
 
     @Override
@@ -42,6 +47,14 @@ public final class StatsTrial extends JavaPlugin implements Listener {
                 }), null, 6);
     }
 
+    @EventHandler
+    public void quit(PlayerQuitEvent event) {
+        if (!"stall".equals(phase)) return;
+        int site = event.getPlayer().getName().charAt(9) - '0';
+        if (site == 0) leaving = true;
+        else getLogger().info("STATS_CLOCK " + site + " " + clocks[site]);
+    }
+
     private void ready(Player p, int site) {
         require(Bukkit.isOwnedByCurrentRegion(p));
         var goods = new ItemStack(Material.EMERALD, 11 + site);
@@ -59,6 +72,10 @@ public final class StatsTrial extends JavaPlugin implements Listener {
         p.getScheduler().runAtFixedRate(this, job -> {
             require(Bukkit.isOwnedByCurrentRegion(p) && TickRegionScheduler.getCurrentRegion().id == owner);
             int count = ticks.incrementAndGet(site);
+            if (site > 0 && phase.equals("stall")) {
+                clocks[site].append(System.currentTimeMillis()).append(',');
+                if (site == 1 && leaving && ++after == 12) getLogger().info("STATS_RESUMED");
+            }
             if (site == 3 && count % 5 == 0 && ready.get() == 4) {
                 getLogger().info("STATS_PROGRESS " + ticks.get(1) + " " + ticks.get(2) + " " + ticks.get(3));
             }

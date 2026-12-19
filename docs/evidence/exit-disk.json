@@ -1,0 +1,628 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "samples": {
+    "plain": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": false,
+      "simulated": false,
+      "readBack": true,
+      "recording": "b9c7f25b8adda60ba5df86a9d13dc4762f741351be4aee7e50f3abd32a34a29b",
+      "log": "ba9436f68f8305553123e39ac5f146fce86e18614e733e45fe7a550bb2c8ea5a",
+      "observation": {
+        "leaveMs": 99.407,
+        "playerForceMs": 67.79,
+        "statisticsMs": 7.2424,
+        "forceStartMs": 13.65,
+        "statsStartMs": 83.221,
+        "competingForces": 0,
+        "competingOverlapMs": 0,
+        "regions": {
+          "same": {
+            "largestGapMs": 101,
+            "ticksInside": 1
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 1
+          },
+          "remoteB": {
+            "largestGapMs": 51,
+            "ticksInside": 2
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 99.407,
+        "saveMs": 82.0905,
+        "playerForces": 1,
+        "forceMs": 67.79,
+        "encodeWriteMs": 6.1782,
+        "collectMs": 0.0005,
+        "snapshotMs": 3.3911,
+        "receiptsMs": 0.1264,
+        "rotateMs": 0.8672,
+        "otherForceMs": 0,
+        "statisticsMs": 7.2424,
+        "statisticsOpenMs": 0.1539,
+        "statisticsCloseMs": 0.202,
+        "statisticsMoveMs": 0.6587,
+        "advancementsMs": 2.1989,
+        "beforeSaveMs": 1.124
+      },
+      "gcOverlapMs": 0
+    },
+    "peak": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": true,
+      "simulated": false,
+      "readBack": true,
+      "recording": "da1b2b7943c23b8bb40e71cd349e67b77063b5994a19b3f440facd79a67ee421",
+      "log": "347757afef9ca461b88258dbe310b3d2ce0ed2fd2b5f548813067ece1624b572",
+      "observation": {
+        "leaveMs": 227.9579,
+        "playerForceMs": 21.4056,
+        "statisticsMs": 6.8967,
+        "forceStartMs": 189.486,
+        "statsStartMs": 212.573,
+        "competingForces": 7,
+        "competingOverlapMs": 21.406,
+        "regions": {
+          "same": {
+            "largestGapMs": 231,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 4
+          },
+          "remoteB": {
+            "largestGapMs": 51,
+            "ticksInside": 5
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 227.9579,
+        "saveMs": 211.5528,
+        "playerForces": 1,
+        "forceMs": 21.4056,
+        "encodeWriteMs": 158.673,
+        "collectMs": 0.0006,
+        "snapshotMs": 2.6327,
+        "receiptsMs": 0.1234,
+        "rotateMs": 0.8993,
+        "otherForceMs": 0,
+        "statisticsMs": 6.8967,
+        "statisticsOpenMs": 0.1351,
+        "statisticsCloseMs": 0.1377,
+        "statisticsMoveMs": 0.4294,
+        "advancementsMs": 2.0796,
+        "beforeSaveMs": 1.0137
+      },
+      "gcOverlapMs": 0
+    },
+    "second": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": true,
+      "simulated": false,
+      "readBack": true,
+      "recording": "6bd8751795537f1861a029ad0bacd962336c639025a3c872e3bc023c798c5f69",
+      "log": "fae7985fcb415e82d491bbfc376a4db153d356ff44efae5ea1053cf4b4c6b3bb",
+      "observation": {
+        "leaveMs": 203.5851,
+        "playerForceMs": 21.8373,
+        "statisticsMs": 6.2062,
+        "forceStartMs": 163.092,
+        "statsStartMs": 186.749,
+        "competingForces": 6,
+        "competingOverlapMs": 21.837,
+        "regions": {
+          "same": {
+            "largestGapMs": 206,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 4
+          },
+          "remoteB": {
+            "largestGapMs": 51,
+            "ticksInside": 4
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 203.5851,
+        "saveMs": 185.6888,
+        "playerForces": 1,
+        "forceMs": 21.8373,
+        "encodeWriteMs": 149.9992,
+        "collectMs": 0.0004,
+        "snapshotMs": 2.557,
+        "receiptsMs": 0.1179,
+        "rotateMs": 0.9515,
+        "otherForceMs": 0,
+        "statisticsMs": 6.2062,
+        "statisticsOpenMs": 0.179,
+        "statisticsCloseMs": 0.1165,
+        "statisticsMoveMs": 0.4224,
+        "advancementsMs": 2.2719,
+        "beforeSaveMs": 1.0538
+      },
+      "gcOverlapMs": 0
+    },
+    "last": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": false,
+      "simulated": false,
+      "readBack": true,
+      "recording": "e2e021a8f7c705237ef806cf1b3afdcbc207913b9f1da2d038d727ccbe2184f7",
+      "log": "5f95164ebded343353351ec00f7b0a702188f2c5d663a69fb665b14af2d62746",
+      "observation": {
+        "leaveMs": 70.1039,
+        "playerForceMs": 35.8404,
+        "statisticsMs": 6.0269,
+        "forceStartMs": 14.831,
+        "statsStartMs": 52.442,
+        "competingForces": 0,
+        "competingOverlapMs": 0,
+        "regions": {
+          "same": {
+            "largestGapMs": 72,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 1
+          },
+          "remoteB": {
+            "largestGapMs": 52,
+            "ticksInside": 1
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 70.1039,
+        "saveMs": 51.315,
+        "playerForces": 1,
+        "forceMs": 35.8404,
+        "encodeWriteMs": 7.4605,
+        "collectMs": 0.0005,
+        "snapshotMs": 3.3539,
+        "receiptsMs": 0.1476,
+        "rotateMs": 0.9046,
+        "otherForceMs": 0,
+        "statisticsMs": 6.0269,
+        "statisticsOpenMs": 0.1498,
+        "statisticsCloseMs": 0.133,
+        "statisticsMoveMs": 0.4045,
+        "advancementsMs": 2.103,
+        "beforeSaveMs": 1.1204
+      },
+      "gcOverlapMs": 0
+    },
+    "control": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": false,
+      "simulated": true,
+      "readBack": true,
+      "recording": "c299ef621f67c835ef020d92b07bbe8eeb4f10faa67801250bf04f306fdc8af2",
+      "log": "b0d28a06ac3c876286ec6e51bb388d2ddc0ebd992654a9449bf2cfd4e7539ac1",
+      "observation": {
+        "leaveMs": 10451.7009,
+        "playerForceMs": 42.0973,
+        "statisticsMs": 10317.3003,
+        "forceStartMs": 79.747,
+        "statsStartMs": 123.726,
+        "competingForces": 0,
+        "competingOverlapMs": 0,
+        "regions": {
+          "same": {
+            "largestGapMs": 10453,
+            "ticksInside": 1
+          },
+          "remoteA": {
+            "largestGapMs": 54,
+            "ticksInside": 209
+          },
+          "remoteB": {
+            "largestGapMs": 54,
+            "ticksInside": 209
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 10451.7009,
+        "saveMs": 122.4456,
+        "playerForces": 1,
+        "forceMs": 42.0973,
+        "encodeWriteMs": 48.0003,
+        "collectMs": 0.0006,
+        "snapshotMs": 3.1556,
+        "receiptsMs": 0.1342,
+        "rotateMs": 0.9212,
+        "otherForceMs": 0,
+        "statisticsMs": 10317.3003,
+        "statisticsOpenMs": 0.1711,
+        "statisticsCloseMs": 0.1396,
+        "statisticsMoveMs": 0.5012,
+        "advancementsMs": 2.0642,
+        "beforeSaveMs": 1.2724
+      },
+      "gcOverlapMs": 0,
+      "withinHoldTicks": [
+        0,
+        200,
+        200
+      ]
+    },
+    "detail": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": true,
+      "simulated": false,
+      "readBack": true,
+      "recording": "e9880c6969364b4bc631d03be13b090cf0ffa44f17ff72ce5ded94c3e011903a",
+      "log": "3ba65ba7e09b51a5242bbce7239ca2870a15c187c31530a9ad815713187a0668",
+      "observation": {
+        "leaveMs": 190.6032,
+        "playerForceMs": 46.9599,
+        "statisticsMs": 7.1425,
+        "forceStartMs": 124.934,
+        "statsStartMs": 173.253,
+        "competingForces": 6,
+        "competingOverlapMs": 46.96,
+        "regions": {
+          "same": {
+            "largestGapMs": 193,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 4
+          },
+          "remoteB": {
+            "largestGapMs": 51,
+            "ticksInside": 4
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 190.6032,
+        "saveMs": 171.8799,
+        "playerForces": 1,
+        "forceMs": 46.9599,
+        "encodeWriteMs": 108.383,
+        "collectMs": 0.0007,
+        "snapshotMs": 3.399,
+        "receiptsMs": 0.1591,
+        "rotateMs": 0.8579,
+        "otherForceMs": 0,
+        "compressedTotalMs": 108.383,
+        "playerOpenMs": 80.511,
+        "playerLongWriteMs": 24.7064,
+        "statisticsMs": 7.1425,
+        "statisticsOpenMs": 0.1572,
+        "statisticsCloseMs": 0.1203,
+        "statisticsMoveMs": 0.368,
+        "advancementsMs": 2.2674,
+        "beforeSaveMs": 1.368
+      },
+      "gcOverlapMs": 0
+    },
+    "idle": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": false,
+      "simulated": false,
+      "readBack": true,
+      "recording": "2e8df85f1407a316f0a4e644d263312c74e6f64f31e04da0f577ba74d51b61db",
+      "log": "4b8d2ed57a52312442d9b3ef8aa8fde8e537cd4af88dab0ec00c3c01cdd7c79a",
+      "observation": {
+        "leaveMs": 81.1285,
+        "playerForceMs": 48.8378,
+        "statisticsMs": 6.5581,
+        "forceStartMs": 14.043,
+        "statsStartMs": 64.268,
+        "competingForces": 0,
+        "competingOverlapMs": 0,
+        "regions": {
+          "same": {
+            "largestGapMs": 83,
+            "ticksInside": 1
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 1
+          },
+          "remoteB": {
+            "largestGapMs": 50,
+            "ticksInside": 2
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 81.1285,
+        "saveMs": 62.9178,
+        "playerForces": 1,
+        "forceMs": 48.8378,
+        "encodeWriteMs": 6.6622,
+        "collectMs": 0.0005,
+        "snapshotMs": 2.4441,
+        "receiptsMs": 0.12,
+        "rotateMs": 0.8569,
+        "otherForceMs": 0,
+        "compressedTotalMs": 6.6622,
+        "playerOpenMs": 3.3594,
+        "playerLongWriteMs": 2.1862,
+        "statisticsMs": 6.5581,
+        "statisticsOpenMs": 0.1544,
+        "statisticsCloseMs": 0.177,
+        "statisticsMoveMs": 0.5291,
+        "advancementsMs": 2.4698,
+        "beforeSaveMs": 1.3437
+      },
+      "gcOverlapMs": 0
+    },
+    "detail2": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": true,
+      "simulated": false,
+      "readBack": true,
+      "recording": "8f6e3992b35eb19e937f4c81b6e52c8a1ab0180c96e1b316f371f557a8cfa93d",
+      "log": "9a565ae97c711534d75c852e119bce7fdc13924748ec9946ea7713af8a8b1cf4",
+      "observation": {
+        "leaveMs": 144.5462,
+        "playerForceMs": 24.0884,
+        "statisticsMs": 7.1002,
+        "forceStartMs": 101.12,
+        "statsStartMs": 126.537,
+        "competingForces": 6,
+        "competingOverlapMs": 24.088,
+        "regions": {
+          "same": {
+            "largestGapMs": 147,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 52,
+            "ticksInside": 2
+          },
+          "remoteB": {
+            "largestGapMs": 51,
+            "ticksInside": 3
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 144.5462,
+        "saveMs": 125.3665,
+        "playerForces": 1,
+        "forceMs": 24.0884,
+        "encodeWriteMs": 86.2015,
+        "collectMs": 0.0005,
+        "snapshotMs": 2.6819,
+        "receiptsMs": 0.1187,
+        "rotateMs": 0.8189,
+        "otherForceMs": 0,
+        "compressedTotalMs": 86.2015,
+        "playerOpenMs": 48.7856,
+        "playerLongWriteMs": 34.3321,
+        "statisticsMs": 7.1002,
+        "statisticsOpenMs": 0.1497,
+        "statisticsCloseMs": 0.119,
+        "statisticsMoveMs": 0.3405,
+        "advancementsMs": 2.3264,
+        "beforeSaveMs": 1.1649
+      },
+      "gcOverlapMs": 0
+    },
+    "detail3": {
+      "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+      "competingWrite": true,
+      "simulated": false,
+      "readBack": true,
+      "recording": "3eec7afac992ecdde62200979d24ef71126f81dd85f4fd202d2abd035a4c87fc",
+      "log": "88fef95963f4b45a50b54a857d4468ba46a2465dc789ad5d9622e05d9b1edd4a",
+      "observation": {
+        "leaveMs": 204.7589,
+        "playerForceMs": 73.6568,
+        "statisticsMs": 7.2958,
+        "forceStartMs": 111.951,
+        "statsStartMs": 186.92,
+        "competingForces": 6,
+        "competingOverlapMs": 73.295,
+        "regions": {
+          "same": {
+            "largestGapMs": 207,
+            "ticksInside": 1
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 4
+          },
+          "remoteB": {
+            "largestGapMs": 51,
+            "ticksInside": 5
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 204.7589,
+        "saveMs": 185.7305,
+        "playerForces": 1,
+        "forceMs": 73.6568,
+        "encodeWriteMs": 90.8549,
+        "collectMs": 0.0005,
+        "snapshotMs": 2.89,
+        "receiptsMs": 0.1154,
+        "rotateMs": 0.8261,
+        "otherForceMs": 0,
+        "compressedTotalMs": 90.8549,
+        "playerOpenMs": 50.2041,
+        "playerLongWriteMs": 37.5762,
+        "statisticsMs": 7.2958,
+        "statisticsOpenMs": 0.2403,
+        "statisticsCloseMs": 0.2182,
+        "statisticsMoveMs": 0.6232,
+        "advancementsMs": 2.2257,
+        "beforeSaveMs": 1.1843
+      },
+      "gcOverlapMs": 0
+    },
+    "ref-idle": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "competingWrite": false,
+      "simulated": false,
+      "readBack": true,
+      "recording": "8ec17a8a2f0b07e56a521c2474a28169b0460df0f3e8413dec5a290a500b32ad",
+      "log": "9ef04da5c15a8787f8263b7cc66ec13c04b703c990255331464e89b769731581",
+      "observation": {
+        "leaveMs": 30.9055,
+        "playerForceMs": null,
+        "statisticsMs": 4.9181,
+        "forceStartMs": null,
+        "statsStartMs": 14.962,
+        "competingForces": 0,
+        "competingOverlapMs": null,
+        "regions": {
+          "same": {
+            "largestGapMs": 50,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 50,
+            "ticksInside": 0
+          },
+          "remoteB": {
+            "largestGapMs": 50,
+            "ticksInside": 0
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 30.9055,
+        "saveMs": 13.8113,
+        "playerForces": 0,
+        "forceMs": 0,
+        "encodeWriteMs": 7.4383,
+        "collectMs": 0,
+        "snapshotMs": 0,
+        "receiptsMs": 0,
+        "rotateMs": 0,
+        "otherForceMs": 0,
+        "compressedTotalMs": 7.4383,
+        "playerOpenMs": 3.7048,
+        "playerLongWriteMs": 2.2051,
+        "statisticsMs": 4.9181,
+        "statisticsOpenMs": 0.1988,
+        "statisticsCloseMs": 0.174,
+        "advancementsMs": 3.0063,
+        "beforeSaveMs": 1.1404
+      },
+      "gcOverlapMs": 0
+    },
+    "ref-peak": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "competingWrite": true,
+      "simulated": false,
+      "readBack": true,
+      "recording": "1ab1d52b35c182c2b47c375ce9bfa9f210509693354a5b1cb45bf215ab3b2ad3",
+      "log": "ab6f408e6a635dc8414b26a97bd9da1ade05991093ed5e94c8d5986f28813a61",
+      "observation": {
+        "leaveMs": 114.9086,
+        "playerForceMs": null,
+        "statisticsMs": 4.502,
+        "forceStartMs": null,
+        "statsStartMs": 100.396,
+        "competingForces": 5,
+        "competingOverlapMs": null,
+        "regions": {
+          "same": {
+            "largestGapMs": 117,
+            "ticksInside": 1
+          },
+          "remoteA": {
+            "largestGapMs": 51,
+            "ticksInside": 3
+          },
+          "remoteB": {
+            "largestGapMs": 51,
+            "ticksInside": 3
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 114.9086,
+        "saveMs": 99.6737,
+        "playerForces": 0,
+        "forceMs": 0,
+        "encodeWriteMs": 95.3737,
+        "collectMs": 0,
+        "snapshotMs": 0,
+        "receiptsMs": 0,
+        "rotateMs": 0,
+        "otherForceMs": 0,
+        "compressedTotalMs": 95.3737,
+        "playerOpenMs": 51.8232,
+        "playerLongWriteMs": 40.5938,
+        "statisticsMs": 4.502,
+        "statisticsOpenMs": 0.1938,
+        "statisticsCloseMs": 0.1297,
+        "advancementsMs": 2.0879,
+        "beforeSaveMs": 0.7131
+      },
+      "gcOverlapMs": 0
+    },
+    "ref-peak2": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "competingWrite": true,
+      "simulated": false,
+      "readBack": true,
+      "recording": "d232cf02eac2c814f605e72c3e353a6efb628639ad21ed3d1e34ff95367e441e",
+      "log": "522884dee40ef4129e7f9ff214adbee1a052b4eb283ef0cd089ca7edc262900c",
+      "observation": {
+        "leaveMs": 171.7758,
+        "playerForceMs": null,
+        "statisticsMs": 4.0017,
+        "forceStartMs": null,
+        "statsStartMs": 125.97,
+        "competingForces": 7,
+        "competingOverlapMs": null,
+        "regions": {
+          "same": {
+            "largestGapMs": 176,
+            "ticksInside": 0
+          },
+          "remoteA": {
+            "largestGapMs": 50,
+            "ticksInside": 3
+          },
+          "remoteB": {
+            "largestGapMs": 52,
+            "ticksInside": 3
+          }
+        }
+      },
+      "first": {
+        "leaveMs": 171.7758,
+        "saveMs": 125.057,
+        "playerForces": 0,
+        "forceMs": 0,
+        "encodeWriteMs": 120.7199,
+        "collectMs": 0,
+        "snapshotMs": 0,
+        "receiptsMs": 0,
+        "rotateMs": 0,
+        "otherForceMs": 0,
+        "compressedTotalMs": 120.7199,
+        "playerOpenMs": 80.1787,
+        "playerLongWriteMs": 37.4502,
+        "statisticsMs": 4.0017,
+        "statisticsOpenMs": 0.2155,
+        "statisticsCloseMs": 0.1409,
+        "advancementsMs": 32.4395,
+        "beforeSaveMs": 0.9032
+      },
+      "gcOverlapMs": 0
+    }
+  }
+}

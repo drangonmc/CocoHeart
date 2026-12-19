@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-本轮工作均保存在本地分支 `local/stage9-restore`，未上传。最新一项为双击检查文件，并修复 Windows 无窗口启动丢日志。见[逐项记录](stage9-restore.md)，日志在 `.work/records/nineO-*.log`。
+本轮工作均保存在本地分支 `local/stage9-restore`，未上传。最新一项为把退出保存和同区停顿对到同一时刻。见[逐项记录](stage9-restore.md)，日志在 `.work/records/nineO-*.log`。
 
 更新于 2026-12-18。**第九阶段继续。** 先读[本轮实测](stage9-lab.md)、[四人弱网勘误](reader-comparison.md)和[回执服务 0.2.0](receipts.md)。[13 项复查](stage9-review.md)作为 #139 的历史对照。正式服未切换。
 

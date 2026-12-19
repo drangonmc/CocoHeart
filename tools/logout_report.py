@@ -79,13 +79,22 @@ def summarize(calls, core, expected=3):
                    snapshotMs=total("PlayerDataStorage.cocoheart$snapshot"),
                    receiptsMs=total("ItemHandoffs.beforePlayer", "ItemHandoffs.completePlayer"),
                    rotateMs=total("SaveFile.rotate"), otherForceMs=total("jdk.FileForce"))
+        # writeCompressed 同时包含打开、编码和实际写入。只算它内部同线程的操作。
+        encodes = [c for c in parts if c.name == "NbtIo.writeCompressed"]
+        if encodes:
+            io = [c for c in parts if any(parent.contains(c) for parent in encodes)]
+            row["compressedTotalMs"] = total("NbtIo.writeCompressed", spans=encodes)
+            for part, key in [("Files.newOutputStream", "playerOpenMs"), ("jdk.FileWrite", "playerLongWriteMs")]:
+                if any(c.name == part for c in io):
+                    row[key] = total(part, spans=io)
         if any(c.name == "SaveFile.trialWait" for c in parts):
             row["simulatedMs"] = total("SaveFile.trialWait")
         stats = [c for c in calls if c.name == "ServerStatsCounter.save" and leave.contains(c)]
         if stats:
             children = [c for c in calls if any(s.contains(c) for s in stats)]
             row["statisticsMs"] = total("ServerStatsCounter.save", spans=stats)
-            for part, key in [("Files.newBufferedWriter", "statisticsOpenMs"), ("BufferedWriter.close", "statisticsCloseMs")]:
+            for part, key in [("Files.newBufferedWriter", "statisticsOpenMs"), ("BufferedWriter.close", "statisticsCloseMs"),
+                              ("Files.move", "statisticsMoveMs")]:
                 if any(c.name == part for c in children):
                     row[key] = total(part, spans=children)
         advances = [c for c in calls if c.name == "PlayerAdvancements.save" and leave.contains(c)]
@@ -101,10 +110,14 @@ def summarize(calls, core, expected=3):
     return result
 
 
-def measure(path, core, expected=3):
-    raw = subprocess.check_output(["jfr", "print", "--json", "--events", "jdk.MethodTrace,jdk.FileForce,jdk.GCPhasePause",
+def read_events(path):
+    raw = subprocess.check_output(["jfr", "print", "--json", "--events", "jdk.MethodTrace,jdk.FileForce,jdk.FileWrite,jdk.GCPhasePause",
                                    "--stack-depth", "0", path])
-    return summarize([parse(e) for e in json.loads(raw)["recording"]["events"]], core, expected)
+    return [parse(e) for e in json.loads(raw)["recording"]["events"]]
+
+
+def measure(path, core, expected=3):
+    return summarize(read_events(path), core, expected)
 
 
 def readable(groups):
@@ -127,9 +140,11 @@ def readable(groups):
                      f"玩家档 {amount(row, 'saveMs')}，统计 {amount(row, 'statisticsMs')}，"
                      f"进度 {amount(row, 'advancementsMs')}。")
         force = amount(row, 'forceMs') if row.get('playerForces') else '未测'
+        lines.append(f"   玩家档内压缩和写入共 {amount(row, 'compressedTotalMs')}，其中打开 {amount(row, 'playerOpenMs')}，"
+                     f"已记录的较慢写入 {amount(row, 'playerLongWriteMs')}。")
         lines.append(f"   玩家档内的磁盘确认 {force}，统计内的打开 {amount(row, 'statisticsOpenMs')}，"
-                     f"关闭 {amount(row, 'statisticsCloseMs')}。")
-    lines.append("打开与关闭已包含在统计耗时里，磁盘确认已包含在玩家档里。"
+                     f"关闭 {amount(row, 'statisticsCloseMs')}，替换 {amount(row, 'statisticsMoveMs')}。")
+    lines.append("统计文件的打开、关闭与替换均包含在统计里。玩家档包含压缩写入和磁盘确认。默认只记录至少 1 毫秒的写入。"
                  "不要重复相加，也不要把多个地区的耗时加成一次全服停顿。")
     return "\n".join(lines)
 
