@@ -22,6 +22,7 @@ final class Diagnosis {
             "^(?:Caused by: )?[A-Za-z0-9_.$]{1,240}(?:Exception|Error|Failure): (.*)$");
 
     private enum Issue {
+        CONTENT("旧世界内容需要核对", "保留整套升级前备份。核对旧版方块、物品和实体定义及区块文件，不要保存缺项世界或自动重启。"),
         IMPORT("旧世界导入未完成", "保留原目录及归档。先核对重复维度、上次中断标记和剩余空间，不要合并或删除文件。"),
         ITEMS("物品恢复未完成", "保留整个世界、玩家档和恢复记录。检查核对目录能否写入，切勿清空账本。"),
         LISTS("名单读取失败", "从同一次停机备份核对管理员、白名单和封禁文件，不要用空名单覆盖。"),
@@ -51,6 +52,7 @@ final class Diagnosis {
     private boolean ready;
     private boolean saved;
     private boolean partial;
+    private boolean readingBlockErrors;
     private double longest;
 
     static int run(String[] args) {
@@ -95,6 +97,7 @@ final class Diagnosis {
     private void line(String raw) {
         if (raw.length() > 16384) {
             partial = true;
+            readingBlockErrors = false;
             return;
         }
         var header = HEADER.matcher(raw);
@@ -102,6 +105,8 @@ final class Diagnosis {
             time = header.group(1);
             String level = header.group(2);
             String message = header.group(3);
+            readingBlockErrors = !level.equals("INFO")
+                    && message.equals("[net.minecraft.world.level.block.entity.BlockEntity] Serialization errors:");
             if (level.equals("INFO")) {
                 if (message.startsWith("Starting minecraft server version ")) {
                     // 同一个文件可能追加了多次开服，不能把前一次关服当成本次保存凭据。
@@ -116,6 +121,13 @@ final class Diagnosis {
             }
             if (!classify(message) && !level.equals("WARN")) mark(Issue.OTHER);
         } else {
+            // 旧日志的物品解码失败写在下一行，没有独立的时间戳和等级。
+            if (readingBlockErrors && raw.contains(" // net.minecraft.world.level.block.entity.")
+                    && raw.contains(": Failed to decode value ") && raw.contains("Unknown registry key in ResourceKey[")
+                    && raw.contains(" / minecraft:item]")) {
+                mark(Issue.CONTENT);
+                return;
+            }
             var error = PROBLEM.matcher(raw);
             if (error.matches()) classify(error.group(1));
         }
@@ -129,7 +141,10 @@ final class Diagnosis {
 
     private boolean classify(String message) {
         Issue issue;
-        if (message.startsWith("CocoHeart: legacy import") || message.startsWith("Failed to migrate world storage")) {
+        if (message.startsWith("CocoHeart: legacy content check stopped")
+                || message.startsWith("Recoverable errors when loading section") && message.contains("Unknown registry key")) {
+            issue = Issue.CONTENT;
+        } else if (message.startsWith("CocoHeart: legacy import") || message.startsWith("Failed to migrate world storage")) {
             issue = Issue.IMPORT;
         } else if (message.startsWith("CocoHeart: item recovery incomplete")
                 || message.startsWith("CocoHeart: keep the item checkpoint")

@@ -53,7 +53,8 @@ def boot(server, home, label):
         raise ValueError(f"缺少两个维度的实际木桶读回 {out}")
     return dict(ready="Done (" in text, code=proc.returncode, saved="Saved all worlds" in text, barrels=barrels,
                 imports=text.count("Starting legacy CraftBukkit import"), finished=text.count("Completed legacy CraftBukkit import"),
-                refused="CocoHeart: legacy import" in text, errors=storage_trial.has_errors(text),
+                refused=("CocoHeart: legacy import" in text or "CocoHeart: legacy content check stopped" in text),
+                errors=storage_trial.has_errors(text),
                 log=legacy_trial.sha(out))
 
 

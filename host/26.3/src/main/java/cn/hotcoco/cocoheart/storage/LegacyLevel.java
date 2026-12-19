@@ -36,6 +36,7 @@ public final class LegacyLevel {
                 || data.getCompoundOrEmpty("Version").getIntOr("Id", -1) > supported) {
             throw new IOException("CocoHeart: legacy import stopped. World version newer than this server: " + source);
         }
+        LegacyContent.check(source);
         return fallback;
     }
 

@@ -43,6 +43,10 @@ def run(folder):
     ready = '[08:00:02] [Server thread/INFO]: Done (7.000s)! For help, type "help"\n'
     saved = "[08:00:04 INFO]: Saved all worlds\n"
     failed = "[08:00:03 ERROR]: CocoHeart: failed to save player data for PrivatePilot at 192.0.2.22\n"
+    block_warning = "[08:00:03 WARN]: [net.minecraft.world.level.block.entity.BlockEntity] Serialization errors:\n"
+    bad_item = ("minecraft:barrel // net.minecraft.world.level.block.entity.BarrelBlockEntity@BlockPos{x=10, y=66, z=6}: "
+                "Failed to decode value 'sketch-secret' from field 'Items' at index 0': "
+                "Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: never-echo-path\n")
     path = logs / "latest.log"
     cases = [
         ("empty", "", 2, ["未确认开服完成", "未确认世界保存结束"]),
@@ -52,6 +56,11 @@ def run(folder):
         ("chat", ready + "[08:00:03 INFO]: <PrivatePilot> CocoHeart: shutdown incomplete\n" + saved, 0, ["未发现已识别的异常"]),
         ("player", ready + failed*2 + saved, 3, ["玩家存档尚未确认", "相关日志 2 行", "08:00:03"]),
         ("recovery", "Caused by: java.io.IOException: CocoHeart: item recovery incomplete not-a-real-user\n", 3, ["物品恢复未完成"]),
+        ("oldBarrel", ready + block_warning + bad_item * 2 + saved, 3, ["旧世界内容需要核对", "相关日志 2 行"]),
+        ("plainChat", ready + "[08:00:03 INFO]: <PrivatePilot> " + bad_item + saved, 0, ["未发现已识别的异常"]),
+        ("notAdjacent", ready + block_warning + "[08:00:04 INFO]: note\n" + bad_item + saved, 0, ["未发现已识别的异常"]),
+        ("unknownBlock", "[08:00:03 ERROR]: Recoverable errors when loading section [0, 4, 0]: Unknown registry key sketch-secret\n", 3, ["旧世界内容需要核对"]),
+        ("missingRegistry", "cn.hotcoco.cocoheart.storage.LegacyContent$ScanFailure: CocoHeart: legacy content check stopped before upgrade. Keep never-echo-path\n", 3, ["旧世界内容需要核对"]),
         ("migration", "Caused by: java.io.IOException: CocoHeart: legacy import stopped sketch-secret\n", 3, ["旧世界导入未完成"]),
         ("ban", "java.lang.IllegalStateException: CocoHeart: invalid user list never-echo-path\n", 3, ["名单读取失败"]),
         ("trade", "[08:00:03 WARN]: CocoHeart: trade checkpoint mismatch for PrivatePilot\n", 3, ["交易资料需要核对"]),
