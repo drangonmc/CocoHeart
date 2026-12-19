@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-第九阶段继续。从 #170 复测，旧插件仅保留历史。最新工作见[本轮记录](stage9-continuity.md)，实测地区合并时钟、延时任务和地图编号。试验日志在 `.work/records/nineS-*.log`。
+第九阶段继续。从 #170 复测，旧插件仅保留历史。最新工作见[本轮记录](stage9-continuity.md)，把断流后的地面颜色与当帧绘制清单对齐。试验日志在 `.work/records/nineS-*.log`。
 
 更新于 2026-12-19。**第九阶段继续。** 先读[错时还原和画面复测](stage9-safety.md)、[启动说明](startup.md)和[回执服务](receipts.md)。[多人退出和双订单](stage9-operations.md)是上轮历史记录。正式服未切换。
 
