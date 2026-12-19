@@ -1,0 +1,97 @@
+{
+  "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+  "inner": "5db98c1e54f41519e4dff974f0497e6763d427e136720d02eba3aa3580796ad5",
+  "topics": {
+    "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+    "inner": "5db98c1e54f41519e4dff974f0497e6763d427e136720d02eba3aa3580796ad5",
+    "base": "d63d23b2f7256e049aad8b81881b9155d21351056992c59fa680bd600aa10d39",
+    "oldCount": 20,
+    "newCount": 20,
+    "overlap": 0,
+    "targets": 63,
+    "changed": [
+      "save-players.patch",
+      "save-world.patch"
+    ],
+    "touched": [
+      "folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedPlayerList.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/network/config/PrepareSpawnTask.java",
+      "folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java",
+      "folia-server/src/minecraft/java/net/minecraft/world/level/storage/PlayerDataStorage.java"
+    ],
+    "matchesReversed": true,
+    "buildMatches": true,
+    "own": 26
+  },
+  "boot": {
+    "Start": "345266b5638899ee8b4a2768002183087229df5de050eb61c1cc084556eeb190",
+    "Run": "ee9b18271be4620a3a8f3ad5c5be0515931ef2499479498114c5bc63c2338529"
+  },
+  "api": "941c348396a0ebbe3c5be38ccc462e9068a3cc678d362e7123708b83e3286507",
+  "checks": [
+    "PLUGIN_API_OK identical=2435",
+    "PROGRESS_OK resumed=4096 rejected=403,404,429",
+    "LAUNCH_OK cached=1 bad=3 retry=1 resume=8200 live=true",
+    "MERGE_OK empty duplicate save reload pending blocks=3 fluids=3",
+    "CHUNK_CLOCK_OK cases=7",
+    "WORLD_SAVE_OK barriers=2 faults=2",
+    "LEVEL_FILE_OK current=30 previous=10",
+    "QUEUE_FULL_OK busy=3 queued=128 rejected=1",
+    "BACKGROUND_SAVE_OK independent,backups,errors,backoff",
+    "CHECKPOINT_RETURN_OK pairs=8 clean=true",
+    "CHUNK_FEEDBACK_OK slow,fast,timeout,independent",
+    "DEFERRED_OK regions=8 batches=2 registrationNs=447700",
+    "ARCHIVE_ACCESS_OK mode=0640",
+    "FILE_ACCESS_OK",
+    "FIRST_SAVE_OK cases=1453056",
+    "INTERRUPTED_SAVE_OK old_preserved=true retry=true",
+    "FROZEN_REGION_OK heldMs=280 changing=7 staleRejected=true",
+    "INVENTORY_SNAPSHOTS_OK boxes=96 writes=4 cargo=add,empty,remove",
+    "JOURNAL_REPLAY_OK cuts=4 zeroTail=1 badTail=1 checksum=1 compact=1",
+    "PRIVATE_FIELD_OK first upgrade current damaged damagedWithLegacy",
+    "ITEM_RECOVERY_OK identity preflight idempotence first-login",
+    "TRANSIENT_OK unchanged,departed,latest",
+    "EXTERNAL_SWITCH_OK staged=false",
+    "EXTERNAL_SWITCH_OK staged=true",
+    "LARGE_REGION_OK bytes=1572864 external=true",
+    "UNLOAD_GROUPS_OK moves=10000 complete=0 missingReceipt=1",
+    "ITEM_GROUPS_OK",
+    "ISOLATION_OK in-flight,unrelated,late,failed,concurrent",
+    "STAT_FILE_OK",
+    "TORCH_HISTORY_OK",
+    "OLD_ORDER_OK isolated=2 deliveredNext=1 retained=2 distinctBooks=2",
+    "SELLER_HISTORY_OK old=blocked wrongOwner=blocked current=published",
+    "TRAVEL_PRIORITY_OK positions=33800"
+  ],
+  "serviceRegressions": {
+    "chain": {
+      "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+      "case": "chain",
+      "save": "left",
+      "brand": "CocoHeart",
+      "seed": "seeded",
+      "write": "east=64+4 barrelDirt=64",
+      "read": "east=64+4 barrelDirt=64",
+      "again": "east=64+4 barrelDirt=64"
+    },
+    "collect": {
+      "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+      "case": "collect",
+      "save": "east",
+      "brand": "CocoHeart",
+      "seed": "seeded",
+      "write": "west=book+disc",
+      "read": "west=book+disc",
+      "again": "west=book+disc"
+    }
+  },
+  "evidence": {
+    "list-preservation": "61b25394fa5509ebc655ecf11bb2ee6aafa3bcd3292d8a4594752477dc7922bc",
+    "trade-save-boundaries": "be4ce3c0c9d333d1a8e1cd1df51bb036c1a031848b2bc96fa9ca11de673e679c",
+    "deposit-history": "e39de4b63b9689e4ea48b6b8561a3ccf9e83b85abbca9fa92d7c11eb57f8ac79",
+    "traded-exits": "ed7b46f04249286addb466dd30e3751fdf35625fde0f731a336236d7a456b873",
+    "cancelled-rider": "3eebf68e65ad4411157e0fd89876d25a2fbcd815ae9a890714d9bbcb4fb9d348",
+    "merge-and-atlas": "8d25e8103b84e5dfe4a9aa7f1974cddd5755eaf45d64f34ca43ce4b912ac4466",
+    "surface-submission": "300617cd7f8b16782bf4b6b5bb8f2277e80043f5759cd9b7e6e90a40645712c9"
+  }
+}
