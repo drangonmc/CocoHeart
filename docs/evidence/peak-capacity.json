@@ -1,0 +1,190 @@
+{
+  "peak-prior": {
+    "log": "d8d2f9b79d06d1d351d9b682b96e7a703c1d69cda02a46e228f2856e5007788c",
+    "firstAllowed": 4,
+    "secondRefused": 2,
+    "serverFull": true
+  },
+  "peak-old-limit": {
+    "log": "e1db8b57e84703c9fa5fcd9731914af399519e835ac2b151728193598a4288b3",
+    "firstAllowed": 4,
+    "secondRefused": 3,
+    "serverFull": true
+  },
+  "peak-correct": {
+    "program": "207a471086bb65029242a4f2a1874a6f9192171d08ecf251a7daa4d5d56ed5b8",
+    "brand": "CocoHeart",
+    "players": 4,
+    "sites": 1,
+    "ticks": 60,
+    "view": 3,
+    "simulation": 3,
+    "phases": {
+      "seed": {
+        "log": "e06054693c44356ba3dfbc8e4990e9b578a6123c3dab64a30bbf72018c52d4ce",
+        "samples": [
+          {
+            "site": 0,
+            "region": 4,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              50.108,
+              51.169,
+              51.555,
+              51.555
+            ]
+          }
+        ],
+        "playerFiles": 4,
+        "allowed": 8,
+        "extraRefused": true
+      },
+      "read": {
+        "log": "3ce88ba51c61f4773febe89e39097a4f961189280a297925cb662981b701f192",
+        "samples": [
+          {
+            "site": 0,
+            "region": 0,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              49.997,
+              50.761,
+              51.621,
+              51.621
+            ]
+          }
+        ],
+        "playerFiles": 4,
+        "allowed": 8,
+        "extraRefused": true
+      }
+    }
+  },
+  "peak-scatter": {
+    "program": "207a471086bb65029242a4f2a1874a6f9192171d08ecf251a7daa4d5d56ed5b8",
+    "brand": "CocoHeart",
+    "players": 8,
+    "sites": 4,
+    "ticks": 60,
+    "view": 3,
+    "simulation": 3,
+    "phases": {
+      "seed": {
+        "log": "12140aa602ac9169e9ae99f04ae75a81ca9f432d40e48bf69b1e8731bb9151ec",
+        "samples": [
+          {
+            "site": 0,
+            "region": 6,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              50.034,
+              51.071,
+              51.799,
+              51.799
+            ]
+          },
+          {
+            "site": 1,
+            "region": 7,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              49.938,
+              51.418,
+              51.757,
+              51.757
+            ]
+          },
+          {
+            "site": 2,
+            "region": 5,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              49.97,
+              51.13,
+              51.639,
+              51.639
+            ]
+          },
+          {
+            "site": 3,
+            "region": 11,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              50.062,
+              51.081,
+              51.377,
+              51.377
+            ]
+          }
+        ],
+        "playerFiles": 8,
+        "allowed": 16,
+        "extraRefused": true
+      },
+      "read": {
+        "log": "f5d4500d07515a52bb15068b208585158a0ce1142faacf9b5a5a2e83fca7d411",
+        "samples": [
+          {
+            "site": 0,
+            "region": 0,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              49.976,
+              50.856,
+              51.565,
+              51.565
+            ]
+          },
+          {
+            "site": 1,
+            "region": 2,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              50.001,
+              51.315,
+              51.733,
+              51.733
+            ]
+          },
+          {
+            "site": 2,
+            "region": 4,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              49.985,
+              51.227,
+              51.462,
+              51.462
+            ]
+          },
+          {
+            "site": 3,
+            "region": 6,
+            "ticks": 60,
+            "over100ms": 0,
+            "intervalMs": [
+              50.017,
+              50.941,
+              51.192,
+              51.192
+            ]
+          }
+        ],
+        "playerFiles": 8,
+        "allowed": 16,
+        "extraRefused": true
+      }
+    }
+  },
+  "targetPlayers": 200,
+  "targetAccepted": false
+}
