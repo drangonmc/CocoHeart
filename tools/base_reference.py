@@ -16,13 +16,13 @@ import storage_trial
 NAME = "cocoheart_trial_bases"
 
 
-def pack(home, stage):
+def pack(home, stage, *, cool=False, batch_fuel=False):
     directory = home / NAME / "datapacks"
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / "base-check.zip"
     if stage == "build" and target.exists():
         raise ValueError("试验目录已存在")
-    programs = [base_plan.plan(i, stage) for i in range(base_plan.SITES)]
+    programs = [base_plan.plan(i, stage, batch_fuel=batch_fuel) for i in range(base_plan.SITES)]
     checks = [machine_reference.expected(p) for p in programs]
     ticks = sorted(set(t for plan in programs for t in plan))
     with ZipFile(target, "w") as archive:
@@ -40,8 +40,14 @@ def pack(home, stage):
             load.append(f"scoreboard players set #base{i} bases 0")
         load.append("scoreboard players set #tick bases -161")
         function("load", load)
+        hold = stage == "build" and cool
+        due = ticks + [ticks[-1] + 1600] if hold else ticks
         function("tick", ["scoreboard players add #tick bases 1"] + [
-            f"execute if score #tick bases matches {t} run function bases:t{t}" for t in ticks])
+            f"execute if score #tick bases matches {t} run function bases:t{t}" for t in due])
+        if hold:
+            cold = " ".join(f"if block {base_plan.start(i) + offset} 77 {base_plan.Z + 16} furnace[lit=false]"
+                            for i in range(base_plan.SITES) for offset in (14, 30))
+            function(f"t{due[-1]}", [f"execute {cold} run say BASE_COLD 8", "say BASE_END build"])
         for t in ticks:
             steps = []
             for i, program in enumerate(programs):
@@ -56,20 +62,21 @@ def pack(home, stage):
                 for i, count in enumerate(checks):
                     steps.append(f"scoreboard players get #base{i} bases")
                     steps.append(f"execute if score #base{i} bases matches {count} run say BASE_PASS {i} {count}")
-                steps.append(f"say BASE_END {stage}")
+                steps.append("say BASE_HOLD 1600" if hold else f"say BASE_END {stage}")
             function(f"t{t}", steps)
     return checks
 
 
-def run():
+def run(args):
     reference.check_inputs()
     root = Path(tempfile.mkdtemp(prefix="vanilla-bases-", dir=reference.WORK))
     print(root, flush=True)
     home = root / "test"
     storage_trial.new_server(home, NAME)
-    report = dict(server="Mojang", program=reference.BASE["mojang"]["serverSha256"], plan=base_plan.signature(), phases={})
+    report = dict(server="Mojang", program=reference.BASE["mojang"]["serverSha256"], plan=base_plan.signature(batch_fuel=args.batch_fuel),
+                  idleBuildTicks=1600 if args.cool else 0, batchFuel=args.batch_fuel, phases={})
     for stage in base_plan.STAGES:
-        expected = pack(home, stage)
+        expected = pack(home, stage, cool=args.cool, batch_fuel=args.batch_fuel)
         log = root / (stage + ".log")
         command = ["java", "-Xmx2100M", "-XX:ActiveProcessorCount=4", "-Doshi.os.windows.hkeyperfdata=false",
                    "-Doshi.os.windows.perfproc.disabled=true", "-jar", reference.VANILLA, "--nogui"]
@@ -94,6 +101,8 @@ def run():
         ok = (process.returncode == 0 and "Starting Minecraft server on 127.0.0.1:" in text and
               "Stopping server" in text and "Done (" in text and not storage_trial.has_errors(text) and
               text.count("BASE_END " + stage) == 1 and matches == [1]*base_plan.SITES and not diff)
+        if args.cool and stage == "build":
+            ok = ok and text.count("BASE_HOLD 1600") == 1 and text.count("BASE_COLD 8") == 1
         report["phases"][stage] = dict(passed=ok, checked=expected, markers=matches, mismatchCount=len(diff),
                                       firstMismatches=diff[:10], log=hashlib.sha256(log.read_bytes()).hexdigest())
         (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", "utf8")
@@ -105,5 +114,6 @@ def run():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--accept-eula", action="store_true", required=True)
-    parser.parse_args()
-    run()
+    parser.add_argument("--cool", action="store_true", help="建造判定后再推进 1,600 刻，确认八炉熄火后重开")
+    parser.add_argument("--batch-fuel", action="store_true", help="每批独立供燃料，不依赖登录等待期间的余火")
+    run(parser.parse_args())

@@ -72,3 +72,47 @@ class BasesTest(unittest.TestCase):
         self.assertEqual(bad["failedPhase"], "verify")
         self.assertEqual(bad["plan"], base_plan.signature(expect_extra=True))
         self.assertEqual(bad["phases"]["verify"]["firstMismatches"], ["2 0 slot 4638 75 1552 0 green_dye 3"])
+
+    def test_batch_fuel_changes_only_the_fuel_slot(self):
+        self.assertNotEqual(base_plan.signature(), base_plan.signature(batch_fuel=True))
+        for stage in base_plan.STAGES:
+            for site in range(4):
+                def split(batch):
+                    plans = base_plan.plan(site, stage, batch_fuel=batch)
+                    fuel, rest = [], []
+                    for tick, actions in plans.items():
+                        for action, pos, text in actions:
+                            if action == "seed" and pos.endswith(" 77 1552"):
+                                fuel.append((tick, pos, text))
+                            else:
+                                rest.append((tick, action, pos, text))
+                    return fuel, rest
+                old, check = split(False)
+                batch, repeated = split(True)
+                self.assertEqual(check, repeated)
+                slots = [f"{base_plan.start(site) + x} 77 1552" for x in (14, 30)]
+                self.assertEqual(old, [(0, p, "1 coal") for p in slots] if stage == "build" else [])
+                self.assertEqual(batch, [(20, p, "1 oak_planks") for p in slots] if stage != "verify" else [])
+
+    def test_cold_furnace_control_preserves_the_unfinished_input(self):
+        path = Path(__file__).resolve().parents[1] / "docs/evidence/base-fuel.json"
+        proof = json.loads(path.read_text("utf8"))
+        self.assertFalse(proof["failed"]["passed"])
+        self.assertEqual(proof["failed"]["phase"], "refill")
+        self.assertEqual(len(proof["failed"]["differences"]), 16)
+        self.assertEqual(proof["failed"]["checkFiles"]["furnaces"], proof["coldVanillaDisk"]["furnaces"])
+        self.assertEqual(len(proof["oldVanilla"]), 2)
+        for old in proof["oldVanilla"]:
+            self.assertEqual(old["idleBuildTicks"], 1600)
+            self.assertEqual(old["plan"], base_plan.signature())
+            self.assertEqual(old["phases"]["refill"]["mismatchCount"], 16)
+        current = proof["batchVanilla"]
+        self.assertEqual(current["plan"], base_plan.signature(batch_fuel=True))
+        self.assertEqual(current["idleBuildTicks"], 1600)
+        self.assertTrue(all(p["passed"] for p in current["phases"].values()))
+        for key, burn, raw in (("coldVanillaDisk", 1600, 1), ("shorterWait", 1600, 0), ("batchVanillaDisk", 300, 0)):
+            rows = proof[key]["furnaces"]
+            self.assertEqual([(r["site"], r["lane"]) for r in rows], [(i, j) for i in range(4) for j in range(2)])
+            for row in rows:
+                self.assertEqual([row[k] for k in ("burnDuration", "remaining", "cooking", "cactus", "greenDye")],
+                                 [burn, 0, 0, raw, 2 - raw])

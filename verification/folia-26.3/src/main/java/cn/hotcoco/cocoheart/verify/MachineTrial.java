@@ -188,6 +188,7 @@ public final class MachineTrial extends JavaPlugin {
         return switch (name) {
             case "cactus" -> Items.CACTUS;
             case "coal" -> Items.COAL;
+            case "oak_planks" -> Items.OAK_PLANKS;
             case "diamond" -> Items.DIAMOND;
             case "green_dye" -> Items.DYE.green();
             case "stick" -> Items.STICK;

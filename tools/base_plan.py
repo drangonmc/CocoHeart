@@ -16,7 +16,7 @@ def start(site):
     return (site + 1) * 1536
 
 
-def plan(site, stage, *, expect_extra=False):
+def plan(site, stage, *, expect_extra=False, batch_fuel=False):
     if stage not in STAGES:
         raise ValueError("未知阶段")
     x0 = start(site)
@@ -63,7 +63,8 @@ def plan(site, stage, *, expect_extra=False):
         if stage == "build":
             for y, block in enumerate(("barrel", "hopper", "furnace", "hopper", "chest"), 75):
                 put(0, "put", x, y, 16, block)
-            put(0, "seed", x, 77, 16, "1 coal")
+            if not batch_fuel:
+                put(0, "seed", x, 77, 16, "1 coal")
             put(0, "put", x, 76, 24, "sticky_piston[facing=east]")
             put(0, "put", x+1, 76, 24, "iron_block")
             put(20, "seed", x, 81, 8, f"0 dirt {7+site}")
@@ -71,6 +72,9 @@ def plan(site, stage, *, expect_extra=False):
             check_sort(0, 5)
             check_output(0, 1)
         put(20, "seed", x, 81, 8, "1 diamond " + str(6 if stage == "build" else 6 + site + lane))
+        if batch_fuel:
+            # 分批进退时熔炉会消耗余火。每批只放一块木板，成品仍须由机器烧制和送出。
+            put(20, "seed", x, 77, 16, "1 oak_planks")
         put(20, "seed", x, 79, 16, "0 cactus")
         for t in (12, 54, 96, 138, 180, 222):
             put(t, "put", x-1, 76, 24, "redstone_block")
@@ -87,12 +91,12 @@ def plan(site, stage, *, expect_extra=False):
     return dict(sorted(actions.items()))
 
 
-def as_text(site, stage, *, expect_extra=False):
-    steps = plan(site, stage, expect_extra=expect_extra)
+def as_text(site, stage, *, expect_extra=False, batch_fuel=False):
+    steps = plan(site, stage, expect_extra=expect_extra, batch_fuel=batch_fuel)
     lines = [f"{t} {action} {p} {v}" for t, batch in steps.items() for action, p, v in batch]
     return (f"{machine_reference.expected(steps)}\n" + "\n".join(lines) + "\n").encode("ascii")
 
 
-def signature(*, expect_extra=False):
-    files = (as_text(i, phase, expect_extra=expect_extra) for phase in STAGES for i in range(SITES))
+def signature(*, expect_extra=False, batch_fuel=False):
+    files = (as_text(i, phase, expect_extra=expect_extra, batch_fuel=batch_fuel) for phase in STAGES for i in range(SITES))
     return hashlib.sha256(b"".join(files)).hexdigest()

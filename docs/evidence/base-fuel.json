@@ -1,0 +1,684 @@
+{
+  "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+  "platform": "Windows",
+  "targetAccepted": false,
+  "failed": {
+    "phase": "refill",
+    "passed": false,
+    "players": 100,
+    "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+    "plugin": "92e45d17ab6f34fbfa40c78b455145141ad17cc36f9ecfceaaca2e53aa205d5f",
+    "build": {
+      "passed": true,
+      "run": "980df4191d396724d04822163b958021",
+      "firstFullSampleRequired": 4,
+      "launcherExit": 0,
+      "connections": 100,
+      "beats": 4989,
+      "replies": 4989,
+      "log": "fb8528b34d3561ae01459795f05816dde2b9d570311b604226c0f4c501eed748",
+      "html": "f95b3e98a934f44ec1af2e76e0663878d9e4d837dd18b5010dbd3f18f46d8c60",
+      "playersChecked": 100,
+      "clicks": 100,
+      "menuToEventMs": [
+        50.322,
+        100.266,
+        100.77,
+        100.805
+      ],
+      "playerFiles": 100,
+      "fullSamples": [
+        4,
+        5,
+        6
+      ],
+      "recorded": {
+        "samples": 9,
+        "observedMs": 80048,
+        "peak": {
+          "online": 100,
+          "heapBytes": 757556320,
+          "directBytes": 114693,
+          "threads": 48,
+          "p95Ns": 37648100,
+          "p99Ns": 68209700,
+          "maxNs": 468299200,
+          "interval95Ns": 51625500,
+          "interval99Ns": 77298500,
+          "intervalMaxNs": 468327900,
+          "regions": 5,
+          "missing": 0,
+          "queueMs": 0,
+          "scanNs": 2359800,
+          "gcDeltaMs": 152
+        },
+        "totals": {
+          "joins": 100,
+          "quits": 100,
+          "kicks": 0,
+          "teleports": 100,
+          "opens": 100,
+          "cpuNs": 62593750000,
+          "gcCount": 58,
+          "gcMs": 510
+        },
+        "process": {
+          "saveErrors": 0,
+          "warnings": 12,
+          "errors": 0,
+          "exceptions": 0,
+          "timeouts": 0,
+          "freeBytes": 2397098348544,
+          "ready": 1,
+          "start": 1,
+          "saved": 1,
+          "exitCode": 0,
+          "shutdownMs": 2109,
+          "saveMs": 1531,
+          "invalidLists": 0,
+          "incomplete": 0,
+          "recorderErrors": 0
+        },
+        "intact": true
+      }
+    },
+    "refill": {
+      "passed": false,
+      "run": "51b323122f93a30e24a0d64affecbc13",
+      "firstFullSampleRequired": 4,
+      "launcherExit": 0,
+      "connections": 100,
+      "beats": 4990,
+      "replies": 4990,
+      "log": "9813f06b33a93613a10d8174b8e31939020f9bbd018f4f8779d4a7c4b533ed96",
+      "html": "8fbdce54ecb798e2c41e1386795893daf6766bff80d18adebc08a3b48574022f",
+      "recorded": {
+        "samples": 9,
+        "observedMs": 80149,
+        "peak": {
+          "online": 100,
+          "heapBytes": 665596184,
+          "directBytes": 229381,
+          "threads": 47,
+          "regions": 4,
+          "missing": 0,
+          "queueMs": 0,
+          "scanNs": 2289800,
+          "gcDeltaMs": 109,
+          "p95Ns": 55009800,
+          "p99Ns": 100678000,
+          "maxNs": 357510000,
+          "interval95Ns": 55020100,
+          "interval99Ns": 100692400,
+          "intervalMaxNs": 358570600
+        },
+        "totals": {
+          "joins": 100,
+          "quits": 100,
+          "kicks": 0,
+          "teleports": 0,
+          "opens": 100,
+          "cpuNs": 49156250000,
+          "gcCount": 48,
+          "gcMs": 444
+        },
+        "process": {
+          "saveErrors": 0,
+          "warnings": 28,
+          "errors": 0,
+          "exceptions": 0,
+          "timeouts": 0,
+          "freeBytes": 2397097377792,
+          "ready": 1,
+          "start": 1,
+          "saved": 1,
+          "exitCode": 0,
+          "shutdownMs": 1844,
+          "saveMs": 1297,
+          "invalidLists": 0,
+          "incomplete": 0,
+          "recorderErrors": 0
+        },
+        "intact": true
+      }
+    },
+    "differences": [
+      "0 270 empty 1550 77 1552 air",
+      "0 270 empty 1566 77 1552 air",
+      "0 270 slot 1550 75 1552 0 green_dye 2",
+      "0 270 slot 1566 75 1552 0 green_dye 2",
+      "1 270 empty 3086 77 1552 air",
+      "1 270 empty 3102 77 1552 air",
+      "1 270 slot 3086 75 1552 0 green_dye 2",
+      "1 270 slot 3102 75 1552 0 green_dye 2",
+      "2 270 empty 4622 77 1552 air",
+      "2 270 empty 4638 77 1552 air",
+      "2 270 slot 4622 75 1552 0 green_dye 2",
+      "2 270 slot 4638 75 1552 0 green_dye 2",
+      "3 270 empty 6158 77 1552 air",
+      "3 270 empty 6174 77 1552 air",
+      "3 270 slot 6158 75 1552 0 green_dye 2",
+      "3 270 slot 6174 75 1552 0 green_dye 2"
+    ],
+    "checkFiles": {
+      "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+      "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+      "phase": "refill",
+      "regions": {
+        "r.3.3.mca": "53009f1c991effedd39728dedca750948b62f65ae3e5168ecfb30bd03d2031e9",
+        "r.6.3.mca": "942456d714086aa38717e656f4d29667917a8af25d60c237a8556dcaacb1d69e",
+        "r.9.3.mca": "4a1161583fadc21ad27450f9b07d8eb5ca07f48101a1024c9e02ac06a7fa4a88",
+        "r.12.3.mca": "1f77647ee4a4e68749d25baad10eae11307ec04e70469460beebe886d419d67a"
+      },
+      "furnaces": [
+        {
+          "site": 0,
+          "lane": 0,
+          "burnDuration": 1600,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 1,
+          "greenDye": 1
+        },
+        {
+          "site": 0,
+          "lane": 1,
+          "burnDuration": 1600,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 1,
+          "greenDye": 1
+        },
+        {
+          "site": 1,
+          "lane": 0,
+          "burnDuration": 1600,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 1,
+          "greenDye": 1
+        },
+        {
+          "site": 1,
+          "lane": 1,
+          "burnDuration": 1600,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 1,
+          "greenDye": 1
+        },
+        {
+          "site": 2,
+          "lane": 0,
+          "burnDuration": 1600,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 1,
+          "greenDye": 1
+        },
+        {
+          "site": 2,
+          "lane": 1,
+          "burnDuration": 1600,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 1,
+          "greenDye": 1
+        },
+        {
+          "site": 3,
+          "lane": 0,
+          "burnDuration": 1600,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 1,
+          "greenDye": 1
+        },
+        {
+          "site": 3,
+          "lane": 1,
+          "burnDuration": 1600,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 1,
+          "greenDye": 1
+        }
+      ],
+      "complete": false
+    }
+  },
+  "shorterWait": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+    "phase": "verify",
+    "regions": {
+      "r.3.3.mca": "9af676e0ae7766ac7be4b386a980ecfda0c3619d1426614a090b6e5d8a93d8bf",
+      "r.6.3.mca": "dd308dc4982f3818662349e506f146d2c486521972703f1b295c6e5215690336",
+      "r.9.3.mca": "60ade1654e6fb252cc365fce656f71dbe949c6392ce7e6e5e7650c7100d74ada",
+      "r.12.3.mca": "12460dbeedddcafe478f4bc3c48df81436771c5bf4157d1f80a188e127c4eb96"
+    },
+    "furnaces": [
+      {
+        "site": 0,
+        "lane": 0,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 0,
+        "lane": 1,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 1,
+        "lane": 0,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 1,
+        "lane": 1,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 2,
+        "lane": 0,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 2,
+        "lane": 1,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 3,
+        "lane": 0,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 3,
+        "lane": 1,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      }
+    ],
+    "complete": true
+  },
+  "oldVanilla": [
+    {
+      "server": "Mojang",
+      "program": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+      "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+      "idleBuildTicks": 1600,
+      "phases": {
+        "build": {
+          "passed": true,
+          "checked": [
+            408,
+            408,
+            408,
+            408
+          ],
+          "markers": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "mismatchCount": 0,
+          "firstMismatches": [],
+          "log": "ea4800b0c920e6f8a42574ed2c72682a9fbaa7d7043adbcbd906e00920b155d6"
+        },
+        "refill": {
+          "passed": false,
+          "checked": [
+            604,
+            604,
+            604,
+            604
+          ],
+          "markers": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mismatchCount": 16,
+          "firstMismatches": [
+            "0 270 slot 1550 75 1552 0 green_dye 2",
+            "0 270 empty 1550 77 1552 air",
+            "0 270 slot 1566 75 1552 0 green_dye 2",
+            "0 270 empty 1566 77 1552 air",
+            "1 270 slot 3086 75 1552 0 green_dye 2",
+            "1 270 empty 3086 77 1552 air",
+            "1 270 slot 3102 75 1552 0 green_dye 2",
+            "1 270 empty 3102 77 1552 air",
+            "2 270 slot 4622 75 1552 0 green_dye 2",
+            "2 270 empty 4622 77 1552 air"
+          ],
+          "log": "0ec47551d3d2b30fc8defc825ef2a9116b4f675dcdf29f7a8461b930e7434ce1"
+        }
+      }
+    },
+    {
+      "server": "Mojang",
+      "program": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+      "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+      "idleBuildTicks": 1600,
+      "batchFuel": false,
+      "phases": {
+        "build": {
+          "passed": true,
+          "checked": [
+            408,
+            408,
+            408,
+            408
+          ],
+          "markers": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "mismatchCount": 0,
+          "firstMismatches": [],
+          "log": "6a45c917a227796e8657f3a107efce6609a912d9a0172c844a273582565ab62a"
+        },
+        "refill": {
+          "passed": false,
+          "checked": [
+            604,
+            604,
+            604,
+            604
+          ],
+          "markers": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mismatchCount": 16,
+          "firstMismatches": [
+            "0 270 slot 1550 75 1552 0 green_dye 2",
+            "0 270 empty 1550 77 1552 air",
+            "0 270 slot 1566 75 1552 0 green_dye 2",
+            "0 270 empty 1566 77 1552 air",
+            "1 270 slot 3086 75 1552 0 green_dye 2",
+            "1 270 empty 3086 77 1552 air",
+            "1 270 slot 3102 75 1552 0 green_dye 2",
+            "1 270 empty 3102 77 1552 air",
+            "2 270 slot 4622 75 1552 0 green_dye 2",
+            "2 270 empty 4622 77 1552 air"
+          ],
+          "log": "c6586221a6b67edccc176a56f98f3e6bc1b4d69482cf5c77b06dec18196cf1d6"
+        }
+      }
+    }
+  ],
+  "coldVanillaDisk": {
+    "program": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+    "phase": "refill",
+    "regions": {
+      "r.3.3.mca": "97f3434139515e5fc6a59e5f1aad4f0c511bc3dbbace251dc9be84043d630147",
+      "r.6.3.mca": "8ea019660c34c4f2e656306c44abc0d42c8eb139ae0e7edf8abcb31133b0dabe",
+      "r.9.3.mca": "ad8a92f42fceae6df631317eb7bb175f2cb92e5a4314e9fe820ec6802cab9e28",
+      "r.12.3.mca": "a5542c549c43f64707732b76f21fdc2ed036f22c4ad23eb1e073846a6c836c50"
+    },
+    "furnaces": [
+      {
+        "site": 0,
+        "lane": 0,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 1,
+        "greenDye": 1
+      },
+      {
+        "site": 0,
+        "lane": 1,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 1,
+        "greenDye": 1
+      },
+      {
+        "site": 1,
+        "lane": 0,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 1,
+        "greenDye": 1
+      },
+      {
+        "site": 1,
+        "lane": 1,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 1,
+        "greenDye": 1
+      },
+      {
+        "site": 2,
+        "lane": 0,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 1,
+        "greenDye": 1
+      },
+      {
+        "site": 2,
+        "lane": 1,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 1,
+        "greenDye": 1
+      },
+      {
+        "site": 3,
+        "lane": 0,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 1,
+        "greenDye": 1
+      },
+      {
+        "site": 3,
+        "lane": 1,
+        "burnDuration": 1600,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 1,
+        "greenDye": 1
+      }
+    ],
+    "complete": false
+  },
+  "batchVanilla": {
+    "server": "Mojang",
+    "program": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "plan": "317ff11c374c4bb5d54a281e1ac722083d53d8cf55edb3b21edf6bc968cf8069",
+    "idleBuildTicks": 1600,
+    "batchFuel": true,
+    "phases": {
+      "build": {
+        "passed": true,
+        "checked": [
+          408,
+          408,
+          408,
+          408
+        ],
+        "markers": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "mismatchCount": 0,
+        "firstMismatches": [],
+        "log": "54289f337406c3aedb68f668185379bdb2a1ad180c275344309808779fbe3d9d"
+      },
+      "refill": {
+        "passed": true,
+        "checked": [
+          604,
+          604,
+          604,
+          604
+        ],
+        "markers": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "mismatchCount": 0,
+        "firstMismatches": [],
+        "log": "f0c81a8d6a5c9ec744cb18fb1193546aaad944c2d24f58ccc4a2002404794bff"
+      },
+      "verify": {
+        "passed": true,
+        "checked": [
+          400,
+          400,
+          400,
+          400
+        ],
+        "markers": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "mismatchCount": 0,
+        "firstMismatches": [],
+        "log": "7af6876404c2ed659ae00ca75ace852b6f1d64417a86d26c98028c23fea86d2b"
+      }
+    }
+  },
+  "batchVanillaDisk": {
+    "program": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "plan": "317ff11c374c4bb5d54a281e1ac722083d53d8cf55edb3b21edf6bc968cf8069",
+    "phase": "verify",
+    "regions": {
+      "r.3.3.mca": "f5bd6118415fcbbfe5d00b9de3818197cf271a8189a237cee6e3d97716ae9618",
+      "r.6.3.mca": "37f4f73dada248c0b0f691f9cdb6dde9b8aca4769a7c35538108f2e05564223c",
+      "r.9.3.mca": "80640057de8170e54f9cbed7e1183201c5fb24d8b44ad78d2f2ac0925690810b",
+      "r.12.3.mca": "47f1ae216aea7a27d1d8b01a264e712f9f830b52cc0a3bbf82788a84a8103adf"
+    },
+    "furnaces": [
+      {
+        "site": 0,
+        "lane": 0,
+        "burnDuration": 300,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 0,
+        "lane": 1,
+        "burnDuration": 300,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 1,
+        "lane": 0,
+        "burnDuration": 300,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 1,
+        "lane": 1,
+        "burnDuration": 300,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 2,
+        "lane": 0,
+        "burnDuration": 300,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 2,
+        "lane": 1,
+        "burnDuration": 300,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 3,
+        "lane": 0,
+        "burnDuration": 300,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      },
+      {
+        "site": 3,
+        "lane": 1,
+        "burnDuration": 300,
+        "remaining": 0,
+        "cooking": 0,
+        "cactus": 0,
+        "greenDye": 2
+      }
+    ],
+    "complete": true
+  }
+}
