@@ -6,6 +6,10 @@
 
 Windows 日常运行用 [Run-CocoHeart.cmd](../launcher/Run-CocoHeart.cmd)，让 Java 直接连接终端。需要保留启动日志时再用诊断脚本，它经过 PowerShell，部分终端交互功能会不同。Linux 可用 `sh Start-CocoHeart.sh` 运行[启动脚本](../launcher/Start-CocoHeart.sh)。三份脚本都可以在同目录读取可选的 `CocoHeart-jvm.args`，每行写一个 Java 参数，例如 `-Xmx4G`。只使用自己核对过的参数文件。
 
+## 不开服查日志
+
+用 [本地日志诊断](diagnose.md) 查看上一次的保存、拒启、保护和地区卡顿提示。Windows 双击 `Diagnose-CocoHeart.cmd`，Linux 运行 `sh Diagnose-CocoHeart.sh`。直接执行 `java -jar CocoHeart-26.3-dev.jar --diagnose` 也可以。诊断和启动自检分开执行。
+
 ## 启动前自检
 
 Windows 双击 [Check-CocoHeart.cmd](../launcher/Check-CocoHeart.cmd)。Linux 使用 `sh Check-CocoHeart.sh` 运行[检查脚本](../launcher/Check-CocoHeart.sh)。两份检查脚本只用系统 Java 和当前目录，忽略可选参数文件。若平时把缓存放在另一个目录，请在命令行明确指定该目录。

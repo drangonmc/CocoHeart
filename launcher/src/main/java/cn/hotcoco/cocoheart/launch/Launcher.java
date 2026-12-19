@@ -18,6 +18,11 @@ public final class Launcher {
     private Launcher() {}
 
     public static void main(String[] args) throws IOException {
+        if (java.util.Arrays.asList(args).contains("--diagnose")) {
+            int result = Diagnosis.run(args);
+            if (result != 0) System.exit(result);
+            return;
+        }
         boolean check = java.util.Arrays.asList(args).contains("--check");
         var console = Console.current();
         if (!check && !Boolean.getBoolean("paperclip.patchonly")) {
