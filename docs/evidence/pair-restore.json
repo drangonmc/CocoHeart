@@ -1,0 +1,60 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+  "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+  "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+  "checkpoint": [
+    "TRADE_READY",
+    "TRADE_BOX 1 given",
+    "TRADE_BOX 2 pending",
+    "TRADE_DONE checkpoint verified"
+  ],
+  "write": [
+    "TRADE_READY",
+    "TRADE_BOX 1 already",
+    "TRADE_BOX 2 given",
+    "TRADE_DONE write verified"
+  ],
+  "replays": [
+    {
+      "events": [
+        "TRADE_READY",
+        "TRADE_BOX 1 already",
+        "TRADE_BOX 2 already",
+        "TRADE_DONE again verified"
+      ],
+      "log": "99f9b6a105e2cf8d93da8bea0ede3a7aeb810fb5cf6963a1b20983f40af22ae6"
+    },
+    {
+      "events": [
+        "TRADE_READY",
+        "TRADE_BOX 1 already",
+        "TRADE_BOX 2 already",
+        "TRADE_DONE again verified"
+      ],
+      "log": "d2589dcce61ae12c257cf3830c2f163981013d6019d060b6d91ada94fbd1546f"
+    }
+  ],
+  "files": 217,
+  "amounts": [
+    12500,
+    8750,
+    8750
+  ],
+  "mysqlRows": 2,
+  "reminders": 2,
+  "firstStopLog": "be3cf44375ca477d83f6a3a09aa40f9a41f2ef7b91953ff44441cacbfdb6e11f",
+  "interruptLog": "49aabd4404f5ccbd4fd22ef5134c86bfb63781a53af8d689e7270fb227741ad3",
+  "singleRegression": {
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "replays": 2,
+    "files": 215
+  }
+}
