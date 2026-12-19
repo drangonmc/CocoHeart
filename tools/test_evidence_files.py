@@ -184,3 +184,53 @@ class PublishedEvidence(unittest.TestCase):
         self.assertTrue(pair["swappedActorsRejected"])
         self.assertEqual(pair["amounts"], [12500, 8750, 8750])
         self.assertTrue(all(not item["enteredDelivery"] for item in pair["rejectedDatabases"].values()))
+
+    def test_legacy_protection_release(self):
+        folder = Path(__file__).resolve().parents[1] / "docs/evidence"
+        build = json.loads((folder / "guard-build.json").read_text("utf8"))
+        self.assertFalse(build["targetAccepted"])
+        self.assertEqual(build["order"]["touched"], ["save-world.patch"])
+        self.assertEqual(build["order"]["byteDifferences"], 0)
+        self.assertEqual(len(build["evidence"]), 10)
+        evidence = {}
+        for name, expected in build["evidence"].items():
+            data = (folder / (name + ".json")).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), expected, name)
+            evidence[name] = json.loads(data)
+            self.assertEqual(evidence[name]["program"], build["program"])
+            self.assertFalse(evidence[name]["targetAccepted"])
+        recorder = evidence["guard-recording"]
+        self.assertEqual(recorder["finalKit"], build["recordingKit"])
+        self.assertEqual(recorder["contentKit"], build["contentKit"])
+        self.assertEqual(recorder["firstKit"], evidence["guard-drill"]["kitSha256"])
+        self.assertEqual([s["wrapper"] for s in recorder["longrun"]], [0, 0, 3, 0])
+        self.assertEqual(recorder["simulated"]["realGameSeconds"], 0)
+        self.assertEqual(len(evidence["guard-diagnosis"]["replays"]), 8)
+        self.assertEqual(len(evidence["guard-worlds"]["metadata"]["cases"]), 8)
+        runs = evidence["guard-drill"]["runs"]
+        self.assertEqual([r["players"] for r in runs], [4, 8, 50, 100, 200])
+        self.assertEqual(sum(r["samples"] for t in runs for r in t["phases"].values()), 117)
+        for run in runs:
+            self.assertEqual(len(run["phases"]), 3)
+            for name, phase in run["phases"].items():
+                self.assertEqual(phase["playersChecked"], run["players"])
+                self.assertEqual(phase["playerFiles"], run["players"])
+                self.assertEqual(phase["clicks"], 0 if name == "verify" else run["players"])
+                self.assertEqual(phase["replies"], phase["beats"])
+                self.assertEqual(phase["process"]["exitCode"], 0)
+                self.assertTrue(phase["machines"]["passed"])
+        self.assertEqual([t["compressed"] for t in evidence["guard-routes"]["tests"]], [True, False])
+        for row in evidence["guard-routes"]["tests"]:
+            self.assertEqual(row["homes"], 4)
+            self.assertEqual(len(row["samples"]), 8)
+            for key in ("missing", "ahead", "front3", "serverMissing", "serverAhead"):
+                self.assertEqual(row["totals"][key], 0)
+        commerce = evidence["guard-commerce"]
+        self.assertEqual(commerce["single"]["restored"]["files"], 219)
+        self.assertEqual(commerce["paired"]["files"], 225)
+        self.assertEqual(commerce["paired"]["amounts"], [12500, 8750, 8750])
+        for backend in ("sqlite", "mysql-redis"):
+            stages = commerce["counters"][backend]["phases"]
+            self.assertEqual(len(stages), 6)
+            self.assertTrue(stages["claim"]["interrupted"])
+            self.assertEqual(stages["again"]["ledger"], dict(seller=11250, buyer=8750, paid=1, intake=0))

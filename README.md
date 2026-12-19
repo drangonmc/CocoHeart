@@ -2,9 +2,9 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
 
-**正式高峰目标为 200 人同时在线，当前仍为隔离测试版。云端 #202 的七场 200 人短测完成，另保留 #195 同区重开两人超时的[复核记录](docs/peak-transport.md)。** 请看[持续验收进度](docs/qualification.md)与[本轮置物架、恢复和满员检查](docs/stage9-shelves.md)。
+**本版仅用于隔离演练。** 正式目标 200 人同时在线。当前 [#227 旧内容保护与分档记录](docs/stage10-guard.md)已用新世界测试。未达到目标 Linux 上的真实业务、客户端和持续运行条件。历史 [#195 与 #202 云端对照](docs/peak-transport.md)独立保留。
 
-**旧服升级前请先看[主档检查、自定义维度和原件保留](docs/stage10-import.md)。** 独立旧维度需要额外复制空间。新增[本地中文日志诊断](docs/diagnose.md)，可以不开服查看保存、迁移和卡顿告警。
+**旧服升级先用[只读内容检查](docs/content-check.md)，保留整套停机备份。** #216 和官方 Folia 31 在缺少旧日历定义时会写空对应方块、物品。新候选能在已验证的路径上[停止并保留原件](docs/legacy-content.md)。没有实现旧日历在 26.3 的玩法适配。还需核对[主档与维度](docs/stage10-import.md)、[回退](docs/startup.md)和[日志](docs/diagnose.md)。
 
 **第九阶段继续验证插件兼容和故障隔离。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[旧插件试用范围](docs/legacy-messages.md)、[两地同时故障](docs/plugin-outages.md)、[跨地区与假人试验](docs/region-fairness.md)、[讲台物品恢复](docs/lectern.md)、[特殊菜单](docs/special-menus.md)、[熔炉配方中断恢复](docs/furnace-recovery.md)和[移动中的车船](docs/moving-cargo.md)。当前开发包仅供隔离测试，正式服未切换。
 

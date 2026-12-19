@@ -1,0 +1,3673 @@
+{
+  "format": 1,
+  "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+  "cache": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+  "protocol": 777,
+  "plugin": "796d5cd036c4b4bec3b624f13f58392b501ede6fa4417dea3998057fdc99e587",
+  "plan": "317ff11c374c4bb5d54a281e1ac722083d53d8cf55edb3b21edf6bc968cf8069",
+  "kitSha256": "c938b83197b815eb9753e60f3edf30aa8d177750bd325cb40a3b1a67594fe913",
+  "server": "b1deedbc46ec8cfb7f35b45e8ce3c7142f5f123dba1529fffe863088d64a84d6",
+  "recorder": "c94896aa33e980e8cb52865a232bc872b0421d5c860d189cc9cf00a0bb600dcf",
+  "targetAccepted": false,
+  "platform": "Windows",
+  "linuxVerified": false,
+  "playersPerBaseAt200": 50,
+  "view": 3,
+  "simulation": 3,
+  "activeProcessorCount": 4,
+  "regionThreads": 3,
+  "heapMiB": 2400,
+  "runOrder": [
+    8,
+    200,
+    100,
+    50,
+    4
+  ],
+  "runs": [
+    {
+      "players": 4,
+      "report": "b3f19790d6c97f6d4c11bf19bf4421dbc6cf0e43e500ef205ac85e5cdec38893",
+      "unchangedFiles": 19,
+      "phases": {
+        "build": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 1578,
+              "online": 0,
+              "regions": 3,
+              "missing": 0,
+              "maxNs": 55140900,
+              "intervalMaxNs": 59187000,
+              "intervalId": 1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 11721,
+              "online": 4,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 385419300,
+              "intervalMaxNs": 385456100,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 21721,
+              "online": 4,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 12979100,
+              "intervalMaxNs": 52007100,
+              "intervalId": 8
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 31721,
+              "online": 4,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 17977100,
+              "intervalMaxNs": 51868000,
+              "intervalId": 7
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 41722,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 40104300,
+              "intervalMaxNs": 51922200,
+              "intervalId": 8
+            }
+          ],
+          "log": "7748fcb70ad358c9122cbe34ff455705dcc82d9da76c69772a3647a0185a6fe8",
+          "html": "a72986a2d64eb3853b7bbe5ce72413f0ff913a7426325ed0395b0b8ad4b00e17",
+          "run": "6e19f7bd66ebd981476b6d79403ce523",
+          "playersChecked": 4,
+          "clicks": 4,
+          "playerFiles": 4,
+          "beats": 116,
+          "replies": 116,
+          "fullSamples": [
+            2,
+            3,
+            4
+          ],
+          "samples": 5,
+          "measured": 5,
+          "observedMs": 40144,
+          "maxGapMs": 10143,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": [
+            50.157,
+            101.117,
+            101.117,
+            101.117
+          ],
+          "totals": {
+            "joins": 4,
+            "quits": 4,
+            "kicks": 0,
+            "teleports": 4,
+            "opens": 4,
+            "cpuNs": 40046875000,
+            "gcCount": 36,
+            "gcMs": 302
+          },
+          "peak": {
+            "online": 4,
+            "heapBytes": 676331520,
+            "directBytes": 98309,
+            "threads": 48,
+            "p95Ns": 55140900,
+            "p99Ns": 55140900,
+            "maxNs": 385419300,
+            "interval95Ns": 59187000,
+            "interval99Ns": 169048000,
+            "intervalMaxNs": 385456100,
+            "regions": 5,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2911800,
+            "gcDeltaMs": 90
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2360322551808,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 2469,
+            "saveMs": 1890,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13406.599,
+            "sites": [
+              {
+                "site": 0,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 6322789700,
+                "endNs": 19815988400,
+                "over100ms": 0,
+                "intervalMs": [
+                  49.995,
+                  51.276,
+                  51.609,
+                  51.676
+                ]
+              },
+              {
+                "site": 1,
+                "region": 8,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 6178304400,
+                "endNs": 19729388900,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.002,
+                  51.392,
+                  51.961,
+                  145.183
+                ]
+              },
+              {
+                "site": 2,
+                "region": 7,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 6166421200,
+                "endNs": 19766360700,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.006,
+                  51.493,
+                  51.816,
+                  157.021
+                ]
+              },
+              {
+                "site": 3,
+                "region": 9,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 6183131400,
+                "endNs": 19732344900,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.004,
+                  51.446,
+                  51.552,
+                  141.433
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "0d9500ce2ce19c4da9d9ce4cd6058129a6ae870c3eafd7ce6e11242f68066c39"
+        },
+        "refill": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 622,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10871,
+              "online": 4,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 335611400,
+              "intervalMaxNs": 335726600,
+              "intervalId": 1
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20872,
+              "online": 4,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 31797700,
+              "intervalMaxNs": 63276300,
+              "intervalId": 4
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30872,
+              "online": 4,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 24518600,
+              "intervalMaxNs": 55423600,
+              "intervalId": 0
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40870,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 68059200,
+              "intervalMaxNs": 68085500,
+              "intervalId": 1
+            }
+          ],
+          "log": "cc56c37ae2276fb2e358cc9c364879d064a281151cf1117035ec4423d906a426",
+          "html": "5cabe26ebac38423c7ac035c9a680eb649a1a168e261e1ad5c1c5eab8b94636a",
+          "run": "e02e19867ace3a94b56be0cf6f646bc1",
+          "playersChecked": 4,
+          "clicks": 4,
+          "playerFiles": 4,
+          "beats": 116,
+          "replies": 116,
+          "fullSamples": [
+            2,
+            3,
+            4
+          ],
+          "samples": 5,
+          "measured": 4,
+          "observedMs": 40248,
+          "maxGapMs": 10249,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": [
+            100.678,
+            100.737,
+            100.737,
+            100.737
+          ],
+          "totals": {
+            "joins": 4,
+            "quits": 4,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 4,
+            "cpuNs": 31781250000,
+            "gcCount": 31,
+            "gcMs": 282
+          },
+          "peak": {
+            "online": 4,
+            "heapBytes": 502267904,
+            "directBytes": 245765,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2366800,
+            "gcDeltaMs": 59,
+            "p95Ns": 6002400,
+            "p99Ns": 114741100,
+            "maxNs": 335611400,
+            "interval95Ns": 51648800,
+            "interval99Ns": 116781900,
+            "intervalMaxNs": 335726600
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2360322301952,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1875,
+            "saveMs": 1344,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13476.322,
+            "sites": [
+              {
+                "site": 0,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 4906645400,
+                "endNs": 18407880400,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.007,
+                  51.354,
+                  51.78,
+                  88.908
+                ]
+              },
+              {
+                "site": 1,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 4931558000,
+                "endNs": 18480142400,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.009,
+                  51.309,
+                  51.797,
+                  116.781
+                ]
+              },
+              {
+                "site": 2,
+                "region": 1,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 4882075900,
+                "endNs": 18431955400,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.01,
+                  51.55,
+                  52.354,
+                  116.492
+                ]
+              },
+              {
+                "site": 3,
+                "region": 0,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 4914535100,
+                "endNs": 18414791600,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.016,
+                  51.174,
+                  51.606,
+                  81.834
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "c7eb90f8b5967687a975495c4fe706d52973bdbe24dac9f17e8a5f1d1e1b491b"
+        },
+        "verify": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 776,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10923,
+              "online": 4,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 346903300,
+              "intervalMaxNs": 347845600,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20924,
+              "online": 4,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 176078700,
+              "intervalMaxNs": 176096100,
+              "intervalId": 6
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30924,
+              "online": 4,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 28756900,
+              "intervalMaxNs": 64636500,
+              "intervalId": 0
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40924,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 41628800,
+              "intervalMaxNs": 51888700,
+              "intervalId": 0
+            }
+          ],
+          "log": "ffba3bc60b27663e1b865aa0d03ffb2209b30f463b69c5acd48d2f459493a840",
+          "html": "128b5877e5c4a4901f89cf16c17d9fbff3fb22be61c3d33df4770796489c550a",
+          "run": "5b57227992f7c31c09ac31b7b208aa74",
+          "playersChecked": 4,
+          "clicks": 0,
+          "playerFiles": 4,
+          "beats": 116,
+          "replies": 116,
+          "fullSamples": [
+            2,
+            3,
+            4
+          ],
+          "samples": 5,
+          "measured": 4,
+          "observedMs": 40148,
+          "maxGapMs": 10147,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": null,
+          "totals": {
+            "joins": 4,
+            "quits": 4,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 0,
+            "cpuNs": 30437500000,
+            "gcCount": 31,
+            "gcMs": 253
+          },
+          "peak": {
+            "online": 4,
+            "heapBytes": 558287184,
+            "directBytes": 245765,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 1979200,
+            "gcDeltaMs": 38,
+            "p95Ns": 5000600,
+            "p99Ns": 106802500,
+            "maxNs": 346903300,
+            "interval95Ns": 51523100,
+            "interval99Ns": 124685300,
+            "intervalMaxNs": 347845600
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2360322203648,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1703,
+            "saveMs": 1078,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 1458.989,
+            "sites": [
+              {
+                "site": 0,
+                "region": 0,
+                "warmup": 40,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 4988858100,
+                "endNs": 6489378900,
+                "over100ms": 0,
+                "intervalMs": [
+                  49.986,
+                  51.047,
+                  51.588,
+                  51.588
+                ]
+              },
+              {
+                "site": 1,
+                "region": 1,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 5030389500,
+                "endNs": 6530385700,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.043,
+                  51.236,
+                  51.349,
+                  51.349
+                ]
+              },
+              {
+                "site": 2,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 5030389500,
+                "endNs": 6530359300,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.038,
+                  51.276,
+                  51.359,
+                  51.359
+                ]
+              },
+              {
+                "site": 3,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 5008350200,
+                "endNs": 6510088700,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.196,
+                  51.475,
+                  51.772,
+                  51.772
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "98cf09d537a201bdcb9a30b17b15826207ec2d3172bda9bedfb514e20e096a44"
+        }
+      }
+    },
+    {
+      "players": 8,
+      "report": "ce4922476ca9358e90857a0b471ff51b8506b67083203c85c8edab5eb1e891e8",
+      "unchangedFiles": 19,
+      "phases": {
+        "build": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 1597,
+              "online": 0,
+              "regions": 3,
+              "missing": 0,
+              "maxNs": 53655700,
+              "intervalMaxNs": 53759400,
+              "intervalId": 1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 11741,
+              "online": 8,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 412009800,
+              "intervalMaxNs": 412050000,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 21742,
+              "online": 8,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 17256700,
+              "intervalMaxNs": 63357300,
+              "intervalId": 5
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 31741,
+              "online": 8,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 9832400,
+              "intervalMaxNs": 51932600,
+              "intervalId": 6
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 41742,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 70466600,
+              "intervalMaxNs": 70478400,
+              "intervalId": 6
+            }
+          ],
+          "log": "44097b518c60012b1d79e72002d3b0df8b7be743c47d25d7fbb5a1c7552d1012",
+          "html": "1e55f1207d248b736d7320b33028a626c8fb8b6796505f204cdad424f2c346cc",
+          "run": "94ddd99766c181ac9d7c2089dce9f691",
+          "playersChecked": 8,
+          "clicks": 8,
+          "playerFiles": 8,
+          "beats": 229,
+          "replies": 229,
+          "fullSamples": [
+            2,
+            3,
+            4
+          ],
+          "samples": 5,
+          "measured": 5,
+          "observedMs": 40145,
+          "maxGapMs": 10144,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": [
+            50.267,
+            98.501,
+            98.501,
+            98.501
+          ],
+          "totals": {
+            "joins": 8,
+            "quits": 8,
+            "kicks": 0,
+            "teleports": 8,
+            "opens": 8,
+            "cpuNs": 44828125000,
+            "gcCount": 40,
+            "gcMs": 331
+          },
+          "peak": {
+            "online": 8,
+            "heapBytes": 574619648,
+            "directBytes": 106501,
+            "threads": 48,
+            "p95Ns": 53655700,
+            "p99Ns": 60790900,
+            "maxNs": 412009800,
+            "interval95Ns": 53759400,
+            "interval99Ns": 151250000,
+            "intervalMaxNs": 412050000,
+            "regions": 5,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2488000,
+            "gcDeltaMs": 120
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361698598912,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 2297,
+            "saveMs": 1766,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13406.064,
+            "sites": [
+              {
+                "site": 0,
+                "region": 5,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 6358968800,
+                "endNs": 19908870300,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.012,
+                  51.555,
+                  62.944,
+                  140.508
+                ]
+              },
+              {
+                "site": 1,
+                "region": 7,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 6312058400,
+                "endNs": 19911854600,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.024,
+                  51.247,
+                  60.494,
+                  188.692
+                ]
+              },
+              {
+                "site": 2,
+                "region": 8,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 6353540000,
+                "endNs": 19904848900,
+                "over100ms": 1,
+                "intervalMs": [
+                  49.994,
+                  51.435,
+                  51.833,
+                  145.858
+                ]
+              },
+              {
+                "site": 3,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 6498784700,
+                "endNs": 19961646100,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.007,
+                  51.43,
+                  51.886,
+                  61.457
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "1ed2ba111b93104a7b35717b79c20ae39a8ae623ff3a9e161cd263f634959208"
+        },
+        "refill": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 618,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10967,
+              "online": 8,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 397570200,
+              "intervalMaxNs": 397922800,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20965,
+              "online": 8,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 140459300,
+              "intervalMaxNs": 145493600,
+              "intervalId": 2
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30966,
+              "online": 8,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 26945800,
+              "intervalMaxNs": 58867000,
+              "intervalId": 4
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40966,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 88816700,
+              "intervalMaxNs": 88835300,
+              "intervalId": 2
+            }
+          ],
+          "log": "ee932013b15cf4bba909c92b28cfa5bdb6798d891da575463d72d782e353f4d0",
+          "html": "35b9f154b05471f116aeb68ff50d47c020056705d183c3c0f320437c62feb540",
+          "run": "016460f44b8e01823ff9269ebdcd316c",
+          "playersChecked": 8,
+          "clicks": 8,
+          "playerFiles": 8,
+          "beats": 232,
+          "replies": 232,
+          "fullSamples": [
+            2,
+            3,
+            4
+          ],
+          "samples": 5,
+          "measured": 4,
+          "observedMs": 40348,
+          "maxGapMs": 10349,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": [
+            51.219,
+            102.492,
+            102.492,
+            102.492
+          ],
+          "totals": {
+            "joins": 8,
+            "quits": 8,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 8,
+            "cpuNs": 33015625000,
+            "gcCount": 31,
+            "gcMs": 249
+          },
+          "peak": {
+            "online": 8,
+            "heapBytes": 468713472,
+            "directBytes": 245765,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2125900,
+            "gcDeltaMs": 55,
+            "p95Ns": 5931700,
+            "p99Ns": 140459300,
+            "maxNs": 397570200,
+            "interval95Ns": 51585200,
+            "interval99Ns": 145493600,
+            "intervalMaxNs": 397922800
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361698373632,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1844,
+            "saveMs": 1281,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13505.594,
+            "sites": [
+              {
+                "site": 0,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 5270435800,
+                "endNs": 18819466500,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.019,
+                  51.334,
+                  51.8,
+                  104.984
+                ]
+              },
+              {
+                "site": 1,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 5276421900,
+                "endNs": 18826464600,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.063,
+                  51.453,
+                  51.627,
+                  100.568
+                ]
+              },
+              {
+                "site": 2,
+                "region": 2,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 5278341600,
+                "endNs": 18828466100,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.037,
+                  51.516,
+                  56.89,
+                  145.539
+                ]
+              },
+              {
+                "site": 3,
+                "region": 0,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 5235412300,
+                "endNs": 18783935900,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.034,
+                  51.397,
+                  51.971,
+                  140.674
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "a659c1550e6e8946688c24e423b4f36a8b7b9b4f45d1e76dc7407184d044c459"
+        },
+        "verify": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 594,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10791,
+              "online": 8,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 414173700,
+              "intervalMaxNs": 414386600,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20791,
+              "online": 8,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 53514500,
+              "intervalMaxNs": 57434900,
+              "intervalId": 0
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30791,
+              "online": 8,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 1473000,
+              "intervalMaxNs": 51868100,
+              "intervalId": 0
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40791,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 75198000,
+              "intervalMaxNs": 75211700,
+              "intervalId": 6
+            }
+          ],
+          "log": "78e4c0ba13f1502aafcdfa95125ab6f27e1fba5b80d1fad1264fa8fcceceae93",
+          "html": "338f59e54170ce9535a65a41fa67e74e0159253daf390a84f5311aad0886af1d",
+          "run": "adcc4cafed21d3fc3f8899c1e9ba2fa7",
+          "playersChecked": 8,
+          "clicks": 0,
+          "playerFiles": 8,
+          "beats": 231,
+          "replies": 231,
+          "fullSamples": [
+            2,
+            3,
+            4
+          ],
+          "samples": 5,
+          "measured": 4,
+          "observedMs": 40197,
+          "maxGapMs": 10197,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": null,
+          "totals": {
+            "joins": 8,
+            "quits": 8,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 0,
+            "cpuNs": 32734375000,
+            "gcCount": 31,
+            "gcMs": 241
+          },
+          "peak": {
+            "online": 8,
+            "heapBytes": 517996544,
+            "directBytes": 245765,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2387700,
+            "gcDeltaMs": 54,
+            "p95Ns": 6550700,
+            "p99Ns": 112617000,
+            "maxNs": 414173700,
+            "interval95Ns": 51538900,
+            "interval99Ns": 112642000,
+            "intervalMaxNs": 414386600
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361698271232,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1625,
+            "saveMs": 1031,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 1469.306,
+            "sites": [
+              {
+                "site": 0,
+                "region": 0,
+                "warmup": 40,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 5251077200,
+                "endNs": 6751204100,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.059,
+                  51.337,
+                  51.664,
+                  51.664
+                ]
+              },
+              {
+                "site": 1,
+                "region": 2,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 5257697000,
+                "endNs": 6757179300,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.016,
+                  51.545,
+                  51.724,
+                  51.724
+                ]
+              },
+              {
+                "site": 2,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 5252701600,
+                "endNs": 6752222900,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.057,
+                  51.034,
+                  51.141,
+                  51.141
+                ]
+              },
+              {
+                "site": 3,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 5281897900,
+                "endNs": 6780936600,
+                "over100ms": 0,
+                "intervalMs": [
+                  49.928,
+                  50.989,
+                  51.157,
+                  51.157
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "d96b97fa7dc6732efbf1eb9d72def81c0c12d89b7a1732c4b44d9a3e5ce0546d"
+        }
+      }
+    },
+    {
+      "players": 50,
+      "report": "0eaf23ffe9ac83bbd07b2ef00e9bee04dc1d36f449a74ce3b478f34d2a875a2a",
+      "unchangedFiles": 19,
+      "phases": {
+        "build": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 2381,
+              "online": 0,
+              "regions": 3,
+              "missing": 0,
+              "maxNs": 44677700,
+              "intervalMaxNs": 50000000,
+              "intervalId": 0
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 12428,
+              "online": 48,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 515755500,
+              "intervalMaxNs": 515792700,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 22529,
+              "online": 50,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 124749800,
+              "intervalMaxNs": 136045800,
+              "intervalId": 0
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 32528,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 18962300,
+              "intervalMaxNs": 61118500,
+              "intervalId": 5
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 42528,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 13436400,
+              "intervalMaxNs": 61118500,
+              "intervalId": 5
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 52529,
+              "online": 9,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 88519000,
+              "intervalMaxNs": 88537600,
+              "intervalId": 7
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 62530,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 76945300,
+              "intervalMaxNs": 76964400,
+              "intervalId": 6
+            }
+          ],
+          "log": "d75f811c8372a7fbe08e32d77f1aa29e077ce336643c72388ec58832bd6c3b10",
+          "html": "1a130b59ed1155f8acae20e40e2b5a65513caa840db37675134e83da84424141",
+          "run": "f8964fee057c2f57d3872a81ecc6489b",
+          "playersChecked": 50,
+          "clicks": 50,
+          "playerFiles": 50,
+          "beats": 1968,
+          "replies": 1968,
+          "fullSamples": [
+            3,
+            4,
+            5
+          ],
+          "samples": 7,
+          "measured": 7,
+          "observedMs": 60149,
+          "maxGapMs": 10101,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": [
+            50.96,
+            101.173,
+            101.627,
+            101.627
+          ],
+          "totals": {
+            "joins": 50,
+            "quits": 50,
+            "kicks": 0,
+            "teleports": 50,
+            "opens": 50,
+            "cpuNs": 56953125000,
+            "gcCount": 48,
+            "gcMs": 450
+          },
+          "peak": {
+            "online": 50,
+            "heapBytes": 688573376,
+            "directBytes": 114693,
+            "threads": 47,
+            "p95Ns": 44677700,
+            "p99Ns": 59599500,
+            "maxNs": 515755500,
+            "interval95Ns": 51612700,
+            "interval99Ns": 68598600,
+            "intervalMaxNs": 515792700,
+            "regions": 5,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2608600,
+            "gcDeltaMs": 178
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2360577847296,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 2218,
+            "saveMs": 1594,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13426.084,
+            "sites": [
+              {
+                "site": 0,
+                "region": 5,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 15703477800,
+                "endNs": 29252163200,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.027,
+                  51.447,
+                  58.597,
+                  122.342
+                ]
+              },
+              {
+                "site": 1,
+                "region": 4,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 15700508100,
+                "endNs": 29251249300,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.028,
+                  51.515,
+                  53.332,
+                  126.308
+                ]
+              },
+              {
+                "site": 2,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 15703407500,
+                "endNs": 29253180000,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.034,
+                  51.372,
+                  57.294,
+                  122.284
+                ]
+              },
+              {
+                "site": 3,
+                "region": 7,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 15825165200,
+                "endNs": 29293169000,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.012,
+                  51.46,
+                  52.103,
+                  53.973
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "e1dcaa54b293eef7c1a0eab465b59cfd4e04161bb3ac0cc5abadf44f8e07e7fc"
+        },
+        "refill": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 578,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10729,
+              "online": 48,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 405454800,
+              "intervalMaxNs": 406238500,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20727,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 104887600,
+              "intervalMaxNs": 104904100,
+              "intervalId": 0
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30727,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 26416000,
+              "intervalMaxNs": 61173600,
+              "intervalId": 2
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40727,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 7601000,
+              "intervalMaxNs": 54621300,
+              "intervalId": 0
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 50727,
+              "online": 10,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 79694000,
+              "intervalMaxNs": 79710300,
+              "intervalId": 4
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 60726,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 83649100,
+              "intervalMaxNs": 83665300,
+              "intervalId": 0
+            }
+          ],
+          "log": "09f64f16b1c8c0253907f6759ce48345b1fa6924d74113c2faa66f08a1da314d",
+          "html": "535a86886b4a22b9918175ebc958fb419053842d8b50cbefe60473603b67a03f",
+          "run": "74b965c2c653a8fcc86ab8061db38583",
+          "playersChecked": 50,
+          "clicks": 50,
+          "playerFiles": 50,
+          "beats": 1975,
+          "replies": 1975,
+          "fullSamples": [
+            3,
+            4,
+            5
+          ],
+          "samples": 7,
+          "measured": 6,
+          "observedMs": 60148,
+          "maxGapMs": 10151,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": [
+            50.335,
+            100.215,
+            100.993,
+            100.993
+          ],
+          "totals": {
+            "joins": 50,
+            "quits": 50,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 50,
+            "cpuNs": 41921875000,
+            "gcCount": 38,
+            "gcMs": 323
+          },
+          "peak": {
+            "online": 50,
+            "heapBytes": 548766792,
+            "directBytes": 221189,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2449100,
+            "gcDeltaMs": 93,
+            "p95Ns": 10180600,
+            "p99Ns": 104887600,
+            "maxNs": 405454800,
+            "interval95Ns": 51718200,
+            "interval99Ns": 104904100,
+            "intervalMaxNs": 406238500
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2360577069056,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1922,
+            "saveMs": 1297,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13455.317,
+            "sites": [
+              {
+                "site": 0,
+                "region": 2,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 13889436400,
+                "endNs": 27389729400,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.042,
+                  51.196,
+                  51.893,
+                  61.154
+                ]
+              },
+              {
+                "site": 1,
+                "region": 0,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 13892354400,
+                "endNs": 27392694500,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.005,
+                  51.246,
+                  51.817,
+                  57.955
+                ]
+              },
+              {
+                "site": 2,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 13934411700,
+                "endNs": 27435410000,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.015,
+                  51.32,
+                  51.739,
+                  65.136
+                ]
+              },
+              {
+                "site": 3,
+                "region": 4,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 13889436500,
+                "endNs": 27389728400,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.014,
+                  51.24,
+                  51.894,
+                  60.943
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "f524871ef8c02b9b5bed8d44aac0081ca6d6db43715b9ee0697acec39919b979"
+        },
+        "verify": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 688,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10842,
+              "online": 49,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 339101000,
+              "intervalMaxNs": 339293500,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20837,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 25413900,
+              "intervalMaxNs": 68594000,
+              "intervalId": 6
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30837,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 7852800,
+              "intervalMaxNs": 51829900,
+              "intervalId": 2
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40838,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 4489500,
+              "intervalMaxNs": 51986300,
+              "intervalId": 4
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 50837,
+              "online": 9,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 76016000,
+              "intervalMaxNs": 76029300,
+              "intervalId": 0
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 60837,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 76016000,
+              "intervalMaxNs": 76029300,
+              "intervalId": 0
+            }
+          ],
+          "log": "62abf56184ce08af8d3103098939b8eec828a03def76a566922679f1da0dd75e",
+          "html": "6b81ae67232ebfa303c6ce7b143a2c156d91ec4626d3b7a83c0524ee12657eba",
+          "run": "26634597e4f43da7ce9c9a23c5eacdbf",
+          "playersChecked": 50,
+          "clicks": 0,
+          "playerFiles": 50,
+          "beats": 1969,
+          "replies": 1969,
+          "fullSamples": [
+            3,
+            4,
+            5
+          ],
+          "samples": 7,
+          "measured": 6,
+          "observedMs": 60149,
+          "maxGapMs": 10154,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": null,
+          "totals": {
+            "joins": 50,
+            "quits": 50,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 0,
+            "cpuNs": 40859375000,
+            "gcCount": 40,
+            "gcMs": 327
+          },
+          "peak": {
+            "online": 50,
+            "heapBytes": 551915912,
+            "directBytes": 221189,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2168900,
+            "gcDeltaMs": 128,
+            "p95Ns": 10531900,
+            "p99Ns": 195057700,
+            "maxNs": 339101000,
+            "interval95Ns": 51641700,
+            "interval99Ns": 195092900,
+            "intervalMaxNs": 339293500
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2360577011712,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1750,
+            "saveMs": 1140,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 1451.729,
+            "sites": [
+              {
+                "site": 0,
+                "region": 0,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 13906440600,
+                "endNs": 15407656100,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.097,
+                  50.936,
+                  51.159,
+                  51.159
+                ]
+              },
+              {
+                "site": 1,
+                "region": 2,
+                "warmup": 40,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 13899586300,
+                "endNs": 15399762200,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.175,
+                  51.106,
+                  51.33,
+                  51.33
+                ]
+              },
+              {
+                "site": 2,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 13943112700,
+                "endNs": 15444114900,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.152,
+                  51.15,
+                  51.674,
+                  51.674
+                ]
+              },
+              {
+                "site": 3,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 13948033300,
+                "endNs": 15447173700,
+                "over100ms": 0,
+                "intervalMs": [
+                  49.927,
+                  51.564,
+                  51.759,
+                  51.759
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "7d758ff1e28a2cd1d843d0874f288f6d02e7fd3e3044d1d191d22fa1de74dcad"
+        }
+      }
+    },
+    {
+      "players": 100,
+      "report": "dbb9379ed383d09245b90defe077b07c46bdfc718583f2c476f7a8603a86c52a",
+      "unchangedFiles": 19,
+      "phases": {
+        "build": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 1419,
+              "online": 0,
+              "regions": 3,
+              "missing": 0,
+              "maxNs": 39068700,
+              "intervalMaxNs": 50000000,
+              "intervalId": 0
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 11469,
+              "online": 48,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 365264400,
+              "intervalMaxNs": 365295800,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 21468,
+              "online": 97,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 20284200,
+              "intervalMaxNs": 61191900,
+              "intervalId": 5
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 31518,
+              "online": 100,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 143095300,
+              "intervalMaxNs": 158227800,
+              "intervalId": 7
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 41518,
+              "online": 100,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 3995300,
+              "intervalMaxNs": 62333300,
+              "intervalId": 5
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 51519,
+              "online": 100,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 4187900,
+              "intervalMaxNs": 51960600,
+              "intervalId": 5
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 61519,
+              "online": 59,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 73539200,
+              "intervalMaxNs": 73552400,
+              "intervalId": 6
+            },
+            {
+              "seq": 8,
+              "elapsedMs": 71518,
+              "online": 17,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 81761000,
+              "intervalMaxNs": 81773000,
+              "intervalId": 5
+            },
+            {
+              "seq": 9,
+              "elapsedMs": 81518,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 245855700,
+              "intervalMaxNs": 245868700,
+              "intervalId": 4
+            }
+          ],
+          "log": "05ef967d7a5ffb2b7c248f60548c668342662814d14e45e40fb3521c0dc7e5c4",
+          "html": "2788c25e530d29df5896b8b9088c3b2c78d0c7c5f1450cb2a3958279c5c2eb1f",
+          "run": "a0a2527ce3ee0a3ffde1b93a28672a5a",
+          "playersChecked": 100,
+          "clicks": 100,
+          "playerFiles": 100,
+          "beats": 5000,
+          "replies": 5000,
+          "fullSamples": [
+            4,
+            5,
+            6
+          ],
+          "samples": 9,
+          "measured": 9,
+          "observedMs": 80099,
+          "maxGapMs": 10050,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": [
+            50.247,
+            101.395,
+            101.575,
+            101.609
+          ],
+          "totals": {
+            "joins": 100,
+            "quits": 100,
+            "kicks": 0,
+            "teleports": 100,
+            "opens": 100,
+            "cpuNs": 61468750000,
+            "gcCount": 57,
+            "gcMs": 477
+          },
+          "peak": {
+            "online": 100,
+            "heapBytes": 787329888,
+            "directBytes": 114693,
+            "threads": 48,
+            "p95Ns": 39068700,
+            "p99Ns": 72339700,
+            "maxNs": 365264400,
+            "interval95Ns": 51578600,
+            "interval99Ns": 72353900,
+            "intervalMaxNs": 365295800,
+            "regions": 5,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2929300,
+            "gcDeltaMs": 146
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361008775168,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 2453,
+            "saveMs": 1844,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13407.489,
+            "sites": [
+              {
+                "site": 0,
+                "region": 7,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 25086349200,
+                "endNs": 38579324300,
+                "over100ms": 0,
+                "intervalMs": [
+                  49.968,
+                  51.524,
+                  51.853,
+                  59.338
+                ]
+              },
+              {
+                "site": 1,
+                "region": 5,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 24975586600,
+                "endNs": 38524807300,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.015,
+                  51.339,
+                  51.769,
+                  114.21
+                ]
+              },
+              {
+                "site": 2,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 24976564000,
+                "endNs": 38526690400,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.002,
+                  51.358,
+                  52.207,
+                  110.511
+                ]
+              },
+              {
+                "site": 3,
+                "region": 4,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 24943242300,
+                "endNs": 38493838600,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.011,
+                  51.38,
+                  51.763,
+                  143.763
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "a2dc96e5cca66f3198ef91aa640271d4dc5fa51f0fb34eb0c70a4aea16b4b8d7"
+        },
+        "refill": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 624,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10827,
+              "online": 49,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 352184300,
+              "intervalMaxNs": 352354800,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20823,
+              "online": 97,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 20622900,
+              "intervalMaxNs": 58894600,
+              "intervalId": 6
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30873,
+              "online": 100,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 132583800,
+              "intervalMaxNs": 165099100,
+              "intervalId": 2
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40871,
+              "online": 100,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 3727300,
+              "intervalMaxNs": 57277600,
+              "intervalId": 4
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 50871,
+              "online": 100,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 3727300,
+              "intervalMaxNs": 51955400,
+              "intervalId": 4
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 60873,
+              "online": 58,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 111900600,
+              "intervalMaxNs": 111912800,
+              "intervalId": 2
+            },
+            {
+              "seq": 8,
+              "elapsedMs": 70872,
+              "online": 17,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 111900600,
+              "intervalMaxNs": 111912800,
+              "intervalId": 2
+            },
+            {
+              "seq": 9,
+              "elapsedMs": 80873,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 77295500,
+              "intervalMaxNs": 77303800,
+              "intervalId": 6
+            }
+          ],
+          "log": "84ddfdea65af2f3d5c8ebcf08e2b89888242dcd9e4b88a5e5333cf6c1ab83690",
+          "html": "55da89d156b1954baf500e6b0b611a8043110b9860cfbcd3a80a84adc96e31dc",
+          "run": "f7a3f5856a4aaa571e8e4159059157af",
+          "playersChecked": 100,
+          "clicks": 100,
+          "playerFiles": 100,
+          "beats": 4992,
+          "replies": 4992,
+          "fullSamples": [
+            4,
+            5,
+            6
+          ],
+          "samples": 9,
+          "measured": 8,
+          "observedMs": 80249,
+          "maxGapMs": 10203,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": [
+            50.505,
+            100.926,
+            101.326,
+            101.602
+          ],
+          "totals": {
+            "joins": 100,
+            "quits": 100,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 100,
+            "cpuNs": 50140625000,
+            "gcCount": 50,
+            "gcMs": 387
+          },
+          "peak": {
+            "online": 100,
+            "heapBytes": 599458704,
+            "directBytes": 237573,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 1945600,
+            "gcDeltaMs": 73,
+            "p95Ns": 35851700,
+            "p99Ns": 102749600,
+            "maxNs": 352184300,
+            "interval95Ns": 51676200,
+            "interval99Ns": 102807900,
+            "intervalMaxNs": 352354800
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361008070656,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 2047,
+            "saveMs": 1516,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13532.603,
+            "sites": [
+              {
+                "site": 0,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 24128200500,
+                "endNs": 37676697600,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.054,
+                  51.416,
+                  51.782,
+                  131.184
+                ]
+              },
+              {
+                "site": 1,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 24131131500,
+                "endNs": 37682230200,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.042,
+                  51.362,
+                  52.356,
+                  123.717
+                ]
+              },
+              {
+                "site": 2,
+                "region": 2,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 24142138400,
+                "endNs": 37742241200,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.03,
+                  51.307,
+                  51.791,
+                  165.15
+                ]
+              },
+              {
+                "site": 3,
+                "region": 0,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 24124266600,
+                "endNs": 37674741200,
+                "over100ms": 1,
+                "intervalMs": [
+                  50.047,
+                  51.313,
+                  51.705,
+                  133.057
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "4cae650e39765abede1c221834935ab47372dcec0bb29be5a3df57c2cdf857be"
+        },
+        "verify": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 622,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10777,
+              "online": 49,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 348565800,
+              "intervalMaxNs": 348750800,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20772,
+              "online": 98,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 136074000,
+              "intervalMaxNs": 136088700,
+              "intervalId": 2
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30772,
+              "online": 100,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 12807800,
+              "intervalMaxNs": 59550600,
+              "intervalId": 2
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40771,
+              "online": 100,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 12479400,
+              "intervalMaxNs": 51922700,
+              "intervalId": 2
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 50772,
+              "online": 100,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 12479400,
+              "intervalMaxNs": 56227400,
+              "intervalId": 2
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 60772,
+              "online": 59,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 448575200,
+              "intervalMaxNs": 448592700,
+              "intervalId": 0
+            },
+            {
+              "seq": 8,
+              "elapsedMs": 70772,
+              "online": 19,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 86618200,
+              "intervalMaxNs": 86626200,
+              "intervalId": 0
+            },
+            {
+              "seq": 9,
+              "elapsedMs": 80771,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 97100000,
+              "intervalMaxNs": 97108100,
+              "intervalId": 4
+            }
+          ],
+          "log": "c49c4c27e33d1c562f9d8c7a75a53fd60a733ade72b4da780bc6046d72dc457a",
+          "html": "faca372c34afa4682dd38f1be36a3b2392038868803b70d822c565b51bbbd30c",
+          "run": "8807f2a205c03d79e80d289208358c97",
+          "playersChecked": 100,
+          "clicks": 0,
+          "playerFiles": 100,
+          "beats": 5011,
+          "replies": 5011,
+          "fullSamples": [
+            4,
+            5,
+            6
+          ],
+          "samples": 9,
+          "measured": 8,
+          "observedMs": 80149,
+          "maxGapMs": 10155,
+          "samplesAt200": 0,
+          "consecutive200SampleSpanMs": 0,
+          "menuToEventMs": null,
+          "totals": {
+            "joins": 100,
+            "quits": 100,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 0,
+            "cpuNs": 48640625000,
+            "gcCount": 48,
+            "gcMs": 412
+          },
+          "peak": {
+            "online": 100,
+            "heapBytes": 647846488,
+            "directBytes": 245765,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2502700,
+            "gcDeltaMs": 91,
+            "p95Ns": 8699000,
+            "p99Ns": 100655700,
+            "maxNs": 448575200,
+            "interval95Ns": 51640200,
+            "interval99Ns": 100709900,
+            "intervalMaxNs": 448592700
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361007988736,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 2031,
+            "saveMs": 1453,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 1477.962,
+            "sites": [
+              {
+                "site": 0,
+                "region": 0,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 24132161800,
+                "endNs": 25632109700,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.011,
+                  51.246,
+                  51.522,
+                  51.522
+                ]
+              },
+              {
+                "site": 1,
+                "region": 2,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 24127168700,
+                "endNs": 25627329300,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.008,
+                  51.469,
+                  51.504,
+                  51.504
+                ]
+              },
+              {
+                "site": 2,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 24124158300,
+                "endNs": 25624345400,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.0,
+                  51.057,
+                  51.121,
+                  51.121
+                ]
+              },
+              {
+                "site": 3,
+                "region": 6,
+                "warmup": 40,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 24110276000,
+                "endNs": 25610124000,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.017,
+                  51.534,
+                  51.735,
+                  51.735
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "8f11ebcd3972d246e6dc4ae2495938dacff324450872ca2cfecbdb5ba8bf43e1"
+        }
+      }
+    },
+    {
+      "players": 200,
+      "report": "46f07b83fa0076d3c127c50da3123d882c2e9eb420ad35a99943f4588e7a3cc1",
+      "unchangedFiles": 19,
+      "phases": {
+        "build": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 1910,
+              "online": 0,
+              "regions": 3,
+              "missing": 0,
+              "maxNs": 36313500,
+              "intervalMaxNs": 50000000,
+              "intervalId": 0
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 11912,
+              "online": 48,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 365590800,
+              "intervalMaxNs": 365627500,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 21909,
+              "online": 97,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 18166000,
+              "intervalMaxNs": 64842600,
+              "intervalId": 8
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 31909,
+              "online": 145,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 112287500,
+              "intervalMaxNs": 112303400,
+              "intervalId": 0
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 41909,
+              "online": 194,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 28882600,
+              "intervalMaxNs": 66023200,
+              "intervalId": 6
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 51910,
+              "online": 200,
+              "regions": 5,
+              "missing": 0,
+              "maxNs": 24681000,
+              "intervalMaxNs": 63160600,
+              "intervalId": 12
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 61909,
+              "online": 200,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 14236800,
+              "intervalMaxNs": 52473300,
+              "intervalId": 6
+            },
+            {
+              "seq": 8,
+              "elapsedMs": 71910,
+              "online": 200,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 18306700,
+              "intervalMaxNs": 57035400,
+              "intervalId": 6
+            },
+            {
+              "seq": 9,
+              "elapsedMs": 81910,
+              "online": 160,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 101671700,
+              "intervalMaxNs": 101694300,
+              "intervalId": 8
+            },
+            {
+              "seq": 10,
+              "elapsedMs": 91910,
+              "online": 119,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 125432300,
+              "intervalMaxNs": 125444600,
+              "intervalId": 12
+            },
+            {
+              "seq": 11,
+              "elapsedMs": 101909,
+              "online": 78,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 131938300,
+              "intervalMaxNs": 131957100,
+              "intervalId": 6
+            },
+            {
+              "seq": 12,
+              "elapsedMs": 111909,
+              "online": 38,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 124162800,
+              "intervalMaxNs": 124180000,
+              "intervalId": 7
+            },
+            {
+              "seq": 13,
+              "elapsedMs": 121908,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 191799500,
+              "intervalMaxNs": 191808600,
+              "intervalId": 8
+            }
+          ],
+          "log": "d8043b6cec0ddf8649f381a0500b92acf5a646ca9d85dbcbb62f93a8523e538e",
+          "html": "00155f5b4187e9c583fcb29b6028e64c70d8b9966eb960dd0bc359bc789b9c63",
+          "run": "f6dfbef7dd031092c2e4e0dfe47e6b75",
+          "playersChecked": 200,
+          "clicks": 200,
+          "playerFiles": 200,
+          "beats": 14292,
+          "replies": 14292,
+          "fullSamples": [
+            6,
+            7,
+            8
+          ],
+          "samples": 13,
+          "measured": 13,
+          "observedMs": 119998,
+          "maxGapMs": 10002,
+          "samplesAt200": 3,
+          "consecutive200SampleSpanMs": 20000,
+          "menuToEventMs": [
+            50.39,
+            100.398,
+            101.097,
+            101.447
+          ],
+          "totals": {
+            "joins": 200,
+            "quits": 200,
+            "kicks": 0,
+            "teleports": 200,
+            "opens": 200,
+            "cpuNs": 82593750000,
+            "gcCount": 77,
+            "gcMs": 764
+          },
+          "peak": {
+            "online": 200,
+            "heapBytes": 937426944,
+            "directBytes": 188421,
+            "threads": 48,
+            "p95Ns": 41941300,
+            "p99Ns": 113268800,
+            "maxNs": 365590800,
+            "interval95Ns": 53567200,
+            "interval99Ns": 113282100,
+            "intervalMaxNs": 365627500,
+            "regions": 5,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 1741600,
+            "gcDeltaMs": 167
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361384030208,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 2641,
+            "saveMs": 2016,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13476.144,
+            "sites": [
+              {
+                "site": 0,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 45984958500,
+                "endNs": 59485273500,
+                "over100ms": 0,
+                "intervalMs": [
+                  49.997,
+                  51.471,
+                  52.444,
+                  52.692
+                ]
+              },
+              {
+                "site": 1,
+                "region": 7,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 45987961600,
+                "endNs": 59487382300,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.017,
+                  51.443,
+                  51.855,
+                  52.156
+                ]
+              },
+              {
+                "site": 2,
+                "region": 8,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 46000023100,
+                "endNs": 59488430400,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.034,
+                  51.367,
+                  51.692,
+                  51.719
+                ]
+              },
+              {
+                "site": 3,
+                "region": 12,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 408,
+                "differences": 0,
+                "startNs": 45976396300,
+                "endNs": 59476167100,
+                "over100ms": 0,
+                "intervalMs": [
+                  49.985,
+                  51.503,
+                  51.797,
+                  52.111
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "dbd7c3765c041486b764d687b1cf8631302a743fee495475589ad3977e4dce73"
+        },
+        "refill": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 595,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10896,
+              "online": 50,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 404228500,
+              "intervalMaxNs": 404434700,
+              "intervalId": 2
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20897,
+              "online": 99,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 141215200,
+              "intervalMaxNs": 141231900,
+              "intervalId": 2
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30898,
+              "online": 148,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 29908600,
+              "intervalMaxNs": 64876400,
+              "intervalId": 2
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40892,
+              "online": 197,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 22210200,
+              "intervalMaxNs": 58946400,
+              "intervalId": 4
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 50892,
+              "online": 200,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 22210200,
+              "intervalMaxNs": 64002500,
+              "intervalId": 2
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 60894,
+              "online": 200,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 14998300,
+              "intervalMaxNs": 59250400,
+              "intervalId": 0
+            },
+            {
+              "seq": 8,
+              "elapsedMs": 70893,
+              "online": 200,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 9271000,
+              "intervalMaxNs": 51887700,
+              "intervalId": 2
+            },
+            {
+              "seq": 9,
+              "elapsedMs": 80894,
+              "online": 158,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 133310700,
+              "intervalMaxNs": 133321200,
+              "intervalId": 0
+            },
+            {
+              "seq": 10,
+              "elapsedMs": 90893,
+              "online": 117,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 133310700,
+              "intervalMaxNs": 133321200,
+              "intervalId": 0
+            },
+            {
+              "seq": 11,
+              "elapsedMs": 100892,
+              "online": 74,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 102421900,
+              "intervalMaxNs": 102431200,
+              "intervalId": 6
+            },
+            {
+              "seq": 12,
+              "elapsedMs": 110893,
+              "online": 32,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 95075300,
+              "intervalMaxNs": 95086500,
+              "intervalId": 2
+            },
+            {
+              "seq": 13,
+              "elapsedMs": 120893,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 104604700,
+              "intervalMaxNs": 104611100,
+              "intervalId": 4
+            }
+          ],
+          "log": "07b41c27a4c4c4410288e61d70b7b62dba36f770edba69ddfd292321241d9fc6",
+          "html": "7ccea26231e959da23643d815a10a3b4fc2c06724f9bc522647d2993427bf2d1",
+          "run": "fbad61e202b37cd1b4387f55159855c7",
+          "playersChecked": 200,
+          "clicks": 200,
+          "playerFiles": 200,
+          "beats": 14229,
+          "replies": 14229,
+          "fullSamples": [
+            6,
+            7,
+            8
+          ],
+          "samples": 13,
+          "measured": 12,
+          "observedMs": 120298,
+          "maxGapMs": 10301,
+          "samplesAt200": 3,
+          "consecutive200SampleSpanMs": 20001,
+          "menuToEventMs": [
+            50.328,
+            100.528,
+            101.286,
+            101.624
+          ],
+          "totals": {
+            "joins": 200,
+            "quits": 200,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 200,
+            "cpuNs": 64484375000,
+            "gcCount": 67,
+            "gcMs": 610
+          },
+          "peak": {
+            "online": 200,
+            "heapBytes": 843118976,
+            "directBytes": 237573,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 1794900,
+            "gcDeltaMs": 91,
+            "p95Ns": 52876700,
+            "p99Ns": 110737300,
+            "maxNs": 404228500,
+            "interval95Ns": 52887300,
+            "interval99Ns": 115773900,
+            "intervalMaxNs": 404434700
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361382899712,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 2093,
+            "saveMs": 1484,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 13464.216,
+            "sites": [
+              {
+                "site": 0,
+                "region": 6,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 44337222400,
+                "endNs": 57837017700,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.078,
+                  51.206,
+                  51.554,
+                  54.364
+                ]
+              },
+              {
+                "site": 1,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 44348215300,
+                "endNs": 57848860400,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.053,
+                  51.142,
+                  51.513,
+                  51.838
+                ]
+              },
+              {
+                "site": 2,
+                "region": 2,
+                "warmup": 41,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 44351202200,
+                "endNs": 57849798100,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.05,
+                  51.402,
+                  51.688,
+                  51.789
+                ]
+              },
+              {
+                "site": 3,
+                "region": 0,
+                "warmup": 40,
+                "ticks": 270,
+                "checks": 604,
+                "differences": 0,
+                "startNs": 44315921900,
+                "endNs": 57815417900,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.06,
+                  51.464,
+                  51.692,
+                  59.299
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "c268c416627e197fc45f0b6530a106afe3d49907c0915a69019a259afee63e0d"
+        },
+        "verify": {
+          "windows": [
+            {
+              "seq": 1,
+              "elapsedMs": 608,
+              "online": 0,
+              "regions": 0,
+              "missing": 0,
+              "maxNs": -1,
+              "intervalMaxNs": -1,
+              "intervalId": -1
+            },
+            {
+              "seq": 2,
+              "elapsedMs": 10707,
+              "online": 48,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 332171900,
+              "intervalMaxNs": 332365600,
+              "intervalId": 0
+            },
+            {
+              "seq": 3,
+              "elapsedMs": 20710,
+              "online": 97,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 28678100,
+              "intervalMaxNs": 66649500,
+              "intervalId": 1
+            },
+            {
+              "seq": 4,
+              "elapsedMs": 30710,
+              "online": 146,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 28678100,
+              "intervalMaxNs": 66649500,
+              "intervalId": 1
+            },
+            {
+              "seq": 5,
+              "elapsedMs": 40711,
+              "online": 195,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 21734200,
+              "intervalMaxNs": 60880400,
+              "intervalId": 0
+            },
+            {
+              "seq": 6,
+              "elapsedMs": 50708,
+              "online": 200,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 14571100,
+              "intervalMaxNs": 64138000,
+              "intervalId": 0
+            },
+            {
+              "seq": 7,
+              "elapsedMs": 60707,
+              "online": 200,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 14571100,
+              "intervalMaxNs": 56107600,
+              "intervalId": 0
+            },
+            {
+              "seq": 8,
+              "elapsedMs": 70706,
+              "online": 200,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 9834900,
+              "intervalMaxNs": 58283500,
+              "intervalId": 1
+            },
+            {
+              "seq": 9,
+              "elapsedMs": 80706,
+              "online": 158,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 83348000,
+              "intervalMaxNs": 83360900,
+              "intervalId": 4
+            },
+            {
+              "seq": 10,
+              "elapsedMs": 90706,
+              "online": 118,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 83348000,
+              "intervalMaxNs": 83360900,
+              "intervalId": 4
+            },
+            {
+              "seq": 11,
+              "elapsedMs": 100707,
+              "online": 77,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 83988300,
+              "intervalMaxNs": 83996900,
+              "intervalId": 6
+            },
+            {
+              "seq": 12,
+              "elapsedMs": 110707,
+              "online": 35,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 75998900,
+              "intervalMaxNs": 76007000,
+              "intervalId": 1
+            },
+            {
+              "seq": 13,
+              "elapsedMs": 120707,
+              "online": 0,
+              "regions": 4,
+              "missing": 0,
+              "maxNs": 80225700,
+              "intervalMaxNs": 80232600,
+              "intervalId": 0
+            }
+          ],
+          "log": "534288c7a99c061934d6e0a193d411ec1e683257d32d3272c0845fb4e40286f8",
+          "html": "dfd0099b76bae7c951cbe789df80d26cfc6a4142ee26a620383449a08e326993",
+          "run": "42810e52f8b455b69153a24a067671ce",
+          "playersChecked": 200,
+          "clicks": 0,
+          "playerFiles": 200,
+          "beats": 14250,
+          "replies": 14250,
+          "fullSamples": [
+            6,
+            7,
+            8
+          ],
+          "samples": 13,
+          "measured": 12,
+          "observedMs": 120099,
+          "maxGapMs": 10099,
+          "samplesAt200": 3,
+          "consecutive200SampleSpanMs": 19998,
+          "menuToEventMs": null,
+          "totals": {
+            "joins": 200,
+            "quits": 200,
+            "kicks": 0,
+            "teleports": 0,
+            "opens": 0,
+            "cpuNs": 61812500000,
+            "gcCount": 67,
+            "gcMs": 589
+          },
+          "peak": {
+            "online": 200,
+            "heapBytes": 847453184,
+            "directBytes": 237573,
+            "threads": 47,
+            "regions": 4,
+            "missing": 0,
+            "queueMs": 0,
+            "scanNs": 2295800,
+            "gcDeltaMs": 113,
+            "p95Ns": 32429100,
+            "p99Ns": 155008700,
+            "maxNs": 332171900,
+            "interval95Ns": 51804900,
+            "interval99Ns": 155028800,
+            "intervalMaxNs": 332365600
+          },
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2361382682624,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1782,
+            "saveMs": 1156,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "machines": {
+            "passed": true,
+            "overlapMs": 1469.147,
+            "sites": [
+              {
+                "site": 0,
+                "region": 0,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 44621084100,
+                "endNs": 46119689900,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.222,
+                  50.867,
+                  51.659,
+                  51.659
+                ]
+              },
+              {
+                "site": 1,
+                "region": 1,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 44615061900,
+                "endNs": 46115754200,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.023,
+                  51.445,
+                  51.464,
+                  51.464
+                ]
+              },
+              {
+                "site": 2,
+                "region": 4,
+                "warmup": 41,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 44614081500,
+                "endNs": 46113706400,
+                "over100ms": 0,
+                "intervalMs": [
+                  50.105,
+                  51.404,
+                  51.64,
+                  51.64
+                ]
+              },
+              {
+                "site": 3,
+                "region": 6,
+                "warmup": 40,
+                "ticks": 30,
+                "checks": 400,
+                "differences": 0,
+                "startNs": 44590163900,
+                "endNs": 46090230900,
+                "over100ms": 0,
+                "intervalMs": [
+                  49.972,
+                  51.537,
+                  51.911,
+                  51.911
+                ]
+              }
+            ],
+            "firstMismatches": []
+          },
+          "sampleSha256": "1f43b49eb7a0b8efca4014d066d7454b3571bf75e82cd988184e8de411693065"
+        }
+      }
+    }
+  ],
+  "refused": {
+    "format": 1,
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "cache": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "protocol": 777,
+    "plugin": "796d5cd036c4b4bec3b624f13f58392b501ede6fa4417dea3998057fdc99e587",
+    "plan": "317ff11c374c4bb5d54a281e1ac722083d53d8cf55edb3b21edf6bc968cf8069",
+    "players": 4,
+    "reader": "buffered",
+    "phases": {
+      "build": {
+        "passed": false,
+        "launcherExit": 70,
+        "connections": 0,
+        "beats": 0,
+        "replies": 0,
+        "log": "9a70552e7316162b7a9a24388bc22234f901f9fb93751d8e8c49d75a72cba72b",
+        "run": "b26b3ac859caf8796f44e948899f4203",
+        "recording": {
+          "error": "进程在记录器启用前结束，没有采样",
+          "intact": false,
+          "finished": true,
+          "targetAccepted": false,
+          "durationTier": "未确认",
+          "process": {
+            "saveErrors": 1,
+            "warnings": 11,
+            "errors": 3,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2360094044160,
+            "ready": 0,
+            "start": 0,
+            "saved": 0,
+            "exitCode": 70,
+            "shutdownMs": 563,
+            "saveMs": -1,
+            "invalidLists": 1,
+            "incomplete": 1,
+            "recorderErrors": 0
+          },
+          "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+          "run": "b26b3ac859caf8796f44e948899f4203"
+        },
+        "html": "a0c6be591b2bf002ae2e7eb412911ef3e9f9ae468ce4c6be9ad1e3bcd6518296"
+      }
+    },
+    "targetAccepted": false,
+    "passed": false,
+    "failedPhase": "build",
+    "failure": "Invalid",
+    "reason": "试验服名单读取失败，原件请保留"
+  },
+  "disk": {
+    "100": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "plan": "317ff11c374c4bb5d54a281e1ac722083d53d8cf55edb3b21edf6bc968cf8069",
+      "phase": "verify",
+      "regions": {
+        "r.3.3.mca": "2bb513e730df0f3b84079519f9913d3689b3c9ef856406386a853a8861c62845",
+        "r.6.3.mca": "177952443a1563970c6ad864afa98f2eeefc8f5519f9c9a5cecd7b6050f39ca3",
+        "r.9.3.mca": "cd168abbb9324c76c4ca2c0cdc70c853ed4358cb774590949c36c86303427279",
+        "r.12.3.mca": "06a5a9e48371af47f314d9a4b083454f97c3d9b87f4c6dff332b7d68d607baee"
+      },
+      "furnaces": [
+        {
+          "site": 0,
+          "lane": 0,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 0,
+          "lane": 1,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 1,
+          "lane": 0,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 1,
+          "lane": 1,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 2,
+          "lane": 0,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 2,
+          "lane": 1,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 3,
+          "lane": 0,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 3,
+          "lane": 1,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        }
+      ],
+      "complete": true
+    },
+    "200": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "plan": "317ff11c374c4bb5d54a281e1ac722083d53d8cf55edb3b21edf6bc968cf8069",
+      "phase": "verify",
+      "regions": {
+        "r.3.3.mca": "46da5c1274e2d360ad7ed5264d0a8450f257fd8133dcb1cfba1a3655be96270a",
+        "r.6.3.mca": "a2f1dffa404c84292245b1382d088810d7f66afab836f7f7427a51f34aff74f1",
+        "r.9.3.mca": "cd526f3c836cddf8943c3d2bfa26be77b7b7aeae2c6ec71deb7fa6eb8fb88e97",
+        "r.12.3.mca": "01ae32941b58e1618a805b0e385474d317e2b8cd81089d82fa9d0488f2959282"
+      },
+      "furnaces": [
+        {
+          "site": 0,
+          "lane": 0,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 0,
+          "lane": 1,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 1,
+          "lane": 0,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 1,
+          "lane": 1,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 2,
+          "lane": 0,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 2,
+          "lane": 1,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 3,
+          "lane": 0,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        },
+        {
+          "site": 3,
+          "lane": 1,
+          "burnDuration": 300,
+          "remaining": 0,
+          "cooking": 0,
+          "cactus": 0,
+          "greenDye": 2
+        }
+      ],
+      "complete": true
+    }
+  },
+  "modifiedCopiesRejected": 7,
+  "filesInArchive": 24
+}

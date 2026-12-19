@@ -1,0 +1,61 @@
+{
+  "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+  "server": "b1deedbc46ec8cfb7f35b45e8ce3c7142f5f123dba1529fffe863088d64a84d6",
+  "base": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+  "targetAccepted": false,
+  "testedOn": "Windows",
+  "order": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "serverSha256": "b1deedbc46ec8cfb7f35b45e8ce3c7142f5f123dba1529fffe863088d64a84d6",
+    "baseline": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "themes": 20,
+    "paths": 69,
+    "owned": 33,
+    "overlap": 0,
+    "orders": [
+      "forward",
+      "reverse",
+      "compiled-source"
+    ],
+    "byteDifferences": 0,
+    "touched": [
+      "save-world.patch"
+    ]
+  },
+  "runtimeLibraries": 105,
+  "apiIdentical": 2435,
+  "integration": "candidate.py --test",
+  "storage": 60,
+  "recordingKit": "8ef22dc925171bcc7270966c056b444dfd6fbac307e2ef093494a4c9ce4e70ce",
+  "contentKit": "1918c987c4a3a7873a095f9e957952a7c8c4658e1c4d53567641531465c3179b",
+  "exports": {
+    "activity": "352427832e55cf1af8d4f91aef26a5778ad4a34ca5594a8cd7eeb01d98a8db5f",
+    "refusal": "8b1752b42246d087469fdb36139b24fe51526c257df7d550ae586ac3fe3fa6d5",
+    "disabled": "94336b3104ebf853cc08b2f0d4af0e3ab144f160dc3f84ae79b65a45fbaa24a1"
+  },
+  "evidence": {
+    "legacy-content": "25b077937c3670994b5de90bd3776b494b195613932371fd5ada5109451568de",
+    "legacy-review": "60e4027e6aa4274d5320ec12ae671476c6a12052a3a3ee2e5ee8c4579ad83589",
+    "legacy-players": "6b149b1f33368b104ccc9fa364d52c07a65542655f7445f24b45d84c5c945fe1",
+    "guard-worlds": "e4267b1f20ed93eb715af1725d8b84dfe2c2d683e0b1603ff25c9642e89f46bc",
+    "guard-drill": "926cb46bebae2e405f2eb384f1ba723ac5b8de780c5a8384a292790bef659024",
+    "guard-recording": "975887e217193316614d0dc36af1cfc7a548885f890eab711f56bd60bca17e91",
+    "guard-diagnosis": "d62e3b5da7e98a70c9568f439bbd2ef0353338ed672f2173a6cea7b8b609c0e6",
+    "longrun-breaks": "fe1948ec2f25f7a8d4267ed56990e2d76616b5f07c289314941d87f9ec6b9ae6",
+    "guard-commerce": "9a81ea62296b6e1494158160457c3303d929d8e86da2bbf776201a00ccec372d",
+    "guard-routes": "54517c8aaa144b29084a78efe94cc80585a3b55810fe550e3286eb971d88532d"
+  },
+  "merges": {
+    "220": "1f373b1bcd37154f65f9717677bd9b0aede59e81cb4d0e2f20f945a7ceceb7af",
+    "221": "93241822a9207c9458ecf1648b1dd356972a6b3808f274992a41d1156e35694e",
+    "222": "d8e7362c1596b6c975a753f09c1a02f118daff71bdfa429b1fe3562a07dda52e",
+    "223": "edf36d675790366225f078836b64e8257ec3775946724491a9d44ade200b10ac",
+    "224": "810508072ef88ea388464f6d6c0a4a5ba36c3a17d963dc7e88ca81e6beb0c8a4",
+    "225": "fb91f517c4cd9a1c506a188e95569ac9b1a4083318baffd784a5daea15b150f1",
+    "226": "9724c0edd436384c1aed40787feb994dea35549a1324ee9beed1666e31ecd375",
+    "227": "51f011176cf9c112a0eee850b76c1de2fd85ebcb88827f21ad6ce2991a81b2ec",
+    "228": "925ba3fe264101f2715d868215f1b94f7da4f91d3c0ac1094b5ba58b1d46904c",
+    "229": "bfd32243b29696fd06acea188ec97f3eef8f15b9ee0534e2938d956f740adc7b",
+    "230": "9d4da0694195522fb7f85b0fddd44d089aaccd76686119d6df729dc3229ea270"
+  }
+}
