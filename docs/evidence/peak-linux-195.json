@@ -1,0 +1,168 @@
+{
+  "origin": "Neon report supplied by server owner, not rerun locally",
+  "rawCloudLogsAvailable": false,
+  "candidateCommit": "4a79c33b18da9a2a8ea813ecc722b355603ab7ccca670ae00eec7b0d51e173b6",
+  "candidateJar": "3ae4b97ff071c78274a6450431457ed296e0acba4e846369ed936142d7def6a0",
+  "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+  "setup": {
+    "os": "Ubuntu 24.04",
+    "vCPU": 4,
+    "storage": "overlay",
+    "jdk": "25.0.5.1",
+    "serverAndClientTogether": true,
+    "view": 3,
+    "simulation": 3,
+    "serverThreads": 3,
+    "openFilesLimit": 4096,
+    "flatWorld": true
+  },
+  "targetAccepted": false,
+  "continuousRunActive": false,
+  "performanceComparisonPossible": false,
+  "cases": [
+    {
+      "players": 8,
+      "sites": 4,
+      "ticks": 60,
+      "seedMaxMs": 56.33,
+      "readMaxMs": 54.9,
+      "readOver100ms": 0,
+      "seedOver100ms": 0,
+      "readPassed": true,
+      "timeoutCount": 0,
+      "officialReachedStablePhase": false,
+      "officialReason": "server_full",
+      "logPrefixes": {
+        "seed": "e8163a8a51487d6e",
+        "read": "4d81ede4036f8b4f",
+        "official": "871818e835046173"
+      }
+    },
+    {
+      "players": 8,
+      "sites": 1,
+      "ticks": 60,
+      "seedMaxMs": 50.33,
+      "readMaxMs": 63.2,
+      "readOver100ms": 0,
+      "seedOver100ms": 0,
+      "readPassed": true,
+      "timeoutCount": 0,
+      "officialReachedStablePhase": false,
+      "officialReason": "server_full",
+      "logPrefixes": {
+        "seed": "73c4ba77d9dc8d3a",
+        "read": "769a22d3256ad598",
+        "official": "b2e3ada37dee9982"
+      }
+    },
+    {
+      "players": 50,
+      "sites": 1,
+      "ticks": 200,
+      "seedMaxMs": 50.59,
+      "readMaxMs": 71.23,
+      "readOver100ms": 0,
+      "seedOver100ms": 0,
+      "readPassed": true,
+      "timeoutCount": 0,
+      "officialReachedStablePhase": false,
+      "officialReason": "server_full",
+      "logPrefixes": {
+        "seed": "0c1f4e86cdd056d5",
+        "read": "70f4bf468f6602e9",
+        "official": "69172930b92b269b"
+      }
+    },
+    {
+      "players": 50,
+      "sites": 4,
+      "ticks": 200,
+      "seedMaxMs": 71.49,
+      "readMaxMs": 524.83,
+      "readOver100ms": 1,
+      "seedOver100ms": 0,
+      "readPassed": true,
+      "timeoutCount": 0,
+      "officialReachedStablePhase": false,
+      "officialReason": "server_full",
+      "logPrefixes": {
+        "seed": "a6947f0ae2ab860a",
+        "read": "d2c1eff78af9cea1",
+        "official": "25de0bca22949d00"
+      }
+    },
+    {
+      "players": 100,
+      "sites": 1,
+      "ticks": 200,
+      "seedMaxMs": 78.86,
+      "readMaxMs": 61.71,
+      "readOver100ms": 0,
+      "seedOver100ms": 0,
+      "readPassed": true,
+      "timeoutCount": 0,
+      "officialReachedStablePhase": false,
+      "officialReason": "server_full",
+      "logPrefixes": {
+        "seed": "0375b6cfaadeb77f",
+        "read": "566a217a93635cde",
+        "official": "1598e907b96a3eb4"
+      }
+    },
+    {
+      "players": 100,
+      "sites": 4,
+      "ticks": 200,
+      "seedMaxMs": 71.39,
+      "readMaxMs": 84.89,
+      "readOver100ms": 0,
+      "seedOver100ms": 0,
+      "readPassed": true,
+      "timeoutCount": 0,
+      "officialReachedStablePhase": false,
+      "officialReason": "server_full",
+      "logPrefixes": {
+        "seed": "02be8de01e8bef87",
+        "read": "eae1d0427252a5fe",
+        "official": "f1628c565c714f44"
+      }
+    },
+    {
+      "players": 200,
+      "sites": 1,
+      "ticks": 1200,
+      "seedMaxMs": 80.357,
+      "readMaxMs": null,
+      "readOver100ms": null,
+      "seedOver100ms": 0,
+      "readPassed": false,
+      "timeoutCount": 2,
+      "officialReachedStablePhase": false,
+      "officialReason": "server_full",
+      "logPrefixes": {
+        "seed": "efde55b4b6b9acf7",
+        "read": "d5d7255fa7a41cc3",
+        "official": "6946d804e63afa8a"
+      }
+    },
+    {
+      "players": 200,
+      "sites": 4,
+      "ticks": 1200,
+      "seedMaxMs": 99.185,
+      "readMaxMs": 97.07,
+      "readOver100ms": 0,
+      "seedOver100ms": 0,
+      "readPassed": true,
+      "timeoutCount": 0,
+      "officialReachedStablePhase": false,
+      "officialReason": "server_full",
+      "logPrefixes": {
+        "seed": "74d9847ba5c627f4",
+        "read": "15ecff5dcb1bbdb7",
+        "official": "c5050c002fe03c07"
+      }
+    }
+  ]
+}
