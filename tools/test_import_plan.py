@@ -1,3 +1,5 @@
+import gzip
+import struct
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -5,6 +7,11 @@ import unittest
 from unittest.mock import patch
 
 from import_plan import inspect
+
+
+def level(version=5023):
+    return gzip.compress(b"\x0a\0\0\x0a\0\x04Data\x03\0\x07version" + struct.pack(">i", 19133)
+                         + b"\x03\0\x0bDataVersion" + struct.pack(">i", version) + b"\0\0", mtime=0)
 
 
 class ImportPlan(unittest.TestCase):
@@ -17,7 +24,7 @@ class ImportPlan(unittest.TestCase):
         self.end = self.root / "生存_the_end"
         for folder in (self.world, self.nether, self.end):
             folder.mkdir()
-            (folder / "level.dat").write_bytes(b"world")
+            (folder / "level.dat").write_bytes(level())
             (folder / "session.lock").write_bytes(b"ignore")
         data = self.nether / "未知插件"
         data.mkdir()
@@ -27,12 +34,12 @@ class ImportPlan(unittest.TestCase):
         before = [(x, x.stat().st_mtime_ns) for x in sorted(self.root.rglob("*"))]
         result = inspect(self.world)
         self.assertFalse(result["blocked"])
-        self.assertEqual(result["minimumBytes"], 17)
+        self.assertEqual(result["minimumBytes"], len(level()) * 2 + 7)
         self.assertEqual([d["files"] for d in result["dimensions"]], [2, 1])
         self.assertEqual(before, [(x, x.stat().st_mtime_ns) for x in sorted(self.root.rglob("*"))])
 
     def test_short_disk(self):
-        with patch("import_plan.shutil.disk_usage", return_value=SimpleNamespace(free=17)):
+        with patch("import_plan.shutil.disk_usage", return_value=SimpleNamespace(free=len(level()) * 2 + 7)):
             self.assertTrue(inspect(self.world)["blocked"])
 
     def test_preserve_conflicts(self):
@@ -55,3 +62,45 @@ class ImportPlan(unittest.TestCase):
             self.skipTest("没有创建链接的权限")
         self.assertIn("链接", inspect(self.world)["dimensions"][0]["problem"])
         self.assertFalse((self.root / "missing").exists())
+
+    def test_metadata_before_copy(self):
+        primary = self.nether / "level.dat"
+        older = self.nether / "level.dat_old"
+        for broken in (b"", b"corrupt", level()[:-4], gzip.compress(b"\x0a\0\0\0"),
+                       gzip.compress(b"\x0a\0\0\x0a\0\x04Data\0\0")):
+            primary.write_bytes(broken)
+            self.assertTrue(inspect(self.world)["blocked"])
+            older.write_bytes(level())
+            report = inspect(self.world)
+            self.assertFalse(report["blocked"])
+            self.assertEqual(report["dimensions"][0]["metadata"], "level.dat_old")
+            self.assertEqual(primary.read_bytes(), broken)
+            older.unlink()
+        primary.write_bytes(level(6000))
+        older.write_bytes(level())
+        self.assertTrue(inspect(self.world)["blocked"])
+
+    def test_unknown_sibling_and_explicit_dimension(self):
+        legacy = self.root / "生存_trial_sky"
+        legacy.mkdir()
+        (legacy / "level.dat").write_bytes(level())
+        (legacy / "extra").write_bytes(b"custom")
+        uncertain = inspect(self.world)
+        self.assertTrue(uncertain["blocked"])
+        self.assertEqual(uncertain["minimumBytes"], len(level()) * 3 + 13)
+        declared = inspect(self.world, ["trial:sky"])
+        self.assertFalse(declared["blocked"])
+        self.assertEqual(declared["dimensions"][2]["dimension"], "trial:sky")
+        target = self.world / "dimensions/trial/sky"
+        target.mkdir(parents=True)
+        (target / "keep").touch()
+        self.assertTrue(inspect(self.world, ["trial:sky"])["blocked"])
+        self.assertRaises(ValueError, inspect, self.world, ["trial:../sky"])
+        self.assertRaises(ValueError, inspect, self.world, ["a_b:c", "a:b_c"])
+
+    def test_archive_and_stale_sibling(self):
+        held = self.root / "生存_nether.cocoheart-archive-123"
+        (held / "original").mkdir(parents=True)
+        self.assertFalse(inspect(self.world)["blocked"])
+        (held / "level.dat").write_bytes(level())
+        self.assertTrue(inspect(self.world)["blocked"])

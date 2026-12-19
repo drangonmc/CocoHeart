@@ -1,0 +1,480 @@
+{
+  "base": "019d9ecceec4408887ab017a95f516fc3db2c8b9d19653b699c18d0523f9624d",
+  "program": "56a5a3b81100547644a0dab56882eb9dc8209fde2ff5d819395eb39ecbe6cb68",
+  "badBefore": {
+    "program": "0950eb844e395796a90a7d0cea833005cf2e705767e226e3dab118b14044a382",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "2d205d323d2bb0c49e1e819143d8ff9bb62284633a5ee557ecfac48104a54796"
+    },
+    "cases": {
+      "broken": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 1,
+          "finished": 0,
+          "refused": false,
+          "errors": true,
+          "log": "9c82dba1c130ac11227244e1d4944dcbadb9b0fe259aa231314f1f23bd0a3c67"
+        },
+        "planBlocked": false,
+        "archives": 1,
+        "targetExists": true,
+        "pending": true,
+        "originalMatches": true,
+        "pass": false
+      },
+      "empty": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 1,
+          "finished": 0,
+          "refused": false,
+          "errors": true,
+          "log": "ff23f3dc22e33496bf807c43db8f9f90c9ab0923e4f71d7a5bc049249790a1f6"
+        },
+        "planBlocked": true,
+        "archives": 1,
+        "targetExists": true,
+        "pending": true,
+        "originalMatches": true,
+        "pass": false
+      }
+    }
+  },
+  "checked": {
+    "program": "56a5a3b81100547644a0dab56882eb9dc8209fde2ff5d819395eb39ecbe6cb68",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "df5a7a462b0f2ea409ff5c9d6a9006d3fc283db8dfeb232b7f9a236882fe65c2"
+    },
+    "cases": {
+      "empty": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "830e0c2bdaf595dbc61bed42153752725c0045eace15be51cebd69603a9409a0"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "broken": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "8cab748e412c2f35c623103d6d624c0349d92fcc93bf80e5966d7e6bab49cd78"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "truncated": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "ef59f90d86dbfad94c0493fe5964a233799a07aff8c117d3c527c33652d01e17"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "no-data": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "12b08925a623971cf0273366580fc41266a3ced4215bf7d572f50dc774539de6"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "fallback": {
+        "boot": {
+          "ready": true,
+          "code": 0,
+          "saved": true,
+          "barrels": [
+            [
+              "NETHER",
+              "2",
+              "17"
+            ],
+            [
+              "THE_END",
+              "21",
+              "29"
+            ]
+          ],
+          "imports": 2,
+          "finished": 2,
+          "refused": true,
+          "errors": false,
+          "log": "ece97dfc3fe909feb67ed3f991f06bc968ce31f032f63e9c5b1ab4a559fe2001"
+        },
+        "planBlocked": false,
+        "archives": 1,
+        "targetExists": true,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "only-old": {
+        "boot": {
+          "ready": true,
+          "code": 0,
+          "saved": true,
+          "barrels": [
+            [
+              "NETHER",
+              "2",
+              "17"
+            ],
+            [
+              "THE_END",
+              "21",
+              "29"
+            ]
+          ],
+          "imports": 2,
+          "finished": 2,
+          "refused": true,
+          "errors": false,
+          "log": "de8755e2972106270872e817c7c979e6d276cd318bd40232e1ff8e6577faba15"
+        },
+        "planBlocked": false,
+        "archives": 1,
+        "targetExists": true,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      }
+    }
+  },
+  "extra": {
+    "program": "56a5a3b81100547644a0dab56882eb9dc8209fde2ff5d819395eb39ecbe6cb68",
+    "brand": "CocoHeart",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "56f4367724a15bf2641c3b2af2f245dcc3664371e2e16b89f2890442298f3443"
+    },
+    "cases": {
+      "newer": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "1fafffb9648e1c2c299a1579bbb8814e71a8737845cd99c062eb424ce99a8edd"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      },
+      "checksum": {
+        "boot": {
+          "ready": false,
+          "code": 70,
+          "saved": false,
+          "barrels": [],
+          "imports": 0,
+          "finished": 0,
+          "refused": true,
+          "errors": true,
+          "log": "35af7bd48b68ce6a5892c20f8b91189b483576ebd59b04da5b465afc62bd3148"
+        },
+        "planBlocked": true,
+        "archives": 0,
+        "targetExists": false,
+        "pending": false,
+        "originalMatches": true,
+        "pass": true
+      }
+    }
+  },
+  "custom": {
+    "program": "56a5a3b81100547644a0dab56882eb9dc8209fde2ff5d819395eb39ecbe6cb68",
+    "seed": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "e4aab51fd857b3dc5cd8847e2113b7310aff5616b7680b42ecb2aaab66386b57"
+    },
+    "refused": {
+      "ready": false,
+      "code": 70,
+      "saved": false,
+      "barrels": [],
+      "imports": 0,
+      "finished": 0,
+      "refused": true,
+      "errors": true,
+      "log": "f4d14fd377dde228d5307ad12eadbf4deaf9949668db0f9a9b03e2aada5cdbf9"
+    },
+    "moved": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 1,
+      "finished": 1,
+      "refused": false,
+      "errors": false,
+      "log": "5fbc9e9c59bc008f641d319eece0120e98b5e8b74c3677612038e7a29a8cbbff"
+    },
+    "again": {
+      "ready": true,
+      "code": 0,
+      "saved": true,
+      "barrels": [
+        [
+          "NETHER",
+          "2",
+          "17"
+        ],
+        [
+          "THE_END",
+          "21",
+          "29"
+        ]
+      ],
+      "imports": 0,
+      "finished": 0,
+      "refused": false,
+      "errors": false,
+      "log": "4c781b19b1a2be0c991310cdf06ff974a8f1e26795cd2a46f4124dd6094d093f"
+    },
+    "estimatedBytes": 2187338,
+    "sourceFiles": 18,
+    "unknownFlagged": true,
+    "declaredAccepted": true,
+    "conflictFlagged": true
+  },
+  "plans": {
+    "confirmedConflict": {
+      "mainMetadata": "level.dat",
+      "dimensions": [
+        {
+          "dimension": "下界",
+          "files": 0,
+          "bytes": 0,
+          "status": "未发现旧目录"
+        },
+        {
+          "dimension": "末地",
+          "files": 0,
+          "bytes": 0,
+          "status": "未发现旧目录"
+        },
+        {
+          "dimension": "trial:sky",
+          "files": 18,
+          "bytes": 2187338,
+          "status": "需核对",
+          "metadata": "level.dat",
+          "problem": "新维度非空，先核对两套资料"
+        }
+      ],
+      "minimumBytes": 2187338,
+      "blocked": true
+    },
+    "unknown": {
+      "mainMetadata": "level.dat",
+      "dimensions": [
+        {
+          "dimension": "下界",
+          "files": 0,
+          "bytes": 0,
+          "status": "未发现旧目录"
+        },
+        {
+          "dimension": "末地",
+          "files": 0,
+          "bytes": 0,
+          "status": "未发现旧目录"
+        },
+        {
+          "dimension": "待确认的同级目录 cocoheart_trial_import_trial_sky",
+          "files": 18,
+          "bytes": 2187338,
+          "status": "需核对",
+          "problem": "未确认该目录是否为数据包或插件维度，已计入预留空间。请核对实际维度标识"
+        }
+      ],
+      "minimumBytes": 2187338,
+      "blocked": true
+    },
+    "afterMigration": {
+      "mainMetadata": "level.dat",
+      "dimensions": [
+        {
+          "dimension": "下界",
+          "files": 0,
+          "bytes": 0,
+          "status": "未发现旧目录"
+        },
+        {
+          "dimension": "末地",
+          "files": 0,
+          "bytes": 0,
+          "status": "未发现旧目录"
+        }
+      ],
+      "minimumBytes": 0,
+      "blocked": false
+    },
+    "original": {
+      "mainMetadata": "level.dat",
+      "dimensions": [
+        {
+          "dimension": "下界",
+          "files": 23,
+          "bytes": 2218921,
+          "status": "需要复制并保留原件",
+          "metadata": "level.dat"
+        },
+        {
+          "dimension": "末地",
+          "files": 24,
+          "bytes": 2214986,
+          "status": "需要复制并保留原件",
+          "metadata": "level.dat"
+        }
+      ],
+      "minimumBytes": 4433907,
+      "blocked": false
+    }
+  }
+}

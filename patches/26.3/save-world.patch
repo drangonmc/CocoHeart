@@ -463,14 +463,15 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/Main.java b/fo
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java b/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
 --- a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
-@@ -1,5 +1,6 @@
+@@ -1,5 +1,7 @@
  package io.papermc.paper.world.migration;
 
++import cn.hotcoco.cocoheart.storage.LegacyLevel;
 +import cn.hotcoco.cocoheart.storage.WorldImport;
  import com.mojang.logging.LogUtils;
  import com.mojang.serialization.Dynamic;
  import io.papermc.paper.world.saveddata.PaperLevelOverrides;
-@@ -49,7 +50,18 @@
+@@ -49,7 +51,20 @@
      private List<Path> sourceDataRoots = List.of();
 
      static void migrate(final WorldMigrationContext context) throws IOException {
@@ -480,7 +481,9 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyC
 +        WorldImport.checkLocation(storage.getBaseDir(), source, context.baseRoot(), context.targetDimensionPath());
 +        final WorldImport copy;
 +        try (final var locked = storage.createAccess(context.worldName())) {
++            final boolean useBackup = LegacyLevel.useBackup(source);
 +            copy = WorldImport.prepare(source, context.targetDimensionPath());
++            if (useBackup) LegacyLevel.selectBackup(copy.working());
 +            final String workingId = storage.getBaseDir().toAbsolutePath().normalize().relativize(copy.working()).toString();
 +            new LegacyCraftBukkitWorldMigration(context, copy.working()).run(workingId);
 +        }
@@ -490,7 +493,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyC
      }
 
      static void migrateApiWorld(final WorldMigrationContext context) throws IOException {
-@@ -63,17 +75,17 @@
+@@ -63,17 +78,22 @@
          migrate(context);
      }
 
@@ -509,10 +512,27 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyC
          LOGGER.info("Starting legacy CraftBukkit import for world '{}' ({})", this.context.worldName(), this.context.dimensionKey().identifier());
 -        try (final var sourceAccess = this.context.rootAccess().parent().createAccess(this.context.worldName())) {
 +        try (final var sourceAccess = this.context.rootAccess().parent().createAccess(workingId)) {
++            final var levelDataResult = WorldMigrationSupport.readFixedLevelData(sourceAccess);
++            if (levelDataResult.fatalError()) {
++                throw new IOException("Failed to read level data for world migration");
++            }
++
              Files.createDirectories(this.targetDataRoot);
 
              final List<Path> initialDimensionRoots = this.locateDimensionRoots();
-@@ -96,8 +108,6 @@
+@@ -84,11 +104,6 @@
+
+             WorldMigrationSupport.migratePaperWorldConfig(this.sourceRoot, this.targetDimensionPath);
+
+-            final var levelDataResult = WorldMigrationSupport.readFixedLevelData(sourceAccess);
+-            if (levelDataResult.fatalError()) {
+-                throw new IOException("Failed to read level data for world migration");
+-            }
+-
+             this.sourceDataRoots = this.locateSavedDataRoots();
+
+             final SavedDataStorage tempStorage = new SavedDataStorage(this.targetDataRoot, DataFixers.getDataFixer(), this.registryAccess);
+@@ -96,8 +111,6 @@
              this.migrateLegacyCraftBukkitPaperData(tempStorage, levelDataResult.dataTag());
              tempStorage.saveAndJoin();
          }
@@ -521,7 +541,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyC
      }
 
      private void migrateSharedSavedData() throws IOException {
-@@ -187,18 +197,6 @@
+@@ -187,18 +200,6 @@
          WorldMigrationSupport.copySavedDataIfPresent(this.sourceDataRoots, this.targetDataRoot, type, true);
      }
 
