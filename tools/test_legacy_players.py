@@ -48,3 +48,27 @@ class LegacyPlayersTest(unittest.TestCase):
             self.assertEqual(stages[label]["players"], 1)
             self.assertEqual(stages[label]["inventory"], [7, 17])
             self.assertEqual(stages[label]["ender"], [17, 23])
+
+    def test_pocket_storage_and_custom_data_control(self):
+        evidence = Path(__file__).resolve().parents[1] / "docs/evidence"
+        record = json.loads((evidence / "legacy-pockets.json").read_text("utf8"))
+        self.assertFalse(record["targetAccepted"])
+        runs = record["runs"]
+        self.assertEqual(runs["direct"]["probeDigests"], runs["nested"]["probeDigests"])
+        for mode, names in (("nested", trial.PACKED), ("direct", trial.DIRECT)):
+            data = runs[mode]
+            self.assertTrue(data["passed"] and data["sourceIntact"])
+            self.assertEqual(data["program"], record["program"])
+            self.assertEqual(data["players"], data["restored"])
+            self.assertEqual(len(set(data["players"])), len(names) + 1)
+            for index, key in enumerate(names):
+                denied = data["stages"][key]
+                self.assertEqual(denied["player"], data["players"][index])
+                self.assertTrue(denied["unchanged"] and denied["missing"] and denied["stopped"])
+                self.assertEqual(denied["exitCode"], 70)
+                self.assertFalse(denied["started"] or denied["saved"])
+            for label in ("join", "again"):
+                self.assertTrue(data["stages"][label]["saved"])
+        nested = runs["nested"]["fields"]
+        self.assertEqual({k for k, row in nested.items() if row["explicitCount"]}, {"offhand", "note"})
+        self.assertEqual(set(nested), set(trial.PACKED) | {"note"})

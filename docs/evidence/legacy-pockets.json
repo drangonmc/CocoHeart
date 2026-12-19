@@ -1,0 +1,328 @@
+{
+  "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+  "targetAccepted": false,
+  "runs": {
+    "nested": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "legacy": "ffa8a3bc859e5d1b1c7c70560e6999f44780510c115046c78d17cf8a82930c08",
+      "innerLegacy": "c8c759f4a6df5dc560aba9ae518b771f516f73965083ed437ffd7be8ed50e6ce",
+      "content": "5401ecb5c50eeef814ebca5634ea8d6082963447062afce74bcde650a487861f",
+      "actors": [
+        [
+          1,
+          23
+        ],
+        [
+          1,
+          23
+        ],
+        [
+          17,
+          23
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          17,
+          23
+        ]
+      ],
+      "pockets": true,
+      "oldConnections": 0,
+      "targetAccepted": false,
+      "passed": true,
+      "stages": {
+        "create": {
+          "exitCode": 0,
+          "log": "a36009dd0575e731e0df77f46f264ad994acd88e39a03322ba700e4b3b1fd867",
+          "started": true,
+          "saved": true,
+          "loopback": true,
+          "errors": 0,
+          "stopped": false,
+          "missing": false,
+          "reports": 5
+        },
+        "read": {
+          "exitCode": 0,
+          "log": "dbd6e08136ec800f6677812e19bd7e33eb509ae24d5e163b99b2e393a75d4701",
+          "started": true,
+          "saved": true,
+          "loopback": true,
+          "errors": 0,
+          "stopped": false,
+          "missing": false,
+          "reports": 5
+        },
+        "bundle": {
+          "exitCode": 70,
+          "log": "fb112d15bcdf808524c87423b01b8d686a89a60574a1b279680c629b97578197",
+          "started": false,
+          "saved": false,
+          "loopback": false,
+          "errors": 1,
+          "stopped": true,
+          "missing": true,
+          "reports": 0,
+          "unchanged": true,
+          "checkedFiles": 58,
+          "player": "55583a719adcbc3b22239c2a4328866974f0dd3b878f729bbe9e9c9123f3a3b6"
+        },
+        "shulker": {
+          "exitCode": 70,
+          "log": "5142c6a6c180a6cebeb4219f29df5e9258a74f3041f18ed2c62b48e3ec519e4b",
+          "started": false,
+          "saved": false,
+          "loopback": false,
+          "errors": 1,
+          "stopped": true,
+          "missing": true,
+          "reports": 0,
+          "unchanged": true,
+          "checkedFiles": 58,
+          "player": "8d703fc172b3c8e658dcc6b2581b9df54a75e0688c3c2185d1ea35a5ab995b5b"
+        },
+        "offhand": {
+          "exitCode": 70,
+          "log": "275b792bd80f81ac49e5e9a6e0a32816742a91e8ae740acca8d231081f3383e1",
+          "started": false,
+          "saved": false,
+          "loopback": false,
+          "errors": 1,
+          "stopped": true,
+          "missing": true,
+          "reports": 0,
+          "unchanged": true,
+          "checkedFiles": 58,
+          "player": "c9ef3bbd240b0088002dfaf364718ec981d1c7421fb37e05c7b2eb8d32cabdd4"
+        },
+        "nested": {
+          "exitCode": 70,
+          "log": "63e857ec0be2800e470e23ddd94794394cc4e75a9b36e78307ce41defd636530",
+          "started": false,
+          "saved": false,
+          "loopback": false,
+          "errors": 1,
+          "stopped": true,
+          "missing": true,
+          "reports": 0,
+          "unchanged": true,
+          "checkedFiles": 58,
+          "player": "fae8f97b2078c09be3f468f177c682565260949c89949a75afcd49113a5eed81"
+        },
+        "join": {
+          "log": "52c566c3e504d5246fec07435b353503f2752d6df96c0a8f20fefea75ab487b6",
+          "players": 1,
+          "inventory": [
+            7,
+            17
+          ],
+          "ender": [
+            17,
+            23
+          ],
+          "saved": true,
+          "player": "14fcada1bcae85e1cc554720cca7a33db5df06a5d607c237ec4221c079a697f5"
+        },
+        "again": {
+          "log": "5219fe29d51c59d841aeb8bd17c56cbe974eeb9d960ac7b43d890fd879fadb1f",
+          "players": 1,
+          "inventory": [
+            7,
+            17
+          ],
+          "ender": [
+            17,
+            23
+          ],
+          "saved": true,
+          "player": "35d1abbdf6268d8ddaf32e9d5c1ec0570f74a10b7a51cb5456dfbf685843fa04"
+        },
+        "rollback": {
+          "exitCode": 0,
+          "log": "857ededf9c776b7be0d183cab1d8f7c84f1a0fb43882a33af35a4a8248de1f5f",
+          "started": true,
+          "saved": true,
+          "loopback": true,
+          "errors": 0,
+          "stopped": false,
+          "missing": false,
+          "reports": 5
+        }
+      },
+      "players": [
+        "55583a719adcbc3b22239c2a4328866974f0dd3b878f729bbe9e9c9123f3a3b6",
+        "8d703fc172b3c8e658dcc6b2581b9df54a75e0688c3c2185d1ea35a5ab995b5b",
+        "c9ef3bbd240b0088002dfaf364718ec981d1c7421fb37e05c7b2eb8d32cabdd4",
+        "fae8f97b2078c09be3f468f177c682565260949c89949a75afcd49113a5eed81",
+        "8ac2b8b701f02b3042213c8751d4a917df49dd15871ffce20b8d9f2f5eee4e03"
+      ],
+      "restored": [
+        "55583a719adcbc3b22239c2a4328866974f0dd3b878f729bbe9e9c9123f3a3b6",
+        "8d703fc172b3c8e658dcc6b2581b9df54a75e0688c3c2185d1ea35a5ab995b5b",
+        "c9ef3bbd240b0088002dfaf364718ec981d1c7421fb37e05c7b2eb8d32cabdd4",
+        "fae8f97b2078c09be3f468f177c682565260949c89949a75afcd49113a5eed81",
+        "8ac2b8b701f02b3042213c8751d4a917df49dd15871ffce20b8d9f2f5eee4e03"
+      ],
+      "sourceIntact": true,
+      "fields": {
+        "bundle": {
+          "explicitCount": false,
+          "player": "55583a719adcbc3b22239c2a4328866974f0dd3b878f729bbe9e9c9123f3a3b6"
+        },
+        "shulker": {
+          "explicitCount": false,
+          "player": "8d703fc172b3c8e658dcc6b2581b9df54a75e0688c3c2185d1ea35a5ab995b5b"
+        },
+        "offhand": {
+          "explicitCount": true,
+          "player": "c9ef3bbd240b0088002dfaf364718ec981d1c7421fb37e05c7b2eb8d32cabdd4"
+        },
+        "nested": {
+          "explicitCount": false,
+          "player": "fae8f97b2078c09be3f468f177c682565260949c89949a75afcd49113a5eed81"
+        },
+        "note": {
+          "explicitCount": true,
+          "player": "8ac2b8b701f02b3042213c8751d4a917df49dd15871ffce20b8d9f2f5eee4e03"
+        }
+      },
+      "probeDigests": {
+        "LegacyPlayerProbe": "91aaa90d8a2ddc56330c4d25f0c2863d486d45ac64b79a18e9ef90fa7611862b",
+        "PlayerReturnProbe": "5e5552dff3d392002e528f8dc0c0585f1484c64a969b9d7c699b06d0333de963"
+      }
+    },
+    "direct": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "legacy": "ffa8a3bc859e5d1b1c7c70560e6999f44780510c115046c78d17cf8a82930c08",
+      "innerLegacy": "c8c759f4a6df5dc560aba9ae518b771f516f73965083ed437ffd7be8ed50e6ce",
+      "content": "5401ecb5c50eeef814ebca5634ea8d6082963447062afce74bcde650a487861f",
+      "actors": [
+        [
+          7,
+          19
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          17,
+          23
+        ]
+      ],
+      "pockets": false,
+      "oldConnections": 0,
+      "targetAccepted": false,
+      "passed": true,
+      "stages": {
+        "create": {
+          "exitCode": 0,
+          "log": "bb8c1dfcfd7d3d004adb522a6d86e951cc3b052653ff5e6f411731568375671e",
+          "started": true,
+          "saved": true,
+          "loopback": true,
+          "errors": 0,
+          "stopped": false,
+          "missing": false,
+          "reports": 3
+        },
+        "read": {
+          "exitCode": 0,
+          "log": "7dcc42334e59a816635a0332135e42eb548ed4b657fb0be406fe94d26fb74dcc",
+          "started": true,
+          "saved": true,
+          "loopback": true,
+          "errors": 0,
+          "stopped": false,
+          "missing": false,
+          "reports": 3
+        },
+        "inventory": {
+          "exitCode": 70,
+          "log": "555c300af962aaadbb685037551f9b25e03f4667c45c2bd67839089f6bebcc1e",
+          "started": false,
+          "saved": false,
+          "loopback": false,
+          "errors": 1,
+          "stopped": true,
+          "missing": true,
+          "reports": 0,
+          "unchanged": true,
+          "checkedFiles": 58,
+          "player": "f5200e0c071aff8edc2b25f84c344ade867b40d7edab7922f7dc87d102a37772"
+        },
+        "ender": {
+          "exitCode": 70,
+          "log": "48313906bb1093af432840591dbb3e39fdcd980d34ff2b529b1f550493565320",
+          "started": false,
+          "saved": false,
+          "loopback": false,
+          "errors": 1,
+          "stopped": true,
+          "missing": true,
+          "reports": 0,
+          "unchanged": true,
+          "checkedFiles": 58,
+          "player": "cc25280a1a2a0f22e8388f5e4b077feaa6b773917cb67ca3176fe1fa3f3c66e9"
+        },
+        "join": {
+          "log": "a3421abc53b2f3cbe6db08753b603578086a21819fdc05ade2777e9c3c641a85",
+          "players": 1,
+          "inventory": [
+            7,
+            17
+          ],
+          "ender": [
+            17,
+            23
+          ],
+          "saved": true,
+          "player": "d2ffdd89886842d11b1d2a5f825e6c7cbc98f23442888ca0f60c0fee741304c8"
+        },
+        "again": {
+          "log": "81c427225d5f38ef7ee48d5b448fc29fc81debc691c1f76fca61e727ccd73cf2",
+          "players": 1,
+          "inventory": [
+            7,
+            17
+          ],
+          "ender": [
+            17,
+            23
+          ],
+          "saved": true,
+          "player": "e1bbdd3f5bf7d293ff709d0532e75eea21a6c80a46384d194ce21106104ec76a"
+        },
+        "rollback": {
+          "exitCode": 0,
+          "log": "6fd054ae53ad508f5dace5755af99637298562a48cd21c376f202312eec81d54",
+          "started": true,
+          "saved": true,
+          "loopback": true,
+          "errors": 0,
+          "stopped": false,
+          "missing": false,
+          "reports": 3
+        }
+      },
+      "players": [
+        "f5200e0c071aff8edc2b25f84c344ade867b40d7edab7922f7dc87d102a37772",
+        "cc25280a1a2a0f22e8388f5e4b077feaa6b773917cb67ca3176fe1fa3f3c66e9",
+        "633faa5fb1d11c011c4fe60586f051b11abd52fd49eee260bd506d302a71cdf7"
+      ],
+      "restored": [
+        "f5200e0c071aff8edc2b25f84c344ade867b40d7edab7922f7dc87d102a37772",
+        "cc25280a1a2a0f22e8388f5e4b077feaa6b773917cb67ca3176fe1fa3f3c66e9",
+        "633faa5fb1d11c011c4fe60586f051b11abd52fd49eee260bd506d302a71cdf7"
+      ],
+      "sourceIntact": true,
+      "probeDigests": {
+        "LegacyPlayerProbe": "91aaa90d8a2ddc56330c4d25f0c2863d486d45ac64b79a18e9ef90fa7611862b",
+        "PlayerReturnProbe": "5e5552dff3d392002e528f8dc0c0585f1484c64a969b9d7c699b06d0333de963"
+      }
+    }
+  }
+}
