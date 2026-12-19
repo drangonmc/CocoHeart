@@ -152,6 +152,7 @@ def group_clock(calls, samples):
     overlap = sum(1 for a, b in samples if a < end and b > start)
     return dict(regionClock="JFR", elapsedMs=round((end - start) / 1e6, 2), playersMs=[x.ms() for x in first],
                 batchSizes=sorted(groups.values(), reverse=True), largestIntervalMs=intervals,
+                connectionMs=[g.ms() for g in groups],
                 competingForces=overlap, overlap=any(x.start < y.end and y.start < x.end
                                                     for i, x in enumerate(first) for y in first[i + 1:]))
 
@@ -288,6 +289,11 @@ def run(args):
     data = dict(program=legacy_trial.sha(jar), simulated=args.delay, before=old, measurements=measurements)
     data["layout"] = layout
     data["timeline"] = (compare_clocks if layout == "single" else group_clock)(calls, samples)
+    if layout != "single":
+        # 单列前四名，绝不混入稍后才退出的三名对照角色。
+        first = sorted((s for s in calls if s.name == logout_report.LEAVE), key=lambda s: s.start)[:4]
+        selected = [c for c in calls if c.name != logout_report.LEAVE or c in first]
+        data["firstFour"] = logout_report.summarize(selected, not args.official, expected=4)
     data["pressure"] = args.pressure
     data["saveOnQuit"] = args.save_on_quit
     if args.save_on_quit:
@@ -312,7 +318,7 @@ def run(args):
         for phase, lines in [("stall", text), ("read", recovered)]:
             if sorted(re.findall(r"TRADED_BARREL " + phase + r" (\d+)", lines)) != ["0", "4", "5", "6"]:
                 raise ValueError("交接试验四只桶不完整")
-        writes = [w for group in measurements for row in group["players"] for w in row["writes"]]
+        writes = [w for group in data["firstFour"] for row in group["players"] for w in row["writes"]]
         data["tradeUpdates"] = sum(w.get("tradeForces", 0) for w in writes)
         if data["tradeUpdates"] != 4:
             raise ValueError("应有四次真实核对文件写入")
