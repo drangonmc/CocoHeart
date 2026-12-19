@@ -1,0 +1,65 @@
+{
+  "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+  "base": "8463dad9e56f14d82455ff84a912c44cebd2e32c98032c5b75b7449a0b91c2ec",
+  "before": "RECOVERY_MATRIX disk=false legacy=false retry=false first=false empty=false partial=false",
+  "after": "RECOVERY_MATRIX disk=true legacy=true retry=true first=true empty=true partial=true",
+  "denied": {
+    "old": "DENIED_CHECK bootBlocked=false saveFailures=2 primaryKept=false backupKept=false joined=true",
+    "new": "DENIED_CHECK bootBlocked=true saveFailures=2 primaryKept=true backupKept=true joined=true"
+  },
+  "platform": "Windows, temporary directories only",
+  "upgrade": {
+    "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+    "migrated": 2,
+    "runs": {
+      "buyerBefore": "blocked",
+      "sellerBefore": "blocked"
+    }
+  },
+  "reopen": {
+    "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "emptyJournal": true,
+    "runs": {
+      "oldBuyer": {
+        "status": "blocked",
+        "log": "9bbd0a9f6395c08d694cf8272df4428843762fd328bbff98286bf6ade824314b"
+      },
+      "oldSeller": {
+        "status": "blocked",
+        "log": "8440df6ddc5262a46253303667b7177415e4513c0466d3e8fd377f9912c3e7a5"
+      },
+      "afterMove": {
+        "status": "blocked",
+        "log": "000f27c5642ec297793e5fd77e66fa2b1544db6951f68e5ea5f229c15a1ff1ad"
+      },
+      "again": {
+        "status": "already",
+        "log": "50634f5f20f672f763f787849fb99236b4888b99aa457efe68b40c1339ac6868"
+      },
+      "noProof": {
+        "status": "blocked",
+        "log": "6dd543e422ede53598692ec6cd44edd7fdadf45e220838b3a042d06044192d81"
+      },
+      "oldFallback": {
+        "status": "blocked",
+        "log": "f35ca1c9aae234314f0af6febb6d429713b1586d1d78592916d0626cb2b5f87a"
+      }
+    }
+  },
+  "login": {
+    "program": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+    "first": "disconnected",
+    "retry": "joined",
+    "saved": true,
+    "joins": 1,
+    "duplicate": false
+  }
+}
