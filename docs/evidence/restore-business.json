@@ -1,0 +1,83 @@
+{
+  "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+  "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+  "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+  "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+  "write": [
+    "TRADE_READY",
+    "TRADE_DONE write debited"
+  ],
+  "read": [
+    "TRADE_READY",
+    "TRADE_MARK west",
+    "TRADE_MARK east",
+    "TRADE_PAID buyer=8750 seller=11250 replay=false",
+    "TRADE_WAIT_MYSQL",
+    "TRADE_DB_DOWN",
+    "TRADE_TICKS east=443 west=443",
+    "TRADE_SQL_COMMITTED",
+    "TRADE_DONE read delivered"
+  ],
+  "ledger": {
+    "receiptsPaid": 1,
+    "pendingIntake": 0,
+    "balances": [
+      8750,
+      11250
+    ]
+  },
+  "again": [
+    "TRADE_READY",
+    "TRADE_MARK west",
+    "TRADE_MARK east",
+    "TRADE_PAID buyer=8750 seller=11250 replay=true",
+    "TRADE_AUDIT_OK replay=true",
+    "TRADE_DONE again already"
+  ],
+  "mysqlRows": 1,
+  "redisKeys": 1,
+  "restored": {
+    "files": 216,
+    "sourceIntact": true,
+    "rejected": [
+      ".dat",
+      ".sqlite",
+      ".tsv"
+    ],
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "mysqlRows": 1,
+    "redisBefore": 0,
+    "redisAfter": 1,
+    "replays": [
+      {
+        "log": "7f36b78d837cc791ed8eacee6c858f94fdb944a5658c0bb2a9bc1be6bd7e5f0a",
+        "checks": [
+          "TRADE_AUDIT_OK replay=true",
+          "TRADE_DONE again already",
+          "TRADE_MARK east",
+          "TRADE_MARK west",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_READY"
+        ]
+      },
+      {
+        "log": "e8ba33ee3da4e508ac9f7c7e0aec5ce1b0d07b74a2b87af98949a63d75d55c4a",
+        "checks": [
+          "TRADE_AUDIT_OK replay=true",
+          "TRADE_DONE again already",
+          "TRADE_MARK east",
+          "TRADE_MARK west",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_READY"
+        ]
+      }
+    ]
+  }
+}
