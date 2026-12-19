@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-第九阶段继续。上轮本地 8 项已经通过 #148 至 #155 合入，保留了原整合分支。最新工作见[本轮记录](stage9-operations.md)，按客户端实际命令核对家园、转账与重登保护。试验日志见 `.work/records/nineP-*.log`。
+第九阶段继续。从 #162 复测，旧版 16 件插件仅保留历史记录。最新工作见[本轮记录](stage9-safety.md)，将旧服自研插件移出核心主测试清单。试验日志见 `.work/records/nineQ-*.log`。
 
 更新于 2026-12-19。**第九阶段继续。** 先读[本轮实测](stage9-operations.md)、[启动说明](startup.md)和[回执服务](receipts.md)。[原图形客户端和整套还原](stage9-restore.md)是上一轮记录，正式服未切换。
 
