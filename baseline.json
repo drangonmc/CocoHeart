@@ -13,6 +13,10 @@
   },
   "mojang": {
     "manifestSha1": "a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7",
+    "manifestSha256": "c6507ef0176af6ab8a572d20b44f6f9818f0094c2c26ec99cbd20893941d1172",
+    "manifestUpdates": {
+      "8a56e718e635b6285e362744be29149f3402cc6c": "3d134ee4b2fcf6d85eb5703c1c896774cc3d5f8ee8df42f9597911f1d32aeaf4"
+    },
     "serverSha1": "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c",
     "serverSha256": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
     "worldVersion": 5023,

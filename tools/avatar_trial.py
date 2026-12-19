@@ -31,8 +31,7 @@ def checked(path, sha):
 
 
 def client_files(root):
-    manifest = checked(root / "26.3.json", reference.BASE["mojang"]["manifestSha1"])
-    version = json.loads(manifest.read_text("utf8"))
+    version = reference.version_manifest(root / "26.3.json")
     folder = root / "game-files"
     paths = [checked(folder / "client.jar", version["downloads"]["client"]["sha1"])]
     for lib in version["libraries"]:
