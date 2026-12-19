@@ -12,6 +12,22 @@ import recorder_build
 import reference
 
 
+def shell_entry(tool):
+    # Git Bash 可能把 python3 解析到空的商店别名，Linux 则常常只装了 python3。
+    # 仅对无副作用的版本检测改用下一个解释器，不能因试验失败而再开一次服。
+    return (
+        '#!/usr/bin/env sh\nset -eu\ncd "$(dirname "$0")"\n'
+        'interpreters="python3 python"\n'
+        'if [ -n "${MSYSTEM:-}" ]; then interpreters="python python3"; fi\n'
+        'for interpreter in $interpreters; do\n'
+        '  if "$interpreter" -I -B -c "import sys; sys.exit(sys.version_info < (3, 11))" 2>/dev/null; then\n'
+        '    exec "$interpreter" -X utf8 -B ' + tool + ' "$@"\n'
+        '  fi\n'
+        'done\n'
+        'echo "Python 3.11+ required (python3 or python)." >&2\nexit 3\n'
+    )
+
+
 def assemble(folder, source, recorder, *, manual=True):
     server, manifest = candidate.verified_jar(source)
     folder.mkdir()
@@ -22,9 +38,7 @@ def assemble(folder, source, recorder, *, manual=True):
     for name in ("longrun.py", "longrun_report.py", "longrun_view.py", "longrun_view.html"):
         shutil.copyfile(reference.ROOT / "tools" / name, folder / name)
     for name, tool in (("Longrun", "longrun.py"), ("Report-Longrun", "longrun_report.py")):
-        (folder / (name + ".sh")).write_text(
-            '#!/usr/bin/env sh\nset -eu\ncd "$(dirname "$0")"\nexec python3 -X utf8 -B ' + tool + ' "$@"\n',
-            encoding="ascii", newline="\n")
+        (folder / (name + ".sh")).write_text(shell_entry(tool), encoding="ascii", newline="\n")
         (folder / (name + ".cmd")).write_text(
             '@echo off\nsetlocal\ncd /d "%~dp0" || exit /b 1\npython -X utf8 -B ' + tool +
             ' %*\nexit /b %ERRORLEVEL%\n', encoding="ascii", newline="\r\n")
