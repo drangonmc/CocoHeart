@@ -209,10 +209,26 @@ public final class TradeBook implements AutoCloseable {
         }
     }
 
+    // 旧版可能留下多张草稿。无法凭编号或数据库行的顺序判断哪一件确实已扣，保留现场等核对。
+    private static UUID pendingDeposit(Connection db, UUID seller) throws SQLException {
+        try (var query = statement(db, "SELECT id FROM intake WHERE seller=? LIMIT 2", seller);
+             var rows = query.executeQuery()) {
+            if (!rows.next()) return null;
+            UUID pending = UUID.fromString(rows.getString(1));
+            if (rows.next()) throw new IllegalStateException("Multiple pending deposits, review before publishing");
+            return pending;
+        }
+    }
+
     void stage(UUID id, UUID seller, long price, byte[] item, UUID previous) throws SQLException {
         checkThread();
         validate(item);
         write(false, db -> {
+            // 先判断有没有尚未结清的入库，再比对已发布的历史，避免把正常待续操作报成回档。
+            UUID pending = pendingDeposit(db, seller);
+            if (pending != null && (!pending.equals(id) || pending.equals(previous))) {
+                throw new IllegalStateException("Complete the previous deposit first");
+            }
             // 只跟踪真正从玩家背包扣除并发布的寄存。外部托管的报价不代表玩家已交货。
             try (var query = statement(db, "SELECT offer FROM last_deposit WHERE seller=?", seller);
                  var rows = query.executeQuery()) {
@@ -241,6 +257,7 @@ public final class TradeBook implements AutoCloseable {
     boolean publish(UUID seller, UUID id) throws SQLException {
         return write(false, db -> {
             if (exists(db, "SELECT 1 FROM offer WHERE id=? AND seller=?", id, seller)) return false;
+            if (!id.equals(pendingDeposit(db, seller))) throw new IllegalStateException("No matching pending deposit");
             changeOne(db, "INSERT INTO offer SELECT * FROM intake WHERE id=? AND seller=?", id, seller);
             changeOne(db, "DELETE FROM intake WHERE id=? AND seller=?", id, seller);
             changeOne(db, """
