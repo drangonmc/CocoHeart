@@ -1,0 +1,82 @@
+{
+  "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+  "before": {
+    "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+    "tests": {
+      "broken": {
+        "ready": true,
+        "code": 0,
+        "changed": [
+          "ops.json",
+          "whitelist.json",
+          "banned-ips.json",
+          "banned-players.json"
+        ],
+        "warned": false,
+        "log": "52c8fa26ee20dd1ec6c67c07c04b002795adb25be5849b5ccea4ec3391cd43ac"
+      }
+    }
+  },
+  "official": {
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "tests": {
+      "broken": {
+        "ready": true,
+        "code": 0,
+        "changed": [
+          "ops.json",
+          "whitelist.json",
+          "banned-ips.json",
+          "banned-players.json"
+        ],
+        "warned": false,
+        "log": "bdb31a882fdd2857e34ef5e0d922141ed365e592a62d13eec03a508bb76a506a"
+      }
+    }
+  },
+  "after": {
+    "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+    "tests": {
+      "broken": {
+        "ready": false,
+        "code": 70,
+        "changed": [],
+        "warned": true,
+        "log": "573d8ffa46d8cd1313ffb26bd0eb092b147de76c7aab8256c9cd380acf609c74"
+      },
+      "empty": {
+        "ready": false,
+        "code": 70,
+        "changed": [],
+        "warned": true,
+        "log": "577406bdbd404f786087a963b27b8d8cade3307aa74ab728734c85a6ac60c333"
+      },
+      "object": {
+        "ready": false,
+        "code": 70,
+        "changed": [],
+        "warned": true,
+        "log": "a35b16f0619efc0ebb55d19136f6e70aebd00e31816fb6c8fbf4e0377bbe51cc"
+      },
+      "invalid": {
+        "ready": false,
+        "code": 70,
+        "changed": [],
+        "warned": true,
+        "log": "4db91cbb166a03c6ab7bb796b056267c467d863a7a787a9025e0633c10468c4a"
+      },
+      "valid": {
+        "ready": true,
+        "code": 0,
+        "changed": [
+          "ops.json",
+          "whitelist.json",
+          "banned-ips.json",
+          "banned-players.json"
+        ],
+        "warned": false,
+        "log": "932338fad9abbc025bb99a342762c9dd641f893ae3f8afd067ac2be391e6f8c6"
+      }
+    }
+  }
+}

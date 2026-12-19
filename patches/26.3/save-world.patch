@@ -282,3 +282,161 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/MinecraftServe
          this.onServerExit();
          // Paper end - Improved watchdog support - move final shutdown items here
      }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java b/folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/players/StoredUserList.java
+@@ -28,7 +28,7 @@
+     private static final Logger LOGGER = LogUtils.getLogger();
+     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+     private final File file;
+-    private final Map<String, V> map = Maps.newConcurrentMap(); // Paper - Use ConcurrentHashMap in StoredUserList
++    private volatile Map<String, V> map = Maps.newConcurrentMap(); // Paper - Use ConcurrentHashMap in StoredUserList
+     protected final NotificationService notificationService;
+
+     public StoredUserList(final File file, final NotificationService notificationService) {
+@@ -40,7 +40,7 @@
+         return this.file;
+     }
+
+-    public boolean add(final V infos) {
++    public synchronized boolean add(final V infos) {
+         String keyForUser = this.getKeyForUser(infos.getUser());
+         V previous = this.map.get(keyForUser);
+         if (infos.equals(previous)) {
+@@ -66,7 +66,7 @@
+         // Paper end - Use ConcurrentHashMap in StoredUserList
+     }
+
+-    public boolean remove(final K user) {
++    public synchronized boolean remove(final K user) {
+         V removed = this.map.remove(this.getKeyForUser(user));
+         if (removed == null) {
+             return false;
+@@ -85,7 +85,7 @@
+         return this.remove(Objects.requireNonNull(infos.getUser()));
+     }
+
+-    public void clear() {
++    public synchronized void clear() {
+         this.map.clear();
+
+         try {
+@@ -130,38 +130,42 @@
+         JsonArray result = new JsonArray();
+         this.map.values().stream().map(entry -> Util.make(new JsonObject(), entry::serialize)).forEach(result::add);
+
+-        try (BufferedWriter writer = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
+-            GSON.toJson(result, GSON.newJsonWriter(writer));
++        java.nio.file.Path target = this.file.toPath().toAbsolutePath();
++        if (java.nio.file.Files.isSymbolicLink(target)) target = target.toRealPath();
++        if (!java.nio.file.Files.notExists(target) && !java.nio.file.Files.isRegularFile(target)) {
++            throw new IOException("CocoHeart: invalid user list path " + this.file);
+         }
++        cn.hotcoco.cocoheart.storage.SaveFile.replace(target, temporary -> {
++            try (BufferedWriter writer = java.nio.file.Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
++                GSON.toJson(result, GSON.newJsonWriter(writer));
++            }
++        });
+         } // Folia - region threading
+     }
+
+     public void load() throws IOException {
+         synchronized (this) { // Folia - region threading
+-        if (this.file.exists()) {
++            java.nio.file.Path path = this.file.toPath();
++            if (java.nio.file.Files.notExists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
++            if (!java.nio.file.Files.isRegularFile(path)) throw new IOException("CocoHeart: invalid user list path " + this.file);
++            Map<String, V> parsed = Maps.newConcurrentMap();
+             try (BufferedReader reader = Files.newReader(this.file, StandardCharsets.UTF_8)) {
+-                this.map.clear();
+                 JsonArray contents = GSON.fromJson(reader, JsonArray.class);
+-                if (contents == null) {
+-                    return;
+-                }
+-
++                if (contents == null) throw new IOException("Expected an array in " + this.file);
+                 for (JsonElement element : contents) {
+                     JsonObject object = GsonHelper.convertToJsonObject(element, "entry");
+                     StoredUserEntry<K> entry = this.createEntry(object);
+-                    if (entry.getUser() != null) {
+-                        this.map.put(this.getKeyForUser(entry.getUser()), (V)entry);
++                    if (entry.getUser() == null) throw new IOException("Missing identity in " + this.file);
++                    String key = this.getKeyForUser(entry.getUser());
++                    if (key.isBlank() || parsed.putIfAbsent(key, (V)entry) != null) {
++                        throw new IOException("Empty or duplicate identity in " + this.file);
+                     }
+                 }
+-            // Spigot start
+-            } catch (com.google.gson.JsonParseException | NullPointerException ex) {
+-                File backup = new File(this.file + ".backup");
+-                LOGGER.warn("Unable to read file {}, backing it up to {} and creating new copy.", this.file, backup, ex);
+-                this.file.renameTo(backup);
+-                this.file.delete();
++            } catch (RuntimeException error) {
++                throw new IOException("CocoHeart: invalid user list " + this.file, error);
+             }
+-            // Spigot end
++            // A failed reload must not clear a live list or expose a partially decoded list.
++            this.map = parsed;
+         }
+-        } // Folia - region threading
+     }
+ }
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedPlayerList.java b/folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedPlayerList.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedPlayerList.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/dedicated/DedicatedPlayerList.java
+@@ -21,12 +21,18 @@
+     @Override
+     public void loadAndSaveFiles() {
+         // Paper end - fix converting txt to json file
+-        this.loadUserBanList();
++        // Validate every list before the first rewrite. A missing file is allowed on a new server.
++        for (var list : java.util.List.of(this.getBans(), this.getIpBans(), this.getOps(), this.getWhiteList())) {
++            try {
++                list.load();
++            } catch (Exception error) {
++                this.getServer().abnormalExit = true;
++                throw new IllegalStateException("CocoHeart: invalid user list " + list.getFile()
++                        + ". Preserve the file and restore a valid copy before restarting.", error);
++            }
++        }
+         this.saveUserBanList();
+-        this.loadIpBanList();
+         this.saveIpBanList();
+-        this.loadOps();
+-        this.loadWhiteList();
+         this.saveOps();
+         if (!this.getWhiteList().getFile().exists()) {
+             this.saveWhiteList();
+@@ -51,31 +57,7 @@
+             this.getBans().save();
+         } catch (IOException e) {
+             LOGGER.warn("Failed to save user banlist: ", e);
+-        }
+-    }
+-
+-    private void loadIpBanList() {
+-        try {
+-            this.getIpBans().load();
+-        } catch (IOException e) {
+-            LOGGER.warn("Failed to load ip banlist: ", e);
+-        }
+-    }
+-
+-    private void loadUserBanList() {
+-        try {
+-            this.getBans().load();
+-        } catch (IOException e) {
+-            LOGGER.warn("Failed to load user banlist: ", e);
+-        }
+-    }
+-
+-    private void loadOps() {
+-        try {
+-            this.getOps().load();
+-        } catch (Exception e) {
+-            LOGGER.warn("Failed to load operators list: ", e);
+         }
+     }
+
+     private void saveOps() {
