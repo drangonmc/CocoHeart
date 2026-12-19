@@ -1,0 +1,150 @@
+{
+  "program": "258e1dd3af9c08eaf4b9e580b36d9871080b7b408d96d0c67b8d599466890008",
+  "plugin": "01700cb7c0ff129ba743d39541c946f9450b11977796507750770ed9e01dea94",
+  "session": {
+    "events": [
+      "ready",
+      "separate",
+      "local-cn",
+      "local-en",
+      "deny-report",
+      "deny-reload",
+      "admin",
+      "bar-cn",
+      "bar-en",
+      "repeat",
+      "hide",
+      "again",
+      "live-language",
+      "bad-config",
+      "switch",
+      "world-denied",
+      "return",
+      "reopen",
+      "revoke",
+      "allow",
+      "after-grant",
+      "language-restored",
+      "disconnect-open",
+      "no-bar-on-return",
+      "new-session",
+      "disable"
+    ],
+    "west": [
+      [
+        0,
+        "zh"
+      ],
+      [
+        1,
+        ""
+      ],
+      [
+        0,
+        "zh"
+      ],
+      [
+        3,
+        "en"
+      ],
+      [
+        1,
+        ""
+      ],
+      [
+        0,
+        "en"
+      ],
+      [
+        1,
+        ""
+      ],
+      [
+        0,
+        "en"
+      ],
+      [
+        3,
+        "zh"
+      ],
+      [
+        1,
+        ""
+      ]
+    ],
+    "beforeQuit": [
+      [
+        0,
+        "en"
+      ],
+      [
+        3,
+        "en"
+      ],
+      [
+        3,
+        "en"
+      ],
+      [
+        3,
+        "en"
+      ]
+    ],
+    "east": [
+      [
+        0,
+        "en"
+      ],
+      [
+        1,
+        ""
+      ]
+    ],
+    "remaining": [
+      0,
+      0
+    ]
+  },
+  "serverLog": "164d99931f79d3c3377ad533ab52e88f6ff3616c396bb4ad860b2c44ba5402b3",
+  "adminLines": 3,
+  "reference": "Folia 26.3 build 31",
+  "serverSha256": "df7fbd6785ae5f46794f2cd7303bea2ac3ff07940b50923ea4b58a778b0a8cae",
+  "runs": [
+    {
+      "id": "status-1",
+      "jar": "45655352621a5ba6f029e8c7ec2671ca3a97082658d689f65bb7f6c8f3183553",
+      "log": "5bb279496dbaa70fc06146a115830452f2d05b9a3433dcf6b11e9d0a6b290b94",
+      "adminLines": 3,
+      "emptyWithStats": true,
+      "observed": 6,
+      "cleanStop": true,
+      "passed": false
+    },
+    {
+      "id": "status-2",
+      "jar": "45655352621a5ba6f029e8c7ec2671ca3a97082658d689f65bb7f6c8f3183553",
+      "log": "bd190114cf1ad9cca21e615f3831e632b14b8faec7265cf74178aed352f1c7ac",
+      "adminLines": 3,
+      "emptyWithStats": true,
+      "observed": 23,
+      "cleanStop": true,
+      "passed": true
+    },
+    {
+      "id": "status-3",
+      "jar": "01700cb7c0ff129ba743d39541c946f9450b11977796507750770ed9e01dea94",
+      "log": "164d99931f79d3c3377ad533ab52e88f6ff3616c396bb4ad860b2c44ba5402b3",
+      "adminLines": 3,
+      "emptyWithStats": true,
+      "observed": 26,
+      "cleanStop": true,
+      "passed": true
+    }
+  ],
+  "settings": {
+    "rejected": 12,
+    "oversizedRejected": true,
+    "ranks": 100
+  },
+  "note": "初次用 Windows 控制台识别中文时超时，服务端 UTF-8 日志已有结果。第二场改用游戏日志。第三场另验开启时断线、同人再进和两人同时停用。0 为建立，1 为移除，3 为更新标题。"
+}
