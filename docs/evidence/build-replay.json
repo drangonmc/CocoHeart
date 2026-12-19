@@ -1,0 +1,33 @@
+{
+  "base": "1a73099b8456c03da6bcfb0161e2c46d6c939e56ffda1936efda88cf5f0977a2",
+  "original": [
+    {
+      "name": "build",
+      "original": "7963787aa0ce5f207dcb5ede7f45912ae2f1586a99700546bc12934a7e783ea4",
+      "assembled": "ef96533940d85a1ccc0117348581075448704462844cf18ef2a786432b809f8e",
+      "entries": 574
+    },
+    {
+      "name": "alternate",
+      "original": "2e7a977d6a624b560744ad6b784422c911ef2a11c229791f6a43c58e42277bef",
+      "assembled": "ab5a6e1ed05cdad692b53877f10dd377a0fc047b2cbce8a3b4715595aa27d29c",
+      "entries": 574
+    }
+  ],
+  "normalized": [
+    {
+      "name": "build",
+      "original": "7963787aa0ce5f207dcb5ede7f45912ae2f1586a99700546bc12934a7e783ea4",
+      "assembled": "e305b0639f600547756921a35c9892cf939e5b48d7193f71a6a05be94c4d95ca",
+      "entries": 574
+    },
+    {
+      "name": "alternate",
+      "original": "2e7a977d6a624b560744ad6b784422c911ef2a11c229791f6a43c58e42277bef",
+      "assembled": "e305b0639f600547756921a35c9892cf939e5b48d7193f71a6a05be94c4d95ca",
+      "entries": 574
+    }
+  ],
+  "unpackedEntries": 574,
+  "game": "081df237fdd1a2de3bc8b8f76777558562db575d6d873575d9a9e9715f82e353"
+}
