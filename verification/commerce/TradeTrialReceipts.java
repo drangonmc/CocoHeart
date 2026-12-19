@@ -68,7 +68,10 @@ public final class TradeTrialReceipts extends TradeTrial {
             check(receipts.find(id).orElseThrow().equals(value), "confirmed receipt");
             return;
         }
-        check(receipts.record(id, value) == ReceiptService.Result.REPEATED, "replay");
+        // 上层已核对本地成交与买家。中断可能发生在本地扣款和外部登记之间。
+        var result = receipts.record(id, value);
+        check(result == ReceiptService.Result.REPEATED || result == ReceiptService.Result.ADDED, "replay");
+        if (result == ReceiptService.Result.ADDED) getLogger().info("TRADE_REPAIRED single");
         check(receipts.record(id, new ReceiptService.Receipt(order.buyer(), order.price()+1))
                 == ReceiptService.Result.CONFLICT, "conflict");
         check(receipts.find(id).orElseThrow().equals(value), "audit value");

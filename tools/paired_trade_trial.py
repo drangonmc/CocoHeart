@@ -69,6 +69,8 @@ def play(home, jar, stores, phase, wanted):
 def run(args):
     jar, root, source, report = prepare_game(args, paired=True)
     home = source.home
+    if args.reconcile:
+        (home / 'reconcile.trial').touch()
     try:
         source.start_mysql(True)
         source.start_redis()
@@ -91,6 +93,18 @@ def run(args):
     folder.mkdir()
     copy = folder / "copy"
     shutil.copytree(backup, copy)
+    if args.reconcile:
+        path = copy / "orders.tsv"
+        changed = [row.split("\t") for row in rows.splitlines()]
+        changed[0][2], changed[1][2] = changed[1][2], changed[0][2]
+        path.write_text("\n".join("\t".join(row) for row in changed), "ascii")
+        try:
+            validate(copy, manifest)
+        except ValueError:
+            report["swappedActorsRejected"] = True
+        else:
+            raise AssertionError("互换买家的文件通过了清单核对")
+        shutil.copyfile(backup / "orders.tsv", path)
     validate(copy, manifest)
     target = LocalStores(folder, args.mysql, args.redis)
     target.name = source.name
@@ -108,14 +122,22 @@ def run(args):
         data = (copy / "orders.tsv").read_text("ascii")
         imported = [line.split("\t") for line in data.splitlines()]
         check(imported == [list(map(str, row)) for row in entries()], "订单文件")
+        # 只在指定故障场景漏导第二条外部回执。本地成交记录、货物和玩家档必须保持完整。
+        if args.reconcile:
+            imported = imported[:1]
         for space, request, actor, amount in reversed(imported):
             check(target.sql("INSERT INTO cocoheart_receipts VALUES"
                              f"('{space}','{request}','{actor}',{amount})") is not None, "导入订单")
         report["write"] = play(game, copy / jar.name, target, "write", ("already", "given"))
+        repairs = [e for e in report["write"] if e.startswith("TRADE_REPAIRED")]
+        check(repairs == (["TRADE_REPAIRED 2"] if args.reconcile else []), "补回回执次数")
+        if args.reconcile:
+            check("TRADE_STALE rejected" in report["write"], "过旧账本")
         external(target)
         checks = []
         for i in range(2):
             events = play(game, copy / jar.name, target, "again", ("already", "already"))
+            check(not any(e.startswith("TRADE_REPAIRED") for e in events), "重复补回")
             local(game)
             external(target)
             path = copy / "again.log"
@@ -135,5 +157,6 @@ if __name__ == "__main__":
     parser.add_argument("--mysql", type=Path, required=True)
     parser.add_argument("--redis", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, required=True)
+    parser.add_argument("--reconcile", action="store_true", help="测试漏导一条回执、同额换买家、首格占用和旧交易库")
     parser.add_argument("--accept-eula", action="store_true", required=True)
     run(parser.parse_args())
