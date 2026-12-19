@@ -1,5 +1,7 @@
 """仅启动当前试验创建的 MySQL、Redis 和回环游戏服，验证实物交易与外部回执。"""
 import argparse
+from contextlib import closing
+import sqlite3
 import hashlib
 import uuid
 import json
@@ -142,6 +144,116 @@ class LocalStores:
         check(self.sql("SELECT space_id,request_id,actor,amount FROM cocoheart_receipts") == expected, "MySQL 归属或金额")
 
 
+def inventory(directory):
+    files = {}
+    for item in sorted(directory.rglob("*")):
+        if item.is_symlink():
+            raise ValueError("试验备份不跟随链接")
+        if item.is_file():
+            files[item.relative_to(directory).as_posix()] = legacy_trial.sha(item)
+    return files
+
+
+def validate(directory, expected):
+    if inventory(directory) != expected:
+        raise ValueError("还原文件缺失或内容改变")
+
+
+def verify_balances(home):
+    with closing(sqlite3.connect((home / "trial.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
+        expected = {str(item_trial.profile("CocoEast")): 8750, str(item_trial.profile("CocoWest")): 11250}
+        check(dict(db.execute("SELECT id,balance FROM account")) == expected, "余额归属")
+    return trade_trial.verify_ledger(home)
+
+
+def restore_trial(args, source, jar):
+    # 仅在专用试验世界正常关服、所有业务写入者退出后备份。新库使用相同逻辑库名和新密码。
+    log = (source.root / "again.log").read_text("utf8", errors="replace")
+    check("Saved all worlds" in log and "TRADE_DONE again already" in log, "未完成关服")
+    source.verify_sql()
+    ledger = verify_balances(source.home)
+    token = source.sql("SELECT HEX(space_id),request_id,actor,amount FROM cocoheart_receipts")
+    check(token is not None and "\n" not in token, "未取得单笔外部回执")
+    source.close()
+    backup = source.root / "backup"
+    backup.mkdir()
+    frozen = inventory(source.home)
+    shutil.copytree(source.home, backup / "game")
+    validate(backup / "game", frozen)
+    (backup / "receipt.tsv").write_text(token, "ascii")
+    shutil.copyfile(jar, backup / jar.name)
+    manifest = inventory(backup)
+    check(manifest[jar.name] == legacy_trial.sha(jar), "程序文件")
+    required = ["trial.sqlite", "cocoheart_trial_trade/level.dat", "cocoheart_trial_trade/cocoheart-items.dat",
+                "plugins/CocoHeartReceipts/config.yml", "plugins/world-check.jar"]
+    for actor in ("CocoWest", "CocoEast"):
+        required.append("cocoheart_trial_trade/players/data/" + str(item_trial.profile(actor)) + ".dat")
+    check(all(name in frozen for name in required), "备份不完整")
+    base = source.root / "restored"
+    base.mkdir()
+    clone = base / "copy"
+    shutil.copytree(backup, clone)
+    # 两种损坏都只在尚未使用的副本中模拟，失败时不能碰源档或启动游戏。
+    rejected = []
+    for key in ["game/" + required[-1], "game/trial.sqlite", "receipt.tsv"]:
+        dest = clone / key
+        if key.endswith(".dat"):
+            dest.unlink()
+        else:
+            with dest.open("ab") as stream:
+                stream.write(b"mismatch")
+        try:
+            validate(clone, manifest)
+        except ValueError:
+            rejected.append(Path(key).suffix)
+        else:
+            raise AssertionError("接受了损坏的备份")
+        shutil.copyfile(backup / key, dest)
+    validate(clone, manifest)
+    home = clone / "game"
+    check(verify_balances(home) == ledger, "本地账不符")
+    # 恢复使用本次新生成且逐文件核对过的副本，不接受任意 SQL 脚本。
+    space, request, owner, price = (clone / "receipt.tsv").read_text("ascii").split("\t")
+    check(bytes.fromhex(space) == b"private/CocoHeartTradeTrialReceipts" and request == str(uuid.UUID(int=(3 << 64) + 2))
+          and owner == str(item_trial.profile("CocoEast")) and price == "1250", "回执内容")
+    target = LocalStores(base, args.mysql, args.redis)
+    target.name = source.name
+    target.home = home
+    config = home / "plugins/CocoHeartReceipts/config.yml"
+    content = config.read_text("utf8")
+    content = content.replace(f"  port: {source.sql_port}\n", f"  port: {target.sql_port}\n")
+    content = content.replace(f"  reminder-port: {source.redis_port}\n", f"  reminder-port: {target.redis_port}\n")
+    config.write_text(content, "ascii")
+    replay = []
+    try:
+        target.start_mysql(True)
+        check(target.sql("SELECT COUNT(*) FROM cocoheart_receipts") == "0", "目标库非空")
+        check(target.sql("INSERT INTO cocoheart_receipts VALUES"
+                         f"(UNHEX('{space}'),'{request}','{owner}',1250)") is not None, "导入失败")
+        target.verify_sql()
+        target.start_redis()
+        for number in range(2):
+            events = trade_trial.phase(home, clone / jar.name, "stock", "again", False,
+                    environment=dict(os.environ, COCOHEART_RECEIPTS_MYSQL_PASSWORD=target.password))
+            check("TRADE_AUDIT_OK replay=true" in events and "TRADE_DONE again already" in events, "重复交付")
+            check("TRADE_MARK west" in events and "TRADE_MARK east" in events, "两地标记未恢复")
+            check(verify_balances(home) == ledger, "交易归属变化")
+            check(not (home / "plugins/CocoHeartReceipts/receipts.sqlite").exists(), "切换到了本地库")
+            target.verify_sql()
+            check(target.redis("DBSIZE") == ":1", "未按单号补回提醒")
+            suffix = uuid.UUID(bytes=hashlib.md5(f"{target.name}/{bytes.fromhex(space).decode()}/{request}".encode()).digest(), version=3)
+            ttl = target.redis(f"TTL cocoheart:receipt:{suffix}")
+            check(ttl.startswith(":") and 0 < int(ttl[1:]) <= 600, "提醒归属或失效时间")
+            replay.append(dict(log=legacy_trial.sha(clone / "again.log"), checks=sorted(events)))
+            shutil.copyfile(clone / "again.log", base / f"verified-{number}.log")
+    finally:
+        target.close()
+    validate(backup, manifest)
+    validate(source.home, frozen)
+    return dict(files=len(manifest), sourceIntact=True, rejected=rejected, ledger=ledger, mysqlRows=1,
+                redisBefore=0, redisAfter=1, replays=replay)
+
+
 def exercise(args):
     check(os.name == "nt", "该控制器使用 Windows 版独立程序")
     jar, meta = candidate.verified_jar(args.candidate)
@@ -158,6 +270,8 @@ def exercise(args):
                     "-d", reference.CLASSES, src / "TradeTrial.java", src / "TradeTrialReceipts.java"], check=True)
     world_trial.prepare(home, "trade", receipts=True)
     (home / "isolated-database.trial").touch()
+    if args.restore:
+        (home / "restore-markers.trial").touch()
     players = [dict(name=p, uuid=str(item_trial.profile(p))) for p in legacy_trial.ACTORS]
     (home / "whitelist.json").write_text(json.dumps(players), "utf8")
     shutil.copyfile(provider, home / "plugins" / provider.name)
@@ -197,6 +311,9 @@ def exercise(args):
         check(not (service / "receipts.sqlite").exists(), "不允许静默切换数据源")
         check("TRADE_DONE again already" in report["again"], "不得再次发货")
         report.update(mysqlRows=1, redisKeys=1)
+        if args.restore:
+            report["restored"] = restore_trial(args, backend, jar)
+            print("RESTORE_OK", report["restored"]["files"], "replays=2 rejected=3", flush=True)
         (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", "utf8")
     finally:
         backend.close()
@@ -207,6 +324,7 @@ if __name__ == "__main__":
     parser.add_argument("--mysql", type=Path, required=True, help="独立 MySQL 程序目录")
     parser.add_argument("--redis", type=Path, required=True, help="本机 Redis 测试程序")
     parser.add_argument("--candidate", type=Path, required=True)
+    parser.add_argument("--restore", action="store_true", help="正常关服后只向全新隔离目录和空库还原两次读回")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:

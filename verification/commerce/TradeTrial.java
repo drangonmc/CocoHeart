@@ -66,6 +66,13 @@ public class TradeTrial extends JavaPlugin implements Listener {
     private void prepare(Player p, boolean west) {
         require(p.getLocation().getBlockX() == (west ? -1536 : 1536), "login position");
         require(regions.add(TickRegionScheduler.getCurrentRegion().id), "two owners");
+        if (!first() && java.nio.file.Files.isRegularFile(Path.of("restore-markers.trial"))) {
+            var block = world.getBlockAt(west ? -1534 : 1538, -60, 8);
+            var expected = west ? Material.GOLD_BLOCK : Material.LAPIS_BLOCK;
+            if (phase.equals("read")) block.setType(expected, false);
+            require(block.getType() == expected, "restored landmark");
+            getLogger().info("TRADE_MARK " + (west ? "west" : "east"));
+        }
         if (west) {
             seller = p;
             if (first()) {
