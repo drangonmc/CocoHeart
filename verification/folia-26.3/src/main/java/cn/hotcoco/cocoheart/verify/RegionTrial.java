@@ -49,7 +49,7 @@ public final class RegionTrial extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(this, this);
         // 两端错开启动，让它们各自运行一段时间。实际时差要从队列里读出来。
         start(west, 3);
-        start(east, phase.equals("read") ? 3 : 48);
+        start(east, phase.equals("read") ? 3 : 3 + Integer.getInteger("cocoheart.trialGap", 45));
     }
 
     private void start(Site site, int delay) {
@@ -133,7 +133,7 @@ public final class RegionTrial extends JavaPlugin implements Listener {
         private long initialDue;
         private long earlyDue;
         private long expectedDue;
-        private int pulses, executions;
+        private int pulses, executions, waited;
 
         Site(int x) {
             this.x = x;
@@ -156,6 +156,15 @@ public final class RegionTrial extends JavaPlugin implements Listener {
         private void begin() {
             var level = level();
             level.getChunk(x, Z);
+            if (Boolean.getBoolean("cocoheart.readyFirst")) {
+                // 只改变独立对照组的起跑条件。原始冷启动仍然严格检查原来的到期时间。
+                if (!level.isPositionTickingWithEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(position(7, true)))) {
+                    require(++waited <= 100, "block ticking not ready x=" + x);
+                    Bukkit.getRegionScheduler().runDelayed(RegionTrial.this, world, x, Z, task -> begin(), 1);
+                    return;
+                }
+                getLogger().info("CLOCK_READY x=" + x + " waited=" + waited);
+            }
             if (phase.equals("read")) {
                 inspect("RELOAD");
                 checkLater();
@@ -194,15 +203,15 @@ public final class RegionTrial extends JavaPlugin implements Listener {
                             .setValue(RedstoneLampBlock.LIT, true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     earlyDue = level().getRedstoneGameTime() + 5;
                     if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("merge-clock.trial"))) {
+                        // T 刻也取样，区分已有地形、可推进方块和可推进实体三种状态。
+                        observeEarly(pos);
                         Bukkit.getRegionScheduler().runAtFixedRate(RegionTrial.this, world, x, Z, observer -> {
                             long now = level().getRedstoneGameTime();
                             if (now > earlyDue + 3) {
                                 observer.cancel();
                                 return;
                             }
-                            boolean ready = level().isPositionTickingWithEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(pos));
-                            getLogger().info("EARLY_SITE x=" + x + " time=" + now + " due=" + earlyDue + " ready=" + ready
-                                    + " owner=" + TickRegionScheduler.getCurrentRegion().id);
+                            observeEarly(pos);
                         }, 1, 1);
                     }
                     level().getBlockTicks().schedule(new ScheduledTick<>(Blocks.REDSTONE_LAMP, pos,
@@ -210,6 +219,14 @@ public final class RegionTrial extends JavaPlugin implements Listener {
                     Bukkit.getRegionScheduler().runDelayed(RegionTrial.this, world, x, Z, ignored -> afterEarly(), 10);
                 }
             }, 1, 1);
+        }
+
+        private void observeEarly(BlockPos pos) {
+            var level = level();
+            boolean ready = level.isPositionTickingWithEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(pos));
+            getLogger().info("EARLY_SITE x=" + x + " time=" + level.getRedstoneGameTime() + " due=" + earlyDue
+                    + " ready=" + ready + " owner=" + TickRegionScheduler.getCurrentRegion().id
+                    + " entities=" + level.isPositionEntityTicking(pos));
         }
 
         private void prepare(ServerLevel level) {
@@ -281,13 +298,19 @@ public final class RegionTrial extends JavaPlugin implements Listener {
             }
             long due = lamp && index == 7 ? earlyDue : expectedDue;
             long actual = level().getRedstoneGameTime();
+            if (lamp && index == 7) {
+                getLogger().info("LAMP_EVENT x=" + x + " due=" + due + " actual=" + actual
+                        + " ready=" + level().isPositionTickingWithEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(pos))
+                        + " entities=" + level().isPositionEntityTicking(pos));
+            }
             require(actual == due, "wrong execution time x=" + x + " index=" + index
                     + " expected=" + due + " actual=" + actual + " owner=" + TickRegionScheduler.getCurrentRegion().id);
             (lamp ? lamps : water).add(index);
         }
 
         private void afterEarly() {
-            require(lamps.equals(List.of(7)) && water.isEmpty(), "new earliest tick not delivered once");
+            require(lamps.equals(List.of(7)) && water.isEmpty(), "new earliest tick not delivered once x=" + x + " due=" + earlyDue
+                    + " actual=" + level().getRedstoneGameTime() + " lamps=" + lamps);
             lamps.clear();
             inspect("EARLY_OK");
             if (phase.equals("save")) {

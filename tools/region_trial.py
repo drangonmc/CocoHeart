@@ -51,7 +51,10 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
            "-Dterminal.jline=false", "-Dterminal.ansi=false",
            f"-Dcocoheart.regionTrial={phase}", f"-Dcocoheart.reverse={str(reverse).lower()}"]
     if phase == "live" and (home / "merge-clock.trial").is_file():
-        cmd.append("-javaagent:clock.jar")
+        gap = int((home / "merge-clock.trial").read_text("ascii") or "45")
+        cmd.extend(["-javaagent:clock.jar", "-Dcocoheart.trialGap=" + str(gap)])
+        if (home / "ready-first.trial").is_file():
+            cmd.append("-Dcocoheart.readyFirst=true")
     if phase in ("boundary", "haul", "haul-read", "fair", "outage-free", "outage-full", "outage-shared", "outage-read"):
         cmd.append("-Dcocoheart.requiredContainerRules=CocoHeartBoxRule")
     if phase == "flights" and (home / "logout.jfc").is_file():
@@ -98,6 +101,12 @@ def launch(home, server, brand, phase, reverse, *, marker="REGION_TRIAL_DONE ", 
             or "Starting Minecraft server on 127.0.0.1:" not in lines or "Done (" not in lines):
         raise RuntimeError(f"测试服异常 {log}")
     return lines
+
+
+def clock_events(log):
+    return [match.group() for match in re.finditer(
+        r"(?:REDSTONE_CLOCK |SCHED_CLOCK |EARLY_SITE |LAMP_EVENT |CLOCK_READY |CLOCK_DELIVERY |"
+        r"REGION_TRIAL x=|new earliest tick not delivered once|wrong execution time)[^\r\n]*", log)]
 
 
 def inspect(lines, phase):
@@ -195,11 +204,20 @@ def run(args):
                          "Premain-Class: cn.hotcoco.cocoheart.verify.MergeObservation\r\n\r\n")
             for cls in compiled.rglob("MergeObservation*.class"):
                 jar.write(cls, cls.relative_to(compiled).as_posix())
-        (home / "merge-clock.trial").touch()
+        (home / "merge-clock.trial").write_text(str(args.gap), "ascii")
+        if args.ready_first:
+            (home / "ready-first.trial").touch()
     phases = ("save", "read") if args.restart else ("unload" if args.unload else "live",)
     report = {}
     for phase in phases:
-        report[phase] = inspect(launch(home, server, brand, phase, args.reverse), phase)
+        try:
+            report[phase] = inspect(launch(home, server, brand, phase, args.reverse), phase)
+        finally:
+            if args.clocks and (root / "live.log").is_file():
+                # 即使游戏服或试验提前退出，也保留不含角色与路径的事件时间线。
+                text = (root / "live.log").read_text("utf8", errors="replace")
+                records = clock_events(text)
+                (root / "clock-events.json").write_text(json.dumps(records, indent=2) + "\n", "utf8")
     passed = ordered(report)
     if args.clocks:
         log = (root / "live.log").read_text("utf8", errors="replace")
@@ -212,6 +230,26 @@ def run(args):
             raise ValueError("两侧的延时任务未按期在合并后各执行一次")
         report["earlyReady"] = [[int(side), int(now), int(due), ready == "true", int(owner)] for side, now, due, ready, owner in
                                 re.findall(r"EARLY_SITE x=(-?\d+) time=(\d+) due=(\d+) ready=(\w+) owner=(\d+)", log)]
+        # 红石与地区任务各有自己的时钟，不能假设两者的时差相同。
+        report["requestedGap"] = args.gap
+        report["readyFirst"] = args.ready_first
+        report["waited"] = [[int(x), int(waited)] for x, waited in
+                            re.findall(r"CLOCK_READY x=(-?\d+) waited=(\d+)", log)]
+        if args.ready_first and sorted(x for x, _ in report["waited"]) != [-40, 40]:
+            raise ValueError("未确认两处都在方块可运行后起步")
+        report["redstoneClocks"] = [list(map(int, row)) for row in
+                                   re.findall(r"REDSTONE_CLOCK (-?\d+) (-?\d+) (-?\d+)", log)]
+        events = re.findall(r"LAMP_EVENT x=(-?\d+) due=(\d+) actual=(\d+) ready=(\w+) entities=(\w+)", log)
+        report["lampEvents"] = [[int(x), int(due), int(at), ready == "true", entities == "true"]
+                                for x, due, at, ready, entities in events]
+        report["entityReady"] = [v == "true" for v in re.findall(r"EARLY_SITE .*? entities=(\w+)", log)]
+        if (not report["redstoneClocks"] or sorted(x for x, *_ in report["lampEvents"]) != [-40, 40]
+                or len(report["entityReady"]) != len(report["earlyReady"])):
+            raise ValueError("缺少合并时钟或两端的红石事件")
+        for x, due, at, ready, _ in report["lampEvents"]:
+            samples = [row[1] for row in report["earlyReady"] if row[0] == x and row[2] == due]
+            if due != at or not ready or not samples or samples[0] != due - 5 or due - 1 not in samples:
+                raise ValueError("没有取得起步、到期前及正确的实际执行刻")
         report["delivered"] = callbacks
         report["clocks"] = points
         report["sameOffsets"] = all(target - source == offset for source, target, offset in points)
@@ -232,9 +270,13 @@ if __name__ == "__main__":
     mode.add_argument("--restart", action="store_true")
     mode.add_argument("--unload", action="store_true")
     mode.add_argument("--clocks", action="store_true", help="只在本机测量合并时的两个调度时钟")
+    parser.add_argument("--ready-first", action="store_true", help="额外对照组，等待两侧各自可推进方块再开始")
+    parser.add_argument("--gap", type=int, choices=(34, 45, 48), default=45, help="试验两端开始强载的间隔，实际时差另记")
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
+    if (options.ready_first or options.gap != 45) and not options.clocks:
+        parser.error("--gap 和 --ready-first 只用于 --clocks")
     if not options.accept_eula:
         parser.error("需要先确认 Minecraft 使用协议")
     raise SystemExit(run(options))
