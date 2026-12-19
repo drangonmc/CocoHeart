@@ -1,0 +1,1206 @@
+{
+  "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+  "server": "1cc88c889fc134d5fbae6b85ba1f1158b986a5934a315314bc9e3b074b96501b",
+  "targetAccepted": false,
+  "platform": "Windows",
+  "trialOnly": true,
+  "checksPerRun": 5648,
+  "vanilla": {
+    "server": "Mojang",
+    "program": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+    "phases": {
+      "build": {
+        "passed": true,
+        "checked": [
+          408,
+          408,
+          408,
+          408
+        ],
+        "markers": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "mismatchCount": 0,
+        "firstMismatches": [],
+        "log": "95e5acf164915b67c7257205164df122f236c36271785b0ff741027f93234501"
+      },
+      "refill": {
+        "passed": true,
+        "checked": [
+          604,
+          604,
+          604,
+          604
+        ],
+        "markers": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "mismatchCount": 0,
+        "firstMismatches": [],
+        "log": "b98c087764d2c5e09cedec92466cdfc28626f7500c13f6a8514d8b0a96bca1c3"
+      },
+      "verify": {
+        "passed": true,
+        "checked": [
+          400,
+          400,
+          400,
+          400
+        ],
+        "markers": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "mismatchCount": 0,
+        "firstMismatches": [],
+        "log": "fe4d783a16af38470e8c8fd9331e4ce959ca45c41672c0fcf18ac2849394f9f1"
+      }
+    }
+  },
+  "firstPass": [
+    {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "brand": "Folia",
+      "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+      "players": 4,
+      "view": 3,
+      "simulation": 3,
+      "phases": {
+        "build": {
+          "passed": true,
+          "overlapMs": 13431.939,
+          "sites": [
+            {
+              "site": 0,
+              "region": 7,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 5915805800,
+              "endNs": 19465974100,
+              "p95Ms": 51.396,
+              "maxMs": 119.82,
+              "over100ms": 1
+            },
+            {
+              "site": 1,
+              "region": 9,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6034035300,
+              "endNs": 19518865800,
+              "p95Ms": 51.322,
+              "maxMs": 51.642,
+              "over100ms": 0
+            },
+            {
+              "site": 2,
+              "region": 8,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 5917765700,
+              "endNs": 19468236500,
+              "p95Ms": 51.433,
+              "maxMs": 119.129,
+              "over100ms": 1
+            },
+            {
+              "site": 3,
+              "region": 10,
+              "warmup": 40,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 5872815400,
+              "endNs": 19471795300,
+              "p95Ms": 51.287,
+              "maxMs": 162.54,
+              "over100ms": 1
+            }
+          ],
+          "firstMismatches": [],
+          "log": "cc6893a2af1ef331419bf71332bc8ed2e77b39ee0ba9185aa347ee01e66f0bc8",
+          "plugin": "f717423a3874cc78027ac7d2690f6621deee7aefca3f971d671a158f11310c62"
+        },
+        "refill": {
+          "passed": true,
+          "overlapMs": 13496.075,
+          "sites": [
+            {
+              "site": 0,
+              "region": 2,
+              "warmup": 42,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 5599268300,
+              "endNs": 19149614200,
+              "p95Ms": 51.183,
+              "maxMs": 132.542,
+              "over100ms": 1
+            },
+            {
+              "site": 1,
+              "region": 3,
+              "warmup": 40,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 5551762500,
+              "endNs": 19102326000,
+              "p95Ms": 51.486,
+              "maxMs": 129.719,
+              "over100ms": 1
+            },
+            {
+              "site": 2,
+              "region": 0,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 5595357200,
+              "endNs": 19095358400,
+              "p95Ms": 51.462,
+              "maxMs": 87.645,
+              "over100ms": 0
+            },
+            {
+              "site": 3,
+              "region": 1,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 5599283600,
+              "endNs": 19098387400,
+              "p95Ms": 51.338,
+              "maxMs": 83.295,
+              "over100ms": 0
+            }
+          ],
+          "firstMismatches": [],
+          "log": "f8fdc4b3eb3139a2f43d5e5bc2495f470a126e53912e82c666e0534468f5e5a9",
+          "plugin": "0233d820e432f734b36bc8518bdac6d4b388699a852105e5a9ad78dea20eee3b"
+        },
+        "verify": {
+          "passed": true,
+          "overlapMs": 1461.523,
+          "sites": [
+            {
+              "site": 0,
+              "region": 0,
+              "warmup": 40,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4177785100,
+              "endNs": 5677880000,
+              "p95Ms": 51.278,
+              "maxMs": 66.436,
+              "over100ms": 0
+            },
+            {
+              "site": 1,
+              "region": 2,
+              "warmup": 41,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4182411900,
+              "endNs": 5681824900,
+              "p95Ms": 51.105,
+              "maxMs": 63.728,
+              "over100ms": 0
+            },
+            {
+              "site": 2,
+              "region": 1,
+              "warmup": 41,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4180306100,
+              "endNs": 5679866000,
+              "p95Ms": 51.585,
+              "maxMs": 65.359,
+              "over100ms": 0
+            },
+            {
+              "site": 3,
+              "region": 3,
+              "warmup": 42,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4216356900,
+              "endNs": 5716300500,
+              "p95Ms": 51.191,
+              "maxMs": 51.438,
+              "over100ms": 0
+            }
+          ],
+          "firstMismatches": [],
+          "log": "f425ff7e7e92b73a1b020c6287a464b191aec34585e08326350d6cc46cf6602f",
+          "plugin": "51fa8e68bcc1b83899aebc799d5b3b2eb481d460000e71ebe44de8a3ed4632ec"
+        }
+      },
+      "targetAccepted": false
+    },
+    {
+      "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+      "brand": "CocoHeart",
+      "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+      "players": 4,
+      "view": 3,
+      "simulation": 3,
+      "phases": {
+        "build": {
+          "passed": true,
+          "overlapMs": 13415.425,
+          "sites": [
+            {
+              "site": 0,
+              "region": 8,
+              "warmup": 40,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6386518500,
+              "endNs": 19936371100,
+              "p95Ms": 51.469,
+              "maxMs": 129.332,
+              "over100ms": 1
+            },
+            {
+              "site": 1,
+              "region": 7,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6513904900,
+              "endNs": 19983621100,
+              "p95Ms": 51.444,
+              "maxMs": 51.905,
+              "over100ms": 0
+            },
+            {
+              "site": 2,
+              "region": 6,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6432569000,
+              "endNs": 19931306900,
+              "p95Ms": 51.461,
+              "maxMs": 82.134,
+              "over100ms": 0
+            },
+            {
+              "site": 3,
+              "region": 5,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6429523700,
+              "endNs": 19929330300,
+              "p95Ms": 51.381,
+              "maxMs": 85.175,
+              "over100ms": 0
+            }
+          ],
+          "firstMismatches": [],
+          "log": "1dbb430473220d63d5d1e507f28758f9ba5940416a1c00d2e9615f27695fd60e",
+          "plugin": "f717423a3874cc78027ac7d2690f6621deee7aefca3f971d671a158f11310c62"
+        },
+        "refill": {
+          "passed": true,
+          "overlapMs": 13500.902,
+          "sites": [
+            {
+              "site": 0,
+              "region": 0,
+              "warmup": 42,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4695545800,
+              "endNs": 18244902500,
+              "p95Ms": 51.419,
+              "maxMs": 121.708,
+              "over100ms": 1
+            },
+            {
+              "site": 1,
+              "region": 1,
+              "warmup": 40,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4646305400,
+              "endNs": 18196448100,
+              "p95Ms": 51.341,
+              "maxMs": 119.817,
+              "over100ms": 1
+            },
+            {
+              "site": 2,
+              "region": 3,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4648350900,
+              "endNs": 18198459100,
+              "p95Ms": 51.539,
+              "maxMs": 117.853,
+              "over100ms": 1
+            },
+            {
+              "site": 3,
+              "region": 2,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4647311900,
+              "endNs": 18198455900,
+              "p95Ms": 51.518,
+              "maxMs": 121.063,
+              "over100ms": 1
+            }
+          ],
+          "firstMismatches": [],
+          "log": "74f1581603205daac116a66801e96a270dfbfb4736de40460d1da6da8b9dfe96",
+          "plugin": "0233d820e432f734b36bc8518bdac6d4b388699a852105e5a9ad78dea20eee3b"
+        },
+        "verify": {
+          "passed": true,
+          "overlapMs": 1451.463,
+          "sites": [
+            {
+              "site": 0,
+              "region": 0,
+              "warmup": 42,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4424278100,
+              "endNs": 5922755900,
+              "p95Ms": 51.63,
+              "maxMs": 51.805,
+              "over100ms": 0
+            },
+            {
+              "site": 1,
+              "region": 2,
+              "warmup": 41,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4376943700,
+              "endNs": 5876652100,
+              "p95Ms": 51.01,
+              "maxMs": 51.303,
+              "over100ms": 0
+            },
+            {
+              "site": 2,
+              "region": 3,
+              "warmup": 41,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4377942700,
+              "endNs": 5878694800,
+              "p95Ms": 51.676,
+              "maxMs": 51.925,
+              "over100ms": 0
+            },
+            {
+              "site": 3,
+              "region": 1,
+              "warmup": 40,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4375281600,
+              "endNs": 5875740900,
+              "p95Ms": 51.268,
+              "maxMs": 51.746,
+              "over100ms": 0
+            }
+          ],
+          "firstMismatches": [],
+          "log": "4de04f988a26ef4121d4d8ab95e95a7fef22700ddb09138c0c58b27a0eb15b73",
+          "plugin": "51fa8e68bcc1b83899aebc799d5b3b2eb481d460000e71ebe44de8a3ed4632ec"
+        }
+      },
+      "targetAccepted": false
+    }
+  ],
+  "withPercentiles": [
+    {
+      "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+      "brand": "CocoHeart",
+      "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+      "players": 4,
+      "view": 3,
+      "simulation": 3,
+      "phases": {
+        "build": {
+          "plugin": "8a21b357562389d5efc3791c2fd097d86c835040006114dad544b52c71049119",
+          "passed": true,
+          "overlapMs": 13411.406,
+          "sites": [
+            {
+              "site": 0,
+              "region": 6,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6503220200,
+              "endNs": 20053590700,
+              "over100ms": 1,
+              "intervalMs": [
+                50.029,
+                51.488,
+                51.731,
+                136.944
+              ]
+            },
+            {
+              "site": 1,
+              "region": 7,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6639227200,
+              "endNs": 20103165200,
+              "over100ms": 0,
+              "intervalMs": [
+                50.015,
+                51.537,
+                51.886,
+                66.422
+              ]
+            },
+            {
+              "site": 2,
+              "region": 8,
+              "warmup": 40,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6455068200,
+              "endNs": 20056604700,
+              "over100ms": 1,
+              "intervalMs": [
+                50.014,
+                51.373,
+                58.568,
+                185.005
+              ]
+            },
+            {
+              "site": 3,
+              "region": 5,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 6501235000,
+              "endNs": 20050633700,
+              "over100ms": 1,
+              "intervalMs": [
+                50.009,
+                51.317,
+                51.803,
+                140.575
+              ]
+            }
+          ],
+          "firstMismatches": [],
+          "playerFiles": 4,
+          "log": "d19d62e428289b54ffc5b204dd3fe43d2aea492f3becd3fcca3c3a74d0675fda"
+        },
+        "refill": {
+          "plugin": "53853e10473a148448019b66ae178d6eda73ef3670e8530230e6b1cb1f9582ca",
+          "passed": true,
+          "overlapMs": 13496.671,
+          "sites": [
+            {
+              "site": 0,
+              "region": 3,
+              "warmup": 40,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4615943900,
+              "endNs": 18166488500,
+              "over100ms": 1,
+              "intervalMs": [
+                50.02,
+                51.256,
+                51.665,
+                118.005
+              ]
+            },
+            {
+              "site": 1,
+              "region": 2,
+              "warmup": 42,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4664843800,
+              "endNs": 18215565400,
+              "over100ms": 1,
+              "intervalMs": [
+                50.013,
+                51.282,
+                51.919,
+                118.924
+              ]
+            },
+            {
+              "site": 2,
+              "region": 1,
+              "warmup": 42,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4663878200,
+              "endNs": 18163503500,
+              "over100ms": 0,
+              "intervalMs": [
+                50.01,
+                51.305,
+                51.888,
+                70.464
+              ]
+            },
+            {
+              "site": 3,
+              "region": 0,
+              "warmup": 42,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4661881500,
+              "endNs": 18161515000,
+              "over100ms": 0,
+              "intervalMs": [
+                50.018,
+                51.364,
+                51.748,
+                71.343
+              ]
+            }
+          ],
+          "firstMismatches": [],
+          "playerFiles": 4,
+          "log": "330f27e7392323a640d150a57451b6dcad76e481263140d9694721335b9723da"
+        },
+        "verify": {
+          "plugin": "0f18aefffc90e931a489ede7def26b3cd44dae35c4a912ed8c79bdf154144b51",
+          "passed": true,
+          "overlapMs": 1450.718,
+          "sites": [
+            {
+              "site": 0,
+              "region": 1,
+              "warmup": 43,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4410502300,
+              "endNs": 5910861100,
+              "over100ms": 0,
+              "intervalMs": [
+                49.954,
+                51.597,
+                51.712,
+                51.712
+              ]
+            },
+            {
+              "site": 1,
+              "region": 3,
+              "warmup": 40,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4362877100,
+              "endNs": 5863359200,
+              "over100ms": 0,
+              "intervalMs": [
+                50.016,
+                51.19,
+                51.286,
+                51.286
+              ]
+            },
+            {
+              "site": 2,
+              "region": 2,
+              "warmup": 43,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4412640800,
+              "endNs": 5912487100,
+              "over100ms": 0,
+              "intervalMs": [
+                49.861,
+                51.483,
+                51.537,
+                51.537
+              ]
+            },
+            {
+              "site": 3,
+              "region": 0,
+              "warmup": 43,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4408634700,
+              "endNs": 5908805900,
+              "over100ms": 0,
+              "intervalMs": [
+                49.977,
+                51.258,
+                51.656,
+                51.656
+              ]
+            }
+          ],
+          "firstMismatches": [],
+          "playerFiles": 4,
+          "log": "ce6a5dd6684681865a1ee137458eabf8c603e856535ee38e8c56b74f716d0f15"
+        }
+      },
+      "passed": true,
+      "negativeControl": false,
+      "targetAccepted": false
+    },
+    {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "brand": "Folia",
+      "plan": "9aac40cd291d9e0f6f47016433866ba75c65c3c4b4cb44818208926281d17a4c",
+      "players": 4,
+      "view": 3,
+      "simulation": 3,
+      "phases": {
+        "build": {
+          "plugin": "8a21b357562389d5efc3791c2fd097d86c835040006114dad544b52c71049119",
+          "passed": true,
+          "overlapMs": 13402.353,
+          "sites": [
+            {
+              "site": 0,
+              "region": 5,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 5662886900,
+              "endNs": 19263798200,
+              "over100ms": 1,
+              "intervalMs": [
+                50.04,
+                51.418,
+                51.702,
+                153.215
+              ]
+            },
+            {
+              "site": 1,
+              "region": 7,
+              "warmup": 40,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 5617884400,
+              "endNs": 19216115800,
+              "over100ms": 1,
+              "intervalMs": [
+                50.012,
+                51.449,
+                51.822,
+                196.665
+              ]
+            },
+            {
+              "site": 2,
+              "region": 4,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 5661837000,
+              "endNs": 19260867500,
+              "over100ms": 1,
+              "intervalMs": [
+                50.01,
+                51.468,
+                51.751,
+                152.774
+              ]
+            },
+            {
+              "site": 3,
+              "region": 6,
+              "warmup": 41,
+              "ticks": 270,
+              "checks": 408,
+              "differences": 0,
+              "startNs": 5813762700,
+              "endNs": 19314678500,
+              "over100ms": 0,
+              "intervalMs": [
+                50.017,
+                51.488,
+                51.808,
+                51.92
+              ]
+            }
+          ],
+          "firstMismatches": [],
+          "playerFiles": 4,
+          "log": "07bfb52d8689e52de2c713119ec19fa70b6724ac7aafbadacfdcf8d33f3c4d93"
+        },
+        "refill": {
+          "plugin": "53853e10473a148448019b66ae178d6eda73ef3670e8530230e6b1cb1f9582ca",
+          "passed": true,
+          "overlapMs": 13495.468,
+          "sites": [
+            {
+              "site": 0,
+              "region": 0,
+              "warmup": 42,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4368570200,
+              "endNs": 17868000700,
+              "over100ms": 0,
+              "intervalMs": [
+                50.03,
+                51.499,
+                51.904,
+                73.534
+              ]
+            },
+            {
+              "site": 1,
+              "region": 3,
+              "warmup": 40,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4323174800,
+              "endNs": 17873005400,
+              "over100ms": 1,
+              "intervalMs": [
+                50.037,
+                51.206,
+                51.768,
+                117.695
+              ]
+            },
+            {
+              "site": 2,
+              "region": 2,
+              "warmup": 42,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4372532400,
+              "endNs": 17921773200,
+              "over100ms": 1,
+              "intervalMs": [
+                50.018,
+                51.484,
+                51.715,
+                117.579
+              ]
+            },
+            {
+              "site": 3,
+              "region": 1,
+              "warmup": 42,
+              "ticks": 270,
+              "checks": 604,
+              "differences": 0,
+              "startNs": 4370563500,
+              "endNs": 17871013000,
+              "over100ms": 0,
+              "intervalMs": [
+                50.017,
+                51.516,
+                51.929,
+                70.432
+              ]
+            }
+          ],
+          "firstMismatches": [],
+          "playerFiles": 4,
+          "log": "0a256737a3e7c45f80f681a0855cd6f1d701b3dadae3fc77af0818c1f99571a7"
+        },
+        "verify": {
+          "plugin": "0f18aefffc90e931a489ede7def26b3cd44dae35c4a912ed8c79bdf154144b51",
+          "passed": true,
+          "overlapMs": 1450.05,
+          "sites": [
+            {
+              "site": 0,
+              "region": 3,
+              "warmup": 41,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4058501900,
+              "endNs": 5557934300,
+              "over100ms": 0,
+              "intervalMs": [
+                50.056,
+                51.39,
+                51.804,
+                51.804
+              ]
+            },
+            {
+              "site": 1,
+              "region": 2,
+              "warmup": 40,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4056582400,
+              "endNs": 5555965200,
+              "over100ms": 0,
+              "intervalMs": [
+                49.912,
+                51.611,
+                51.752,
+                51.752
+              ]
+            },
+            {
+              "site": 2,
+              "region": 1,
+              "warmup": 42,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4105915200,
+              "endNs": 5606095400,
+              "over100ms": 0,
+              "intervalMs": [
+                50.053,
+                51.132,
+                51.504,
+                51.504
+              ]
+            },
+            {
+              "site": 3,
+              "region": 0,
+              "warmup": 42,
+              "ticks": 30,
+              "checks": 400,
+              "differences": 0,
+              "startNs": 4102440400,
+              "endNs": 5604191500,
+              "over100ms": 0,
+              "intervalMs": [
+                50.031,
+                51.502,
+                51.635,
+                51.635
+              ]
+            }
+          ],
+          "firstMismatches": [],
+          "playerFiles": 4,
+          "log": "389318585a26bb88421b15bf283cd4454c008ecc4f75999169c8c97d66246345"
+        }
+      },
+      "passed": true,
+      "negativeControl": false,
+      "targetAccepted": false
+    }
+  ],
+  "negativeControl": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "brand": "CocoHeart",
+    "plan": "e3231e5fc91dd34c8d562ef758f066f67504c5694aee88ecfdddd09b0c1693f8",
+    "players": 4,
+    "view": 3,
+    "simulation": 3,
+    "phases": {
+      "build": {
+        "plugin": "8a21b357562389d5efc3791c2fd097d86c835040006114dad544b52c71049119",
+        "passed": true,
+        "overlapMs": 13428.015,
+        "sites": [
+          {
+            "site": 0,
+            "region": 6,
+            "warmup": 40,
+            "ticks": 270,
+            "checks": 408,
+            "differences": 0,
+            "startNs": 6362052700,
+            "endNs": 19961934300,
+            "over100ms": 1,
+            "intervalMs": [
+              50.026,
+              51.492,
+              51.86,
+              170.519
+            ]
+          },
+          {
+            "site": 1,
+            "region": 5,
+            "warmup": 41,
+            "ticks": 270,
+            "checks": 408,
+            "differences": 0,
+            "startNs": 6530929200,
+            "endNs": 20011060800,
+            "over100ms": 0,
+            "intervalMs": [
+              50.032,
+              51.393,
+              51.818,
+              52.946
+            ]
+          },
+          {
+            "site": 2,
+            "region": 7,
+            "warmup": 41,
+            "ticks": 270,
+            "checks": 408,
+            "differences": 0,
+            "startNs": 6364920300,
+            "endNs": 19963971200,
+            "over100ms": 1,
+            "intervalMs": [
+              50.054,
+              51.389,
+              51.69,
+              166.911
+            ]
+          },
+          {
+            "site": 3,
+            "region": 4,
+            "warmup": 41,
+            "ticks": 270,
+            "checks": 408,
+            "differences": 0,
+            "startNs": 6408447000,
+            "endNs": 19958944100,
+            "over100ms": 1,
+            "intervalMs": [
+              50.018,
+              51.347,
+              51.757,
+              123.257
+            ]
+          }
+        ],
+        "firstMismatches": [],
+        "playerFiles": 4,
+        "log": "4f3da3703b82e12323f822ff5ccddea5069fa6c61d86641e6a9af99dbcfbd9b1"
+      },
+      "refill": {
+        "plugin": "53853e10473a148448019b66ae178d6eda73ef3670e8530230e6b1cb1f9582ca",
+        "passed": true,
+        "overlapMs": 13546.056,
+        "sites": [
+          {
+            "site": 0,
+            "region": 1,
+            "warmup": 42,
+            "ticks": 270,
+            "checks": 604,
+            "differences": 0,
+            "startNs": 4362967900,
+            "endNs": 17913129900,
+            "over100ms": 1,
+            "intervalMs": [
+              49.994,
+              51.553,
+              51.957,
+              141.923
+            ]
+          },
+          {
+            "site": 1,
+            "region": 3,
+            "warmup": 40,
+            "ticks": 270,
+            "checks": 604,
+            "differences": 0,
+            "startNs": 4315475200,
+            "endNs": 17915022400,
+            "over100ms": 1,
+            "intervalMs": [
+              50.004,
+              51.443,
+              51.68,
+              189.71
+            ]
+          },
+          {
+            "site": 2,
+            "region": 2,
+            "warmup": 42,
+            "ticks": 270,
+            "checks": 604,
+            "differences": 0,
+            "startNs": 4364976900,
+            "endNs": 17964773900,
+            "over100ms": 1,
+            "intervalMs": [
+              50.0,
+              51.135,
+              51.724,
+              189.667
+            ]
+          },
+          {
+            "site": 3,
+            "region": 0,
+            "warmup": 42,
+            "ticks": 270,
+            "checks": 604,
+            "differences": 0,
+            "startNs": 4361988700,
+            "endNs": 17911033100,
+            "over100ms": 1,
+            "intervalMs": [
+              50.02,
+              51.403,
+              51.708,
+              143.584
+            ]
+          }
+        ],
+        "firstMismatches": [],
+        "playerFiles": 4,
+        "log": "d148e3be71231423ff75e7d3be5b976100152e8502fc1104985f097e65f33cac"
+      },
+      "verify": {
+        "plugin": "e7e4cba37afbf7ff77ad581a789eabcd36fa2fe05dafebd2de3b1518bfeae51c",
+        "passed": false,
+        "overlapMs": 1451.349,
+        "sites": [
+          {
+            "site": 0,
+            "region": 2,
+            "warmup": 42,
+            "ticks": 30,
+            "checks": 400,
+            "differences": 0,
+            "startNs": 4486298700,
+            "endNs": 5986007900,
+            "over100ms": 0,
+            "intervalMs": [
+              50.005,
+              51.327,
+              51.7,
+              51.7
+            ]
+          },
+          {
+            "site": 1,
+            "region": 0,
+            "warmup": 41,
+            "ticks": 30,
+            "checks": 400,
+            "differences": 0,
+            "startNs": 4481824600,
+            "endNs": 5982008600,
+            "over100ms": 0,
+            "intervalMs": [
+              50.067,
+              51.271,
+              51.671,
+              51.671
+            ]
+          },
+          {
+            "site": 2,
+            "region": 3,
+            "warmup": 40,
+            "ticks": 30,
+            "checks": 400,
+            "differences": 1,
+            "startNs": 4437623300,
+            "endNs": 5937647700,
+            "over100ms": 0,
+            "intervalMs": [
+              49.962,
+              51.286,
+              51.529,
+              51.529
+            ]
+          },
+          {
+            "site": 3,
+            "region": 1,
+            "warmup": 41,
+            "ticks": 30,
+            "checks": 400,
+            "differences": 0,
+            "startNs": 4484321100,
+            "endNs": 5983953800,
+            "over100ms": 0,
+            "intervalMs": [
+              50.026,
+              51.349,
+              51.471,
+              51.471
+            ]
+          }
+        ],
+        "firstMismatches": [
+          "2 0 slot 4638 75 1552 0 green_dye 3"
+        ],
+        "playerFiles": 4,
+        "log": "1d043018bda408e29787b31ad04054956123a5025c62a2da5febb3653a5ad6fe"
+      }
+    },
+    "passed": false,
+    "negativeControl": true,
+    "targetAccepted": false,
+    "failedPhase": "verify",
+    "failure": "ValueError"
+  }
+}
