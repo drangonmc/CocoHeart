@@ -1,0 +1,18 @@
+{
+  "before": {
+    "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+    "events": [
+      "TRADE_READY",
+      "TRADE_DONE rider changed"
+    ],
+    "log": "db0116688be4f611aafc9a820bf933cda198cc82bac3891d27da13480c23d35f"
+  },
+  "after": {
+    "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+    "events": [
+      "TRADE_READY",
+      "TRADE_DONE rider unchanged"
+    ],
+    "log": "79f86818ebbd2eb07d7e6a6381de68b3aa2749c7e1f7dfd97434464007e700d2"
+  }
+}
