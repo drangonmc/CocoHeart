@@ -66,6 +66,51 @@ def play(home, jar, stores, phase, wanted):
     return events
 
 
+def configure(game, source, target):
+    config = game / "plugins/CocoHeartReceipts/config.yml"
+    text = config.read_text("ascii").replace(f"  port: {source.sql_port}\n", f"  port: {target.sql_port}\n")
+    text = text.replace(f"  reminder-port: {source.redis_port}\n", f"  reminder-port: {target.redis_port}\n")
+    config.write_text(text, "ascii")
+    local(game)
+
+
+def rejected_databases(args, source, backup, manifest, report, jar):
+    # 商店在第一笔补录或交货前必须先核对整组。用独立的临时数据库写入真实错误行。
+    folder = source.root / "negative"
+    folder.mkdir()
+    stores = LocalStores(folder, args.mysql, args.redis)
+    stores.name = source.name
+    audit = {}
+    try:
+        stores.start_mysql(True)
+        stores.start_redis()
+        for tag, swapped in [("empty", False), ("wrong-buyer", True)]:
+            target = folder / tag
+            shutil.copytree(backup, target)
+            validate(target, manifest)
+            game = target / "game"
+            configure(game, source, stores)
+            if swapped:
+                for n, (space, request, _, amount) in enumerate(entries()):
+                    actor = entries()[1 - n][2]
+                    check(stores.sql("INSERT INTO cocoheart_receipts VALUES"
+                                     f"('{space}','{request}','{actor}',{amount})") is not None, "构造错位数据")
+            query = "SELECT space_id,request_id,actor,amount FROM cocoheart_receipts ORDER BY request_id"
+            before = stores.sql(query)
+            check(before is not None and len(before.splitlines()) == (2 if swapped else 0), "负例行数")
+            events = trade_trial.phase(game, target / jar.name, "pair", "audit", False, actors=PLAYERS,
+                                       environment=dict(os.environ, COCOHEART_RECEIPTS_MYSQL_PASSWORD=stores.password))
+            check(f"TRADE_DONE audit blocked-{tag}" in events, "商店没有在交付前停下")
+            check(not any(s.startswith(("TRADE_BOX", "TRADE_REPAIRED")) for s in events), "错误回执导致了交付")
+            local(game)
+            check(stores.sql(query) == before and stores.redis("DBSIZE") == ":0", "不应写回执或发提醒")
+            audit[tag] = dict(log=legacy_trial.sha(target / "audit.log"), rows=len(before.splitlines()), enteredDelivery=False)
+            print("AUDIT_REJECT", tag, flush=True)
+    finally:
+        stores.close()
+    report["rejectedDatabases"] = audit
+
+
 def run(args):
     jar, root, source, report = prepare_game(args, paired=True)
     home = source.home
@@ -89,6 +134,8 @@ def run(args):
     shutil.copyfile(jar, backup / jar.name)
     manifest = inventory(backup)
     check(manifest[jar.name] == report["program"], "程序校验")
+    if args.test_rejection:
+        rejected_databases(args, source, backup, manifest, report, jar)
     folder = root / "restored"
     folder.mkdir()
     copy = folder / "copy"
@@ -109,11 +156,7 @@ def run(args):
     target = LocalStores(folder, args.mysql, args.redis)
     target.name = source.name
     target.home = game = copy / "game"
-    config = game / "plugins/CocoHeartReceipts/config.yml"
-    text = config.read_text("ascii").replace(f"  port: {source.sql_port}\n", f"  port: {target.sql_port}\n")
-    text = text.replace(f"  reminder-port: {source.redis_port}\n", f"  reminder-port: {target.redis_port}\n")
-    config.write_text(text, "ascii")
-    local(game)
+    configure(game, source, target)
     try:
         target.start_mysql(True)
         check(target.sql("SELECT COUNT(*) FROM cocoheart_receipts") == "0", "目标库非空")
@@ -157,6 +200,7 @@ if __name__ == "__main__":
     parser.add_argument("--mysql", type=Path, required=True)
     parser.add_argument("--redis", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, required=True)
+    parser.add_argument("--test-rejection", action="store_true", help="复测空 MySQL 和同金额买家互换，必须在交付前停止")
     parser.add_argument("--reconcile", action="store_true", help="测试漏导一条回执、同额换买家、首格占用和旧交易库")
     parser.add_argument("--accept-eula", action="store_true", required=True)
     run(parser.parse_args())

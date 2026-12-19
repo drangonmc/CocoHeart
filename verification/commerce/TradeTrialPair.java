@@ -43,7 +43,7 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         check(Bukkit.getIp().equals("127.0.0.1") && Bukkit.getWorlds().getFirst().getName().equals("cocoheart_trial_trade")
-                && Files.isRegularFile(Path.of("pair.trial")) && List.of("checkpoint", "write", "again").contains(phase));
+                && Files.isRegularFile(Path.of("pair.trial")) && List.of("checkpoint", "write", "again", "audit").contains(phase));
         audit = Bukkit.getServicesManager().load(ReceiptService.class).open(ReceiptService.Space.PRIVATE);
         Bukkit.getPluginManager().registerEvents(this, this);
         getLogger().info("TRADE_READY");
@@ -135,15 +135,30 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
 
     private void verifyPaid() throws Exception {
         check(book.balance(ids[0]) == 12500);
+        int missing = 0;
         for (int i : List.of(1, 2)) {
             var order = order(i);
             check(book.lookup(order).orElseThrow() == TradeBook.Result.PAID);
             var replay = book.buy(order);
             check(replay.replay() && replay.result() == TradeBook.Result.PAID && book.balance(ids[i]) == 8750);
             check(book.itemFor(order.id(), ids[3-i]).isEmpty());
-            // 本地已成交，外部记录可能还没写入。只有同一单的同一买家、金额均核对成功才允许继续。
+            var current = audit.find(order.id());
+            if (current.isEmpty()) missing++;
+            else if (!current.get().equals(receipt(i))) {
+                refuse("wrong-buyer");
+                return;
+            }
+        }
+        // 拒绝把连错空库当作两笔同时漏写。只允许专门的恢复演练以另一笔已核对记录为依据补一笔。
+        if (missing == 2 || (missing > 0 && !(reconcile && phase.equals("write")))) {
+            refuse(missing == 2 ? "empty" : "unverified");
+            return;
+        }
+        check(!phase.equals("audit"));
+        for (int i : List.of(1, 2)) {
+            var order = order(i);
             var result = audit.record(order.id(), receipt(i));
-            check(result == ReceiptService.Result.REPEATED || result == ReceiptService.Result.ADDED);
+            check(result == ReceiptService.Result.REPEATED || missing == 1 && result == ReceiptService.Result.ADDED);
             if (result == ReceiptService.Result.ADDED) getLogger().info("TRADE_REPAIRED " + i);
             check(audit.record(order.id(), receipt(3-i)) == ReceiptService.Result.CONFLICT);
             check(audit.find(order.id()).orElseThrow().equals(receipt(i)));
@@ -164,6 +179,12 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
                 });
             });
         } else dispatch();
+    }
+
+    private void refuse(String reason) {
+        getLogger().warning("Trade receipt mismatch, stopped before delivery " + reason);
+        if (!phase.equals("audit")) throw new IllegalStateException("inconsistent receipt database");
+        getLogger().info("TRADE_DONE audit blocked-" + reason);
     }
 
     private void dispatch() {
