@@ -199,8 +199,14 @@ public final class TradeBook implements AutoCloseable {
         checkThread();
         validate(item);
         write(false, db -> {
-            if (previous != null && exists(db, "SELECT 1 FROM intake WHERE id=?", previous)) {
-                throw new IllegalStateException("Complete the previous deposit first");
+            if (previous != null) {
+                if (exists(db, "SELECT 1 FROM intake WHERE id=?", previous)) {
+                    throw new IllegalStateException("Complete the previous deposit first");
+                }
+                // 玩家档还记得上一次寄存，交易簿必须保留同一卖家的对应报价。
+                if (!exists(db, "SELECT 1 FROM offer WHERE id=? AND seller=?", previous, seller)) {
+                    throw new IllegalStateException("Previous deposit missing or belongs to a different seller");
+                }
             }
             if (exists(db, "SELECT 1 FROM offer WHERE id=?", id)) throw new IllegalStateException("Already listed");
             int created = change(db, "INSERT INTO intake VALUES (?,?,?,?) ON CONFLICT DO NOTHING", id, seller, price, item);

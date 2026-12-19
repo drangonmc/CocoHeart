@@ -1,0 +1,69 @@
+{
+  "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+  "previous": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+  "baselineAcceptedMissingHistory": true,
+  "newMissingBlocked": true,
+  "newOtherSellerBlocked": true,
+  "correctOfferPublished": true,
+  "dualOrder": {
+    "program": "4bc9342a0c028cc7238ed7b611ce6ac046d7bfb25fd9f263b550f58395b8e2b5",
+    "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+    "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+    "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+    "checkpoint": [
+      "TRADE_READY",
+      "TRADE_BOX 1 given",
+      "TRADE_BOX 2 pending",
+      "TRADE_DONE checkpoint verified"
+    ],
+    "rejectedDatabases": {
+      "empty": {
+        "log": "4a7087a7f782a3ab6ecb121127098ff3c68eba223f45cae5ca84985c376316b1",
+        "rows": 0,
+        "enteredDelivery": false
+      },
+      "wrong-buyer": {
+        "log": "57b5a8a358cc0ddb067c7dedc9d12ebb56a28cadca13586c20cb28ccd471ceec",
+        "rows": 2,
+        "enteredDelivery": false
+      }
+    },
+    "swappedActorsRejected": true,
+    "write": [
+      "TRADE_READY",
+      "TRADE_REPAIRED 2",
+      "TRADE_STALE rejected",
+      "TRADE_BOX 1 already",
+      "TRADE_BOX 2 given",
+      "TRADE_DONE write verified"
+    ],
+    "replays": [
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "525ba24a6eb24dafd359d6bb08dcae0e922c71cbc9a135d93cf76c36240f53db"
+      },
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "81f41ec79639051b66cbba9474eeeda9db048bb315865ae5d04372c4f3041a08"
+      }
+    ],
+    "files": 222,
+    "amounts": [
+      12500,
+      8750,
+      8750
+    ],
+    "mysqlRows": 2,
+    "reminders": 2
+  }
+}
