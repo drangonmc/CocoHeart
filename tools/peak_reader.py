@@ -1,11 +1,10 @@
-"""仅供 peak_trial.py 的本机试验角色使用。两种读法都交给同一套游戏协议处理。"""
+"""供回环高峰和四地试验使用。两种读法都交给同一套游戏协议处理。"""
 from array import array
 import re
 import sys
 import time
 
-from flights_trial import FrameBuffer
-import legacy_trial
+from trial_protocol import FrameBuffer, LocalPlayer, profile
 
 
 def unread(conn):
@@ -19,7 +18,7 @@ def unread(conn):
     return value[0]
 
 
-class PeakClient(legacy_trial.Client):
+class PeakClient(LocalPlayer):
     def __init__(self, conn, port, name, epoch=None):
         self.buffer = FrameBuffer()
         self.epoch = epoch
@@ -28,7 +27,7 @@ class PeakClient(legacy_trial.Client):
         self.invalid_clock = 0
         self.decoded = None
         self.full = False
-        super().__init__(conn, port, name)
+        super().__init__(conn, port, name=name, player_id=profile(name))
 
     def observe_play(self, kind, packet):
         if kind == 32:
