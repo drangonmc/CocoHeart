@@ -1,0 +1,185 @@
+{
+  "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+  "targetAccepted": false,
+  "platform": "Windows",
+  "reconnect": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+    "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+    "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+    "write": [
+      "TRADE_READY",
+      "TRADE_DONE write debited"
+    ],
+    "read": [
+      "TRADE_READY",
+      "TRADE_MARK west",
+      "TRADE_MARK east",
+      "TRADE_PAID buyer=8750 seller=11250 replay=false",
+      "TRADE_WAIT_MYSQL",
+      "TRADE_DB_DOWN",
+      "TRADE_TICKS east=530 west=530",
+      "TRADE_SQL_COMMITTED",
+      "TRADE_DONE read delivered"
+    ],
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "again": [
+      "TRADE_READY",
+      "TRADE_MARK east",
+      "TRADE_MARK west",
+      "TRADE_PAID buyer=8750 seller=11250 replay=true",
+      "TRADE_AUDIT_OK replay=true",
+      "TRADE_DONE again already"
+    ],
+    "mysqlRows": 1,
+    "redisKeys": 1,
+    "restored": {
+      "files": 218,
+      "sourceIntact": true,
+      "rejected": [
+        ".dat",
+        ".sqlite",
+        ".checkpoint",
+        ".tsv"
+      ],
+      "ledger": {
+        "receiptsPaid": 1,
+        "pendingIntake": 0,
+        "balances": [
+          8750,
+          11250
+        ]
+      },
+      "mysqlRows": 1,
+      "redisBefore": 0,
+      "redisAfter": 1,
+      "replays": [
+        {
+          "log": "b9c0e3db60dce246da88da4c62b61c1a68866e4c41d9cc0cd46b41c85a7059c2",
+          "checks": [
+            "TRADE_AUDIT_OK replay=true",
+            "TRADE_DONE again already",
+            "TRADE_MARK east",
+            "TRADE_MARK west",
+            "TRADE_PAID buyer=8750 seller=11250 replay=true",
+            "TRADE_READY"
+          ]
+        },
+        {
+          "log": "5f1418aeb00aca06c4775203554e6812c69154b69aab69a05b9f71e2a417ed23",
+          "checks": [
+            "TRADE_AUDIT_OK replay=true",
+            "TRADE_DONE again already",
+            "TRADE_MARK east",
+            "TRADE_MARK west",
+            "TRADE_PAID buyer=8750 seller=11250 replay=true",
+            "TRADE_READY"
+          ]
+        }
+      ]
+    }
+  },
+  "paired": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+    "mysql": "c9fb281627f564cecf8444b43c9a2a973c9ddb2136eb2b9506bdaf3351c69f5f",
+    "redis": "853e6c37486b6d863c229120ab40e0e054e71d84b26fff6b14f4e0200649dd61",
+    "checkpoint": [
+      "TRADE_READY",
+      "TRADE_BOX 1 given",
+      "TRADE_BOX 2 pending",
+      "TRADE_DONE checkpoint verified"
+    ],
+    "rejectedDatabases": {
+      "empty": {
+        "log": "64f8aaef3826b744d8d52be254d0f391de636ba9b51ed4d0a37d8556d94ee426",
+        "rows": 0,
+        "enteredDelivery": false
+      },
+      "wrong-buyer": {
+        "log": "c69c2f5d8cd1d9fecc80cd7462a570f20c2d88e7f5edaa7691d3f0f170be173e",
+        "rows": 2,
+        "enteredDelivery": false
+      }
+    },
+    "swappedActorsRejected": true,
+    "write": [
+      "TRADE_READY",
+      "TRADE_REPAIRED 2",
+      "TRADE_STALE rejected",
+      "TRADE_BOX 1 already",
+      "TRADE_BOX 2 given",
+      "TRADE_DONE write verified"
+    ],
+    "replays": [
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "c257da421dbe13f6a2717dbd2cd75b2b78cd1a7f33ea3fdb582f48af8eb69941"
+      },
+      {
+        "events": [
+          "TRADE_READY",
+          "TRADE_BOX 1 already",
+          "TRADE_BOX 2 already",
+          "TRADE_DONE again verified"
+        ],
+        "log": "548f9156c0af194ef806df2ab0d699cb1955b9c0b12ea856770ca2fa229cafb4"
+      }
+    ],
+    "files": 224,
+    "amounts": [
+      12500,
+      8750,
+      8750
+    ],
+    "mysqlRows": 2,
+    "reminders": 2
+  },
+  "localFaults": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "checks": [
+      {
+        "step": "prepare",
+        "exit": 0,
+        "events": [
+          "TRADE_GUARD invalid oversized cancel closed ok",
+          "TRADE_ERRORS busy rollback restart conflict insufficient overflow missing wrongBook ok",
+          "TRADE_RACE same=true charges=1 sold=1",
+          "TRADE_RACE same=false charges=1 sold=1"
+        ]
+      },
+      {
+        "step": "debit",
+        "exit": 71,
+        "events": []
+      },
+      {
+        "step": "commit",
+        "exit": 72,
+        "events": [
+          "TRADE_RECOVER buyer=10000 seller=10000 paid=0"
+        ]
+      },
+      {
+        "step": "read",
+        "exit": 0,
+        "events": [
+          "TRADE_FINAL buyer=8750 seller=11250 receipts=1 replay=true"
+        ]
+      }
+    ],
+    "verifiedFiles": 4
+  }
+}

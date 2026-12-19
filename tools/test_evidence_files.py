@@ -154,3 +154,33 @@ class PublishedEvidence(unittest.TestCase):
                     self.assertEqual(sample["diskBeforeRecovery"], [])
                 if name == "target":
                     self.assertEqual(len(sample["diskBeforeRecovery"]), 4)
+
+    def test_cargo_kit_and_counters(self):
+        root = Path(__file__).resolve().parents[1] / "docs/evidence"
+        build = json.loads((root / "cargo-build.json").read_text("utf8"))
+        self.assertFalse(build["targetAccepted"])
+        self.assertEqual(set(build["evidence"]), {
+            "cargo-riders", "two-counters", "drift-pickup", "cargo-diagnosis", "cargo-recording",
+            "cargo-database", "cargo-regression"})
+        evidence = {}
+        for name, digest in build["evidence"].items():
+            raw = (root / (name + ".json")).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), digest, name)
+            evidence[name] = json.loads(raw)
+            self.assertEqual(evidence[name]["program"], build["program"], name)
+        self.assertEqual(build["order"]["byteDifferences"], 0)
+        self.assertEqual([r["wrapper"] for r in evidence["cargo-recording"]["sessions"]], [0, 0, 3, 0])
+        self.assertEqual(evidence["cargo-recording"]["earlyExit"]["phases"]["refused"]["exposedCode"], 70)
+        self.assertEqual(len(evidence["drift-pickup"]["runs"]), 5)
+        for data in evidence["two-counters"]["runs"].values():
+            phases = data["phases"]
+            self.assertEqual(list(phases), ["sell", "empty", "wrong", "claim", "recover", "again"])
+            self.assertEqual([phases[k]["buyer"][0] for k in phases], ["PAID", "HOLD", "HOLD", "RECEIVED", "ALREADY", "ALREADY"])
+            self.assertTrue(phases["claim"]["oldLoginRejected"] and phases["claim"]["interrupted"])
+            self.assertEqual([r["mainReceiptRows"] for r in phases.values()], [2, 2, 2, 2, 3, 3])
+            for row in phases.values():
+                self.assertEqual(row["ledger"], {"paid": 1, "seller": 11250, "buyer": 8750, "intake": 0})
+        pair = evidence["cargo-database"]["paired"]
+        self.assertTrue(pair["swappedActorsRejected"])
+        self.assertEqual(pair["amounts"], [12500, 8750, 8750])
+        self.assertTrue(all(not item["enteredDelivery"] for item in pair["rejectedDatabases"].values()))

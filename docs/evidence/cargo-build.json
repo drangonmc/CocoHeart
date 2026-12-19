@@ -1,0 +1,287 @@
+{
+  "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+  "serverSha256": "1cc88c889fc134d5fbae6b85ba1f1158b986a5934a315314bc9e3b074b96501b",
+  "coreRevision": "6428a775a574c97e449312a81a1e100fb5024f9bb90cacd58f2f0584aa799704",
+  "targetAccepted": false,
+  "targetPlayers": 200,
+  "order": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "serverSha256": "1cc88c889fc134d5fbae6b85ba1f1158b986a5934a315314bc9e3b074b96501b",
+    "baseline": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "themes": 20,
+    "paths": 69,
+    "owned": 31,
+    "overlap": 0,
+    "orders": [
+      "forward",
+      "reverse",
+      "compiled-source"
+    ],
+    "byteDifferences": 0,
+    "touched": [
+      "container-menus.patch",
+      "entity-drops.patch",
+      "entity-transfers.patch",
+      "save-players.patch",
+      "save-shutdown.patch"
+    ],
+    "previousProgram": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "changedFromTravel": [
+      "cn/hotcoco/cocoheart/items/ItemHandoffs.java",
+      "entity-drops.patch",
+      "entity-transfers.patch"
+    ]
+  },
+  "apiClasses": 2435,
+  "dependencies": 105,
+  "toolTests": 96,
+  "maintenanceTests": 24,
+  "filesChecked": 34,
+  "kitSha256": "7326f54f771bcef88cde2af958fc9ee088144a8fa228a50d02ccd53f49f97f92",
+  "exports": {
+    "activity": "e841699461a0e1ae8aff9f2eed253583c53b75eefc786818b20cc82d11fde052",
+    "refusal": "3b09e5406934b4bc822459935fb6fc81ba688fa3c6ae64c0d8ccc01b6cf9db70",
+    "disabled": "c53f0b1c91d46abc03f8f6baad0d6815dfdd7e90a8fe3ab8193cf4db759359b7"
+  },
+  "preflight": {
+    "unsafePath": 1,
+    "empty": 2,
+    "offline": 2,
+    "badCache": 2,
+    "cacheOnly": 0,
+    "expandedOnly": 0,
+    "badCacheWithExpanded": 2,
+    "badLibrary": 2,
+    "rebuildable": 0,
+    "differentRepo": 2
+  },
+  "console": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "brand": "CocoHeart",
+    "early": {
+      "early": true,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "f1f644493e7d632659bc1e1eeb0d1813b77345c774450711afa77e84c84c1fc1"
+    },
+    "normal": {
+      "early": false,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "0471f436172dc7e364a04e00c425546ae75ad50f331a38045a50f795ae006b75"
+    },
+    "events": {
+      "early": true,
+      "fallback": false,
+      "sent": true,
+      "exit": 0,
+      "ready": true,
+      "saved": true,
+      "commandsFailed": 0,
+      "nullWorld": 0,
+      "listOk": true,
+      "stopped": 1,
+      "sha256": "d56c7c849c7d69dd42603f4bb88668ed93c38710ac63a5eadcc6eae1ca49ac56",
+      "cancelRewriteStop": true
+    }
+  },
+  "status": {
+    "program": "341a6a90b03673576cf287f2fc0d9dfaef5d3774b4d01667f2fbada4028515f7",
+    "plugin": "01700cb7c0ff129ba743d39541c946f9450b11977796507750770ed9e01dea94",
+    "session": {
+      "events": [
+        "ready",
+        "separate",
+        "local-cn",
+        "local-en",
+        "deny-report",
+        "deny-reload",
+        "admin",
+        "bar-cn",
+        "bar-en",
+        "repeat",
+        "hide",
+        "again",
+        "live-language",
+        "bad-config",
+        "switch",
+        "world-denied",
+        "return",
+        "reopen",
+        "revoke",
+        "allow",
+        "after-grant",
+        "language-restored",
+        "disconnect-open",
+        "no-bar-on-return",
+        "new-session",
+        "disable"
+      ],
+      "west": [
+        [
+          0,
+          "zh"
+        ],
+        [
+          1,
+          ""
+        ],
+        [
+          0,
+          "zh"
+        ],
+        [
+          3,
+          "en"
+        ],
+        [
+          1,
+          ""
+        ],
+        [
+          0,
+          "en"
+        ],
+        [
+          1,
+          ""
+        ],
+        [
+          0,
+          "en"
+        ],
+        [
+          3,
+          "en"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          3,
+          "zh"
+        ],
+        [
+          1,
+          ""
+        ]
+      ],
+      "beforeQuit": [
+        [
+          0,
+          "en"
+        ],
+        [
+          3,
+          "en"
+        ],
+        [
+          3,
+          "en"
+        ],
+        [
+          3,
+          "en"
+        ]
+      ],
+      "east": [
+        [
+          0,
+          "en"
+        ],
+        [
+          1,
+          ""
+        ]
+      ],
+      "remaining": [
+        0,
+        0
+      ]
+    },
+    "serverLog": "97698746a394d122d829f61e70fa969463f3285202d0c6bbfb2ff4d2078addc7",
+    "adminLines": 3
+  },
+  "logs": {
+    "pig-build-5": "1a2d7d40fd476818f3c7737b3586352e876915c9833e70a7c9baabffccc0c006",
+    "pig-suite": "bd62d434480224e6b075cc127627c0fe92371eedd11f76865059ea5237b106f1",
+    "v5-check": "8050701a7901f33b6a3ef6c56e9ec0f17f6e0793de3fcd386729181c81738504",
+    "v5-order": "acdf88c3674594cc9e0642e0c5bcc4bc130b455599ecc71d2d03a0dd289f20ef",
+    "v5-tools": "b27aaa0e0589993ab7cdb699ee0626a5686c8a1d9429fce2552283fcde411c1f",
+    "v5-maint": "3cd490ea9a69a258d17b83e4f12fa7e3f5e005fd07b4b77bacee22e0ab01cae4",
+    "cargo-boot": "ff1865169d21f0258dbd1f3ede11e46402c9d2a3ebce7d92d8f09d8ae68f05d5",
+    "cargo-visual": "ffd8a5d22f7d6d97deb190f362602ec693911c16ce1f4b8cf5eefc8abaca02c5",
+    "cargo-scripts": "e79933b48791ffddcce4b5dee56159acc277136b6ececd71928f7392671bb393",
+    "cargo-recheck": "eca714a51b35b92bb2bf813e6ba4891be82fdbc1386a751e6c7d1b55ceaf44b2",
+    "v5-haul": "9f76b0069b4aea5e9d87390f6bde48505b0a12bcfa0dd1da62d7cef0094206c3"
+  },
+  "evidence": {
+    "cargo-riders": "e6fdc783a59342ba36f20888446ebdafb43b8c07856055d9ac384e9533f36faa",
+    "two-counters": "cc3295bcdf5d7223b5deb0523b837be7bc4598ea8b49d4ea557e468ae276f1d6",
+    "drift-pickup": "dc344c56c337be07d58d29944facbb9d7bbe69ab8ab1605abf9d97e6c5806ccd",
+    "cargo-diagnosis": "1e9020eb7030bc19d88fdd7d625ca1930fcf2de430176669e07040b03f91366a",
+    "cargo-recording": "5c23eb7b5415cf7a5da73f2e0def559d386529b7aae08272753f0e83ba4f6205",
+    "cargo-database": "293ec627582f3cd102308659a67d6ba88156cea8fc41d695397b552cbffdf4f6",
+    "cargo-regression": "c2bec12e2ce7453c368645e5c99a9658a7c6581a7ff102b34288942edbd591f2"
+  },
+  "merges": {
+    "216": "6428a775a574c97e449312a81a1e100fb5024f9bb90cacd58f2f0584aa799704",
+    "217": "33e042ea8bb2443eba885440cd350096638c1de7b41edce8016e3af2508ecd95",
+    "218": "5a4f5f55ad9dfa3c74c3756378592ab7cd35eee1cb78c2f360b2b1d6ae84d774"
+  }
+}
