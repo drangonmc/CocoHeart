@@ -1,6 +1,6 @@
 # 启动标题、文件下载和退出诊断
 
-**新版启动前保留整套停机备份。** 交易核对目录从 `<世界>/players/cocoheart-trade-checks/` 迁移到 `<世界>/cocoheart-trade-checks/`。名单损坏会终止启动并保留文件，不能通过清空名单恢复。自检只核对程序准备情况，保存和名单检查仍需在副本实际启动。[验证及处置](stage9-continuity.md)
+**新版启动前保留整套停机备份。** [当前版本先检查目录权限和新旧文件完整性](stage9-matched-restore.md)。 交易核对目录从 `<世界>/players/cocoheart-trade-checks/` 迁移到 `<世界>/cocoheart-trade-checks/`。名单损坏会终止启动并保留文件，不能通过清空名单恢复。自检只核对程序准备情况，保存和名单检查仍需在副本实际启动。[验证及处置](stage9-continuity.md)
 
 直接运行 `java -jar CocoHeart-26.3-dev.jar --nogui` 即可看到新标题。使用支持真彩色的终端时显示带阴影的 COCOHEART 方块字，普通文本环境保留字形。只有文字，不带额外图标。设置 `COLUMNS` 指明不足 66 列时会自动改成一行。也可以在 `-jar` 前加 `-Dcocoheart.banner=compact` 或 `-Dcocoheart.banner=off`。要手动选择彩色或纯文本，可分别用 `color`、`plain`。`NO_COLOR` 及 `-Dterminal.ansi=false` 优先关闭颜色。
 
