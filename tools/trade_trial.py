@@ -24,7 +24,7 @@ import storage_trial
 import world_trial
 
 
-def play(log, proc, port, phase, control=None):
+def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS):
     sockets = {}
     deadline = time.monotonic() + 130
     sent = False
@@ -41,7 +41,7 @@ def play(log, proc, port, phase, control=None):
             if not sockets:
                 if f"Starting Minecraft server on 127.0.0.1:{port}" not in text:
                     raise ValueError("未确认回环地址")
-                for name in legacy_trial.ACTORS:
+                for name in actors:
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
                     sockets[conn] = (name, legacy_trial.Client(conn, port, name), stream)
@@ -70,7 +70,7 @@ def play(log, proc, port, phase, control=None):
     raise TimeoutError(f"交易试验未完成 {log}")
 
 
-def phase(home, jar, cut, action, busy, *, control=None, environment=None):
+def phase(home, jar, cut, action, busy, *, control=None, environment=None, actors=legacy_trial.ACTORS):
     port = player_trial.configure_port(home)
     log = home.parent / (action + ".log")
     cmd = ["java", "-Xmx2300M", "-XX:ActiveProcessorCount=5", "-Dterminal.ansi=false", "-Dterminal.jline=false",
@@ -81,7 +81,7 @@ def phase(home, jar, cut, action, busy, *, control=None, environment=None):
         proc = subprocess.Popen([*cmd, "-jar", jar, "--nogui"], cwd=home, env=environment, stdout=out,
                                 stdin=subprocess.PIPE, stderr=subprocess.STDOUT)
         try:
-            play(log, proc, port, action, control)
+            play(log, proc, port, action, control, actors)
         finally:
             if proc.poll() is None:
                 try:

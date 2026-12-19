@@ -254,7 +254,7 @@ def restore_trial(args, source, jar):
                 redisBefore=0, redisAfter=1, replays=replay)
 
 
-def exercise(args):
+def prepare_game(args, *, paired=False):
     check(os.name == "nt", "该控制器使用 Windows 版独立程序")
     jar, meta = candidate.verified_jar(args.candidate)
     root = Path(tempfile.mkdtemp(dir=reference.WORK, prefix="live-trade-"))
@@ -266,13 +266,17 @@ def exercise(args):
     reference.CLASSES = root / "classes"
     src = reference.ROOT / "verification/commerce"
     consumer = os.pathsep.join(p for p in cp.split(os.pathsep) if "mysql-connector" not in p and "sqlite-jdbc" not in p)
+    tests = [src / "TradeTrialPair.java"] if paired else [src / "TradeTrial.java", src / "TradeTrialReceipts.java"]
     subprocess.run(["javac", "--release", "25", "-encoding", "utf8", "-proc:none", "-cp", str(api) + os.pathsep + consumer,
-                    "-d", reference.CLASSES, src / "TradeTrial.java", src / "TradeTrialReceipts.java"], check=True)
-    world_trial.prepare(home, "trade", receipts=True)
+                    "-d", reference.CLASSES, *tests], check=True)
+    world_trial.prepare(home, "trade", receipts=True, paired=paired)
     (home / "isolated-database.trial").touch()
-    if args.restore:
+    if paired:
+        (home / "pair.trial").touch()
+    elif args.restore:
         (home / "restore-markers.trial").touch()
-    players = [dict(name=p, uuid=str(item_trial.profile(p))) for p in legacy_trial.ACTORS]
+    actors = (*legacy_trial.ACTORS, "CocoNorth") if paired else legacy_trial.ACTORS
+    players = [dict(name=p, uuid=str(item_trial.profile(p))) for p in actors]
     (home / "whitelist.json").write_text(json.dumps(players), "utf8")
     shutil.copyfile(provider, home / "plugins" / provider.name)
     service = home / "plugins/CocoHeartReceipts"
@@ -282,6 +286,13 @@ def exercise(args):
         f"  port: {backend.sql_port}\n  reminder-port: {backend.redis_port}\nshared: []\n", "ascii")
     report = dict(program=meta["sha256"], provider=legacy_trial.sha(provider),
                   mysql=legacy_trial.sha(backend.daemon[0]), redis=legacy_trial.sha(backend.redis_exe))
+    return jar, root, backend, report
+
+
+def exercise(args):
+    jar, root, backend, report = prepare_game(args)
+    home = backend.home
+    service = home / "plugins/CocoHeartReceipts"
     try:
         backend.start_mysql(True)
         backend.start_redis()
