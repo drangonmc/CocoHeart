@@ -82,8 +82,9 @@ class LocalStores:
         with (self.root / "mysql.log").open("ab") as log, tempfile.TemporaryDirectory(dir=self.root) as work:
             if initial:
                 check(not self.data.exists(), "必须使用新目录")
+                # 只放宽空测试目录首次建库的等待，运行时的连接和业务时限不变。
                 subprocess.run([*args, "--initialize-insecure"], stdout=log, stderr=log,
-                               cwd=self.root, timeout=90, check=True)
+                               cwd=self.root, timeout=300, check=True)
                 setup = Path(work) / "init.sql"
                 schema = (receipt_build.MAIN / "resources/schema.sql").read_text("utf8").strip().replace("\n", " ")
                 setup.write_text(
@@ -184,7 +185,7 @@ def restore_trial(args, source, jar):
     shutil.copyfile(jar, backup / jar.name)
     manifest = inventory(backup)
     check(manifest[jar.name] == legacy_trial.sha(jar), "程序文件")
-    required = ["trial.sqlite", "cocoheart_trial_trade/level.dat", "cocoheart_trial_trade/cocoheart-items.dat",
+    required = ["trial.sqlite", "trial.sqlite.checkpoint", "cocoheart_trial_trade/level.dat", "cocoheart_trial_trade/cocoheart-items.dat",
                 "plugins/CocoHeartReceipts/config.yml", "plugins/world-check.jar"]
     for actor in ("CocoWest", "CocoEast"):
         required.append("cocoheart_trial_trade/players/data/" + str(item_trial.profile(actor)) + ".dat")
@@ -193,9 +194,9 @@ def restore_trial(args, source, jar):
     base.mkdir()
     clone = base / "copy"
     shutil.copytree(backup, clone)
-    # 两种损坏都只在尚未使用的副本中模拟，失败时不能碰源档或启动游戏。
+    # 各类损坏都只在尚未使用的副本中模拟，失败时不能碰源档或启动游戏。
     rejected = []
-    for key in ["game/" + required[-1], "game/trial.sqlite", "receipt.tsv"]:
+    for key in ["game/" + required[-1], "game/trial.sqlite", "game/trial.sqlite.checkpoint", "receipt.tsv"]:
         dest = clone / key
         if key.endswith(".dat"):
             dest.unlink()
@@ -324,7 +325,7 @@ def exercise(args):
         report.update(mysqlRows=1, redisKeys=1)
         if args.restore:
             report["restored"] = restore_trial(args, backend, jar)
-            print("RESTORE_OK", report["restored"]["files"], "replays=2 rejected=3", flush=True)
+            print("RESTORE_OK", report["restored"]["files"], "replays=2 rejected=" + str(len(report["restored"]["rejected"])), flush=True)
         (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", "utf8")
     finally:
         backend.close()

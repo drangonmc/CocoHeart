@@ -95,6 +95,7 @@ public final class TradeTrialPair extends JavaPlugin implements Listener {
                     try (var db = java.sql.DriverManager.getConnection("jdbc:sqlite:trial.sqlite");
                          var statement = db.createStatement()) {
                         statement.execute("VACUUM INTO 'before-sale.sqlite'");
+                        java.nio.file.Files.copy(Path.of("trial.sqlite.checkpoint"), Path.of("before-sale.sqlite.checkpoint"));
                     }
                 }
                 later(players[0], () -> list(1));
