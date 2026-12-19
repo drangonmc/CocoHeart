@@ -1,6 +1,8 @@
 """在新白名单世界核对统计保存、同区等待和两个远区的进度。时间注入仅用于独立试验进程。"""
 import argparse
-from contextlib import ExitStack
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
+import threading
 import json
 import os
 from pathlib import Path
@@ -29,6 +31,9 @@ def build_probe(folder, jar, manifest, root):
     source = folder.resolve() / "source" / candidate.MC / "java" / SOURCE
     if not source.resolve().is_relative_to(reference.WORK.resolve()) or not source.is_file():
         raise ValueError("需要包含源码的本机隔离构建目录")
+    other = json.loads((folder / "candidate.json").read_text("utf8"))
+    if other["serverSha256"] != manifest["serverSha256"] or other["patches"] != manifest["patches"]:
+        raise RuntimeError("候选内层程序与试验源码版本不符")
     code = source.read_text("utf8")
     point = "GSON.toJson(this.toJson(), GSON.newJsonWriter(writer));"
     if code.count(point) != 1:
@@ -57,7 +62,62 @@ def build_probe(folder, jar, manifest, root):
     return str(overlay) + os.pathsep + cp
 
 
-def interact(home, log, proc, port, phase, delayed):
+@contextmanager
+def busy_disk(home, enabled, samples):
+    """在同一试验目录轮换写一份 4 MiB 文件，最多 128 MiB。只记录确认的起止时刻。"""
+    if not enabled:
+        yield
+        return
+    stop = threading.Event()
+
+    def writer():
+        block = os.urandom(512 * 1024)
+        with (home.parent / "competing-write.bin").open("xb") as target:
+            for i in range(256):
+                if stop.is_set():
+                    return
+                target.seek((i % 8) * len(block))
+                target.write(block)
+                target.flush()
+                start = time.time_ns()
+                os.fsync(target.fileno())
+                samples.append((start, time.time_ns()))
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        task = executor.submit(writer)
+        try:
+            yield
+        finally:
+            stop.set()
+            task.result()
+
+
+def compare_clocks(calls, text, samples):
+    # 同一主机的系统时钟。只比较指定角色离开所在的实际时段，不能把几个地区的时间相加。
+    leaves = sorted((s for s in calls if s.name == logout_report.LEAVE), key=lambda s: s.start)
+    leave = leaves[0]
+    if any(other.start <= leave.end for other in leaves[1:]):
+        raise ValueError("首位玩家尚未退出，其余角色已离开")
+    forces = [s for s in calls if s.name == "playerForce" and leave.contains(s)]
+    force = forces[0] if len(forces) == 1 else None
+    stats, = [s for s in calls if s.name == "ServerStatsCounter.save" and leave.contains(s)]
+    result = {}
+    for index, label in enumerate(("same", "remoteA", "remoteB"), 1):
+        raw, = re.findall(r"STATS_CLOCK " + str(index) + r" ([0-9,]+)", text)
+        times = [int(t) * 1_000_000 for t in raw.split(",") if t]
+        if not (times[0] < leave.start < leave.end < times[-1]) or any(b < a for a, b in zip(times, times[1:])):
+            raise ValueError("地区时钟范围不足或倒退")
+        gaps = [(b - a) / 1e6 for a, b in zip(times, times[1:]) if a < leave.end and b > leave.start]
+        result[label] = dict(largestGapMs=max(gaps), ticksInside=sum(leave.start < t < leave.end for t in times))
+    spans = [(a, b) for a, b in samples if a < leave.end and b > leave.start]
+    overlap = sum(max(0, min(force.end, b) - max(force.start, a)) for a, b in spans) if force else 0
+    return dict(leaveMs=leave.ms(), playerForceMs=force.ms() if force else None, statisticsMs=stats.ms(),
+                forceStartMs=round((force.start - leave.start) / 1e6, 3) if force else None,
+                statsStartMs=round((stats.start - leave.start) / 1e6, 3),
+                competingForces=len(spans), competingOverlapMs=round(overlap / 1e6, 3) if force else None, regions=result)
+
+
+def interact(home, log, proc, port, phase, delayed, pressure, samples):
     until = time.monotonic() + 150
     def status():
         text = log.read_text("utf8", errors="replace")
@@ -88,6 +148,7 @@ def interact(home, log, proc, port, phase, delayed):
                     break
                 if delayed:
                     (home / "stats-delay.trial").touch()
+                stack.enter_context(busy_disk(home, pressure, samples))
                 sock = next(iter(clients))
                 clients.pop(sock)
                 sock.shutdown(socket.SHUT_RDWR)
@@ -95,14 +156,14 @@ def interact(home, log, proc, port, phase, delayed):
             if departed and "StatTrial0 lost connection" in lines:
                 if delayed and "STATS_WAIT_END" not in lines:
                     continue
-                time.sleep(.7)
-                break
+                if "STATS_RESUMED" in lines:
+                    break
     while not all(name + " lost connection" in status() for name in ACTORS):
         time.sleep(.1)
     time.sleep(.6)
 
 
-def session(home, jar, phase, overlay):
+def session(home, jar, phase, overlay, pressure=False, samples=None):
     port = player_trial.configure_port(home)
     log = home.parent / (phase + ".log")
     options = ["java", "-Xmx2300M", "-XX:ActiveProcessorCount=5", "-Dterminal.ansi=false", "-Dterminal.jline=false",
@@ -116,7 +177,7 @@ def session(home, jar, phase, overlay):
         proc = subprocess.Popen([*options, *program, "--nogui"], cwd=home, stdin=subprocess.PIPE, stdout=output,
                                 stderr=subprocess.STDOUT)
         try:
-            interact(home, log, proc, port, phase, bool(overlay))
+            interact(home, log, proc, port, phase, bool(overlay), pressure, samples)
         finally:
             if proc.poll() is None:
                 try:
@@ -140,11 +201,15 @@ def session(home, jar, phase, overlay):
 
 
 def run(args):
-    jar, meta = candidate.verified_jar(args.candidate)
+    if args.official:
+        reference.check_inputs()
+        jar, meta = reference.SERVER, None
+    else:
+        jar, meta = candidate.verified_jar(args.candidate)
     root = Path(tempfile.mkdtemp(prefix="stats-logout-", dir=reference.WORK))
     print(root, flush=True)
     reference.compile_checks()
-    overlay = build_probe(args.candidate, jar, meta, root) if args.delay else None
+    overlay = build_probe(args.source or args.candidate, jar, meta, root) if args.delay else None
     home = root / "test"
     world_trial.prepare(home, "stats")
     (home / "whitelist.json").write_text(json.dumps([dict(name=n, uuid=str(item_trial.profile(n))) for n in ACTORS]), "utf8")
@@ -154,9 +219,15 @@ def run(args):
     old = stats.stat().st_size
     if json.loads(stats.read_text("utf8"))["stats"]["minecraft:custom"]["minecraft:jump"] != 30:
         raise ValueError("初始统计不符")
-    text = session(home, jar, "stall", overlay)
-    measurements = logout_report.measure(home / "leave.jfr", True, expected=4)
+    samples = []
+    text = session(home, jar, "stall", overlay, args.pressure, samples)
+    calls = logout_report.read_events(home / "leave.jfr")
+    measurements = logout_report.summarize(calls, not args.official, expected=4)
     data = dict(program=legacy_trial.sha(jar), simulated=args.delay, before=old, measurements=measurements)
+    data["timeline"] = compare_clocks(calls, text, samples)
+    data["pressure"] = args.pressure
+    if args.pressure and not data["timeline"]["competingForces"]:
+        raise ValueError("压力文件的实际写入时段没有重叠")
     if args.delay:
         segment = text.split("STATS_WAIT_BEGIN oldBytes=")[1].split("STATS_WAIT_END")[0]
         counts = [list(map(int, row)) for row in re.findall(r"STATS_PROGRESS (\d+) (\d+) (\d+)", segment)]
@@ -176,10 +247,17 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", type=Path, required=True)
-    parser.add_argument("--delay", action="store_true", help="只在中间轮的一个角色插入 10.31 秒可识别等待")
+    version = parser.add_mutually_exclusive_group(required=True)
+    version.add_argument("--candidate", type=Path)
+    version.add_argument("--official", action="store_true")
+    parser.add_argument("--source", type=Path, help="仅用于模拟等待，提供同一份内部核心的源码目录")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pressure", action="store_true", help="在真实退出时刻对同一磁盘上的独立试验文件做限量写入")
+    mode.add_argument("--delay", action="store_true", help="只在中间轮的一个角色插入 10.31 秒可识别等待")
     parser.add_argument("--accept-eula", action="store_true")
     options = parser.parse_args()
+    if options.official and (options.delay or options.source):
+        parser.error("官方对照只允许实际运行，不接受修改程序的参数")
     if not options.accept_eula:
         parser.error("先确认游戏使用协议")
     run(options)
