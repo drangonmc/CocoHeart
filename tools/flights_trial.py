@@ -2,7 +2,7 @@
 import argparse
 import io
 import zlib
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 import json
 from pathlib import Path
 import re
@@ -24,6 +24,7 @@ import reference
 import region_trial
 import storage_trial
 import world_trial
+import velocity_trial
 
 
 class FrameBuffer:
@@ -251,9 +252,9 @@ def session(log, process, port, args):
                     raise RuntimeError("未确认本机监听")
                 for i in range(4):
                     watched = args.trace and i == (0 if args.swap else 3)
-                    sock = actions_trial.connect(stack, port, args.weak, downstream if watched else None)
+                    sock = actions_trial.connect(stack, args.route_port, args.weak, downstream if watched else None)
                     reader = stack.enter_context(sock.makefile("rb", buffering=0))
-                    pilot = Pilot(sock, port, i, args.bend, args.swap)
+                    pilot = Pilot(sock, args.route_port, i, args.bend, args.swap)
                     if watched and args.weak:
                         pilot.meter = Downstream()
                     pilots[sock] = pilot, reader
@@ -395,7 +396,8 @@ def run(args):
     properties = home / "server.properties"
     settings = [s for s in properties.read_text(encoding="utf8").splitlines()
                 if not s.startswith(("level-type=", "generator-settings="))]
-    if args.compressed:
+    backend_compression = args.backend_compressed if args.velocity else args.compressed
+    if backend_compression:
         settings = [s for s in settings if not s.startswith("network-compression-threshold=")]
         settings.append("network-compression-threshold=256")
     if args.bend:
@@ -407,7 +409,10 @@ def run(args):
         shutil.copyfile(reference.ROOT / "verification/logout.jfc", home / "logout.jfc")
 
     def observe(log, process):
-        rows.extend(session(log, process, port, args))
+        context = (velocity_trial.local_proxy(root, args.velocity, port, args.compressed)
+                   if args.velocity else nullcontext(port))
+        with context as args.route_port:
+            rows.extend(session(log, process, port, args))
         if args.profile_exit:
             deadline = time.monotonic() + 35
             while time.monotonic() < deadline:
@@ -435,6 +440,16 @@ def run(args):
     report = dict(separate=args.separate, replay=bool(args.clock), legacyTiming=args.legacy_timing, compressed=args.compressed, trace=args.trace, server=performance.digest(server), swapped=args.swap, view=args.view if args.bend else 3, log=performance.digest(root / "flights.log"), workers=int(workers),
                   bend=args.bend, weak=args.weak, initialWarnings=lines.split("FLIGHTS_START 1")[0].count("moved too quickly!"),
                   samples=inspect(lines, rows))
+    if args.velocity:
+        proxy = (root / "proxy.log").read_text("utf8", errors="replace")
+        if not all(n + " -> lobby" in proxy for n in names):
+            raise RuntimeError("没有四名角色通过同一个代理接入的记录")
+        expected = 256 if backend_compression else -1
+        if f"network-compression-threshold={expected}" not in properties.read_text("utf8").splitlines():
+            raise ValueError("后端压缩设置不符")
+        report["proxy"] = dict(sha256=velocity_trial.SHA256, backendThreshold=expected,
+                               clientThreshold=256 if args.compressed else -1,
+                               log=performance.digest(root / "proxy.log"))
     if args.team:
         if any(legacy_trial.sha(file) != digest for _, file, digest in plugins):
             raise ValueError("业务插件文件变化")
@@ -488,6 +503,8 @@ if __name__ == "__main__":
     parser.add_argument("--legacy-timing", action="store_true", help="历史对照，每步处理后再等 50 毫秒")
     parser.add_argument("--replay", type=Path, help="按另一场 report.json 中的实测时刻移动")
     parser.add_argument("--compressed", action="store_true", help="按 256 字节门槛协商游戏压缩")
+    parser.add_argument("--velocity", type=Path, help="仅支持已核对的官方 Velocity 4.4.1 第 1 版")
+    parser.add_argument("--backend-compressed", action="store_true", help="代理到核心启用压缩，客户端单独用 --compressed")
     parser.add_argument("--profile-exit", action="store_true", help="额外测量四人退出与统计写入，只写试验目录")
     parser.add_argument("--trace", action="store_true", help="跟踪第四条航线的地形批次、中转用时和返程第 40 至 100 步的等待状态")
     parser.add_argument("--weak", action="store_true", help="双向等待波动")
@@ -498,6 +515,8 @@ if __name__ == "__main__":
     parser.add_argument("--chests", type=Path, default=reference.WORK / "nineK-catalog")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
+    if args.backend_compressed and not args.velocity:
+        parser.error("--backend-compressed 需要 --velocity")
     if args.view != 8 and not args.bend:
         parser.error("仅在 --bend 下选择服务端视距")
     if args.team and not args.bend:
