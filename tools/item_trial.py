@@ -284,11 +284,23 @@ def trial(args):
         (home / "settled.trial").touch()
     if args.save_next:
         (home / "save-next.trial").touch()
+    if args.moving_pickup:
+        (home / "moving-pickup.trial").touch()
     report = {"sha256": hashlib.sha256(server.read_bytes()).hexdigest(), "mode": args.mode, "extra": args.extra, "fresh": args.fresh, "drift": args.drift,
               "stations": args.stations, "ride": args.ride, "portal_drop": args.portal_drop, "settled": args.settled, "save_next": args.save_next}
     for phase in ("seed", args.mode, "read"):
         report[phase] = run_phase(home, server, brand, phase, args.reverse, extra=args.extra, fresh=args.fresh and (phase != "read" or args.mode == "players"), drift=args.drift, stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
     report["errors"] = compare(report, args.mode)
+    if args.drift:
+        lines = (root / (args.mode + ".log")).read_text("utf8", errors="replace")
+        attempts = re.findall(r"DRIFT_ATTEMPT x=(-?\d+) z=(-?\d+) accepted=true", lines)
+        pickups = re.findall(r"DRIFT_PICKED x=(-?\d+) z=(-?\d+)", lines)
+        if len(pickups) != 1 or attempts != pickups:
+            raise ValueError("未确认本次计划的铁锭拾取")
+        x, z = map(int, pickups[0])
+        if (x >> 4, z >> 4) != (1, 0) or args.moving_pickup and x <= 17:
+            raise ValueError("未命中目标区块或继续移动的窗口")
+        report["pickup"] = dict(x=x, z=z, continued=args.moving_pickup, attempts=1, blockCheck=False)
     if args.repeat:
         report["again"] = run_phase(home, server, brand, "read", args.reverse, log_name="again", fresh=args.fresh and args.mode == "players", stations=args.stations, ride=args.ride, portal_drop=args.portal_drop)
         later = compare({**report, "read": report["again"]}, args.mode)
@@ -310,6 +322,7 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=("leave", *INTERRUPT), required=True)
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--repeat", action="store_true", help="再重启一次，核对恢复不会重复执行")
+    parser.add_argument("--moving-pickup", action="store_true", help="两次落盘之间让试验铁锭继续水平移动")
     parser.add_argument("--save-next", action="store_true", help="掉落物移到隔壁后在捡取前把新位置也写入磁盘")
     parser.add_argument("--settled", action="store_true", help="掉落物先存入原区块，再让水道把它送到隔壁")
     parser.add_argument("--portal-drop", action="store_true", help="死亡掉落物跨世界后被另一人捡走")
@@ -323,6 +336,8 @@ if __name__ == "__main__":
     if args.mode in (*RECIPE_MODES, *BOOK_MODES) and (args.extra or args.stations or args.fresh or args.drift or args.ride
                                       or args.settled or args.save_next or args.portal_drop or args.reverse):
         parser.error("熔炉与讲台试验单独运行，可用 --repeat 重复读取")
+    if args.moving_pickup:
+        args.save_next = True
     if args.save_next:
         args.settled = True
     if args.settled and (not args.drift or args.mode != "players" or args.ride):
