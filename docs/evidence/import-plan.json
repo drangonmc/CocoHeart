@@ -1,0 +1,76 @@
+{
+  "closed": {
+    "dimensions": [
+      {
+        "dimension": "下界",
+        "files": 23,
+        "bytes": 2218923,
+        "status": "需要复制并保留原件"
+      },
+      {
+        "dimension": "末地",
+        "files": 24,
+        "bytes": 2214988,
+        "status": "需要复制并保留原件"
+      }
+    ],
+    "minimumBytes": 4433911,
+    "blocked": false
+  },
+  "alreadyImported": {
+    "dimensions": [
+      {
+        "dimension": "下界",
+        "files": 0,
+        "bytes": 0,
+        "status": "未发现旧目录"
+      },
+      {
+        "dimension": "末地",
+        "files": 0,
+        "bytes": 0,
+        "status": "未发现旧目录"
+      }
+    ],
+    "minimumBytes": 0,
+    "blocked": false
+  },
+  "conflict": {
+    "dimensions": [
+      {
+        "dimension": "下界",
+        "files": 0,
+        "bytes": 0,
+        "status": "需核对",
+        "problem": "新维度非空，先核对两套资料"
+      },
+      {
+        "dimension": "末地",
+        "files": 24,
+        "bytes": 2214988,
+        "status": "需要复制并保留原件"
+      }
+    ],
+    "minimumBytes": 2214988,
+    "blocked": true
+  },
+  "interrupted": {
+    "dimensions": [
+      {
+        "dimension": "下界",
+        "files": 0,
+        "bytes": 0,
+        "status": "需核对",
+        "problem": "上次迁移未完成，请保留现场核对"
+      },
+      {
+        "dimension": "末地",
+        "files": 24,
+        "bytes": 2214988,
+        "status": "需要复制并保留原件"
+      }
+    ],
+    "minimumBytes": 2214988,
+    "blocked": true
+  }
+}
