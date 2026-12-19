@@ -1,0 +1,252 @@
+{
+  "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+  "targetAccepted": false,
+  "original": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "plugin": "c84354ca611442a1e0856b608ef6b61cf6ef9aa504869646110a7934ab4d104d",
+    "redirect": false,
+    "previous": true,
+    "messages": [
+      "spawn",
+      "wait",
+      "wait"
+    ],
+    "events": 1,
+    "position": "base",
+    "slot6": 9,
+    "successLogs": 1,
+    "log": "85aa8969bb46248bbf61b56cd7daf35fdddf2bde982c29f207d7542af5736ef5"
+  },
+  "prior": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "plugin": "8a30b13843cae594f367e6b49e4e549e660682767728b6f109156567080f8ab1",
+    "redirect": false,
+    "previous": true,
+    "messages": [
+      "spawn",
+      "wait",
+      "wait"
+    ],
+    "events": 1,
+    "position": "base",
+    "slot6": 9,
+    "successLogs": 1,
+    "log": "c348515d0bc40d0b92026cc365f0f7a875c2fd82fbe79a181449b75035d5e9c5"
+  },
+  "priorRedirect": {
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "plugin": "8a30b13843cae594f367e6b49e4e549e660682767728b6f109156567080f8ab1",
+    "redirect": true,
+    "previous": true,
+    "messages": [
+      "spawn",
+      "wait",
+      "wait"
+    ],
+    "events": 1,
+    "position": "redirect",
+    "slot6": 9,
+    "successLogs": 1,
+    "log": "8275f31b8c4ea5c673ecad12eff09aff7ad96e14c9b6d0a0455d4fddf342bf83"
+  },
+  "scenarios": [
+    {
+      "busy": false,
+      "queued": false,
+      "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+      "plugin": "1ca390ff43603ac9038c4607901405f457e6002cb3e350002ced5c2a69025eb1",
+      "redirect": false,
+      "previous": false,
+      "messages": [
+        "blocked",
+        "spawn",
+        "wait"
+      ],
+      "events": 2,
+      "position": "spawn",
+      "slot6": 9,
+      "successLogs": 1,
+      "log": "a6922d37878bb80f12da2007f55dd3fa3eb90f61c87ab5af1cdf4ee42d8b4d50"
+    },
+    {
+      "busy": false,
+      "queued": false,
+      "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+      "plugin": "1ca390ff43603ac9038c4607901405f457e6002cb3e350002ced5c2a69025eb1",
+      "redirect": true,
+      "previous": false,
+      "messages": [
+        "redirect",
+        "wait",
+        "wait"
+      ],
+      "events": 1,
+      "position": "redirect",
+      "slot6": 9,
+      "successLogs": 0,
+      "log": "53e498fee7c53c5df905a09242af4b11c41f806d8061f7a6090fbf47d28de4dd"
+    },
+    {
+      "busy": true,
+      "queued": false,
+      "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+      "plugin": "1ca390ff43603ac9038c4607901405f457e6002cb3e350002ced5c2a69025eb1",
+      "redirect": false,
+      "previous": false,
+      "messages": [
+        "busy",
+        "blocked",
+        "spawn",
+        "wait"
+      ],
+      "events": 2,
+      "position": "spawn",
+      "slot6": 9,
+      "successLogs": 1,
+      "log": "a69fb9c96d57a9bc7303785538e7e93382e835689aaf5f04d2506d1daf6b82b5"
+    },
+    {
+      "busy": true,
+      "queued": false,
+      "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+      "plugin": "1ca390ff43603ac9038c4607901405f457e6002cb3e350002ced5c2a69025eb1",
+      "redirect": true,
+      "previous": false,
+      "messages": [
+        "busy",
+        "redirect",
+        "wait",
+        "wait"
+      ],
+      "events": 1,
+      "position": "redirect",
+      "slot6": 9,
+      "successLogs": 0,
+      "log": "0c4faab07f8c853bcb368c3d799a38de47ca3d75438fe85a61585e91c7f80927"
+    },
+    {
+      "busy": false,
+      "queued": true,
+      "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+      "plugin": "1ca390ff43603ac9038c4607901405f457e6002cb3e350002ced5c2a69025eb1",
+      "redirect": false,
+      "previous": false,
+      "messages": [
+        "blocked",
+        "spawn",
+        "wait",
+        "wait"
+      ],
+      "events": 2,
+      "position": "spawn",
+      "slot6": 9,
+      "successLogs": 1,
+      "log": "f36a3ef232b0918b008e07173da7fc8deefee011ae2045bb85ea47fef2a771e2"
+    }
+  ],
+  "cooldown": {
+    "server": "CocoHeart",
+    "program": "e28e63008aabd5f30b1caf63a0aaf38b4a285df48b1b039bfe5e4cfd820d3fb0",
+    "plugin": "1ca390ff43603ac9038c4607901405f457e6002cb3e350002ced5c2a69025eb1",
+    "rounds": 16,
+    "stagger": false,
+    "edges": [
+      [
+        "CocoWest",
+        "1841",
+        "true"
+      ],
+      [
+        "CocoEast",
+        "62851",
+        "false"
+      ]
+    ],
+    "table": "java.util.concurrent.ConcurrentHashMap",
+    "missing": [],
+    "repeated": [],
+    "messages": {
+      "CocoWest": [
+        "deny",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn"
+      ],
+      "CocoEast": [
+        "deny",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn",
+        "wait",
+        "spawn"
+      ]
+    },
+    "passed": true,
+    "log": "86bc9611da47e3aa1a95bf9e9f941e76613797fe207005be452e6e5ce4540e0d"
+  },
+  "retainedFailure": {
+    "log": "b7c537e46836195c9f88268873435ed210ee226b283ba549dbb713061c00394d",
+    "expected": "one cancelled request",
+    "actual": "queued retry reached spawn",
+    "note": "首次把 performCommand 当作直接递归请求，实际在前次取消后排队执行。后续分开验证两条路径。"
+  },
+  "correction": "1ca390ff43603ac9038c4607901405f457e6002cb3e350002ced5c2a69025eb1"
+}

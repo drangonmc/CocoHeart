@@ -12,6 +12,7 @@ import reference
 
 COMMIT = "ac4d86638b8adaebadb2f54e29fb08c3a6132b06"
 VERSION = "1.3.1-CocoHeart.1"
+CONFIRMED = "1.3.1-CocoHeart.2"
 PACKAGE = "me/honeyberries/tpSpawn"
 ANNOTATIONS = "ebc7aec252ed0c7d2d04c039d7f00e69f7b86b1f493c741d67b3ef31b986b054"
 NOTICE = ("TP Spawn by HoneyBerries, GPL-3.0-only. Independent CocoHeart test build, 2026-12-17.\n"
@@ -34,7 +35,38 @@ def verified(path, expected):
     return data
 
 
-def build(source, original, annotations):
+def confirm_teleport(data):
+    """保留上游权限、原冷却判定和世界选择。只对核过指纹的作者源码运行。"""
+    body = data.decode("utf8").replace("\r\n", "\n")
+    start = body.index("        // Check cooldowns")
+    sound = body.index("        // Play the sound once", start)
+    end = body.index("\n    }", sound)
+    selection = "".join(("    " + line if line.strip() else "\n") for line in body[start:sound].splitlines(True))
+    dispatch = """        if (!pending.add(playerUUID)) {
+            player.sendMessage(Component.text("A teleport request is still pending.", NamedTextColor.RED));
+            return true;
+        }
+        boolean handedOff = false;
+        try {
+""" + selection + """            var target = world.getSpawnLocation();
+            player.teleportAsync(target).whenComplete((success, failure) ->
+                    confirmSpawn(player, playerUUID, target, currentTime, success, failure));
+            handedOff = true;
+            return true;
+        } finally {
+            if (!handedOff) pending.remove(playerUUID);
+        }"""
+    helpers = (reference.ROOT / "verification/spawn/ConfirmedSpawn.java.inc").read_text("utf8")
+    body = body[:start] + dispatch + body[end:]
+    return (body[:body.rindex("}")] + "\n" + helpers + "}\n").encode("utf8")
+
+
+def build(source, original, annotations, *, confirmed=False):
+    version = CONFIRMED if confirmed else VERSION
+    notice = NOTICE
+    if confirmed:
+        notice += ("Additional independent change, 2026-12-20. Respect cancelled spawn teleports, check the "
+                   "destination before reporting it, and commit cooldowns only after success.\n")
     catalog = json.loads((reference.ROOT / "verification/publisher-plugins.json").read_text("utf8"))
     release = next(x for x in catalog if x["slug"] == "tp-spawn")
     verified(original, release["sha256"])
@@ -50,7 +82,7 @@ def build(source, original, annotations):
         path.write_bytes(verified(source / path.relative_to(tree), digest))
     license_text = verified(source / "LICENSE", "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986")
     (tree / "LICENSE").write_bytes(license_text)
-    (tree / "CHANGES.txt").write_bytes(NOTICE.encode())
+    (tree / "CHANGES.txt").write_bytes(notice.encode())
 
     def compile_classes(target):
         subprocess.run(["javac", "--release", "25", "-g", "-proc:none", "-encoding", "UTF-8",
@@ -69,19 +101,20 @@ def build(source, original, annotations):
     contents = command.read_bytes()
     if contents.count(old) != 1 or descriptor.count(b"version: '1.3.1'") != 1:
         raise ValueError("没有找到唯一的修改位置")
-    command.write_bytes(contents.replace(old, new) + b"\n// CocoHeart 2026-12-17: concurrent cooldown map.\n")
+    updated = contents.replace(old, new)
+    command.write_bytes(confirm_teleport(updated) if confirmed else updated + b"\n// CocoHeart 2026-12-17: concurrent cooldown map.\n")
     fixed = compile_classes(root / "fixed")
     if fixed.keys() != baseline.keys() or {k for k in fixed if fixed[k] != baseline[k]} != {PACKAGE + "/SpawnCommand.class"}:
         raise ValueError("改动范围超出回城命令")
     resources = tree / "src/main/resources"
     resources.mkdir()
-    descriptor = descriptor.replace(b"version: '1.3.1'", f"version: '{VERSION}'".encode())
+    descriptor = descriptor.replace(b"version: '1.3.1'", f"version: '{version}'".encode())
     (resources / "plugin.yml").write_bytes(descriptor)
     (resources / "config.yml").write_bytes(config)
-    jar = root / f"TPSpawn-{VERSION}.jar"
+    jar = root / f"TPSpawn-{version}.jar"
     with ZipFile(jar, "x") as output:
         for name, data in sorted({**fixed, "config.yml": config, "plugin.yml": descriptor,
-                                  "LICENSE": license_text, "CHANGES.txt": NOTICE.encode()}.items()):
+                                  "LICENSE": license_text, "CHANGES.txt": notice.encode()}.items()):
             output.writestr(ZipInfo(name), data)
     print(jar, hashlib.sha256(jar.read_bytes()).hexdigest(), flush=True)
     return jar
@@ -92,5 +125,6 @@ if __name__ == "__main__":
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--original", type=Path, required=True)
     parser.add_argument("--annotations", type=Path, required=True)
+    parser.add_argument("--confirmed", action="store_true", help="额外修复取消回城后的提示和冷却")
     args = parser.parse_args()
-    build(args.source, args.original, args.annotations)
+    build(args.source, args.original, args.annotations, confirmed=args.confirmed)
