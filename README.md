@@ -4,13 +4,13 @@
 
 **第九阶段继续验证插件兼容和故障隔离。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[旧插件试用范围](docs/legacy-messages.md)、[两地同时故障](docs/plugin-outages.md)、[跨地区与假人试验](docs/region-fairness.md)、[讲台物品恢复](docs/lectern.md)、[特殊菜单](docs/special-menus.md)、[熔炉配方中断恢复](docs/furnace-recovery.md)和[移动中的车船](docs/moving-cargo.md)。当前开发包仅供隔离测试，正式服未切换。
 
-**升级前请看[交易档保护和备份要求](docs/stage9-safety.md)。** 参加内置交易的玩家会新增独立核对记录，备份时保留整个世界和 `players/cocoheart-trade-checks/`。本轮还加入同帧地面测量、退出分析和只读插件检查。旧 Hotcoco 插件仅作历史对照，26.3 自研插件另行重做。
+**升级前先看[本轮中断恢复与备份要求](docs/stage9-continuity.md)。** 新交易核对目录位于世界根目录，和 `level.dat` 同级。第一次启动会迁移旧位置。必须备份整个世界和同一时点的交易资料。名单损坏会保留文件并停止启动。这里只建议独立验证，旧自研插件不作为迁移前提。
 
 [上轮多人和交易实测](docs/stage9-operations.md)记录同区四人退出、双买家同价交易恢复、16 件旧插件组合及客户端真实地面采样。正常网络波动与主动断流分别报告。已有插件组合仍有 5 件未能正常使用，未验收生产迁移。
 
-已加入[启动前自检和下载停滞保护](docs/startup.md)。[上一轮实测](docs/stage9-restore.md)覆盖原版图形客户端、Velocity、三地区退出与整套交易还原。原先十秒的自然长停顿仍需追查。仅用于隔离试验。
+已加入[启动前自检和下载停滞保护](docs/startup.md)。[上一轮实测](docs/stage9-restore.md)覆盖原版图形客户端、Velocity、三地区退出与整套交易还原。本轮已捕获一次同区多人退出时约 9.51 秒的长停顿，原先的历史停顿仍缺逐项现场证据。仅用于隔离试验。
 
-[上轮实测](docs/stage9-lab.md)涵盖 12 组交接中断、退出统计保护和完整游戏服接入独立 MySQL 与 Redis。[四人弱网复测](docs/reader-comparison.md)修正了旧工具对关闭压缩结果的影响。十秒停顿尚未自然复现，保留同区等待风险。
+[上轮实测](docs/stage9-lab.md)涵盖 12 组交接中断、退出统计保护和完整游戏服接入独立 MySQL 与 Redis。[四人弱网复测](docs/reader-comparison.md)修正了旧工具对关闭压缩结果的影响。当时未自然复现长停顿，详见本轮新增证据。
 
 此前[13 项复查](docs/stage9-review.md)已补测同区块搬运、拒写后的重登及跨区双箱。[四人压缩对照](docs/flight-diagnosis.md)保留未压缩链路的缺口和退出测量。旧版结果见[拆箱、机械、卸载和联调](docs/handoff-verification.md)、[回执试用组件](docs/receipts.md)和[四人跑图](docs/flights-team.md)。此前记录见[第九阶段 40 项复查](docs/production-review.md)、[卖家实物入库](docs/intake.md)与[仓库维护](docs/maintenance.md)。试验交易簿采用新的玩家交易记录。需要回退时须一并还原同一时刻的世界、玩家档、插件和交易库。
 

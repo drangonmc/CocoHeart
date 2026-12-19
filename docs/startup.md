@@ -1,5 +1,7 @@
 # 启动标题、文件下载和退出诊断
 
+**新版启动前保留整套停机备份。** 交易核对目录从 `<世界>/players/cocoheart-trade-checks/` 迁移到 `<世界>/cocoheart-trade-checks/`。名单损坏会终止启动并保留文件，不能通过清空名单恢复。自检只核对程序准备情况，保存和名单检查仍需在副本实际启动。[验证及处置](stage9-continuity.md)
+
 直接运行 `java -jar CocoHeart-26.3-dev.jar --nogui` 即可看到新标题。使用支持真彩色的终端时显示带阴影的 COCOHEART 方块字，普通文本环境保留字形。只有文字，不带额外图标。设置 `COLUMNS` 指明不足 66 列时会自动改成一行。也可以在 `-jar` 前加 `-Dcocoheart.banner=compact` 或 `-Dcocoheart.banner=off`。要手动选择彩色或纯文本，可分别用 `color`、`plain`。`NO_COLOR` 及 `-Dterminal.ansi=false` 优先关闭颜色。
 
 Windows 日常运行用 [Run-CocoHeart.cmd](../launcher/Run-CocoHeart.cmd)，让 Java 直接连接终端。需要保留启动日志时再用诊断脚本，它经过 PowerShell，部分终端交互功能会不同。Linux 可用 `sh Start-CocoHeart.sh` 运行[启动脚本](../launcher/Start-CocoHeart.sh)。三份脚本都可以在同目录读取可选的 `CocoHeart-jvm.args`，每行写一个 Java 参数，例如 `-Xmx4G`。只使用自己核对过的参数文件。
