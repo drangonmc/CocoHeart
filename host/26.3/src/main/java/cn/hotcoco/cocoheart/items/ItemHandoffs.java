@@ -711,7 +711,10 @@ public final class ItemHandoffs {
             saveCursor(player, out);
             CompoundTag data = out.buildResult();
             data.putString("Player", player.getStringUUID());
-            if (player.cocoheart$tradeState != null) data.put(TradeState.KEY, player.cocoheart$tradeState.copy());
+            if (player.cocoheart$tradeState != null) {
+                TradeGuard.advance(player.cocoheart$tradeState);
+                data.put(TradeState.KEY, player.cocoheart$tradeState.copy());
+            }
             if (!player.cocoheart$hasPlayerFile) {
                 var folder = level.getServer().getPlayerList().playerIo.getPlayerDir().toPath();
                 var path = folder.resolve(player.getStringUUID() + ".dat");

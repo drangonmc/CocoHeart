@@ -1,0 +1,251 @@
+{
+  "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+  "before": {
+    "program": "9e5df533a99bcf2957c19576e59d3b3f2501eef5e847b6f5b5c9f43828e1cd8c",
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "emptyJournal": true,
+    "runs": {
+      "oldBuyer": {
+        "status": "duplicate",
+        "log": "84168d2b934ff8e36b5bd3d36674b0a65d0d09955ad736bd5a113e074ef04ada"
+      },
+      "oldSeller": {
+        "status": "duplicate",
+        "log": "fe1ddfe6e237f6f57bbcf41cf5e7fc5a0be1d6de166491749164543ea7b691fb"
+      },
+      "afterMove": {
+        "status": "duplicate",
+        "log": "8367a28a8f3e64e2e2e10b1ff1002336cc3bed32317adf7468f39b94848522aa"
+      },
+      "again": {
+        "status": "already",
+        "log": "478a8597feb64fb5f2b6d4d8700fceadc5c3d16fb9a6614b0aaa5a16d14bd608"
+      }
+    }
+  },
+  "after": {
+    "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+    "ledger": {
+      "receiptsPaid": 1,
+      "pendingIntake": 0,
+      "balances": [
+        8750,
+        11250
+      ]
+    },
+    "emptyJournal": true,
+    "runs": {
+      "oldBuyer": {
+        "status": "blocked",
+        "log": "1973292920c609325760bb26ccb0fd3d02210e14c84647a96c568e85320aef88"
+      },
+      "oldSeller": {
+        "status": "blocked",
+        "log": "ad3e0f6ffb2d4be94e24c5d44e10dfbd9701cd520bb6e9831dfdff9d4101d405"
+      },
+      "afterMove": {
+        "status": "blocked",
+        "log": "ba7e7f32545ab1757c94e269d6d4f5eecd683d318694603a3a06fa8428a56318"
+      },
+      "again": {
+        "status": "already",
+        "log": "ad3f895391b5157dc1df1178829eebe2ccd321ea0578c3cac88911cc54cdc597"
+      },
+      "noProof": {
+        "status": "blocked",
+        "log": "be6c6ebcc76c695b77d479995d3d8042d5c8b81d48cd901c2c3243c52f72735f"
+      },
+      "oldFallback": {
+        "status": "blocked",
+        "log": "d116a354a6fbf0d0f77e93b0a662aa015e4b013910c0a94316acfec61fbaa026"
+      }
+    }
+  },
+  "sideFileSizes": [
+    173,
+    201
+  ],
+  "checks": {
+    "barrel": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_CLICK 1 1 54",
+          "TRADE_DONE write barrel"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read already"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "busy": false,
+      "log": "9539d1fef5743dbdf9ded2bb6393a6ba612a96608f6391d53f32de4fdccfe039"
+    },
+    "stock": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_DONE write debited"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "busy": false,
+      "log": "af61c4081d449c78488ef6e490ca958db68bbcd95fd3c57a207ab7aeb59fbf54"
+    },
+    "staged": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_DONE write staged"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "busy": false,
+      "log": "646720c9a393a11d75a183aff07263e4b89664249d3527a169ae6126aeb0f7d1"
+    },
+    "death": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE write dead"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "busy": false,
+      "log": "fd27014396b40c1e8e0defdad3fee05fd29bc0635a6dd34abf3ffed6b1ed33de"
+    },
+    "drop": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_SPLIT ground=7 bag=0",
+          "TRADE_DONE write drop"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_SPLIT ground=7 bag=0",
+          "TRADE_DONE read already"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_SPLIT ground=7 bag=0",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "busy": false,
+      "log": "06b182194ef1c22a2167430d806e00fd378484ad3aac659ce8bf0a5efad616a2"
+    },
+    "drop-one": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_SPLIT ground=1 bag=6",
+          "TRADE_DONE write drop-one"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_SPLIT ground=1 bag=6",
+          "TRADE_DONE read already"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_SPLIT ground=1 bag=6",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "busy": false,
+      "log": "5d7ac8ee56abe0af3ce29043eda3e22a7e3b231fa94341fff12249c5d4ea9283"
+    },
+    "saved": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_BUSY elapsedMs=762 east=15 west=15 buyer=10000 seller=10000 receipts=0",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE write delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read already"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "busy": true,
+      "log": "3c86b61aefe3a8493e558861f582288bf4d78357b3df3efb21771c69b700efa0"
+    },
+    "payment": {
+      "events": [
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=false",
+          "TRADE_DONE write pending"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE read delivered"
+        ],
+        [
+          "TRADE_READY",
+          "TRADE_PAID buyer=8750 seller=11250 replay=true",
+          "TRADE_DONE again already"
+        ]
+      ],
+      "busy": false,
+      "log": "b2d0d664939998580c2bf87e12037369a72584079c60a29b36379a111e9c0581"
+    }
+  }
+}
