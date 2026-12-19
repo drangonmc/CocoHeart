@@ -41,9 +41,20 @@ public final class ItemHandoffs {
     static final String CURSOR = "cocoheart:cursor";
     private final SaveGroups<CompoundTag> groups;
 
+    /** 供启动入口区分恢复拒绝与正常结束，不在存档线程里退出进程。 */
+    public static final class StartupFailure extends IllegalStateException {
+        private StartupFailure(IllegalStateException failure) {
+            super(failure.getMessage(), failure);
+        }
+    }
+
     public ItemHandoffs(LevelStorageSource.LevelStorageAccess storage) {
         var recovery = new ItemRecovery(storage);
-        recovery.recover();
+        try {
+            recovery.recover();
+        } catch (IllegalStateException failure) {
+            throw new StartupFailure(failure);
+        }
         groups = new SaveGroups<>(recovery.journal(), ItemHandoffs::combine);
     }
 
