@@ -4,7 +4,9 @@
 
 **第九阶段继续验证插件兼容和故障隔离。** 基于 Minecraft 26.3、Folia 26.3 第 31 版和 Java 25。先看[旧插件试用范围](docs/legacy-messages.md)、[两地同时故障](docs/plugin-outages.md)、[跨地区与假人试验](docs/region-fairness.md)、[讲台物品恢复](docs/lectern.md)、[特殊菜单](docs/special-menus.md)、[熔炉配方中断恢复](docs/furnace-recovery.md)和[移动中的车船](docs/moving-cargo.md)。当前开发包仅供隔离测试，正式服未切换。
 
-[本轮多人和交易实测](docs/stage9-operations.md)记录同区四人退出、双买家同价交易恢复、16 件旧插件组合及客户端真实地面采样。正常网络波动与主动断流分别报告。已有插件组合仍有 5 件未能正常使用，未验收生产迁移。
+**升级前请看[交易档保护和备份要求](docs/stage9-safety.md)。** 参加内置交易的玩家会新增独立核对记录，备份时保留整个世界和 `players/cocoheart-trade-checks/`。本轮还加入同帧地面测量、退出分析和只读插件检查。旧 Hotcoco 插件仅作历史对照，26.3 自研插件另行重做。
+
+[上轮多人和交易实测](docs/stage9-operations.md)记录同区四人退出、双买家同价交易恢复、16 件旧插件组合及客户端真实地面采样。正常网络波动与主动断流分别报告。已有插件组合仍有 5 件未能正常使用，未验收生产迁移。
 
 已加入[启动前自检和下载停滞保护](docs/startup.md)。[上一轮实测](docs/stage9-restore.md)覆盖原版图形客户端、Velocity、三地区退出与整套交易还原。原先十秒的自然长停顿仍需追查。仅用于隔离试验。
 
