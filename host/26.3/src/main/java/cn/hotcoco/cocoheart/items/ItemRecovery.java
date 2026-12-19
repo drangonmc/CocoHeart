@@ -69,6 +69,7 @@ final class ItemRecovery {
     void recover() {
         try {
             SaveFile.clearInterrupted(file.getParent());
+            TradeGuard.start(storage.getLevelPath(LevelResource.PLAYER_DATA_DIR));
             SaveFile.clearInterrupted(storage.getLevelPath(LevelResource.PLAYER_DATA_DIR));
             SaveFile.clearInterrupted(storage.getLevelPath(LevelResource.PLAYER_STATS_DIR));
             clearData(file.getParent().resolve("data"), true);
@@ -104,12 +105,13 @@ final class ItemRecovery {
         if (!target.read("UUID", UUIDUtil.CODEC).orElseThrow().equals(id)) {
             throw new IOException("Player identity mismatch " + id);
         }
+        if (!write) TradeGuard.preflight(path.getParent(), id, data);
         if (version.equals(target.getStringOr(ItemHandoffs.STAMP, ""))) {
-            if (write && data.contains(TradeState.KEY)) {
+            if (data.contains(TradeState.KEY)) {
                 if (!data.getCompound(TradeState.KEY).equals(target.getCompound(TradeState.KEY))) {
                     throw new IOException("Trade checkpoint does not match player snapshot " + id);
                 }
-                TradeGuard.confirm(path.getParent(), id.toString(), target);
+                if (write) TradeGuard.confirm(path.getParent(), id.toString(), target);
             }
             return;
         }
@@ -136,8 +138,7 @@ final class ItemRecovery {
         }
         target.putString(ItemHandoffs.STAMP, version);
         if (write) {
-            SaveFile.replaceKeepingBackup(path, backup, tmp -> NbtIo.writeCompressed(target, tmp));
-            TradeGuard.confirm(path.getParent(), id.toString(), target);
+            TradeGuard.save(path.getParent(), id.toString(), target, tmp -> NbtIo.writeCompressed(target, tmp));
         }
     }
 

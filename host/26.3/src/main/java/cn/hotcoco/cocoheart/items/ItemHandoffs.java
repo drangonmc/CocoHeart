@@ -697,6 +697,7 @@ public final class ItemHandoffs {
     private static final class Change {
         private final ServerLevel level;
         private final Map<String, CompoundTag> updates = new HashMap<>();
+        private Map<ServerPlayer, CompoundTag> stagedTrades;
         private final ProblemReporter.Collector problems = new ProblemReporter.Collector();
 
         Change(ServerLevel level) {
@@ -712,8 +713,10 @@ public final class ItemHandoffs {
             CompoundTag data = out.buildResult();
             data.putString("Player", player.getStringUUID());
             if (player.cocoheart$tradeState != null) {
-                TradeGuard.advance(player.cocoheart$tradeState);
-                data.put(TradeState.KEY, player.cocoheart$tradeState.copy());
+                var staged = TradeGuard.next(player.cocoheart$tradeState);
+                if (stagedTrades == null) stagedTrades = new java.util.IdentityHashMap<>();
+                stagedTrades.put(player, staged);
+                data.put(TradeState.KEY, staged.copy());
             }
             if (!player.cocoheart$hasPlayerFile) {
                 var folder = level.getServer().getPlayerList().playerIo.getPlayerDir().toPath();
@@ -888,6 +891,8 @@ public final class ItemHandoffs {
             if (level.noSave()) return;
             if (!problems.isEmpty()) throw new IllegalStateException(problems.getReport());
             level.getServer().cocoheart$items.groups.record(updates);
+            // 有些载具路径在准备快照后决定不交接，不能提前改变玩家的正式标记。
+            if (stagedTrades != null) stagedTrades.forEach((user, state) -> user.cocoheart$tradeState = state);
         }
     }
 }

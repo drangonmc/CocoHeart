@@ -48,7 +48,7 @@ def run(args):
         if role:
             player = target / world / "players/data" / (str(item_trial.profile(role))+".dat")
             if label == "noProof":
-                proof = target / world / "players/cocoheart-trade-checks" / (player.stem + ".nbt")
+                proof = target / world / "cocoheart-trade-checks" / (player.stem + ".nbt")
                 proof.unlink()
             else:
                 saved = home / (version + ".copy")
