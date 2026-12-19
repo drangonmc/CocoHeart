@@ -54,9 +54,50 @@ def parse(event):
     start = int(stamp.replace(microsecond=0).timestamp()) * 10**9
     if fraction:
         start += int(fraction[1].ljust(9, "0"))
-    duration = re.fullmatch(r"PT(\d+)(?:\.(\d+))?S", value["duration"])
-    nanos = int(duration[1]) * 10**9 + int((duration[2] or "0").ljust(9, "0"))
+    duration = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)(?:\.(\d{1,9}))?S)?", value["duration"])
+    if not duration or not any(duration.groups()):
+        raise ValueError("无效的事件时长")
+    hours, minutes, seconds, fraction = duration.groups()
+    nanos = (int(hours or 0) * 3600 + int(minutes or 0) * 60 + int(seconds or 0)) * 10**9
+    nanos += int((fraction or "0").ljust(9, "0"))
     return Span(name, (value.get("eventThread") or {}).get("javaThreadId", -1), start, start + nanos)
+
+
+def union_ms(spans):
+    end = None
+    nanos = 0
+    for part in sorted(spans, key=lambda c: (c.start, -c.end)):
+        nanos += max(0, part.end - (part.start if end is None else max(part.start, end)))
+        end = part.end if end is None else max(end, part.end)
+    return round(nanos / 1e6, 4)
+
+
+def file_costs(parts):
+    rotations = [s for s in parts if s.name == "SaveFile.rotate"]
+    folders = [s for s in parts if s.name == "SaveFile.confirmDirectory"]
+    guards = [s for s in parts if s.name == "TradeGuard.confirm"]
+    result = {}
+    labels = {"playerForce": ("forceMs", "backupForceMs"),
+              "playerDirectoryForce": ("directoryForceMs", "backupDirectoryForceMs"),
+              "Files.createTempFile": ("tempMs", "backupTempMs"),
+              "Files.move": ("playerMoveMs", "backupMoveMs"),
+              "FileChannel.open": ("channelOpenMs", "backupChannelOpenMs"),
+              "SaveFile.confirmDirectory": ("directoryMethodMs", "backupDirectoryMethodMs")}
+    for part in parts:
+        if part.name not in labels or any(g.contains(part) for g in guards):
+            continue
+        if part.name == "FileChannel.open" and any(d.contains(part) for d in folders):
+            continue
+        backup = any(r.contains(part) for r in rotations)
+        key = labels[part.name][int(backup)]
+        result.setdefault(key, []).append(part)
+    values = {key: union_ms(spans) for key, spans in result.items()}
+    if guards:
+        values["tradeCheckMs"] = union_ms(guards)
+    values["playerForces"] = len(result.get("forceMs", []))
+    values["directoryCount"] = len(result.get("directoryForceMs", []))
+    values["backupDirectoryCount"] = len(result.get("backupDirectoryForceMs", []))
+    return values
 
 
 def summarize(calls, core, expected=3):
@@ -65,44 +106,36 @@ def summarize(calls, core, expected=3):
         raise ValueError(f"离线次数不符 {len(leaves)}")
     groups = {}
     for leave in leaves:
-        tick, = [c for c in calls if c.name == TICK and c.contains(leave)]
+        ticks = [c for c in calls if c.name == TICK and c.contains(leave)]
+        strict = core or expected is not None
+        if len(ticks) != 1 and strict:
+            raise ValueError("无法确定退出所属时段")
+        tick = ticks[0] if len(ticks) == 1 else leave
         # 新版退出走最终存档专用入口，旧版仍有 save。不要把外层入口和内部实现相加。
         direct = [c for c in calls if c.name == "PlayerDataStorage.cocoheart$save" and leave.contains(c)]
         saves = sorted(direct or [c for c in calls if c.name == SAVE and leave.contains(c)], key=lambda s: s.start)
         if not saves or any(a.end > b.start for a, b in zip(saves, saves[1:])):
-            raise ValueError("找不到完整、独立的玩家保存")
+            if strict:
+                raise ValueError("找不到完整、独立的玩家保存")
+            groups.setdefault(tick, []).append(dict(leaveMs=leave.ms(), incomplete=True))
+            continue
         parts = [c for c in calls if any(save.contains(c) for save in saves)]
-        # 如果硬链接不可用，轮换备份时还会复制并确认一次。这不算第二次提交主文件。
-        rotations = [s for s in parts if s.name == "SaveFile.rotate"]
-        main_forces = [s for s in parts if s.name == "playerForce" and not any(r.contains(s) for r in rotations)]
-        backup_forces = [s for s in parts if s.name == "playerForce" and s not in main_forces]
-
         def total(*names, spans=None):
-            selected = sorted((x for x in (parts if spans is None else spans) if x.name in names), key=lambda c: (c.start, -c.end))
-            # writeCompressed 的多个重载会彼此调用，只计算并集。
-            end = elapsed = 0
-            for part in selected:
-                elapsed += max(0, part.end - max(part.start, end))
-                end = max(end, part.end)
-            return round(elapsed / 1e6, 4)
+            return union_ms(c for c in (parts if spans is None else spans) if c.name in names)
 
-        if core and any(sum(save.contains(s) for s in main_forces) != 1 for save in saves):
+        writes = [dict(durationMs=save.ms(), **file_costs([c for c in parts if save.contains(c)])) for save in saves]
+        if core and any(part["playerForces"] != 1 for part in writes):
             raise ValueError("玩家档磁盘确认次数异常")
-        row = dict(leaveMs=leave.ms(), saveMs=total(SAVE, "PlayerDataStorage.cocoheart$save", spans=saves),
-                   saveCount=len(saves), lastSaveMs=saves[-1].ms(), priorSaveMs=round(sum(s.ms() for s in saves[:-1]), 4),
-                   playerForces=len(main_forces), forceMs=total("playerForce", spans=main_forces),
-                   encodeWriteMs=total("NbtIo.writeCompressed"),
-                   collectMs=total("PlayerDataStorage.cocoheart$collect"),
+        row = dict(leaveMs=leave.ms(), saveMs=union_ms(saves), writes=writes, saveCount=len(saves),
+                   lastSaveMs=saves[-1].ms(), priorSaveMs=union_ms(saves[:-1]),
+                   encodeWriteMs=total("NbtIo.writeCompressed"), collectMs=total("PlayerDataStorage.cocoheart$collect"),
                    snapshotMs=total("PlayerDataStorage.cocoheart$snapshot"),
                    receiptsMs=total("ItemHandoffs.beforePlayer", "ItemHandoffs.completePlayer"),
                    rotateMs=total("SaveFile.rotate"), otherForceMs=total("jdk.FileForce"))
-        if backup_forces:
-            row["backupForceMs"] = total("playerForce", spans=backup_forces)
-        for name, key in [("playerDirectoryForce", "directoryForceMs"), ("Files.move", "playerMoveMs"),
-                          ("Files.createTempFile", "tempMs"), ("FileChannel.open", "channelOpenMs"),
-                          ("SaveFile.replaceKeepingBackup", "publishMs")]:
-            if any(c.name == name for c in parts):
-                row[key] = total(name)
+        row.update(file_costs(parts))
+        row.setdefault("forceMs", 0.0)  # 旧数据接口，展示时必须配合确认次数。
+        if any(c.name == "SaveFile.replaceKeepingBackup" for c in parts):
+            row["publishMs"] = total("SaveFile.replaceKeepingBackup")
         # writeCompressed 同时包含打开、编码和实际写入。只算它内部同线程的操作。
         encodes = [c for c in parts if c.name == "NbtIo.writeCompressed"]
         if encodes:
@@ -131,12 +164,15 @@ def summarize(calls, core, expected=3):
                 if any(c.name == name for c in children):
                     row[key] = total(name, spans=children)
         row["beforeSaveMs"] = round((saves[0].start - leave.start) / 1e6, 4)
+        row["betweenSaveMs"] = round(sum(b.start - a.end for a, b in zip(saves, saves[1:])) / 1e6, 4)
+        row["afterSaveMs"] = round((leave.end - saves[-1].end) / 1e6, 4)
         groups.setdefault(tick, []).append(row)
     result = []
     for tick, rows in groups.items():
         pauses = sum(max(0, min(tick.end, p.end) - max(tick.start, p.start))
                      for p in calls if p.name == "jdk.GCPhasePause")
-        result.append(dict(connectionMs=tick.ms(), gcOverlapMs=round(pauses / 1e6, 4), players=rows))
+        result.append(dict(connectionMs=tick.ms() if tick.name == TICK else None,
+                           gcOverlapMs=round(pauses / 1e6, 4), players=rows))
     return result
 
 
@@ -156,19 +192,33 @@ def readable(groups):
     if not players:
         raise ValueError("没有完整的退出记录")
     rows = sorted(players, key=lambda p: p["leaveMs"], reverse=True)
-    longest = max(groups, key=lambda g: g["connectionMs"])
-    lines = [
-        f"共 {len(players)} 次退出，涉及 {len(groups)} 个连接处理时段。耗时单位均为毫秒。",
-        f"最长连接处理时段 {longest['connectionMs']:.2f}，含 {len(longest['players'])} 次退出，"
-        f"与内存回收暂停重叠 {longest['gcOverlapMs']:.2f}。",
-        "以下按单人退出耗时排列，最多列出 10 次。缺少记录的项目显示未测。",
-    ]
+    complete = [g for g in groups if g.get("connectionMs") is not None]
+    lines = [f"共 {len(players)} 次退出，涉及 {len(complete)} 个完整连接处理时段。耗时单位均为毫秒。"]
+    if complete:
+        longest = max(complete, key=lambda g: g["connectionMs"])
+        lines.append(f"最长连接处理时段 {longest['connectionMs']:.2f}，含 {len(longest['players'])} 次退出，"
+                     f"与内存回收暂停重叠 {longest['gcOverlapMs']:.2f}。")
+    if len(groups) != len(complete):
+        lines.append(f"{len(groups)-len(complete)} 次未找到连接时段，单独列出，不参与最长时段比较。")
+    lines.append("以下按退出用时排列，最多展示 10 次。保存记录属于同一线程和时段，无法区分插件代存的其他角色。")
+
     def amount(row, key):
-        return "未测" if key not in row else f"{row[key]:.2f}"
+        return "未测" if row.get(key) is None else f"{row[key]:.2f}"
     for index, row in enumerate(rows[:10], 1):
         lines.append(f"{index}. 退出 {amount(row, 'leaveMs')}，进入保存前 {amount(row, 'beforeSaveMs')}，"
                      f"玩家档 {amount(row, 'saveMs')}，统计 {amount(row, 'statisticsMs')}，"
                      f"进度 {amount(row, 'advancementsMs')}。")
+        if row.get("incomplete"):
+            lines.append("   未记录到完整保存。请检查是否禁用了保存、发生写入错误或记录提前结束。")
+            continue
+        if any(w["playerForces"] != 1 for w in row["writes"]):
+            lines.append("   无法确认每次写入是否落盘，请结合服务端错误日志和记录设置核查。")
+        lines.append(f"   保存间隔（两次之间）合计 {amount(row, 'betweenSaveMs')}，最后一次保存后 {amount(row, 'afterSaveMs')}（含统计和进度）。")
+        for number, w in enumerate(row["writes"], 1):
+            lines.append(f"   第 {number} 次 {w['durationMs']:.2f}，主文件确认 {amount(w, 'forceMs')}，"
+                         f"创建 {amount(w, 'tempMs')}，打开通道 {amount(w, 'channelOpenMs')}，移动 {amount(w, 'playerMoveMs')}，"
+                         f"目录确认 {amount(w, 'directoryForceMs')}，备份目录确认 {amount(w, 'backupDirectoryForceMs')}，"
+                         f"交易核对 {amount(w, 'tradeCheckMs')}。")
         lines.append(f"   玩家档共 {row['saveCount']} 次，前面各次合计 {row['priorSaveMs']:.2f}，最后一次 {row['lastSaveMs']:.2f}。")
         lines.append(f"   收集数据 {amount(row, 'collectMs')}，准备临时文件 {amount(row, 'tempMs')}，打开文件通道 {amount(row, 'channelOpenMs')}，"
                      f"移动文件 {amount(row, 'playerMoveMs')}。")
@@ -205,7 +255,7 @@ if __name__ == "__main__":
         try:
             groups = measure(args.recording, False, expected=None)
             print(readable(groups))
-        except (OSError, subprocess.CalledProcessError, KeyError, ValueError) as failure:
+        except (OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, OverflowError) as failure:
             parser.exit(2, "未能读取完整退出记录。请核对 JDK 25 的 jfr 命令、文件与采样范围。\n")
     else:
         print(json.dumps(measure(args.recording, False, expected=None), indent=2))

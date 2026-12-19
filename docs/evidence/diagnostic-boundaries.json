@@ -1,0 +1,372 @@
+{
+  "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+  "beforeErrors": 3,
+  "beforeFailedAssertions": 1,
+  "quickLogin": [
+    true,
+    true
+  ],
+  "samples": {
+    "exit-more": {
+      "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+      "recording": "6f04d8654f90b07c6dbbc939044d8b12f98d07adae188f6df0df0327ba44de4a",
+      "checks": {
+        "regionClock": "JFR",
+        "elapsedMs": 454.79,
+        "playersMs": [
+          109.0592,
+          102.25,
+          123.3802,
+          119.3457
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 456,
+          "2": 51,
+          "3": 50
+        },
+        "competingForces": 0,
+        "overlap": false
+      },
+      "saveOnQuit": true,
+      "example": {
+        "leaveMs": 109.0592,
+        "saveMs": 93.6174,
+        "writes": [
+          {
+            "durationMs": 49.4714,
+            "tempMs": 0.5886,
+            "channelOpenMs": 0.0621,
+            "forceMs": 35.32,
+            "backupMoveMs": 0.4383,
+            "playerMoveMs": 0.3062,
+            "directoryMethodMs": 0.0014,
+            "tradeCheckMs": 0.0088,
+            "playerForces": 1,
+            "directoryCount": 0,
+            "backupDirectoryCount": 0
+          },
+          {
+            "durationMs": 44.146,
+            "tempMs": 0.3808,
+            "channelOpenMs": 0.0772,
+            "forceMs": 36.4975,
+            "backupMoveMs": 0.4999,
+            "playerMoveMs": 0.3309,
+            "directoryMethodMs": 0.0023,
+            "tradeCheckMs": 0.0016,
+            "playerForces": 1,
+            "directoryCount": 0,
+            "backupDirectoryCount": 0
+          }
+        ],
+        "saveCount": 2,
+        "lastSaveMs": 44.146,
+        "priorSaveMs": 49.4714,
+        "encodeWriteMs": 14.6334,
+        "collectMs": 0.0008,
+        "snapshotMs": 2.8141,
+        "receiptsMs": 0.1469,
+        "rotateMs": 1.5978,
+        "otherForceMs": 0,
+        "tempMs": 0.9694,
+        "channelOpenMs": 0.1393,
+        "forceMs": 71.8175,
+        "backupMoveMs": 0.9382,
+        "playerMoveMs": 0.6371,
+        "directoryMethodMs": 0.0037,
+        "tradeCheckMs": 0.0104,
+        "playerForces": 2,
+        "directoryCount": 0,
+        "backupDirectoryCount": 0,
+        "publishMs": 90.2193,
+        "compressedTotalMs": 14.6334,
+        "playerLongWriteMs": 4.2729,
+        "playerOpenMs": 8.4079,
+        "statisticsMs": 5.1405,
+        "statisticsOpenMs": 0.1547,
+        "statisticsCloseMs": 0.1358,
+        "statisticsMoveMs": 0.4464,
+        "advancementsMs": 2.5231,
+        "advancementOpenMs": 0.29,
+        "advancementCloseMs": 0.1233,
+        "beforeSaveMs": 0.9633,
+        "betweenSaveMs": 0.0622,
+        "afterSaveMs": 14.4163
+      },
+      "saveCounts": [
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "exit-peak": {
+      "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+      "recording": "f4a129554848708695722d9618eb284488ebae42a5c0a41520c18eb305ccee4e",
+      "checks": {
+        "regionClock": "JFR",
+        "elapsedMs": 1290.04,
+        "playersMs": [
+          350.1869,
+          323.5384,
+          295.1687,
+          320.2009
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 1291,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 43,
+        "overlap": false
+      },
+      "saveOnQuit": true,
+      "example": {
+        "leaveMs": 350.1869,
+        "saveMs": 333.9471,
+        "writes": [
+          {
+            "durationMs": 198.2468,
+            "tempMs": 0.506,
+            "channelOpenMs": 0.0629,
+            "forceMs": 63.7776,
+            "backupMoveMs": 0.4607,
+            "playerMoveMs": 0.3676,
+            "directoryMethodMs": 0.0017,
+            "tradeCheckMs": 0.0086,
+            "playerForces": 1,
+            "directoryCount": 0,
+            "backupDirectoryCount": 0
+          },
+          {
+            "durationMs": 135.7003,
+            "tempMs": 0.438,
+            "channelOpenMs": 0.0597,
+            "forceMs": 32.845,
+            "backupMoveMs": 0.505,
+            "playerMoveMs": 0.2702,
+            "directoryMethodMs": 0.0021,
+            "tradeCheckMs": 0.0014,
+            "playerForces": 1,
+            "directoryCount": 0,
+            "backupDirectoryCount": 0
+          }
+        ],
+        "saveCount": 2,
+        "lastSaveMs": 135.7003,
+        "priorSaveMs": 198.2468,
+        "encodeWriteMs": 230.2234,
+        "collectMs": 0.0007,
+        "snapshotMs": 2.7233,
+        "receiptsMs": 0.1484,
+        "rotateMs": 1.7067,
+        "otherForceMs": 0,
+        "tempMs": 0.944,
+        "channelOpenMs": 0.1226,
+        "forceMs": 96.6226,
+        "backupMoveMs": 0.9657,
+        "playerMoveMs": 0.6378,
+        "directoryMethodMs": 0.0038,
+        "tradeCheckMs": 0.01,
+        "playerForces": 2,
+        "directoryCount": 0,
+        "backupDirectoryCount": 0,
+        "publishMs": 330.6039,
+        "compressedTotalMs": 230.2234,
+        "playerLongWriteMs": 115.6527,
+        "playerOpenMs": 108.2393,
+        "statisticsMs": 5.3757,
+        "statisticsOpenMs": 0.1503,
+        "statisticsCloseMs": 0.1371,
+        "statisticsMoveMs": 0.5809,
+        "advancementsMs": 2.4515,
+        "advancementOpenMs": 0.2135,
+        "advancementCloseMs": 0.1224,
+        "beforeSaveMs": 1.1059,
+        "betweenSaveMs": 0.0815,
+        "afterSaveMs": 15.0524
+      },
+      "saveCounts": [
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "exit-remote": {
+      "program": "4d7419d8876b1a492f7cd135989e9d9401f359cd92ec6c7b66e59891f84110e3",
+      "recording": "13616fbd539e6e056fb63bce3973a8f9dfbaf158bddf3065949c73c15815eb42",
+      "checks": {
+        "regionClock": "JFR",
+        "elapsedMs": 359.4,
+        "playersMs": [
+          136.3692,
+          132.7485,
+          180.9135,
+          170.1079
+        ],
+        "batchSizes": [
+          2,
+          1,
+          1
+        ],
+        "largestIntervalMs": {
+          "1": 356,
+          "2": 136,
+          "3": 140
+        },
+        "competingForces": 10,
+        "overlap": true
+      },
+      "saveOnQuit": false,
+      "example": {
+        "leaveMs": 136.3692,
+        "saveMs": 102.5641,
+        "writes": [
+          {
+            "durationMs": 102.5641,
+            "tempMs": 3.4966,
+            "channelOpenMs": 0.1207,
+            "forceMs": 19.6098,
+            "backupMoveMs": 0.82,
+            "playerMoveMs": 0.7147,
+            "directoryMethodMs": 0.0039,
+            "tradeCheckMs": 0.0157,
+            "playerForces": 1,
+            "directoryCount": 0,
+            "backupDirectoryCount": 0
+          }
+        ],
+        "saveCount": 1,
+        "lastSaveMs": 102.5641,
+        "priorSaveMs": 0,
+        "encodeWriteMs": 71.6892,
+        "collectMs": 0.0007,
+        "snapshotMs": 4.3778,
+        "receiptsMs": 0.186,
+        "rotateMs": 1.3566,
+        "otherForceMs": 0,
+        "tempMs": 3.4966,
+        "channelOpenMs": 0.1207,
+        "forceMs": 19.6098,
+        "backupMoveMs": 0.82,
+        "playerMoveMs": 0.7147,
+        "directoryMethodMs": 0.0039,
+        "tradeCheckMs": 0.0157,
+        "playerForces": 1,
+        "directoryCount": 0,
+        "backupDirectoryCount": 0,
+        "publishMs": 97.2935,
+        "compressedTotalMs": 71.6892,
+        "playerLongWriteMs": 48.0515,
+        "playerOpenMs": 20.6986,
+        "statisticsMs": 12.1223,
+        "statisticsOpenMs": 1.6402,
+        "statisticsCloseMs": 0.1949,
+        "statisticsMoveMs": 2.6749,
+        "advancementsMs": 4.4868,
+        "advancementOpenMs": 0.371,
+        "advancementCloseMs": 0.2271,
+        "beforeSaveMs": 1.7548,
+        "betweenSaveMs": 0,
+        "afterSaveMs": 32.0503
+      },
+      "saveCounts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "exit-folia": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "recording": "520f879ea680f654a8ae655433cca67658cc6082367af8e51eedd271c2ece258",
+      "checks": {
+        "regionClock": "JFR",
+        "elapsedMs": 2513.57,
+        "playersMs": [
+          822.1832,
+          620.5116,
+          623.7552,
+          446.0761
+        ],
+        "batchSizes": [
+          4
+        ],
+        "largestIntervalMs": {
+          "1": 2515,
+          "2": 51,
+          "3": 51
+        },
+        "competingForces": 31,
+        "overlap": false
+      },
+      "saveOnQuit": false,
+      "example": {
+        "leaveMs": 822.1832,
+        "saveMs": 397.7114,
+        "writes": [
+          {
+            "durationMs": 397.7114,
+            "tempMs": 0.5166,
+            "playerMoveMs": 1.0942,
+            "playerForces": 0,
+            "directoryCount": 0,
+            "backupDirectoryCount": 0
+          }
+        ],
+        "saveCount": 1,
+        "lastSaveMs": 397.7114,
+        "priorSaveMs": 0,
+        "encodeWriteMs": 392.5726,
+        "collectMs": 0,
+        "snapshotMs": 0,
+        "receiptsMs": 0,
+        "rotateMs": 0,
+        "otherForceMs": 0,
+        "tempMs": 0.5166,
+        "playerMoveMs": 1.0942,
+        "playerForces": 0,
+        "directoryCount": 0,
+        "backupDirectoryCount": 0,
+        "forceMs": 0,
+        "compressedTotalMs": 392.5726,
+        "playerLongWriteMs": 53.7563,
+        "playerOpenMs": 235.9147,
+        "statisticsMs": 219.5961,
+        "statisticsOpenMs": 215.5217,
+        "statisticsCloseMs": 0.2148,
+        "advancementsMs": 195.8939,
+        "advancementOpenMs": 150.5982,
+        "advancementCloseMs": 0.2159,
+        "beforeSaveMs": 0.6972,
+        "betweenSaveMs": 0,
+        "afterSaveMs": 423.7746
+      },
+      "saveCounts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}
