@@ -107,3 +107,30 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 
          if (old.isEmpty()) {
              this.onEmptySlices(sectionX, sectionZ);
+diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+--- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
++++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+@@ -1216,11 +1216,19 @@
+         // Folia start - region threading
+         java.util.concurrent.CompletableFuture<Boolean> ret = new java.util.concurrent.CompletableFuture<>();
+         java.util.function.Consumer<Entity> run = (Entity nmsEntity) -> {
++            // CocoHeart: the caller may be async. Fire the event only after reaching the player's owner.
++            final TeleportCause reason = cause == null ? TeleportCause.UNKNOWN : cause;
++            final Location target = nmsEntity instanceof net.minecraft.server.level.ServerPlayer player
++                ? cn.hotcoco.cocoheart.entities.PlayerTravel.review(player, locationClone, reason) : locationClone;
++            if (target == null) {
++                ret.complete(Boolean.FALSE);
++                return;
++            }
+             boolean success = nmsEntity.teleportAsync(
+-                ((CraftWorld)locationClone.getWorld()).getHandle(),
+-                new net.minecraft.world.phys.Vec3(locationClone.getX(), locationClone.getY(), locationClone.getZ()),
+-                locationClone.getYaw(), locationClone.getPitch(), net.minecraft.world.phys.Vec3.ZERO,
+-                cause == null ? TeleportCause.UNKNOWN : cause,
++                ((CraftWorld)target.getWorld()).getHandle(),
++                new net.minecraft.world.phys.Vec3(target.getX(), target.getY(), target.getZ()),
++                target.getYaw(), target.getPitch(), net.minecraft.world.phys.Vec3.ZERO,
++                reason,
+                 Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS, // preserve behavior with old API: dismount the entity so it can teleport
+                 (Entity entityTp) -> {
+                     ret.complete(Boolean.TRUE);
