@@ -432,6 +432,10 @@ def describe(row):
         show_process(process)
     for reason in row["warnings"]:
         print("需查 ·", reason)
+    if (row["warnings"] == ["没有有效地区统计"] and peak.get("regions") == peak["online"] == 0
+            and row["totals"]["joins"] == row["totals"]["quits"] == row["totals"]["kicks"] == 0):
+        print("所有采样均未见活跃地区。空服重开时可能没有区块在运转。本次已确认游戏正常保存退出，"
+              "缺少地区读数，无法验收。请在另一次试验中让白名单测试角色进服后再看。")
     print("只复核本次采样。时长、在线读数和人工负载标记不能证明真实业务、高峰稳定性或迁服通过。")
 
 

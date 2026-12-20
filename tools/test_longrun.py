@@ -56,6 +56,27 @@ class LongrunReportTest(unittest.TestCase):
         self.write()
         return report.analyze(self.folder)
 
+    def test_empty_reopen_keeps_failure_status_but_explains_missing_regions(self):
+        for row in self.rows:
+            row.update(phase="idle", regions=0, missing=0, online=0, joins=0, quits=0, slowSamples=0)
+            row.update({key: -1 for key in report.REGION_VALUES})
+        self.write()
+        result = report.analyze(self.folder)
+        self.assertFalse(result["intact"] or result["targetAccepted"])
+        self.assertEqual(result["warnings"], ["没有有效地区统计"])
+        self.assertEqual(result["durationTier"], "未确认")
+        for fault in ("none", "player", "save", "partial"):
+            with self.subTest(fault=fault):
+                self.rows[-1]["joins"] = int(fault == "player")
+                self.end["saveErrors"] = int(fault == "save")
+                self.rows[-1].update(regions=int(fault == "partial"), missing=int(fault == "partial"))
+                self.write()
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    self.assertEqual(report.main([str(self.folder)]), 3)
+                self.assertEqual("所有采样均未见活跃地区" in out.getvalue(), fault == "none")
+                self.assertIn("没有有效地区统计", out.getvalue())
+
     def test_short_clean_read_only(self):
         self.write()
         before = {p: (report.digest(p), p.stat().st_mtime_ns) for p in self.folder.iterdir()}
