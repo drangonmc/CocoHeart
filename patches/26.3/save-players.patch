@@ -247,7 +247,23 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          this.isChangingDimension = true;
          origin.removePlayerImmediately(this, RemovalReason.CHANGED_DIMENSION);
          // reset player if needed, only after removal from world
-@@ -1885,6 +1908,7 @@
+@@ -1834,9 +1857,12 @@
+                         return;
+                     }
+
+-                    boolean isRespawnAnchor = respawnWorld.getBlockState(respawnConfig.respawnData.pos()).is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR);
+-                    boolean isBed = respawnWorld.getBlockState(respawnConfig.respawnData.pos()).is(net.minecraft.tags.BlockTags.BEDS);
+-                    usedRespawnAnchor[0] = !alive && isRespawnAnchor;
++                    // The block lookup already decided whether this death uses a charge. Run it once on the anchor region.
++                    Runnable consume = spawnPos.consumeAnchorCharge();
++                    if (consume != null) {
++                        consume.run();
++                    }
++                    usedRespawnAnchor[0] = !alive && spawnPos.isAnchorSpawn();
+
+                     // finished now, pass the location on
+                     spawnPosComplete.complete(
+@@ -1885,6 +1911,7 @@
 
      @Override
      public void preChangeDimension() {
@@ -255,7 +271,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          super.preChangeDimension();
          this.stopUsingItem();
      }
-@@ -2361,7 +2385,7 @@
+@@ -2361,7 +2388,7 @@
 
      @Override
      public OptionalInt openMenu(final @Nullable MenuProvider provider) {
@@ -264,7 +280,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
              return OptionalInt.empty();
          }
 
-@@ -2709,6 +2733,7 @@
+@@ -2709,6 +2736,7 @@
 
      public void restoreFrom(final ServerPlayer oldPlayer, final boolean restoreAll) {
          this.wardenSpawnTracker = oldPlayer.wardenSpawnTracker;
@@ -272,7 +288,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerPl
          this.chatSession = oldPlayer.chatSession;
          this.gameMode.setGameModeForPlayer(oldPlayer.gameMode.getGameModeForPlayer(), oldPlayer.gameMode.getPreviousGameModeForPlayer());
          this.onUpdateAbilities();
-@@ -3262,6 +3287,9 @@
+@@ -3262,6 +3290,9 @@
      @Override
      public @Nullable ItemEntity drop(final ItemStack itemStack, final boolean thrownFromHand, final Prediction prediction, final boolean callEvent, final java.util.function.@Nullable Consumer<org.bukkit.entity.Item> entityOperation) { // Paper - Extend dropItem API
          ItemEntity entity = super.drop(itemStack, thrownFromHand, prediction, callEvent, entityOperation); // Paper - Extend dropItem API
