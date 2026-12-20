@@ -4,13 +4,13 @@ import re
 EXPECTED = {"build": (408, 270), "refill": (604, 270), "verify": (400, 30)}
 
 
-def inspect(text, stage):
+def inspect(text, stage, *, expected=None):
     found = re.findall(r"BASE_RESULT (\d+) region=(\d+) warm=(\d+) ticks=(\d+) checks=(\d+) diff=(\d+)"
                        r" first=(\d+) last=(\d+) median=(\d+) p95=(\d+) p99=(\d+) max=(\d+) over=(\d+)", text)
     rows = []
     for match in found:
         i, region, warm, ticks, count, failures, first, end, median, p95, p99, maximum, over = map(int, match)
-        checks, duration = EXPECTED[stage]
+        checks, duration = EXPECTED[stage] if expected is None else expected
         if (count != checks or ticks != duration or warm < 40 or warm >= 600
                 or not 0 < median <= p95 <= p99 <= maximum
                 or not 0 <= over <= ticks or not 0 < first < end):

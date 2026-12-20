@@ -18,7 +18,8 @@ def add_drill(folder, root, cp):
     classes = root / "drill-classes"
     source = reference.SOURCES / "java/cn/hotcoco/cocoheart/verify"
     subprocess.run(["javac", "--release", "25", "-encoding", "utf8", "-proc:none", "-cp", cp, "-d", classes,
-                    source / "MachineTrial.java", source / "BaseMachines.java", source / "BaseDrill.java"], check=True)
+                    source / "MachineTrial.java", source / "BaseMachines.java",
+                    source / "BaseRound.java", source / "BaseDrill.java"], check=True)
     plugin = folder / base_drill.PLUGIN
     with ZipFile(plugin, "x") as bundle:
         bundle.writestr(ZipInfo("plugin.yml"), "name: CocoHeartBases\nversion: '1.0.0'\napi-version: '26.3'\n"
@@ -32,7 +33,7 @@ def add_drill(folder, root, cp):
     longrun.create_json(folder / "drill.json", dict(format=1, program=longrun.check_files(folder)["program"],
                         cache=reference.BASE["mojang"]["serverSha256"], protocol=reference.BASE["mojang"]["protocolVersion"],
                         plugin=longrun.digest(plugin), plan=base_plan.signature(batch_fuel=True)))
-    for name in ("base_drill.py", "base_samples.py", "peak_reader.py", "trial_protocol.py"):
+    for name in ("base_drill.py", "base_actors.py", "base_samples.py", "peak_reader.py", "trial_protocol.py"):
         shutil.copyfile(reference.ROOT / "tools" / name, folder / name)
     shutil.copyfile(reference.ROOT / "docs/base-drill.md", folder / "BASES.md")
     for suffix in (".cmd", ".sh"):
