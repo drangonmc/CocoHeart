@@ -63,23 +63,28 @@ def files(folder):
         raise ValueError("读取期间候选发生变化")
     for name in SCRIPTS:
         contents[name] = launcher.script(name, jar.name)
-    contents["SHA256SUMS"] = "".join(
-        hashlib.sha256(contents[n]).hexdigest() + "  " + n + "\n" for n in sorted(contents)
-    ).encode("utf8")
+    contents["SHA256SUMS"] = hashes(contents)
     return contents
 
 
+def hashes(contents):
+    return "".join(hashlib.sha256(contents[n]).hexdigest() + "  " + n + "\n" for n in sorted(contents)).encode("utf8")
+
+
 def build(folder, target):
-    contents = files(folder)
+    return write_zip(target, FOLDER, files(folder))
+
+
+def write_zip(target, prefix, contents):
     with ZipFile(target, "x") as out:
         for name, data in sorted(contents.items()):
-            info = ZipInfo(f"{FOLDER}/{name}")
+            info = ZipInfo(f"{prefix}/{name}")
             info.create_system = 3
             info.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16
             out.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=6)
     with ZipFile(target) as out:
-        if out.namelist() != [f"{FOLDER}/{n}" for n in sorted(contents)] or any(
-                out.read(f"{FOLDER}/{n}") != body for n, body in contents.items()):
+        if out.namelist() != [f"{prefix}/{n}" for n in sorted(contents)] or any(
+                out.read(f"{prefix}/{n}") != body for n, body in contents.items()):
             raise ValueError("成品回读失败")
     with target.open("rb") as archive:
         return hashlib.file_digest(archive, "sha256").hexdigest()

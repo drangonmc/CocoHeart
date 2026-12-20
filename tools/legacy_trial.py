@@ -66,13 +66,16 @@ class Client(player_trial.LocalPlayer):
                 packet.getvalue()))
 
 
-def observe(log, process, port, *, actors=ACTORS, client_type=Client, ready="LEGACY_READY count=", done="LEGACY_DONE ", timeout=120, confirmations=2):
+def observe(log, process, port, *, actors=ACTORS, client_type=Client, ready="LEGACY_READY count=", done="LEGACY_DONE ", timeout=120, confirmations=2,
+            failure_marker=None):
     end = time.monotonic() + timeout
     with ExitStack() as stack:
         clients = {}
         completed = None
         while time.monotonic() < end and process.poll() is None:
             text = log.read_text("utf-8", errors="replace")
+            if failure_marker and failure_marker in text:
+                raise RuntimeError(f"试验未完成 {failure_marker} 见 {log}")
             if "generated an exception" in text or "Error occurred while enabling" in text:
                 raise RuntimeError(f"试验插件异常 {log}")
             if ready not in text or "Done (" not in text:

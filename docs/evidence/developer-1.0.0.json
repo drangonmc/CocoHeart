@@ -1,0 +1,187 @@
+{
+  "platform": "Windows x64, Microsoft JDK 25.0.4+7",
+  "release": "1.0.0",
+  "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+  "server": "e96b9f070a72cce6b942c6e41366d40f62c535d02050c36d21fd7246b1864f50",
+  "plugin": "62c3221a1442665f41e8422f74d4fff47259709edf56f34150f61e76efd7578a",
+  "apiClasses": 2435,
+  "apiIndex": "b0382259da52c47aa01ed2f929916701b3f32cda09fa7e5924b44244de9b467c",
+  "compiled": {
+    "server": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+    "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "compileSha256": [
+      "62c3221a1442665f41e8422f74d4fff47259709edf56f34150f61e76efd7578a",
+      "62c3221a1442665f41e8422f74d4fff47259709edf56f34150f61e76efd7578a",
+      "62c3221a1442665f41e8422f74d4fff47259709edf56f34150f61e76efd7578a"
+    ],
+    "rejectedOverwrite": true
+  },
+  "gradle": {
+    "gradle": "9.8.1",
+    "dependencies": {
+      "adventure-api.jar": "7e52fe7190be3e87b3b3f71712cfa12315fcd27109f302a7b440c12f01fae827",
+      "adventure-key.jar": "0184d173200e2eef8fbc791f622d1d58fd459f8930c616b5a4fe79e83eda6c55",
+      "bungeecord-chat.jar": "ce930b3ee048520a0ab538eb8d1627b301367fc1b300837235387aded6d89ba1",
+      "folia-api.jar": "ce9a0d7651ffd7b81f0d76f3e70f259614104df47efc80e54afd8438002ba664"
+    },
+    "output": "0d00d66dd84eef5e5f52118142f839e22248f490a22e91838249a477773e8a51",
+    "files": [
+      "META-INF/MANIFEST.MF",
+      "cn/hotcoco/cocoheart/example/RegionHello.class",
+      "plugin.yml"
+    ]
+  },
+  "descriptors": {
+    "api": {
+      "evidence": [
+        "_DONE api PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true"
+      ],
+      "serverLog": "49a35be138fe7da2c0803208323aba50c4b419acd9896c44ccd12832504db397"
+    },
+    "paperapi": {
+      "evidence": [
+        "_DONE paperapi PASS brand=hotcoco:cocoheart folia=true paper=false identity=true spigot=true global=true region=true data=true"
+      ],
+      "serverLog": "158d9bfd2ec8c3acaa6de386d247f8b24ee0605041ffd28c16af9a23e47f208e"
+    }
+  },
+  "exampleTrials": [
+    {
+      "brand": "CocoHeart",
+      "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+      "plugin": "62c3221a1442665f41e8422f74d4fff47259709edf56f34150f61e76efd7578a",
+      "sessions": [
+        {
+          "phase": "first",
+          "replies": {
+            "CocoWest": [
+              "你好，CocoWest！"
+            ],
+            "CocoEast": [
+              "没有使用权限。",
+              "权限已变更，问候已取消。"
+            ]
+          },
+          "regions": 2,
+          "log": "ce2429d1de21594fb2fbd70369dee2b9e28f446331f711549f85748644484c99"
+        },
+        {
+          "phase": "restart",
+          "replies": {
+            "CocoWest": [
+              "你好，CocoWest！"
+            ],
+            "CocoEast": [
+              "没有使用权限。",
+              "权限已变更，问候已取消。"
+            ]
+          },
+          "regions": 2,
+          "log": "c00eaf139870d23c3820743a4a02402d9f9382afad65eb7c9c5ef436ed8a7c9a"
+        }
+      ]
+    },
+    {
+      "brand": "Folia",
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "plugin": "62c3221a1442665f41e8422f74d4fff47259709edf56f34150f61e76efd7578a",
+      "sessions": [
+        {
+          "phase": "first",
+          "replies": {
+            "CocoWest": [
+              "你好，CocoWest！"
+            ],
+            "CocoEast": [
+              "没有使用权限。",
+              "权限已变更，问候已取消。"
+            ]
+          },
+          "regions": 2,
+          "log": "d6fbbda626ce91477221705824e153589731880861f2118d9ee2ba99240b5c2f"
+        },
+        {
+          "phase": "restart",
+          "replies": {
+            "CocoWest": [
+              "你好，CocoWest！"
+            ],
+            "CocoEast": [
+              "没有使用权限。",
+              "权限已变更，问候已取消。"
+            ]
+          },
+          "regions": 2,
+          "log": "f290aa83265909fbad26df700322956d74fa2c6ac2ab0cd770ab4c03ece295ca"
+        }
+      ]
+    },
+    {
+      "brand": "CocoHeart",
+      "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+      "plugin": "0d00d66dd84eef5e5f52118142f839e22248f490a22e91838249a477773e8a51",
+      "sessions": [
+        {
+          "phase": "first",
+          "replies": {
+            "CocoWest": [
+              "你好，CocoWest！"
+            ],
+            "CocoEast": [
+              "没有使用权限。",
+              "权限已变更，问候已取消。"
+            ]
+          },
+          "regions": 2,
+          "log": "3495b01a1be982af22fea57d9d6539a5d5ac6a531c568c54f6e5a99f41cd86d9"
+        },
+        {
+          "phase": "restart",
+          "replies": {
+            "CocoWest": [
+              "你好，CocoWest！"
+            ],
+            "CocoEast": [
+              "没有使用权限。",
+              "权限已变更，问候已取消。"
+            ]
+          },
+          "regions": 2,
+          "log": "5cd91cc26284554c5e2e835651e5fa284d716b594f12c67354ddba38c16a283b"
+        }
+      ]
+    }
+  ],
+  "gameplay": {
+    "firstDay": "924a25c366e1bf1f3f9097a9ab728d5f157e3ceb8cc73475f31bd51f85735e7d",
+    "backupFiles": 71,
+    "hotbar": {
+      "7": "minecraft:stick x2",
+      "8": "minecraft:wooden_pickaxe x1",
+      "9": "minecraft:oak_planks x1"
+    },
+    "pickDamage": 8,
+    "pair": "6608bd43dbeffa7c2b4b7de477a1b15f0e477eaaf2ef10847b08bbdbc39b1606",
+    "claimGapMs": 5,
+    "afterRestart": [
+      {
+        "coal": 1,
+        "plank": 0,
+        "slots": {
+          "5": "minecraft:charcoal 1 0",
+          "6": "minecraft:stick 2 0",
+          "7": "minecraft:wooden_pickaxe 1 8"
+        }
+      },
+      {
+        "slots": {
+          "0": "minecraft:oak_planks 1 0",
+          "8": "minecraft:charcoal 1 0"
+        },
+        "coal": 1,
+        "plank": 1
+      }
+    ]
+  },
+  "targetAccepted": false
+}
