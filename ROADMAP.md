@@ -2,7 +2,13 @@
 
 目标是让 HotcocoServer 的老玩家换版本后还能找到自己的家，拿到原来的东西，照常开机器。人多时能看清哪里开始卡，出了故障能恢复，下一次换版能说明每项改动的去留。
 
-**第九阶段继续，已先行验证第十阶段的[旧维度导入](docs/stage10-import.md)。** [本地日志诊断](docs/diagnose.md)已可独立使用。 [持续验收进度](docs/qualification.md)单列正式条件和候选包实测。 [本轮进展](docs/stage9-matched-restore.md)包括拒写保档、交易簿配对、卖家回退、停机备份检查、四人退出计时、红石迟到和自然地形画面。仍需复测关联资料共同回退和目标机表现。[上一轮对照](docs/stage9-continuity.md)覆盖交易档迁移、错档拦截、上架前核对、名单错误、地图保存、合并时钟、断流绘制和 9.51 秒同区停顿。 新一轮[生产风险复查](docs/production-review.md)包含[实物入库](docs/intake.md)、[数据库进程恢复](docs/database-recovery.md)、[仓库维护](docs/maintenance.md)和[三款末影箱插件](docs/public-plugins.md)。已核对[卸载、拆箱、机械和回执服务](docs/handoff-verification.md)。[13 项复查](docs/stage9-review.md)已覆盖跨区双箱、半满溢出和写入途中停用。[压缩及退出测量](docs/flight-diagnosis.md)保留实际数据。[本轮复测](docs/stage9-lab.md)已将完整游戏服接入独立的本机数据库，核对同区两人交接、统计中断和[四人弱网收包](docs/reader-comparison.md)。[三地区与整套还原](docs/stage9-restore.md)已测 Windows 同盘等待、Velocity 和原版客户端、双地区停服还原及启动自检。[下一轮多人实测](docs/stage9-operations.md)覆盖多笔同价订单、16 件原插件与 Windows 对照环境、退出重复保存和真实像素。[上一轮工作](docs/stage9-safety.md)聚焦错时还原、退出取证、复杂地形和通用插件。旧套装停止作为主验收项。 [保护规则更换试验](docs/guard-recheck.md)记录两项服务同时参与时的移物结果。 [复审和容器保护](docs/stage9.md)记录已验证的保存、弱网与权限边界。 [专项复查](docs/stage8-closeout.md)记录本轮已解决的问题和前方地形仍不齐的场次。 [14 项反馈和第八阶段实测](docs/acceptance-8.md)记录中断恢复、玩家操作、地形接收及尚未完成的验收。[接手卡](docs/handoff.md)记录当前做到哪里、下一件事、用哪份包复测和哪些结论仍然缺证据。[性能实测](docs/performance.md)记录已测场景、效果和局限。若旧文档中的先后顺序与这里不同，以用户最新决定和这份路线图为准。
+## 当前执行顺序
+
+**先跑通一名普通玩家的完整生存流程。** 随后验证同世界多人同步、混合高峰和实际卡顿、生电与跑图、插件与服主体验、持续运行与迁服预演。每轮都要有可运行的成果，物品可靠和原版行为始终是通过条件。详见[以实际游玩为主的执行计划](docs/play-first.md)。
+
+## 历史阶段和证据索引
+
+下面保留按专题组织的研发记录，编号不再决定执行顺序。曾在第九阶段先行验证第十阶段的[旧维度导入](docs/stage10-import.md)。 [本地日志诊断](docs/diagnose.md)已可独立使用。 [持续验收进度](docs/qualification.md)单列正式条件和候选包实测。 [本轮进展](docs/stage9-matched-restore.md)包括拒写保档、交易簿配对、卖家回退、停机备份检查、四人退出计时、红石迟到和自然地形画面。仍需复测关联资料共同回退和目标机表现。[上一轮对照](docs/stage9-continuity.md)覆盖交易档迁移、错档拦截、上架前核对、名单错误、地图保存、合并时钟、断流绘制和 9.51 秒同区停顿。 新一轮[生产风险复查](docs/production-review.md)包含[实物入库](docs/intake.md)、[数据库进程恢复](docs/database-recovery.md)、[仓库维护](docs/maintenance.md)和[三款末影箱插件](docs/public-plugins.md)。已核对[卸载、拆箱、机械和回执服务](docs/handoff-verification.md)。[13 项复查](docs/stage9-review.md)已覆盖跨区双箱、半满溢出和写入途中停用。[压缩及退出测量](docs/flight-diagnosis.md)保留实际数据。[本轮复测](docs/stage9-lab.md)已将完整游戏服接入独立的本机数据库，核对同区两人交接、统计中断和[四人弱网收包](docs/reader-comparison.md)。[三地区与整套还原](docs/stage9-restore.md)已测 Windows 同盘等待、Velocity 和原版客户端、双地区停服还原及启动自检。[下一轮多人实测](docs/stage9-operations.md)覆盖多笔同价订单、16 件原插件与 Windows 对照环境、退出重复保存和真实像素。[上一轮工作](docs/stage9-safety.md)聚焦错时还原、退出取证、复杂地形和通用插件。旧套装停止作为主验收项。 [保护规则更换试验](docs/guard-recheck.md)记录两项服务同时参与时的移物结果。 [复审和容器保护](docs/stage9.md)记录已验证的保存、弱网与权限边界。 [专项复查](docs/stage8-closeout.md)记录本轮已解决的问题和前方地形仍不齐的场次。 [14 项反馈和第八阶段实测](docs/acceptance-8.md)记录中断恢复、玩家操作、地形接收及尚未完成的验收。[接手卡](docs/handoff.md)记录当前做到哪里、下一件事、用哪份包复测和哪些结论仍然缺证据。[性能实测](docs/performance.md)记录已测场景、效果和局限。若旧文档中的先后顺序与这里不同，以用户最新决定和这份路线图为准。
 
 ## 当前可复测的入口
 
