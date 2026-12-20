@@ -1,0 +1,69 @@
+{
+  "runs": {
+    "official": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "brand": "Folia",
+      "passed": false,
+      "logs": {
+        "anchor-seed": "f1c0aebae4ec6f0648e386abc10bf3ad153464dffcf80b7e4be82552c3317ac0",
+        "anchor-read": "ecfe8ef61a910854350dce11e90518710fa51c52a1329e9ac43d2430af950e71"
+      },
+      "charges": [
+        2,
+        2,
+        2
+      ],
+      "reopened": 2
+    },
+    "previous": {
+      "program": "ccb80cbf527e052878c8f150a26e77d0d11ae0995994e2beaf9a3185cd640771",
+      "brand": "CocoHeart",
+      "passed": false,
+      "logs": {
+        "anchor-seed": "6b74b300e47c6b4909d45646c8f9a641eb976263c83076bebe92efd9dd490d0c",
+        "anchor-read": "1d4c5ac0bd76f382b4465dfd815036de8c34d138ba1f770874306cc3300869f1"
+      },
+      "charges": [
+        2,
+        2,
+        2
+      ],
+      "reopened": 2
+    },
+    "candidate": {
+      "program": "cc1007621971e052088cc3036c4414e41357c79e3bcb5cc3264fe0a1a544da41",
+      "brand": "CocoHeart",
+      "passed": true,
+      "logs": {
+        "anchor-seed": "ee35d55e79ca1086090f9890d6e8ce9c64895cf05e60255041f00caedc834280",
+        "anchor-read": "cdc619c4901591759486da521c76111193a50fe0799e6d1a5d0354b16ba9041a"
+      },
+      "charges": [
+        2,
+        1,
+        0
+      ],
+      "reopened": 0
+    }
+  },
+  "application": {
+    "program": "cc1007621971e052088cc3036c4414e41357c79e3bcb5cc3264fe0a1a544da41",
+    "serverSha256": "4b5eb10c9899b3cb897aa79c93875046d3c78ca593227c1029a5ec6c54259de4",
+    "baseline": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "themes": 20,
+    "paths": 70,
+    "owned": 33,
+    "overlap": 0,
+    "orders": [
+      "forward",
+      "reverse",
+      "compiled-source"
+    ],
+    "byteDifferences": 0,
+    "touched": [
+      "save-players.patch"
+    ]
+  },
+  "platform": "Windows",
+  "targetAccepted": false
+}
