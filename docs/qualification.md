@@ -5,7 +5,7 @@
 | 服主关心的事 | 现在能证明的部分 | 仍需验收 |
 | --- | --- | --- |
 | 原版生存与生电 | [四地同时供料与两次重开](four-bases.md)、[原版对照](findings.md)、[合并时钟及冷启动](stage9-matched-restore.md) | 主城与大型生电、副本迁移、完整玩家流程，持续比对原版产量、时序和归属 |
-| 物品与进度 | [动物乘船与中断](cargo-riders.md)、[移动掉落物](drift-pickup.md)、 [跨区开窗与光标物品](menu-handoff.md)、[置物架和恢复](stage9-shelves.md)、[停服还原](stage9-matched-restore.md) | 关联资料共同回退、真实插件数据及备份系统的回退演练，异常不能自动补发 |
+| 物品与进度 | [主档、备份和漏斗读盘](wave-disk.md)、[动物乘船与中断](cargo-riders.md)、[移动掉落物](drift-pickup.md)、 [跨区开窗与光标物品](menu-handoff.md)、[置物架和恢复](stage9-shelves.md)、[停服还原](stage9-matched-restore.md) | 关联资料共同回退、真实插件数据及备份系统的回退演练，异常不能自动补发 |
 | 插件兼容与公平 | [异步传送取消和改写](player-teleport.md)、[回城实际结果](confirmed-spawn.md)、[接口与使用边界](plugin-api.md)、[容器规则](container-access.md)、[维护](maintenance.md) | 26.3 实际业务、领地与箱锁联调、停用途中取消及资源释放。原有 16 件仅保留历史记录 |
 | 数据库 | [两个独立消费者](two-counters.md)、[断库重连和配套备份](evidence/cargo-database.json)、[实物寄存](intake.md)、[回执组件](receipts.md)、[服务规划](shared-database.md) | 26.3 正式业务、跨服写回、停服排空和目标机整套数据库恢复 |
 | 200 人高峰 | [保护版四地个人存取](stage10-guard.md)、[较早的双边对照](base-drill-results.md)、[云端分档与心跳复核](peak-transport.md)。#195 同区重开两人超时，#202 的 7 场 200 人短测已完成，未再超时 | 主城、分散、生电、探索四组 200 人，记录官方同条件对照和最慢地区 |
