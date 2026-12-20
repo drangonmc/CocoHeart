@@ -376,6 +376,15 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/server/players/Player
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
+@@ -248,7 +248,7 @@
+     private double health = 20;
+     private boolean scaledHealth = false;
+     private double healthScale = 20;
+-    private CraftWorldBorder clientWorldBorder = null;
++    private volatile CraftWorldBorder clientWorldBorder = null;
+     private BorderChangeListener clientWorldBorderListener = this.createWorldBorderListener();
+     private long lastSaveTime; // Paper - getLastPlayed replacement API
+     private @Nullable CraftScoreboard scoreboardOverride;
 @@ -1388,7 +1388,22 @@
 
      @Override
