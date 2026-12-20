@@ -2,6 +2,8 @@
 
 为 HotcocoServer 开发的 Minecraft Java 版服务端核心。目标是几百名玩家能在同一个世界长期生存、建设和经营。人多时操作仍然跟手，机器照常工作，物品去向清楚，服主能定位问题和恢复。
 
+**开发者入口**　[构建 1.0.0](docs/release-build.md) · [核对程序指纹](docs/evidence/release-1.0.0.json) · [插件接口范围](docs/plugin-api.md)。目标为 Minecraft 26.3、Folia 31、Java 25。
+
 **单人生存和两人共箱都已在隔离环境跑通。** [开服与回退](docs/first-day-start.md) · [首日游玩、重开和恢复实测](docs/first-day.md) · [双人同箱实测](docs/shared-chest.md) · [开发顺序与六项标准](docs/play-first.md) · [正式服验收条件](docs/acceptance.md)
 
 **本版仅用于隔离演练。** 正式目标 200 人同时在线。历史 [#227 旧内容保护与分档记录](docs/stage10-guard.md)已用新世界测试。未达到目标 Linux 上的真实业务、客户端和持续运行条件。历史 [#195 与 #202 云端对照](docs/peak-transport.md)独立保留。

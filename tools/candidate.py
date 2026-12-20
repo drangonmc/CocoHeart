@@ -1,4 +1,4 @@
-"""在独立目录组装开发版，保留干净的 Folia 源码及其构建产物。"""
+"""在独立目录组装开发版或指定的 1.0 发行版，保留干净的 Folia 源码及其构建产物。"""
 import argparse
 import hashlib
 import json
@@ -69,6 +69,25 @@ def core_sources():
             yield source, source.relative_to(base)
 
 
+def release_info():
+    locked = reference.BASE["release"]
+    return dict(release=locked["version"], build=locked["build"], sourceDate=locked["sourceDate"])
+
+
+def jar_name(data):
+    # 不使用清单提供的路径。开发包和发布包只能对应各自固定的名称。
+    if any(k in data for k in ("release", "build", "sourceDate")):
+        if (type(data.get("build")) is not int
+                or any(data.get(key) != value for key, value in release_info().items())):
+            raise ValueError("产品版本、构建号或基线时间不符")
+        name = f"CocoHeart-{data['release']}-MC{reference.VERSION}.jar"
+    else:
+        name = f"CocoHeart-{reference.VERSION}-dev.jar"
+    if data.get("file", name) != name:
+        raise ValueError("文件名与版本不符")
+    return name
+
+
 def verified_jar(folder):
     data = json.loads((folder / "candidate.json").read_text(encoding="utf-8"))
     if data["base"] != reference.FOLIA["commit"] or not data["patches"]:
@@ -80,8 +99,20 @@ def verified_jar(folder):
         raise ValueError("修复内容有变化，请重新构建")
     if data.get("launcher") != launcher.inputs():
         raise ValueError("启动代码有变化，请重新构建")
-    jar = folder.resolve() / f"CocoHeart-{reference.VERSION}-dev.jar"
+    jar = folder.resolve() / jar_name(data)
     reference.check_file(jar, data["sha256"])
+    with ZipFile(jar) as archive:
+        attrs = archive.read("META-INF/MANIFEST.MF").splitlines()
+        if "release" in data:
+            required = [f"{name}: {value}" for name, value in launcher.release_fields().items()]
+            if not all([row for row in attrs if row.lower().startswith((v.split(":")[0].lower() + ":").encode())]
+                       == [v.encode("ascii")] for v in required):
+                raise ValueError("发布包版本标记不符")
+        elif any(line.startswith(b"CocoHeart-Build:") for line in attrs):
+            raise ValueError("发布包不能作为开发包使用")
+        inner, version, _ = archive.read("META-INF/versions.list").decode().strip().split("\t")
+        if version != reference.VERSION or inner != data["serverSha256"]:
+            raise ValueError("内层程序与清单不符")
     return jar, data
 
 
@@ -109,12 +140,30 @@ def verify_plugin_api(official, assembled):
     print(f"PLUGIN_API_OK identical={len(current)}", flush=True)
 
 
+def check_inner(manifest, data):
+    fields = manifest.replace(b"\r\n ", b"").split(b"\r\n\r\n", 1)[0].splitlines()
+    stamp = hashlib.sha256(json.dumps(data["patches"], sort_keys=True).encode()).hexdigest()
+    required = {"Brand-Id": "hotcoco:cocoheart", "Brand-Name": "CocoHeart", "CocoHeart-Patches": stamp}
+    if "release" in data:
+        jar_name(data)
+        required.update({"Implementation-Title": "CocoHeart", "Implementation-Version": data["release"],
+                         "Build-Number": data["build"], "Build-Time": data["sourceDate"]})
+    for key, value in required.items():
+        matches = [v for v in fields if v.lower().startswith((key.lower() + ":").encode())]
+        if matches != [f"{key}: {value}".encode()]:
+            raise ValueError(f"内层清单不符 {key}")
+
+
 def test(folder):
     jar, data = verified_jar(folder)
     reference.compile_checks()
     home = folder.resolve() / "verification"
     jars = reference.unpack_classpath(jar, home, data["serverSha256"], "CocoHeart")
     # 与官方对照共用同一份测试类。运行时只给候选包自身的库，避免混入官方实现。
+    inner, = (home / "versions" / reference.VERSION).glob("*.jar")
+    with ZipFile(inner) as server:
+        check_inner(server.read("META-INF/MANIFEST.MF"), data)
+    print("INNER_BUILD_OK", data.get("release", "dev"), flush=True)
     verify_plugin_api(reference.WORK / "official", home)
     launcher.test(jar, home)
     cp = os.pathsep.join([str(reference.CLASSES), jars])
@@ -132,7 +181,7 @@ def test(folder):
                         reference.BASE["package"] + "." + package + "." + source.stem], cwd=home, check=True, timeout=30)
 
 
-def identify_build(target, patches):
+def identify_build(target, patches, *, release=False):
     script = target / "folia-server/build.gradle.kts"
     contents = script.read_text(encoding="utf-8")
     name = '"Brand-Name" to "Folia"'
@@ -142,10 +191,23 @@ def identify_build(target, patches):
     stamp = hashlib.sha256(json.dumps(patches, sort_keys=True).encode()).hexdigest()
     contents = contents.replace(brand, '"Brand-Id" to "hotcoco:cocoheart"')
     contents = contents.replace(name, f'"Brand-Name" to "CocoHeart",\n            "CocoHeart-Patches" to "{stamp}"')
+    if release:
+        # Folia 的公开构建号是整数。产品版本另外写入清单，保留原来的游戏版本与上游提交。
+        info = reference.BASE["release"]
+        values = {
+            '"Implementation-Title" to "Folia"': '"Implementation-Title" to "CocoHeart"',
+            '"Implementation-Version" to implementationVersion': f'"Implementation-Version" to "{info["version"]}"',
+            '"Build-Number" to (build ?: "")': f'"Build-Number" to "{info["build"]}"',
+            '"Build-Time" to buildTime.toString()': f'"Build-Time" to "{info["sourceDate"]}"',
+        }
+        for before, after in values.items():
+            if contents.count(before) != 1:
+                raise ValueError(f"上游构建字段需要复核 {before}")
+            contents = contents.replace(before, after)
     script.write_text(contents, encoding="utf-8", newline="\n")
 
 
-def build():
+def build(*, release=False):
     files = patch_review.checked_patches(PATCHES)
     reference.check_inputs()
     proof = patch_review.verify_application(files)
@@ -157,16 +219,17 @@ def build():
     patches = apply_fixes(target)
     for path, expected in proof["applied"].items():
         reference.check_file(target / path, expected)
-    identify_build(target, patches)
-    upstream.run_gradle(target, [":folia-server:createPaperclipJar"], offline=True)
+    identify_build(target, patches, release=release)
+    upstream.run_gradle(target, [":folia-server:createPaperclipJar"], offline=True, rebuild=release)
     jar, = (target / "folia-server/build/libs").glob("folia-paperclip-*.jar")
-    output = root / f"CocoHeart-{reference.VERSION}-dev.jar"
-    boot = launcher.add(jar, output)
+    edition = release_info() if release else {}
+    output = root / jar_name(edition)
+    boot = launcher.add(jar, output, release=release)
     with ZipFile(output) as archive:
         inner, version, _ = archive.read("META-INF/versions.list").decode().strip().split("\t")
     if version != reference.VERSION or inner == reference.FOLIA["serverSha256"]:
         raise ValueError("生成文件版本不符或混入官方原件")
-    manifest = {"file": output.name, "launcher": boot, "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+    manifest = {**edition, "file": output.name, "launcher": boot, "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
                 "serverSha256": inner, "base": reference.FOLIA["commit"], "patches": patches}
     (root / "candidate.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(output, flush=True)
@@ -174,9 +237,11 @@ def build():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--test", type=Path, help="复测已生成的候选目录")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--test", type=Path, help="复测已生成的候选目录")
+    mode.add_argument("--release", action="store_true", help="生成 baseline.json 锁定的产品版本")
     args = parser.parse_args()
     if args.test:
         test(args.test)
     else:
-        build()
+        build(release=args.release)

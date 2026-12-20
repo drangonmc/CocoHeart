@@ -213,7 +213,8 @@ def program_files(directory):
     manifest = json.loads((directory / "candidate.json").read_text("utf8"))
     if manifest["base"] != reference.FOLIA["commit"]:
         raise ValueError("需要同一上游的两次完整构建")
-    reference.check_file(directory / f"CocoHeart-{reference.VERSION}-dev.jar", manifest["sha256"])
+    import candidate
+    reference.check_file(directory / candidate.jar_name(manifest), manifest["sha256"])
     jar, = (directory / "verification" / "versions" / reference.VERSION).glob("*.jar")
     reference.check_file(jar, manifest["serverSha256"])
     with ZipFile(jar) as archive:

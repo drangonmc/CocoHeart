@@ -17,7 +17,18 @@ import java.util.HexFormat;
 public final class Launcher {
     private Launcher() {}
 
+    static String title(String minecraft) {
+        Package info = Launcher.class.getPackage();
+        String release = info.getImplementationVersion();
+        if (release == null) return "CocoHeart dev  /  Minecraft " + minecraft + "  /  Folia";
+        return "CocoHeart " + release + "  /  Minecraft " + minecraft + "  /  Folia " + info.getSpecificationVersion();
+    }
+
     public static void main(String[] args) throws IOException {
+        if (args.length == 1 && args[0].equals("--version")) {
+            System.out.println(title(resource("/cocoheart-version.txt")));
+            return;
+        }
         if (java.util.Arrays.asList(args).contains("--diagnose")) {
             int result = Diagnosis.run(args);
             if (result != 0) System.exit(result);
