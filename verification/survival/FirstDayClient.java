@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -32,8 +33,8 @@ public final class FirstDayClient {
     private static final AtomicBoolean pending = new AtomicBoolean();
     private record Step(String name, int limit, BooleanSupplier action) {}
     private final Queue<Step> steps = new ArrayDeque<>();
-    private Minecraft game;
-    private LocalPlayer player;
+    Minecraft game;
+    LocalPlayer player;
     private BlockPos base;
     private int age;
     private long tick = -1;
@@ -41,14 +42,25 @@ public final class FirstDayClient {
     private boolean ended;
     private boolean fuelAdded;
     private boolean sawFire;
-    private String phase;
+    private final Consumer<FirstDayClient> route;
+
+    private FirstDayClient(Consumer<FirstDayClient> route) { this.route = route; }
 
     public static void main(String[] args) {
+        start(args, day -> {
+            if ("play".equals(System.getProperty("play.phase"))) {
+                require(day.player.getInventory().isEmpty(), "empty backpack");
+                day.build();
+            }
+            day.verify();
+        });
+    }
+
+    static void start(String[] args, Consumer<FirstDayClient> route) {
         if (!Files.isRegularFile(Path.of("first-day.trial")) || !args[args.length - 1].matches("127[.]0[.]0[.]1:[0-9]+")) {
             throw new IllegalArgumentException("local trial required");
         }
-        var day = new FirstDayClient();
-        day.phase = System.getProperty("play.phase");
+        var day = new FirstDayClient(route);
         Thread.ofPlatform().daemon().name("First day").start(() -> {
             while (true) {
                 try { Thread.sleep(20); } catch (InterruptedException end) { return; }
@@ -85,11 +97,7 @@ public final class FirstDayClient {
             require(game.gameMode.getPlayerMode() == GameType.SURVIVAL, "survival");
             base = player.blockPosition();
             mark("ready " + base.getX() + " " + base.getY() + " " + base.getZ());
-            if (phase.equals("play")) {
-                require(player.getInventory().isEmpty(), "empty backpack");
-                build();
-            }
-            verify();
+            route.accept(this);
         }
         if (fuelAdded && !sawFire && menu() instanceof FurnaceMenu oven && oven.isLit()) {
             sawFire = true;
@@ -109,9 +117,9 @@ public final class FirstDayClient {
         }
     }
 
-    private static void mark(String text) { System.out.println("DAY_CLIENT " + System.currentTimeMillis() + " " + text); }
-    private static void require(boolean ok, String reason) { if (!ok) throw new IllegalStateException(reason); }
-    private AbstractContainerMenu menu() { return player.containerMenu; }
+    static void mark(String text) { System.out.println("DAY_CLIENT " + System.currentTimeMillis() + " " + text); }
+    static void require(boolean ok, String reason) { if (!ok) throw new IllegalStateException(reason); }
+    AbstractContainerMenu menu() { return player.containerMenu; }
     private String summary() {
         var items = new StringBuilder();
         for (int i = 0; i < menu().slots.size(); i++) {
@@ -121,15 +129,16 @@ public final class FirstDayClient {
         return "at " + player.position() + " " + menu().getClass().getSimpleName() + " " + items + " cursor=" + menu().getCarried();
     }
 
-    private void action(String name, Runnable fn) {
+    void action(String name, Runnable fn) {
         steps.add(new Step(name, 1, () -> { fn.run(); return true; }));
     }
 
-    private void waitFor(String name, BooleanSupplier test) { steps.add(new Step(name, 180, test)); }
+    void waitFor(String name, BooleanSupplier test) { waitFor(name, 180, test); }
+    void waitFor(String name, int limit, BooleanSupplier test) { steps.add(new Step(name, limit, test)); }
 
-    private void delay(int ticks) { steps.add(new Step("wait", ticks + 1, () -> age >= ticks)); }
+    void delay(int ticks) { steps.add(new Step("wait", ticks + 1, () -> age >= ticks)); }
 
-    private int count(Item item) {
+    int count(Item item) {
         int total = 0;
         for (int i = 0; i < 36; i++) {
             var stack = player.getInventory().getItem(i);
@@ -138,7 +147,7 @@ public final class FirstDayClient {
         return total;
     }
 
-    private int slot(Item item) {
+    int slot(Item item) {
         for (int i = 0; i < menu().slots.size(); i++) {
             var slot = menu().getSlot(i);
             if (slot.container == player.getInventory() && slot.getItem().is(item)) return i;
@@ -146,11 +155,11 @@ public final class FirstDayClient {
         throw new IllegalStateException("missing " + item + " " + summary());
     }
 
-    private void click(int slot, int button, ContainerInput input) {
+    void click(int slot, int button, ContainerInput input) {
         game.gameMode.handleContainerInput(menu().containerId, slot, button, input, player);
     }
 
-    private void select(Item item) {
+    void select(Item item) {
         action("equip", () -> {
             int index = menu().getSlot(slot(item)).getContainerSlot();
             require(index < 9, "not in hotbar " + summary());
@@ -159,7 +168,7 @@ public final class FirstDayClient {
         delay(3);
     }
 
-    private void look(Vec3 target) {
+    void look(Vec3 target) {
         Vec3 delta = target.subtract(player.getEyePosition());
         player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
         player.setXRot((float) -Math.toDegrees(Math.atan2(delta.y, Math.hypot(delta.x, delta.z))));
@@ -170,11 +179,12 @@ public final class FirstDayClient {
         delay(3);
     }
 
-    private void mine(String name, BlockPos pos, Block block) {
+    void mine(String name, BlockPos pos, Block block) {
         aim(pos);
         steps.add(new Step(name, 240, () -> {
             if (age == 1) {
                 require(game.level.getBlockState(pos).is(block), "source " + pos + " " + game.level.getBlockState(pos));
+                mark("dig " + name);
                 game.gameMode.startDestroyBlock(pos, Direction.UP);
             } else if (game.level.getBlockState(pos).isAir()) {
                 game.gameMode.stopDestroyBlock();
@@ -186,7 +196,7 @@ public final class FirstDayClient {
         delay(6);
     }
 
-    private void touch(BlockPos pos, Direction face) {
+    void touch(BlockPos pos, Direction face) {
         Vec3 hit = Vec3.atCenterOf(pos).relative(face, .5);
         action("face", () -> look(hit));
         delay(3);
@@ -197,28 +207,39 @@ public final class FirstDayClient {
         });
     }
 
-    private void place(String name, Item item, Block block, BlockPos pos) {
+    void place(String name, Item item, Block block, BlockPos pos) {
         select(item);
         touch(pos.below(), Direction.UP);
         waitFor(name, () -> game.level.getBlockState(pos).is(block));
         delay(5);
     }
 
-    private void capture(String name) {
-        delay(9);
-        var complete = new AtomicBoolean();
-        action("view", () -> Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(), image -> {
-            try (image) {
-                image.writeToFile(Path.of("view-" + name + ".png"));
-                complete.set(true);
-            } catch (java.io.IOException error) {
-                throw new IllegalStateException("view capture", error);
-            }
+    void capture(String name) { capture(name, () -> true); }
+
+    void capture(String name, BooleanSupplier matches) {
+        steps.add(new Step("frame_" + name, 10, () -> {
+            require(matches.getAsBoolean(), "view changed before " + name);
+            return age >= 9;
         }));
-        waitFor("view_" + name, complete::get);
+        var complete = new AtomicBoolean();
+        action("view", () -> {
+            require(matches.getAsBoolean(), "view changed at " + name);
+            Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(), image -> {
+                try (image) {
+                    image.writeToFile(Path.of("view-" + name + ".png"));
+                    complete.set(true);
+                } catch (java.io.IOException error) {
+                    throw new IllegalStateException("view capture", error);
+                }
+            });
+        });
+        waitFor("view_" + name, () -> {
+            require(matches.getAsBoolean(), "view changed during " + name);
+            return complete.get();
+        });
     }
 
-    private void close() {
+    void close() {
         action("close", () -> player.closeContainer());
         waitFor("back", () -> game.gui.screen() == null && menu() == player.inventoryMenu);
         delay(4);
@@ -253,8 +274,10 @@ public final class FirstDayClient {
         delay(4);
     }
 
-    private void walkTo(String name, BlockPos at) {
-        steps.add(new Step(name, 90, () -> {
+    void walkTo(String name, BlockPos at) {
+        // 最远的访客出生点可能要走几十格，按路程留出正常步行时间。
+        int budget = 90 + (int) Math.ceil(Math.sqrt(at.distSqr(base)) * 6);
+        steps.add(new Step(name, budget, () -> {
             if (player.position().subtract(Vec3.atBottomCenterOf(at)).horizontalDistance() < .34) {
                 game.options.keyUp.setDown(false);
                 return true;

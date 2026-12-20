@@ -1,0 +1,326 @@
+{
+  "date": "2026-12-20",
+  "minecraft": "26.3",
+  "java": 25,
+  "folia": 31,
+  "clientControlled": true,
+  "human": false,
+  "onlineMode": false,
+  "newWorldCopy": true,
+  "plugins": [],
+  "players": [
+    "home",
+    "guest"
+  ],
+  "slotNumbers": "zero-based",
+  "playerCap": 3,
+  "view": 3,
+  "simulation": 3,
+  "candidate": {
+    "brand": "CocoHeart",
+    "program": "fe39a54204ec8d464b55eca4130f14fec28fd78f9a324e8566706a647c65bce0",
+    "client": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+    "firstDayReport": "a03b9361c44dc36bccd9ce3a9298f44fd53f6aacdac53301d95e7cc9f744f4d6",
+    "report": "e8e4371596fc2a7ce616a7d5bd455e7c8d90aab4edd02f6f2f90eac0d3b5e39a",
+    "phases": {
+      "share": {
+        "players": [
+          {
+            "finalOpenMs": 83,
+            "beforeClose": {
+              "slots": {
+                "6": "minecraft:stick 2 0",
+                "7": "minecraft:wooden_pickaxe 1 8",
+                "8": "minecraft:oak_planks 1 0"
+              },
+              "coal": 0,
+              "plank": 1
+            },
+            "firstOpenMs": 54,
+            "observedCoalAfterClick": [
+              {
+                "ms": 2,
+                "amount": 1
+              },
+              {
+                "ms": 67,
+                "amount": 0
+              }
+            ],
+            "stock": {
+              "slots": {
+                "0": "minecraft:oak_planks 1 0",
+                "6": "minecraft:stick 2 0",
+                "7": "minecraft:wooden_pickaxe 1 8"
+              },
+              "coal": 0,
+              "plank": 1
+            },
+            "clientLog": "f46cef23bc8fd294735c6613991ff972cc36f787e4bd72d7c5381d7e1493bebc"
+          },
+          {
+            "finalOpenMs": 33,
+            "beforeClose": {
+              "slots": {
+                "8": "minecraft:charcoal 2 0"
+              },
+              "coal": 2,
+              "plank": 0
+            },
+            "firstOpenMs": 64,
+            "observedCoalAfterClick": [
+              {
+                "ms": 0,
+                "amount": 2
+              }
+            ],
+            "stock": {
+              "slots": {
+                "8": "minecraft:charcoal 2 0"
+              },
+              "coal": 2,
+              "plank": 0
+            },
+            "clientLog": "f81cd5cc9a6975396bf3b688dab781287adac0ea6a5ad89752d108a36e073dfd"
+          }
+        ],
+        "serverLog": "deebc4ed66ee91eccaa77a69aded4550d84a359d53c8bad9154de1b600868b65",
+        "waits": {
+          "otherSawTakenMs": 64,
+          "otherSawReturnedMs": 66,
+          "claimGapMs": 0,
+          "otherSawPlacedMs": 118,
+          "mineToOtherSawGoneMs": 3118,
+          "mineToLocalGoneMs": 3101
+        }
+      },
+      "again": {
+        "players": [
+          {
+            "finalOpenMs": 64,
+            "stock": {
+              "plank": 1,
+              "coal": 0,
+              "slots": {
+                "0": "minecraft:oak_planks 1 0",
+                "6": "minecraft:stick 2 0",
+                "7": "minecraft:wooden_pickaxe 1 8"
+              }
+            },
+            "clientLog": "0967ea65b36710a0937f0102f4e1514f700187a74d47a1a6ce04fddae9c5d7e5"
+          },
+          {
+            "finalOpenMs": 119,
+            "stock": {
+              "plank": 0,
+              "coal": 2,
+              "slots": {
+                "8": "minecraft:charcoal 2 0"
+              }
+            },
+            "clientLog": "6728f9de24b25f8b74cef5e3390326b92c0b5678a3764b3797b29ca13b35e815"
+          }
+        ],
+        "serverLog": "ad321682fcba302ad96ed3cd9795ee5e395132116c73a215660e872660cb25ae",
+        "waits": null
+      }
+    },
+    "gameStatsAfterRestart": [
+      {
+        "chestOpens": 5,
+        "placed": 1,
+        "mined": 0,
+        "pickedUp": 1,
+        "stats": "9f916e9e2519b41d7fc1a6b7321d492d73c49c7c54c70bf3e4426fb09aa390fa"
+      },
+      {
+        "chestOpens": 3,
+        "placed": 0,
+        "mined": 1,
+        "pickedUp": 0,
+        "stats": "9ae37d5813370bb4c296e1922baa3397ea6a0cff790bfa86f7b8920cc4510920"
+      }
+    ]
+  },
+  "official": {
+    "brand": "Folia",
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "client": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+    "firstDayReport": "ce9b777079c62a8cb0ef95145d4f0fcba23a164468dbe861be2c964d99f06c03",
+    "report": "cdc6acff2385316b8d3d4e34bafd79fea3797af07709e35139e13a8135d88324",
+    "phases": {
+      "share": {
+        "players": [
+          {
+            "finalOpenMs": 51,
+            "beforeClose": {
+              "plank": 1,
+              "slots": {
+                "5": "minecraft:charcoal 1 0",
+                "6": "minecraft:stick 2 0",
+                "7": "minecraft:wooden_pickaxe 1 8",
+                "8": "minecraft:oak_planks 1 0"
+              },
+              "coal": 1
+            },
+            "firstOpenMs": 50,
+            "observedCoalAfterClick": [
+              {
+                "ms": 2,
+                "amount": 1
+              }
+            ],
+            "stock": {
+              "plank": 0,
+              "slots": {
+                "5": "minecraft:charcoal 1 0",
+                "6": "minecraft:stick 2 0",
+                "7": "minecraft:wooden_pickaxe 1 8"
+              },
+              "coal": 1
+            },
+            "clientLog": "c10446df39ad7ad4ebf4d6b55270a709f4575b407ebd41aead57fddca3618737"
+          },
+          {
+            "finalOpenMs": 50,
+            "beforeClose": {
+              "coal": 1,
+              "plank": 0,
+              "slots": {
+                "8": "minecraft:charcoal 1 0"
+              }
+            },
+            "firstOpenMs": 119,
+            "observedCoalAfterClick": [
+              {
+                "ms": 0,
+                "amount": 2
+              },
+              {
+                "ms": 83,
+                "amount": 1
+              }
+            ],
+            "stock": {
+              "coal": 1,
+              "plank": 1,
+              "slots": {
+                "0": "minecraft:oak_planks 1 0",
+                "8": "minecraft:charcoal 1 0"
+              }
+            },
+            "clientLog": "328a6f1add1174cf09af8c18794c9202244eea5ea59cc1cd8b43c3f4c1515102"
+          }
+        ],
+        "serverLog": "dc303d72fd0f11b51eb0f0a1a868754a25d70aa4892b9bc93af6a14cfb024ce2",
+        "waits": {
+          "otherSawTakenMs": 94,
+          "otherSawReturnedMs": 53,
+          "claimGapMs": 3,
+          "otherSawPlacedMs": 87,
+          "mineToOtherSawGoneMs": 3141,
+          "mineToLocalGoneMs": 3086
+        }
+      },
+      "again": {
+        "players": [
+          {
+            "finalOpenMs": 64,
+            "stock": {
+              "plank": 0,
+              "coal": 1,
+              "slots": {
+                "5": "minecraft:charcoal 1 0",
+                "6": "minecraft:stick 2 0",
+                "7": "minecraft:wooden_pickaxe 1 8"
+              }
+            },
+            "clientLog": "6d3e8cffb1f2bff501ac9f47a0f7c2ff853fbe3b09acf5994a326c83f3eb0483"
+          },
+          {
+            "finalOpenMs": 103,
+            "stock": {
+              "slots": {
+                "0": "minecraft:oak_planks 1 0",
+                "8": "minecraft:charcoal 1 0"
+              },
+              "coal": 1,
+              "plank": 1
+            },
+            "clientLog": "16473fc83c9e178618b12638ba30178bec9cc764cb37069d142b339cf0e4a71e"
+          }
+        ],
+        "serverLog": "a40a5e5347789023b3808fa7ce3be5ad1a011da0c60ae44991d987260d604515",
+        "waits": null
+      }
+    },
+    "gameStatsAfterRestart": [
+      {
+        "chestOpens": 5,
+        "placed": 1,
+        "mined": 0,
+        "pickedUp": 0,
+        "stats": "c98d4b357fd88b57d80958afdcce2e65ef416fa176317bf3b7a6ac050a041bc3"
+      },
+      {
+        "chestOpens": 3,
+        "placed": 0,
+        "mined": 1,
+        "pickedUp": 1,
+        "stats": "a1377bd15b3932233f0a37dcac2e340cd0c50ede2d6e28b982d072653defb724"
+      }
+    ]
+  },
+  "earlierCandidate": {
+    "result": "earlier candidate run before adding a walk to loose items",
+    "clickGapMs": 11,
+    "finalCoal": [
+      1,
+      1
+    ],
+    "report": "3bafbfe9d490f22cb2ef61c691eb79bc38e55bc0711fa67eb5ccef9bade69abc"
+  },
+  "incomplete": [
+    {
+      "reason": "访客点击前已经看见空箱，不计入争用",
+      "program": "fe39a54204ec8d464b55eca4130f14fec28fd78f9a324e8566706a647c65bce0",
+      "report": "a07ba5472f93849c273f7c07402b82b9f6ae1eb49fb0aeff4b2cf6203ca64065",
+      "serverLog": "badae1c1637f00e3535229d7a1e57f3f111c6f2334d82f0f525ead3eb2cc157f",
+      "clients": [
+        "e8426fe7ffdbe989e2e508cbbaf9af417c16b14b056161f975dec89db3194035",
+        "d4bf6430528ed5cea8a879c055285e94c518145d0e4c70bfea63ac6b9416e632"
+      ]
+    },
+    {
+      "reason": "访客未走完 21 格，旧版固定 90 刻超时",
+      "program": "fe39a54204ec8d464b55eca4130f14fec28fd78f9a324e8566706a647c65bce0",
+      "report": "a07ba5472f93849c273f7c07402b82b9f6ae1eb49fb0aeff4b2cf6203ca64065",
+      "serverLog": "a0b7e54e553e4e740be7c265fd6ce90a0bd5b66cda877f21c5c71e4a979e4170",
+      "clients": [
+        "c8de7d2dba5704d64a3109a03b6ebc644123631c4bb0f655460fdd8597a1ac3b",
+        "a4bd0f1aa5dbb0a7a7b8a8951a8c19688bf8ba06a35d05b21039b7d6a613ea5b"
+      ]
+    },
+    {
+      "reason": "木板停在草地上，两个角色未走近拾取",
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "report": "78270b157e155d691fd0f74650914cd5324c89fce017c42f8fe515de5ee0b9de",
+      "serverLog": "2bdacc48b8511caa17f0e3d1272954c96cd498c24aa7f7143700c12894c175b1",
+      "clients": [
+        "17d2b0b255b57c6bdbc1103b56df22aecfa242325585d5790a5e14ad9963a1ed",
+        "3651678de8f831da70369ac44c9ef20a0a7b70f783b6768b48078d9fdd4d5725"
+      ]
+    },
+    {
+      "reason": "官方服务请求超时，首轮停服后记录器中止，未重开",
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "report": "78270b157e155d691fd0f74650914cd5324c89fce017c42f8fe515de5ee0b9de",
+      "serverLog": "a320d9574b7e6a220386bbabc6d056bffd975f53dc35e74d74a6ebc6bb97a639",
+      "clients": [
+        "addd4c074072c1a5b610208fb0d193b2223b8e2c283069004cf45cacf9c782b6",
+        "02d7ae502fc6d05dad26eb46595c408274aaf23169c17b03afe0f04e6fd972e7"
+      ]
+    }
+  ],
+  "targetAccepted": false
+}

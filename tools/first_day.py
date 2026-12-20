@@ -62,7 +62,7 @@ def prepare(home, root, cp, slots):
     return digest(plugin)
 
 
-def client_command(folder, assets, cp, version, phase, port):
+def client_command(folder, assets, cp, version, phase, port, *, name=NAME, entry="FirstDayClient"):
     folder.mkdir()
     (folder / "first-day.trial").touch()
     (folder / "options.txt").write_text(
@@ -73,8 +73,8 @@ def client_command(folder, assets, cp, version, phase, port):
             "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED", "-XX:StackShadowPages=32",
             "-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true",
             "-Dorg.lwjgl.system.SharedLibraryExtractPath=" + str(folder / "natives"),
-            "-Dplay.phase=" + phase, "-cp", cp, "cn.hotcoco.cocoheart.verify.FirstDayClient",
-            "--username", NAME, "--uuid", str(profile(NAME)), "--accessToken", "0", "--version", "26.3",
+            "-Dplay.phase=" + phase, "-cp", cp, "cn.hotcoco.cocoheart.verify." + entry,
+            "--username", name, "--uuid", str(profile(name)), "--accessToken", "0", "--version", "26.3",
             "--gameDir", str(folder), "--assetsDir", str(assets), "--assetIndex", version["assetIndex"]["id"],
             "--width", "960", "--height", "540", "--quickPlayMultiplayer", "127.0.0.1:" + str(port)]
 
