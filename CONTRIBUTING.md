@@ -15,6 +15,8 @@
 
 ## 复测准备
 
+[首日完整生存路线](docs/first-day.md)包括官方图形客户端准备、候选与 Folia 对照、从备份独立恢复及隔离包制作。服主只想自己玩一遍时，直接看[开服步骤](docs/first-day-start.md)。
+
 使用 JDK 25、Python 3.11 或更高版本、Git。命令都从项目根目录执行，系统命令名若为 `python3` 请替换 `python`。首次下载或构建需要联网。下载和运行游戏前先阅读 [Minecraft 使用协议](https://www.minecraft.net/eula)。
 
 | 位置 | 内容 |
