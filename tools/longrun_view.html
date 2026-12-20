@@ -141,6 +141,10 @@ function init(){
   el("meta").append(node("div",text));
  }
  if(r.warnings.length)notice(r.warnings.join("　·　"));
+ if(r.finished&&r.warnings.length===1&&r.warnings[0]==="没有有效地区统计"&&r.peak.regions===0&&r.peak.online===0&&
+    r.totals.joins===0&&r.totals.quits===0&&r.totals.kicks===0){
+  notice("所有采样均未见活跃地区。已确认游戏正常保存退出，缺少地区读数，无法验收。可在另一次试验中让白名单测试角色进入。");
+ }
  if(p.invalidLists)notice("名单读取失败。保留原件，核对同一时间的备份。");
  if(!r.finished)notice("导出时尚未确认退出。此图不会自动更新，停服后请重新导出。");
  metric("首末样本跨度",clock(r.observedMs),"","最长采样间隔 "+fmt(r.maxGapMs/1000,2)+" 秒");
