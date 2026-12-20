@@ -1,0 +1,362 @@
+{
+  "date": "2026-12-20",
+  "programSource": "17cf45e5999e7eec85fe42aaecb1ed1ffd6a2284359e3a4a6887b2d8a3841f55",
+  "minecraft": "26.3",
+  "folia": 31,
+  "system": "Windows x64 / Microsoft OpenJDK 25.0.4+7",
+  "naturalPackage": {
+    "zip": "d020a80f2b52081a6fb7a9ec8449c9a00682e6c160d5bfef6d730d8d301fb35a",
+    "files": 19,
+    "program": "fe39a54204ec8d464b55eca4130f14fec28fd78f9a324e8566706a647c65bce0",
+    "cached": {
+      "cmd": 0,
+      "sh": 0
+    },
+    "empty": {
+      "cmd": 2,
+      "sh": 2
+    },
+    "launch": [
+      {
+        "stage": "first",
+        "script": "Run-CocoHeart",
+        "extension": "cmd",
+        "processExit": 0,
+        "processToReadyMs": 12859,
+        "readyMs": 9280,
+        "closeMs": 2766,
+        "errors": 1,
+        "warnings": 6,
+        "gameLog": "756d127a8e321652947cc69b25ef6d52f6dda7c97fa0ff57f23a4208bf386846",
+        "onlineMode": true,
+        "emptyWhitelist": true,
+        "manualPlayer": false,
+        "world": "717f1ae064ee3e06ede105b78f6cb5de643d67dea5749760d064e72525af643c",
+        "diagnosecmd": 0,
+        "diagnosesh": 0
+      },
+      {
+        "stage": "again",
+        "script": "Start-CocoHeart",
+        "extension": "sh",
+        "processExit": 0,
+        "processToReadyMs": 9578,
+        "readyMs": 8859,
+        "closeMs": 812,
+        "errors": 1,
+        "warnings": 6,
+        "gameLog": "a64871448262ada7cab69415fd31725dd43f2beef42bde14513a63cd92a2bd38",
+        "onlineMode": true,
+        "emptyWhitelist": true,
+        "manualPlayer": false,
+        "world": "cce8e5ed0e0596342a49fbf2b5aef8a532cd53a6dea6f1391dded09e6ee21005",
+        "diagnosecmd": 0,
+        "diagnosesh": 0
+      }
+    ],
+    "targetAccepted": false,
+    "completeCopyFiles": 198,
+    "completeManifest": "7601ddf436f61c16cc0276a1dde43df934c8304fd50e98098d46cb0f6fc4121f",
+    "restoredWholeFolder": true,
+    "originalAndBackupUnchanged": true
+  },
+  "singleSlot": {
+    "cocoHeart": {
+      "completed": true,
+      "log": "a8ecf2724a961ae57d62b4295eb3e2088b419f1d5eabd9e58ba609bc2760fe92"
+    },
+    "folia": {
+      "completed": false,
+      "log": "fcde92cea03d425fa3eee436cd337784ff5da1ea54b5e34dc38459e005e13e9f",
+      "reason": "The server is full!"
+    }
+  },
+  "setup": {
+    "whitelistedPlayers": 1,
+    "op": false,
+    "onlineMode": false,
+    "view": 3,
+    "simulation": 3,
+    "seed": 24680135,
+    "materialsOnly": true,
+    "manualControls": false,
+    "containerSampling": "client game tick",
+    "freshClientEachVisit": true
+  },
+  "candidate": {
+    "program": "fe39a54204ec8d464b55eca4130f14fec28fd78f9a324e8566706a647c65bce0",
+    "brand": "CocoHeart",
+    "client": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+    "witness": "9f14df039cdce06b16a5a6c2b538381f8c36fa670064fd05d54bfdc1de160bde",
+    "slots": 2,
+    "backupFiles": 73,
+    "backup": "e0611cf053a2442b0eeab79b8df86c6a693cf084200f220d209dedb7aec473a4",
+    "backpack": {
+      "hotbar": {
+        "7": "minecraft:stick x2",
+        "8": "minecraft:wooden_pickaxe x1",
+        "9": "minecraft:oak_planks x1"
+      },
+      "pickDamage": 8,
+      "exactPosition": true,
+      "saves": [
+        "c5979b75f70119a3df56a245534f877f79ed77a8d060db97f95e96bec715630b",
+        "1883839db830394872f391bb7167b086396b306ee476cbfada8044888f71c02f",
+        "1c7b7d9f2e196ab09e658f9295ae33fb7966c5c14f74a201197d382d9ac02dba"
+      ]
+    },
+    "passed": true,
+    "targetAccepted": false,
+    "phases": {
+      "play": {
+        "serverLog": "261361c84384c1d71d64ead7c8430fe54ff638cfc1aa9feeaf1289ac503c1c7a",
+        "clientLog": "4401d476ae88e8ef502a70c1325788504a8adc55f01790cc27f7b1fb74d69c2b",
+        "startupMs": 9207,
+        "clientLaunchToControlMs": 19405,
+        "joinToControlMs": 772,
+        "activeMs": 88790,
+        "position": "2 65 3",
+        "smelting": {
+          "fuelToLitMs": 100,
+          "fuelToFirstMs": 10050,
+          "fuelToSecondMs": 20096
+        },
+        "screens": {
+          "chest": "856184db4a5b74312bc7fdec5005e4401079617294ac251f453d5ab8b562a31c",
+          "home": "d9f71e721d39337e92b6948deefe4f3bb6579b4dd77548441a6a6835362aa7df",
+          "start": "e6330bb60492b12a320099415f02e4d2389217245ff1116189d7113060aad78e",
+          "workbench": "d0784e3b9608aca64aab389b16e816b95dba5928b1124d5fc2b67a91c7f35986",
+          "charcoal": "92d4b409a2a848d0cfbfdb0ffb4a61a010a92ddf2eb851489b9e2546fd4eb45f"
+        },
+        "chestOpens": 2,
+        "furnaceOpens": 2,
+        "containerObservationsMs": [
+          50,
+          67,
+          100,
+          67,
+          100,
+          67
+        ]
+      },
+      "return": {
+        "serverLog": "a7555c81bfe028185baaf0afccf382d5e585cb2489ac07377515d799e2b82afa",
+        "clientLog": "de815f4a6e2daba252f5d0158262b5b3a2c43e40629f2d65f700e3e72744245d",
+        "startupMs": 6723,
+        "clientLaunchToControlMs": 13220,
+        "joinToControlMs": 849,
+        "activeMs": 2425,
+        "position": "2 65 3",
+        "smelting": null,
+        "screens": {
+          "chest": "62a7ddaa19bf07fd74f4c67db1b48595dcd8404fa134893beffd767e66f80ed7",
+          "home": "bc0572aaa0f85bd9825637c33f0a175c5a15ca8d7e7dd1f50bbbc5ecbbfccd13"
+        },
+        "chestOpens": 3,
+        "furnaceOpens": 3,
+        "containerObservationsMs": [
+          68,
+          101
+        ]
+      },
+      "restore": {
+        "serverLog": "792cc8f2e7f85ff6b69f18dbaee7b89358ddb74beffa6cb1bcdb5c3b7a722eca",
+        "clientLog": "e9d4d2ee0eac1977b2c5fdc9f17e74ccda4db54256ca4aa9452b8a823856d2d1",
+        "startupMs": 7435,
+        "clientLaunchToControlMs": 15701,
+        "joinToControlMs": 783,
+        "activeMs": 2451,
+        "position": "2 65 3",
+        "smelting": null,
+        "screens": {
+          "chest": "129fe749e6ed2c6052c796d705b0c81788a4734dd216e5a5ba43fb764ac6bf62",
+          "home": "4dff58cc3f66c14bad299bb2388c678b04021624dcb6fb89d69fff44ab0aa842"
+        },
+        "chestOpens": 3,
+        "furnaceOpens": 3,
+        "containerObservationsMs": [
+          71,
+          34
+        ]
+      }
+    },
+    "firstDayProgress": {
+      "chestOpens": 2,
+      "furnaceOpens": 2,
+      "mined": {
+        "oak_log": 7,
+        "stone": 8
+      },
+      "pickedUp": {
+        "oak_log": 7,
+        "cobblestone": 8
+      },
+      "crafted": {
+        "oak_planks": 20,
+        "stick": 4,
+        "crafting_table": 1,
+        "wooden_pickaxe": 1,
+        "chest": 1,
+        "furnace": 1,
+        "charcoal": 2
+      },
+      "pickUses": 8,
+      "advancements": [
+        "minecraft:story/root",
+        "minecraft:story/mine_stone"
+      ]
+    }
+  },
+  "reference": {
+    "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "brand": "Folia",
+    "client": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+    "witness": "9f14df039cdce06b16a5a6c2b538381f8c36fa670064fd05d54bfdc1de160bde",
+    "slots": 2,
+    "backupFiles": 71,
+    "backup": "ee4a01aafc5bc1690791c0b7556164656451a174a56ebd5b4110cc20bae8288e",
+    "backpack": {
+      "pickDamage": 8,
+      "hotbar": {
+        "7": "minecraft:stick x2",
+        "8": "minecraft:wooden_pickaxe x1",
+        "9": "minecraft:oak_planks x1"
+      },
+      "exactPosition": true,
+      "saves": [
+        "3e17a2021e698843071c63fd0c7952cde193640399feb7d8aef1d7dd2a49d546",
+        "6fbf4f66d5d6159f63a796cd13211977808446bf2c14f3af59bdaa8ce7f5203c",
+        "2289788a11c4910f63427de6ef7f04b012c51caa69b08ddc5b2adfa07ee7e1fc"
+      ]
+    },
+    "passed": true,
+    "targetAccepted": false,
+    "phases": {
+      "play": {
+        "serverLog": "d4b3f81c82404a60a4adbdd98ebd7ae27383831a5d499ddc84f3306e68dcdd2b",
+        "clientLog": "f616f655441bc4d1ac68f1eb2f0cf759dcf2e7fad84a036b193de2f1902e810d",
+        "startupMs": 8032,
+        "clientLaunchToControlMs": 17236,
+        "joinToControlMs": 774,
+        "activeMs": 88907,
+        "position": "0 65 -5",
+        "smelting": {
+          "fuelToLitMs": 100,
+          "fuelToFirstMs": 10051,
+          "fuelToSecondMs": 20059
+        },
+        "screens": {
+          "chest": "9d5eae75bfd122165ace3815087566a57c2ecb2fb6e2fb2542a1bbfe7330831b",
+          "home": "6378585253e2268ed70dab93460339baffe6aac7b8fdbf5dd82c02d2a752d4ec",
+          "start": "b4077c9f53e4241b0023f155db1e83509e78f43ae673edc39a5e44e0443c35ce",
+          "workbench": "a6558392f6e60bf302f3cbeb82247621d4d6380bf559b155a0b05fb1ec138023",
+          "charcoal": "93be85298b753ed54d59bc15f652a3a284d8df0fc908f73655bbcbd9c00dfec3"
+        },
+        "chestOpens": 2,
+        "furnaceOpens": 2,
+        "containerObservationsMs": [
+          51,
+          67,
+          50,
+          49,
+          49,
+          50
+        ]
+      },
+      "return": {
+        "serverLog": "af8a9d4786b6a9403aa2f691960db32e688fca81a6a1ff87311a56d148a9ba3e",
+        "clientLog": "8718f38ad79ec72cbe1224e03a6f8571c72e929e224a3460e1b903a932122c1c",
+        "startupMs": 7257,
+        "clientLaunchToControlMs": 16487,
+        "joinToControlMs": 851,
+        "activeMs": 2447,
+        "position": "0 65 -5",
+        "smelting": null,
+        "screens": {
+          "chest": "8cf485d53e5bd6138ce8df92677565ff09341bd087d4e761d2cef01f6295eddd",
+          "home": "d2808862a144f913c8413c11d73b93a1bff385e0324700c6ac926534b752e6d0"
+        },
+        "chestOpens": 3,
+        "furnaceOpens": 3,
+        "containerObservationsMs": [
+          79,
+          50
+        ]
+      },
+      "restore": {
+        "serverLog": "93778c65a946141d2a31a488fdbc65b979e274ef364b817d380ed9a048e22ba8",
+        "clientLog": "1845a26fbcf3dba75bd8dbad653c023089cbe55ee0a5bf79052da0381169cdbd",
+        "startupMs": 6822,
+        "clientLaunchToControlMs": 13768,
+        "joinToControlMs": 760,
+        "activeMs": 2518,
+        "position": "0 65 -5",
+        "smelting": null,
+        "screens": {
+          "chest": "b55eaab4cf11ec904487d9d19338e3407d58e542d964d387909c0622fc9c79b5",
+          "home": "aa96270113921a6ca0d9d3c8e50f85f11c949297ee2e0207f2b855c5fb5c6bb6"
+        },
+        "chestOpens": 3,
+        "furnaceOpens": 3,
+        "containerObservationsMs": [
+          110,
+          83
+        ]
+      }
+    },
+    "firstDayProgress": {
+      "chestOpens": 2,
+      "furnaceOpens": 2,
+      "mined": {
+        "oak_log": 7,
+        "stone": 8
+      },
+      "pickedUp": {
+        "oak_log": 7,
+        "cobblestone": 8
+      },
+      "crafted": {
+        "oak_planks": 20,
+        "stick": 4,
+        "crafting_table": 1,
+        "wooden_pickaxe": 1,
+        "chest": 1,
+        "furnace": 1,
+        "charcoal": 2
+      },
+      "pickUses": 8,
+      "advancements": [
+        "minecraft:story/root",
+        "minecraft:story/mine_stone"
+      ]
+    }
+  },
+  "earlyRuns": [
+    {
+      "outcome": "未捡齐原木",
+      "serverLog": "e753f9d3fab299c65da58a0797026ba8d7743ebc8a9ede7c1c50d4c5e9fd2b79",
+      "clientLog": "64c443ea35846656c9179a1af820e085293462617724f5b6839db7388af4b2dd"
+    },
+    {
+      "outcome": "主动暂停，未进服",
+      "serverLog": "17a9549f88e1e6ebc18fddfd43f51db2ddaed1e7b6d24e06a7499b7a48d5c0c7",
+      "clientLog": "16b967e53d3ab36612c8f57ea2b892cd3f744428283295eaf29f10f6b1a0765d"
+    },
+    {
+      "outcome": "服务发现告警被误判，未重登",
+      "serverLog": "c44f2114b75d901c1fa50a49fdc7d5be7679a0e5121531cb3fea3966dced3ed1",
+      "clientLog": "2db7a371decd1bf51802f382f9578bc4ff60895cfea7c9551cc3354d2b74b718"
+    },
+    {
+      "outcome": "原木落在相邻柱顶，未捡齐",
+      "serverLog": "607a13a1dcd72c0fee7891831787de21aa8fd37a83fbc5898d223779f01847a5",
+      "clientLog": "97f841c0ff0dfe8c6847492dbca1c88425f588edbba5c3030a6eda866aaa96a2"
+    },
+    {
+      "outcome": "地下平原自然生成的史莱姆杀死角色",
+      "serverLog": "9fa8d7a01d5c490d395020cfc3fa5bb301a9260410149e314f42b12139204dfc",
+      "clientLog": "249dadeb124200c26f5b882356965958fb77d00c391cd70a8a61cf33c9dd8403"
+    }
+  ],
+  "targetAccepted": false
+}

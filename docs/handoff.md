@@ -1,6 +1,10 @@
 # CocoHeart 接手卡
 
-更新于 2026-12-20。**从单人实际生存流程开始，尚未切换正式服。** 先读[新的产品目标与执行顺序](play-first.md)。#246 是这一轮的起点。旧实体保护、配方并发等未合并草稿另行保留，不混入首轮游玩基线。 先看[保护版交付记录](stage10-guard.md)、[升级前的内容保护](legacy-content.md)、[四地演练](base-drill.md)、[持续验收进度](qualification.md)、[长跑试验包](longrun.md)和[迁移与撤回](startup.md)。当前没有持久的隔离 Linux 机器，服主要求先备好测试包和记录工具。仅在本机做短时隔离验证。
+更新于 2026-12-20。**第一条单人生存路线完成，下一项是两人同世界互动。尚未切换正式服。** 先读[新的产品目标与执行顺序](play-first.md)。#246 是这一轮的起点。旧实体保护、配方并发等未合并草稿另行保留，不混入首轮游玩基线。
+
+[第一天的操作与等待](first-day.md) · [开服与整套回退](first-day-start.md) · [受控试验结果](evidence/first-day.json) · [服主黑盒对照](field-comparison.md)。试用包为 `.work/delivery/CocoHeart-26.3-First-Day-20261220.zip`，使用 #246 核心，外层指纹开头 `fe39a54204ec`，只建新世界。首日使用图形客户端自动操作，原档和备份两次回家均核对箱子、工具与进度。复核 `.work/records/nineY-play-day-{coco,folia}-fire.log` 和 `nineY-play-package-release-a.log`。早期失败与单名额官方拒绝保留。下一项从两名普通玩家看见同一笔箱子变化开始，先小规模，再加入跑图时的基地等待。
+
+历史专题见[保护版交付记录](stage10-guard.md)、[升级前的内容保护](legacy-content.md)、[四地演练](base-drill.md)、[持续验收进度](qualification.md)、[长跑试验包](longrun.md)和[迁移与撤回](startup.md)。当前没有持久的隔离 Linux 机器，服主要求先备好测试包和记录工具。仅在本机做短时隔离验证。
 
 先看[补丁检查清单](patch-policy.md)。当前没有满足新规则的目标机前三名证据，不新增性能优化。[主题索引](../patches/26.3/README.md)列出 20 份当前补丁和旧编号。合批使用 `.work/candidate-h63wljj9` 验证，旧包的清单不能用于新源码核验。
 

@@ -1,10 +1,10 @@
 # CocoHeart
 
-为 HotcocoServer 开发的 Minecraft Java 版服务端核心。我们希望老玩家换版本后，家还在、箱子里的东西对得上，原来能用的机器依然能用。
+为 HotcocoServer 开发的 Minecraft Java 版服务端核心。目标是几百名玩家能在同一个世界长期生存、建设和经营。人多时操作仍然跟手，机器照常工作，物品去向清楚，服主能定位问题和恢复。
 
-**当前先验收一个玩家从空手进服到机器出料、重登和独立恢复的完整体验。** [开发顺序与六项标准](docs/play-first.md) · [正式服验收条件](docs/acceptance.md)
+**第一条单人生存路线已在隔离环境跑通。** [开服与回退](docs/first-day-start.md) · [首日游玩、重开和恢复实测](docs/first-day.md) · [开发顺序与六项标准](docs/play-first.md) · [正式服验收条件](docs/acceptance.md)
 
-**本版仅用于隔离演练。** 正式目标 200 人同时在线。当前 [#227 旧内容保护与分档记录](docs/stage10-guard.md)已用新世界测试。未达到目标 Linux 上的真实业务、客户端和持续运行条件。历史 [#195 与 #202 云端对照](docs/peak-transport.md)独立保留。
+**本版仅用于隔离演练。** 正式目标 200 人同时在线。历史 [#227 旧内容保护与分档记录](docs/stage10-guard.md)已用新世界测试。未达到目标 Linux 上的真实业务、客户端和持续运行条件。历史 [#195 与 #202 云端对照](docs/peak-transport.md)独立保留。
 
 **旧服升级先用[只读内容检查](docs/content-check.md)，保留整套停机备份。** #216 和官方 Folia 31 在缺少旧日历定义时会写空对应方块、物品。新候选能在已验证的路径上[停止并保留原件](docs/legacy-content.md)。没有实现旧日历在 26.3 的玩法适配。还需核对[主档与维度](docs/stage10-import.md)、[回退](docs/startup.md)和[日志](docs/diagnose.md)。
 
