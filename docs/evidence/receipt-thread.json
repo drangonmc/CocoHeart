@@ -1,0 +1,62 @@
+{
+  "runs": {
+    "folia": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "api": "259422bd1464b2e94a4809ad934fb345f3d0bf3436df3d1e1a986f2a51eb63b4",
+      "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+      "during": "none",
+      "write": [
+        "BOOK_DENIED",
+        "BOOK_REGION_BLOCKED WestShelf primary=true",
+        "BOOK_REGION_BLOCKED EastShelf primary=true",
+        "BOOK_OK WestShelf private=23 shared=ADDED",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ],
+      "read": [
+        "BOOK_DENIED",
+        "BOOK_REGION_BLOCKED WestShelf primary=true",
+        "BOOK_REGION_BLOCKED EastShelf primary=true",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_OK WestShelf private=23 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ],
+      "writeLog": "de064d9eacbf34a369ab28b7e439ce1a5b03774fbf0d01f344d6b90a8eae2bf2",
+      "readLog": "69731795fae6e692537e256c12ffbb73213589ccbcf18ee2f7f9b73d37e9a346"
+    },
+    "coco": {
+      "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+      "api": "259422bd1464b2e94a4809ad934fb345f3d0bf3436df3d1e1a986f2a51eb63b4",
+      "provider": "e660473e910c96b68ed14a008d74e10b2d5da48a3b1621622f0532bc21a6685b",
+      "during": "none",
+      "write": [
+        "BOOK_DENIED",
+        "BOOK_REGION_BLOCKED WestShelf primary=true",
+        "BOOK_REGION_BLOCKED EastShelf primary=true",
+        "BOOK_OK WestShelf private=23 shared=ADDED",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ],
+      "read": [
+        "BOOK_DENIED",
+        "BOOK_REGION_BLOCKED WestShelf primary=true",
+        "BOOK_REGION_BLOCKED EastShelf primary=true",
+        "BOOK_OK EastShelf private=11 shared=REPEATED",
+        "BOOK_OK WestShelf private=23 shared=REPEATED",
+        "BOOK_NO_REOPEN EastShelf",
+        "BOOK_RELEASED",
+        "BOOK_NO_REOPEN WestShelf"
+      ],
+      "writeLog": "5fdfdb1863333ea34908b48d22d36d94e746cb48622340b07d773b9a2d3679da",
+      "readLog": "83131766bbfbf0c93d1de809163069420564fac0147a1f1d76919c50bddf4008"
+    }
+  },
+  "platform": "Windows",
+  "targetAccepted": false
+}
