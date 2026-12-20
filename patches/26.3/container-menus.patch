@@ -39,6 +39,23 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/Abstr
                          for (final it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry<net.minecraft.world.item.ItemStack> entry : draggedSlots.int2ObjectEntrySet()) {
                              view.setItem(entry.getIntKey(), org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(entry.getValue()));
                          }
+@@ -988,9 +1009,16 @@
+     // The reason this is a supplier, is that the createHolder method uses the bukkit InventoryView#getTopInventory to get the inventory in question
+     // and that can't be obtained safely until the AbstractContainerMenu has been fully constructed. Using a supplier lazily
+     // initializes the InventoryHolder safely.
++    private ContainerLevelAccess cocoheart$station;
++    public final ContainerLevelAccess cocoheart$station() {
++        return this instanceof CraftingMenu crafting ? crafting.access : this.cocoheart$station;
++    }
++
+     protected final Supplier<org.bukkit.inventory.BlockInventoryHolder> createBlockHolder(final ContainerLevelAccess context) {
+         //noinspection ConstantValue
+         com.google.common.base.Preconditions.checkArgument(context != null, "context was null");
++        // Keep the exact access selected by the menu, without resolving a Bukkit view or loading a chunk.
++        this.cocoheart$station = context;
+         return () -> context.createBlockHolder(this);
+     }
+     // Paper end - Add missing InventoryHolders
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java b/folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/entity/player/Player.java
@@ -307,3 +324,17 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/She
                  for (int slot = 0; slot < shelfPart.getContainerSize(); slot++) {
                      int inventorySlot = 9 - (connectedBlocks.size() - shelfPartIndex) * shelfPart.getContainerSize() + slot;
                      if (inventorySlot >= 0 && inventorySlot <= inventory.getContainerSize()) {
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/inventory/MerchantMenu.java b/folia-server/src/minecraft/java/net/minecraft/world/inventory/MerchantMenu.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/inventory/MerchantMenu.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/inventory/MerchantMenu.java
+@@ -27,6 +27,10 @@
+     private static final int BUYSLOT_X = 220;
+     private static final int ROW_Y = 37;
+     private final Merchant trader;
++
++    public Entity cocoheart$traderEntity() {
++        return this.trader instanceof Entity entity ? entity : null;
++    }
+     private final MerchantContainer tradeContainer;
+     private int merchantLevel;
+     private boolean showProgressBar;

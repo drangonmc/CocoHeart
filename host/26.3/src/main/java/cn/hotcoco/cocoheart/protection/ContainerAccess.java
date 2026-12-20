@@ -15,6 +15,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -166,6 +168,32 @@ public final class ContainerAccess {
     public static boolean menu(AbstractContainerMenu menu, Player player, boolean change) {
         if (!active() || menu.slots.isEmpty()) return true;
         if (!(player instanceof ServerPlayer user)) return false;
+        if (menu instanceof MerchantMenu trades) {
+            Entity trader = trades.cocoheart$traderEntity();
+            // 插件虚拟商店没有实际商人。保留原有事件与插件自己的规则。
+            if (trader == null) return true;
+            return notifyPlayer(user, merchant(trader, user, change));
+        }
+        var station = menu.cocoheart$station();
+        if (station != null) {
+            if (station == ContainerLevelAccess.NULL) return true;
+            return notifyPlayer(user, station.evaluate((level, pos) -> {
+                if (!(level instanceof ServerLevel world) || world != user.level()
+                        || !TickThread.isTickThreadFor(world, pos)) return Result.UNAVAILABLE;
+                var chunk = world.getChunkIfLoaded(pos);
+                if (chunk == null) return Result.UNAVAILABLE;
+                var before = chunk.getBlockState(pos);
+                if (before.isAir()) return Result.UNAVAILABLE;
+                var result = decideAt(user, world, pos, null, Action.OPEN);
+                if (result != Result.ALLOW) return result;
+                if (!sameBlock(world, pos, before, user)) return Result.UNAVAILABLE;
+                if (change) {
+                    result = decideAt(user, world, pos, null, Action.CHANGE);
+                    if (result == Result.ALLOW && !sameBlock(world, pos, before, user)) return Result.UNAVAILABLE;
+                }
+                return result;
+            }, Result.UNAVAILABLE));
+        }
         if (menu instanceof net.minecraft.world.inventory.AbstractMountInventoryMenu riding) {
             var horse = riding.mount;
             if (!TickThread.isTickThreadFor(horse) || horse.isRemoved() || horse.level() != user.level()) {
@@ -180,6 +208,39 @@ public final class ContainerAccess {
             return notifyPlayer(user, result);
         }
         return access(menu.slots.getFirst().container, user, change);
+    }
+
+    private static Result decideAt(ServerPlayer user, ServerLevel world, BlockPos pos, UUID owner, Action action) {
+        return decide(new Request(action, user.getUUID(), world.getWorld().getUID(),
+                pos.getX(), pos.getY(), pos.getZ(), owner));
+    }
+
+    private static boolean sameBlock(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
+        if (player.level() != level || !TickThread.isTickThreadFor(player)
+                || !TickThread.isTickThreadFor(level, pos)) return false;
+        var chunk = level.getChunkIfLoaded(pos);
+        return chunk != null && chunk.getBlockState(pos) == state;
+    }
+
+    private static Result merchant(Entity trader, ServerPlayer user, boolean change) {
+        if (!TickThread.isTickThreadFor(trader) || trader.isRemoved() || trader.level() != user.level()) {
+            return Result.UNAVAILABLE;
+        }
+        ServerLevel level = user.level();
+        BlockPos pos = trader.blockPosition();
+        Result result = decideAt(user, level, pos, trader.getUUID(), Action.OPEN);
+        if (result != Result.ALLOW) return result;
+        if (!sameMerchant(trader, user, level, pos)) return Result.UNAVAILABLE;
+        if (change) {
+            result = decideAt(user, level, pos, trader.getUUID(), Action.CHANGE);
+            if (result == Result.ALLOW && !sameMerchant(trader, user, level, pos)) return Result.UNAVAILABLE;
+        }
+        return result;
+    }
+
+    private static boolean sameMerchant(Entity trader, ServerPlayer user, ServerLevel level, BlockPos pos) {
+        return TickThread.isTickThreadFor(trader) && TickThread.isTickThreadFor(user) && !trader.isRemoved()
+                && trader.level() == level && user.level() == level && trader.blockPosition().equals(pos);
     }
 
     /** 放书通过方块交互直接完成，不会先打开讲台窗口。 */
