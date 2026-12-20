@@ -10,6 +10,7 @@ import longrun
 import longrun_kit
 import recorder_build
 import reference
+import wave_disk
 import wave_evidence
 import wave_plan
 import waves
@@ -32,7 +33,16 @@ def assemble(folder, root, cp):
         for file in sorted(classes.rglob("*.class")):
             bundle.writestr(ZipInfo(file.relative_to(classes).as_posix()), file.read_bytes())
         bundle.writestr(ZipInfo("LICENSE"), (folder / "LICENSE").read_bytes().replace(b"\r\n", b"\n"))
+    offline = root / "offline-classes"
+    subprocess.run(["javac", "--release", "25", "-encoding", "utf8", "-proc:none", "-cp", cp, "-d", offline,
+                    reference.ROOT / "verification/bases/WaveDiskCheck.java"], check=True)
+    checker = folder / wave_disk.CHECKER
+    with ZipFile(checker, "x") as bundle:
+        for file in sorted(offline.rglob("*.class")):
+            bundle.writestr(ZipInfo(file.relative_to(offline).as_posix()), file.read_bytes())
+        bundle.writestr(ZipInfo("LICENSE"), (folder / "LICENSE").read_bytes().replace(b"\r\n", b"\n"))
     longrun.create_json(folder / "waves.json", dict(longrun.check_files(folder), plugin=longrun.digest(plugin),
+                        checker=longrun.digest(checker),
                         cache=reference.BASE["mojang"]["serverSha256"], protocol=reference.BASE["mojang"]["protocolVersion"],
                         plan=wave_plan.signature()))
     for name in sorted(waves.EXTRAS):

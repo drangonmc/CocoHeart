@@ -1,0 +1,192 @@
+{
+  "zipSha256": "28048c5a1bfd5dbc948db08fe5e5417ebb168f728452d39bbd53576de1ebbb71",
+  "bytes": 55882308,
+  "files": 29,
+  "builds": 2,
+  "platform": "Windows",
+  "linuxVerified": false,
+  "targetAccepted": false,
+  "spec": {
+    "format": 1,
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "server": "b1deedbc46ec8cfb7f35b45e8ce3c7142f5f123dba1529fffe863088d64a84d6",
+    "recorder": "c94896aa33e980e8cb52865a232bc872b0421d5c860d189cc9cf00a0bb600dcf",
+    "plugin": "419b4a3e1cddc79e5e7c5297ab8da28da654542370905a7406f1827a6f72e6bf",
+    "checker": "cd56c1a926e816de3d773e7ae182dfa5ecbd00b249de85c9e92ed9b1d39e5954",
+    "cache": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "protocol": 777,
+    "plan": "2fc79a716eff4d6c81d9f45b49d962cf7481108a3715ef6943aa274baf7e1dad",
+    "tools": "19022488f918ec4ab856898936383f5799c7a71d82d693b051f86d00bd56f452"
+  },
+  "copy": {
+    "files": 98,
+    "playerFiles": 4,
+    "sha256": "4953bdbf84d23308ec162c3b778231ff73594d4e581e0a3e5672b35172960f18"
+  },
+  "disk": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "server": "b1deedbc46ec8cfb7f35b45e8ce3c7142f5f123dba1529fffe863088d64a84d6",
+    "checker": "cd56c1a926e816de3d773e7ae182dfa5ecbd00b249de85c9e92ed9b1d39e5954",
+    "report": "566836298c77f0f62ea60a2ce7482c8e182d4d26c8ffb3260c460fc4386e16c0",
+    "libraries": 105,
+    "sessions": {
+      "load": {
+        "mainFiles": 4,
+        "returnedInMain": 4,
+        "backups": 4,
+        "storedInBackup": 4,
+        "returnedInBackup": 0,
+        "hoppers": 8,
+        "left": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "right": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "run": "20923928770b9a4725889efaf0861e1d",
+        "world": "4953bdbf84d23308ec162c3b778231ff73594d4e581e0a3e5672b35172960f18"
+      },
+      "read": {
+        "mainFiles": 4,
+        "returnedInMain": 4,
+        "backups": 4,
+        "storedInBackup": 0,
+        "returnedInBackup": 4,
+        "hoppers": 8,
+        "left": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "right": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "run": "57339b77e92c4a6d545a45b6b23553c7",
+        "world": "e14ca7a853408e208de8e2c8046e00e985c01eb3ebde7e5aca11eb180620c3a7"
+      }
+    },
+    "targetAccepted": false,
+    "controls": {
+      "owner": {
+        "rejected": true,
+        "exit": 1,
+        "mismatch": "item"
+      },
+      "hopper": {
+        "rejected": true,
+        "exit": 1,
+        "mismatch": "item"
+      },
+      "backups": {
+        "rejected": true,
+        "exit": 1,
+        "mismatch": "player"
+      }
+    },
+    "originalUnchanged": true
+  },
+  "beforeStopRejected": true,
+  "sessions": {
+    "load": {
+      "run": "20923928770b9a4725889efaf0861e1d",
+      "observedMs": 120098,
+      "peak": 4,
+      "maxIntervalNs": 412147000,
+      "samples": 13,
+      "exit": "18719ee0a874bf20d90622d5cd76a6e0e22f6380267c9ab13020c9069ee1b82e",
+      "process": {
+        "saveErrors": 0,
+        "warnings": 12,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "freeBytes": 2344626626560,
+        "ready": 1,
+        "start": 1,
+        "saved": 1,
+        "exitCode": 0,
+        "shutdownMs": 1422,
+        "saveMs": 860,
+        "invalidLists": 0,
+        "incomplete": 0,
+        "recorderErrors": 0
+      },
+      "events": {
+        "waves": 2,
+        "checks": 1080,
+        "clicks": 8,
+        "beats": 306,
+        "frames": 7969,
+        "minOverlapMs": 11906.989,
+        "maxClickMs": 102.229,
+        "fullSampleSpansMs": 39999,
+        "idleSampleSpansMs": 19999,
+        "maxIntervalMs": 138.928,
+        "maxClientLoopMs": 35.632,
+        "stages": {
+          "build": 1,
+          "refill": 1
+        },
+        "lastIdle": 13,
+        "connections": 8,
+        "log": "4ea4c63bdf0df687244ce833d6fb3a723d68fcb6247fd841f9fa8a05d3f206f0",
+        "ledger": "8ddc4fbd889a3cd51db8c736ac67e46f8d904af65b5eda820b133c631a34befd"
+      }
+    },
+    "read": {
+      "run": "57339b77e92c4a6d545a45b6b23553c7",
+      "observedMs": 50248,
+      "peak": 4,
+      "maxIntervalNs": 366324200,
+      "samples": 6,
+      "exit": "3aaef617ca68a55f229b5eac7bdb824f3301b321ffafe3404373a22229ec4e66",
+      "process": {
+        "saveErrors": 0,
+        "warnings": 12,
+        "errors": 0,
+        "exceptions": 0,
+        "timeouts": 0,
+        "freeBytes": 2344372232192,
+        "ready": 1,
+        "start": 1,
+        "saved": 1,
+        "exitCode": 0,
+        "shutdownMs": 1500,
+        "saveMs": 906,
+        "invalidLists": 0,
+        "incomplete": 0,
+        "recorderErrors": 0
+      },
+      "events": {
+        "waves": 1,
+        "checks": 120,
+        "clicks": 0,
+        "beats": 114,
+        "frames": 3298,
+        "minOverlapMs": 1954.407,
+        "maxClickMs": null,
+        "fullSampleSpansMs": 20000,
+        "idleSampleSpansMs": 10000,
+        "maxIntervalMs": 51.664,
+        "maxClientLoopMs": 35.466,
+        "stages": {
+          "verify": 1
+        },
+        "lastIdle": 6,
+        "connections": 4,
+        "log": "42cc43bab9106ad4684cd82820641fa8962661ce4f862aad7d2bd1b48770314b",
+        "ledger": "7cec2a4013ecd2a1751e6879c29ce1bd28c2602bc17e22a72eb414c3c28d1896"
+      }
+    }
+  }
+}

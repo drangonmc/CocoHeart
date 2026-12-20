@@ -15,10 +15,12 @@ import longrun
 import longrun_report as report
 from longrun_report import Invalid, digest, require
 from trial_protocol import ADDRESS, PROTOCOL, profile
+import wave_disk
 import wave_drive
 import wave_evidence as evidence
 
-EXTRAS = {evidence.PLUGIN, "waves.py", "wave_drive.py", "wave_evidence.py", "base_actors.py", "base_samples.py",
+EXTRAS = {evidence.PLUGIN, wave_disk.CHECKER, "waves.py", "wave_drive.py", "wave_evidence.py", "wave_disk.py",
+          "base_actors.py", "base_samples.py",
           "peak_reader.py", "trial_protocol.py", "Waves.sh", "Waves.cmd", "WAVES.md", "waves.json", "SHA256SUMS"}
 
 
@@ -35,10 +37,11 @@ def verify(kit):
     spec = report.metadata(kit / "waves.json")
     require(report.integer(spec, "format") == 1 and report.integer(spec, "protocol") == PROTOCOL,
             "演练版本或游戏协议不符")
-    for key in ("program", "server", "recorder", "plugin", "plan", "cache"):
+    for key in ("program", "server", "recorder", "plugin", "checker", "plan", "cache"):
         report.fingerprint(spec, key)
     require(all(spec.get(k) == v for k, v in longrun.check_files(kit).items())
-            and spec["plugin"] == digest(kit / evidence.PLUGIN), "核心、记录器或试验插件已变化")
+            and spec["plugin"] == digest(kit / evidence.PLUGIN)
+            and spec["checker"] == digest(kit / wave_disk.CHECKER), "核心、记录器、盘点器或试验插件已变化")
     return dict(spec, tools=digest(listing))
 
 
@@ -223,6 +226,9 @@ def main():
     sub.add_parser("verify", help="离线核对程序和工具")
     check = sub.add_parser("report", help="只读复核一个试验目录")
     check.add_argument("folder", type=Path)
+    disk = sub.add_parser("disk", help="停服后从临时副本直接核对两代玩家档和八个漏斗")
+    disk.add_argument("folder", type=Path)
+    disk.add_argument("--json", action="store_true", help="输出两场的盘点数字")
     status = sub.add_parser("status", help="只读查看当前场次和批次，尚未完成时返回 2")
     status.add_argument("folder", type=Path)
     test = sub.add_parser("run", help="新建本机回环世界，主场结束后另开副本读回")
@@ -240,6 +246,8 @@ def main():
         if args.command == "verify":
             verify(kit)
             print("进退演练包校验完成。未开服，未读取存档。")
+        elif args.command == "disk":
+            wave_disk.inspect(kit, args.folder.absolute(), as_json=args.json)
         elif args.command == "status":
             return live(kit, args.folder.absolute())
         elif args.command == "report":
