@@ -1,5 +1,10 @@
 {
   "project": "CocoHeart",
+  "release": {
+    "version": "1.0.0",
+    "build": 1,
+    "sourceDate": "2026-12-20T14:48:38Z"
+  },
   "package": "cn.hotcoco.cocoheart",
   "minecraft": "26.3",
   "java": 25,

@@ -30,6 +30,8 @@ def shell_entry(tool):
 
 def assemble(folder, source, recorder, *, manual=True, introduction=""):
     server, manifest = candidate.verified_jar(source)
+    if server.name != longrun.CORE:
+        raise ValueError("此历史长跑包只支持开发版，不可将发行版改名混用")
     folder.mkdir()
     shutil.copyfile(server, folder / longrun.CORE)
     shutil.copyfile(recorder, folder / longrun.PLUGIN)

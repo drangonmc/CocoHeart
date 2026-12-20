@@ -55,7 +55,7 @@ final class Console {
 
     void banner(String version, String mode) {
         if ("off".equals(mode)) return;
-        String label = "CocoHeart  /  Minecraft " + version + "  /  Folia";
+        String label = Launcher.title(version);
         if ("compact".equals(mode) || columns < 66) {
             out.println(label);
             return;

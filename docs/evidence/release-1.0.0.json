@@ -1,0 +1,55 @@
+{
+  "minecraft": "26.3",
+  "foliaBuild": 31,
+  "foliaCommit": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+  "gameSource": "24004f1b5f7b48c82a0da3744f5f4e0fa6541ce1c43d12c81d2ca1b000bf9f1f",
+  "release": "1.0.0",
+  "productBuild": 1,
+  "sourceDate": "2026-12-20T14:48:38Z",
+  "platform": "Windows x64 / Microsoft JDK 25.0.4+7 / Gradle 9.8.1",
+  "tasksExecuted": [
+    10,
+    10
+  ],
+  "gradleFlags": [
+    "--offline",
+    "--no-build-cache",
+    "--rerun-tasks"
+  ],
+  "builds": {
+    "launcher": {
+      "count": 577,
+      "classes": 267,
+      "differences": [],
+      "sha256": [
+        "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+        "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82"
+      ]
+    },
+    "server": {
+      "count": 22074,
+      "classes": 10905,
+      "differences": [],
+      "sha256": [
+        "e96b9f070a72cce6b942c6e41366d40f62c535d02050c36d21fd7246b1864f50",
+        "e96b9f070a72cce6b942c6e41366d40f62c535d02050c36d21fd7246b1864f50"
+      ]
+    },
+    "api": {
+      "count": 2635,
+      "classes": 2435,
+      "differences": [],
+      "sha256": [
+        "ce9a0d7651ffd7b81f0d76f3e70f259614104df47efc80e54afd8438002ba664",
+        "ce9a0d7651ffd7b81f0d76f3e70f259614104df47efc80e54afd8438002ba664"
+      ]
+    }
+  },
+  "runtimeLibraries": 105,
+  "identicalApiClasses": 2435,
+  "programBytes": 55855015,
+  "themes": 21,
+  "patchedFiles": 75,
+  "officialServer": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+  "targetAccepted": false
+}

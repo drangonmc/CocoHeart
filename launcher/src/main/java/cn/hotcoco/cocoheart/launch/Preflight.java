@@ -53,7 +53,7 @@ final class Preflight {
     }
 
     static int check(Path cache, byte[] hash) throws IOException {
-        System.out.println("CocoHeart " + Launcher.resource("/cocoheart-version.txt") + " 启动前自检（只读）");
+        System.out.println(Launcher.title(Launcher.resource("/cocoheart-version.txt")) + " 启动前自检（只读）");
         Path working = Path.of("").toAbsolutePath().normalize();
         boolean usable = Files.isDirectory(working) && Files.isReadable(working) && Files.isWritable(working);
         System.out.println("Java " + Runtime.version().feature() + "，工作目录 " + working);

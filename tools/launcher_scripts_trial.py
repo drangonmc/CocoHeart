@@ -7,12 +7,12 @@ import subprocess
 import tempfile
 
 import candidate
+import launcher
 import reference
 
 
-def script(home, name, flags):
-    source = reference.ROOT / "launcher" / name
-    (home / name).write_bytes(source.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+def script(home, name, flags, jar_name):
+    (home / name).write_bytes(launcher.script(name, jar_name))
     return subprocess.run(["cmd.exe", "/d", "/c", name], cwd=home, creationflags=flags,
                           input=b"\r\n", timeout=35, capture_output=True)
 
@@ -27,14 +27,14 @@ def run(folder):
         home = root / mode
         home.mkdir()
         shutil.copyfile(jar, home / jar.name)
-        outcome = script(home, "Check-CocoHeart.cmd", flags)
+        outcome = script(home, "Check-CocoHeart.cmd", flags, jar.name)
         if outcome.returncode != 2 or "缺失 105" not in outcome.stdout.decode("utf8", errors="replace"):
             raise ValueError("空目录自检没有正确报告 " + mode)
         if {p.name for p in home.iterdir()} != {jar.name, "Check-CocoHeart.cmd"}:
             raise ValueError("自检不应写入文件")
         # 只破坏本轮新副本，触发启动错误，确认仍然能写出诊断信息。
         (home / jar.name).write_bytes(b"invalid")
-        error = script(home, "Start-CocoHeart.cmd", flags)
+        error = script(home, "Start-CocoHeart.cmd", flags, jar.name)
         files = list(home.glob("CocoHeart-start-*.log"))
         if error.returncode != 1 or len(files) != 1 or jar.name not in files[0].read_text("utf8", errors="replace"):
             raise ValueError("未保留损坏文件诊断 " + mode)

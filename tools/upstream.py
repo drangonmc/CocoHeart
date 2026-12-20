@@ -77,7 +77,7 @@ def build():
     run_gradle(FOLDER, ["applyAllPatches", ":folia-server:createPaperclipJar"])
 
 
-def run_gradle(folder, tasks, *, offline=False):
+def run_gradle(folder, tasks, *, offline=False, rebuild=False):
     # 构建工具仍会向 Mojang 确认文件版本。先放入校验过的同一文件可避免再次完整下载。
     cached_jar = folder / "folia-server/.gradle/caches/paperweight/taskCache/downloadServerJar.jar"
     if VANILLA.is_file() and not cached_jar.exists():
@@ -97,7 +97,8 @@ def run_gradle(folder, tasks, *, offline=False):
         count += 1
     env["GIT_CONFIG_COUNT"] = str(count)
     gradle = gradle_launcher()
-    options = []
+    # 发行构建沿用已校验的依赖，编译、封装任务不从结果缓存恢复。
+    options = ["--no-build-cache", "--rerun-tasks"] if rebuild else []
     if offline:
         # Paperweight 的下载任务会在 Gradle 离线模式下联网。只复用与基线逐项相符的文件。
         meta = cached_jar.parent.parent / "data"

@@ -27,7 +27,27 @@ def archive_entry(name, compression):
     return entry
 
 
-def copy_paperclip(original, assembled):
+def release_fields():
+    return {
+        "Implementation-Title": "CocoHeart",
+        "Implementation-Version": reference.BASE["release"]["version"],
+        "Specification-Title": "Folia",
+        "Specification-Version": reference.FOLIA["build"],
+        "Minecraft-Version": reference.VERSION,
+        "CocoHeart-Build": reference.BASE["release"]["build"],
+    }
+
+
+def script(name, jar_name):
+    source = (reference.ROOT / "launcher" / name).read_bytes().replace(b"\r\n", b"\n")
+    original = f"CocoHeart-{reference.VERSION}-dev.jar".encode("ascii")
+    if original not in source:
+        raise ValueError(f"启动脚本没有引用当前程序 {name}")
+    source = source.replace(original, jar_name.encode("ascii"))
+    return source.replace(b"\n", b"\r\n") if name.endswith(".cmd") else source
+
+
+def copy_paperclip(original, assembled, *, release=False):
     manifest = "META-INF/MANIFEST.MF"
     names = original.namelist()
     if len(set(names)) != len(names):
@@ -41,13 +61,20 @@ def copy_paperclip(original, assembled):
             old = b"Main-Class: io.papermc.paperclip.Main"
             if data.count(old) != 1:
                 raise ValueError("上游启动名称发生变化")
-            assembled.writestr(entry, data.replace(old, b"Main-Class: cn.hotcoco.cocoheart.launch.Launcher"))
+            main = b"Main-Class: cn.hotcoco.cocoheart.launch.Launcher"
+            if release:
+                used = {line.partition(b":")[0].lower() for line in data.splitlines()}
+                for key, value in release_fields().items():
+                    if key.lower().encode("ascii") in used:
+                        raise ValueError(f"上游已声明 {key}，请先核对")
+                    main += f"\r\n{key}: {value}".encode("ascii")
+            assembled.writestr(entry, data.replace(old, main))
         else:
             with original.open(item) as src, assembled.open(entry, "w") as dest:
                 shutil.copyfileobj(src, dest)
 
 
-def add(jar, output):
+def add(jar, output, *, release=False):
     sources = inputs()
     folder = Path(tempfile.mkdtemp(prefix="launcher-", dir=reference.WORK))
     subprocess.run(["javac", "--release", "25", "-proc:none", "-encoding", "UTF-8", "-classpath", jar,
@@ -56,7 +83,7 @@ def add(jar, output):
         required = {"META-INF/download-context", "io/papermc/paperclip/Main.class", "META-INF/MANIFEST.MF"}
         if not required.issubset(original.namelist()):
             raise ValueError("Paperclip 入口发生变化")
-        copy_paperclip(original, assembled)
+        copy_paperclip(original, assembled, release=release)
         assembled.writestr(archive_entry("cocoheart-version.txt", 0), reference.VERSION)
         for p in sorted(folder.rglob("*.class")):
             name = p.relative_to(folder).as_posix()

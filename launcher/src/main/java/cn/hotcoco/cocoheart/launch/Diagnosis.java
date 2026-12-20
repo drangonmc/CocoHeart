@@ -58,7 +58,7 @@ final class Diagnosis {
     static int run(String[] args) {
         if (args.length > 2 || !args[0].equals("--diagnose")
                 || args.length == 2 && (args[1].isBlank() || args[1].startsWith("--"))) {
-            System.err.println("用法 java -jar CocoHeart-26.3-dev.jar --diagnose [本地日志文件]");
+            System.err.println("用法 java -jar <CocoHeart 程序文件> --diagnose [本地日志文件]");
             return 1;
         }
         var report = new Diagnosis();

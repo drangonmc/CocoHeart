@@ -6,6 +6,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import candidate
+import launcher
 import reference
 
 
@@ -61,8 +62,7 @@ def files(folder):
     if hashlib.sha256(contents[jar.name]).hexdigest() != data["sha256"] or json.loads(contents["candidate.json"]) != data:
         raise ValueError("读取期间候选发生变化")
     for name in SCRIPTS:
-        body = (root / "launcher" / name).read_bytes().replace(b"\r\n", b"\n")
-        contents[name] = body.replace(b"\n", b"\r\n") if name.endswith(".cmd") else body
+        contents[name] = launcher.script(name, jar.name)
     contents["SHA256SUMS"] = "".join(
         hashlib.sha256(contents[n]).hexdigest() + "  " + n + "\n" for n in sorted(contents)
     ).encode("utf8")
