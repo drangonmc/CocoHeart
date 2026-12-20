@@ -1,0 +1,69 @@
+{
+  "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+  "before": "b04e6bde33d8f0dc7ac2929ad2d8ab1965f1c3921bb67017575df0b1b900767f",
+  "after": {
+    "program": "fe39a54204ec8d464b55eca4130f14fec28fd78f9a324e8566706a647c65bce0",
+    "serverSha256": "c59acf74380528633a1c6734e7468068c3ee4cbe8dd86bbb9b23d3692f0e4b0f",
+    "baseline": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "themes": 20,
+    "paths": 74,
+    "owned": 34,
+    "overlap": 0,
+    "orders": [
+      "forward",
+      "reverse",
+      "compiled-source"
+    ],
+    "byteDifferences": 0,
+    "touched": [
+      "save-players.patch",
+      "save-world.patch"
+    ]
+  },
+  "cases": [
+    {
+      "name": "border-official",
+      "log": "294f662d66a4ffc30366aecbc267a6b63a914ca48b5fabcd182bcbc0ab12e5b0",
+      "facts": [
+        " border regions=2 after=60 personal=120 world=180 size=18000.0",
+        "_DONE border FAIL detached=true"
+      ]
+    },
+    {
+      "name": "border-coco-before",
+      "log": "a5fb6d75fe629b2661f8a8b79277372e78db12e89fb49a3946dee31024572b70",
+      "facts": [
+        " border regions=2 after=60 personal=120 world=180 size=18000.0",
+        "_DONE border FAIL detached=true"
+      ]
+    },
+    {
+      "name": "border-event-before",
+      "log": "cea2a70c64f7e943971ded8c411d8352a12efded6863b793de6951524c12bddc",
+      "facts": [
+        " border regions=2 after=60 personal=120 world=180 size=18000.0",
+        " border finished=1 finalSize=16000.0",
+        "_DONE border FAIL detached=true"
+      ]
+    },
+    {
+      "name": "border-fixed-1",
+      "log": "2786d1e0ecca822542173c3dfe9b57d7e5978fa721a053c557c2518fbece9fde",
+      "facts": [
+        " border regions=2 after=60 personal=180 world=180 size=21000.0",
+        " border finished=1 finalSize=19000.0",
+        "_DONE border PASS detached=true"
+      ]
+    },
+    {
+      "name": "border-fixed-2",
+      "log": "bc4d4f438433b9ac81155472eca01f5cffe180cd1317203707cd3c6cfc0bf6a5",
+      "facts": [
+        " border regions=2 after=60 personal=180 world=180 size=21000.0",
+        " border finished=1 finalSize=19000.0",
+        "_DONE border PASS detached=true"
+      ]
+    }
+  ],
+  "targetAccepted": false
+}

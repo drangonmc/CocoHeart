@@ -616,3 +616,137 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyC
      private @Nullable Path findExplicitFile(
          final List<Path> dataRoots,
          final String... relativeCandidates
+diff --git a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerLevel.java b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerLevel.java
+--- a/folia-server/src/minecraft/java/net/minecraft/server/level/ServerLevel.java
++++ b/folia-server/src/minecraft/java/net/minecraft/server/level/ServerLevel.java
+@@ -827,19 +827,7 @@
+         if (runs) {
+             profiler.push("world border");
+             //this.getWorldBorder().tick(); // Folia - regionised ticking
+-            // Folia start - regionised ticking
+-            // tick per-player world borders here so we can detect duplicates and avoid double ticking
+-            it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<WorldBorder> worldBorders = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
+-            for (ServerPlayer player : regionizedWorldData.getLocalPlayers()) {
+-                org.bukkit.craftbukkit.CraftWorldBorder worldBorder = (org.bukkit.craftbukkit.CraftWorldBorder)player.getBukkitEntity().getWorldBorder();
+-                if (worldBorder != null) {
+-                    worldBorders.add(worldBorder.getHandle());
+-                }
+-            }
+-            for (WorldBorder worldBorder : worldBorders) {
+-                worldBorder.tick();
+-            }
+-            // Folia end - regionised ticking
++            // CocoHeart: shared personal borders advance once in the global tick.
+             profiler.popPush("weather");
+             //this.advanceWeatherCycle(); // Folia - regionised ticking
+             profiler.pop();
+diff --git a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedServer.java b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedServer.java
+--- a/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedServer.java
++++ b/folia-server/src/minecraft/java/io/papermc/paper/threadedregions/RegionizedServer.java
+@@ -265,8 +265,22 @@
+         // tick connections
+         this.tickConnections();
+
++        // Personal borders can be shared by players in different regions or dimensions.
++        // Only read the published border reference. Never dereference an off-region player's world or inventory.
++        var players = MinecraftServer.getServer().getPlayerList();
++        it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<net.minecraft.world.level.border.WorldBorder> borders = null;
++        for (var player : players.getPlayers()) {
++            if (!(player.getBukkitEntityRaw() instanceof org.bukkit.craftbukkit.entity.CraftPlayer owner)) continue;
++            if (!(owner.getWorldBorder() instanceof org.bukkit.craftbukkit.CraftWorldBorder border) || !border.isVirtual()) continue;
++            if (borders == null) borders = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
++            borders.add(border.getHandle());
++        }
++        if (borders != null && MinecraftServer.getServer().tickRateManager().runsNormally()) {
++            for (var border : borders) border.tick();
++        }
++
+         // player list
+-        MinecraftServer.getServer().getPlayerList().tick();
++        players.tick();
+     }
+
+     private void tickPlayerSample() {
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/border/WorldBorder.java b/folia-server/src/minecraft/java/net/minecraft/world/level/border/WorldBorder.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/border/WorldBorder.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/border/WorldBorder.java
+@@ -27,7 +27,7 @@
+     );
+     private final WorldBorder.Settings settings;
+     private boolean initialized;
+-    private final List<BorderChangeListener> listeners = Lists.newArrayList();
++    private final java.util.concurrent.CopyOnWriteArrayList<BorderChangeListener> listeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+     private double damagePerBlock = 0.2;
+     private double safeZone = 5.0;
+     private int warningTime = 15;
+@@ -35,7 +35,7 @@
+     private double centerX;
+     private double centerZ;
+     private int absoluteMaxSize = 29999984;
+-    private WorldBorder.BorderExtent extent = new WorldBorder.StaticBorderExtent(5.999997E7F);
++    private volatile WorldBorder.BorderExtent extent = new WorldBorder.StaticBorderExtent(5.999997E7F);
+     public net.minecraft.server.level.@org.jspecify.annotations.Nullable ServerLevel world; // CraftBukkit
+     // Folia - region threadeing - duplicates are checked by tick loop
+
+@@ -219,7 +219,9 @@
+             size = event.getNewSize();
+         }
+         // Paper end - Add worldborder events
+-        this.extent = new WorldBorder.StaticBorderExtent(size);
++        synchronized (this) {
++            this.extent = new WorldBorder.StaticBorderExtent(size);
++        }
+         this.setDirty();
+
+         for (BorderChangeListener listener : this.getListeners()) {
+@@ -242,7 +244,9 @@
+             ticks = event.getDurationTicks();
+         }
+         // Paper end - Add worldborder events
+-        this.extent = from == to ? new WorldBorder.StaticBorderExtent(to) : new WorldBorder.MovingBorderExtent(from, to, ticks, gameTime);
++        synchronized (this) {
++            this.extent = from == to ? new WorldBorder.StaticBorderExtent(to) : new WorldBorder.MovingBorderExtent(from, to, ticks, gameTime);
++        }
+         this.setDirty();
+
+         for (BorderChangeListener listener : this.getListeners()) {
+@@ -255,8 +259,7 @@
+     }
+
+     public void addListener(final BorderChangeListener listener) {
+-        if (this.listeners.contains(listener)) return; // CraftBukkit
+-        this.listeners.add(listener);
++        this.listeners.addIfAbsent(listener);
+     }
+
+     public void removeListener(final BorderChangeListener listener) {
+@@ -329,8 +332,14 @@
+     }
+
+     public void tick() {
+-        // Folia - region threadeing - duplicates are checked by tick loop
+-        this.extent = this.extent.update();
++        // A finish callback may have installed a new border. Do not overwrite it with a stale result.
++        WorldBorder.BorderExtent current = this.extent;
++        WorldBorder.BorderExtent next = current.update();
++        if (next != current) {
++            synchronized (this) {
++                if (this.extent == current) this.extent = next;
++            }
++        }
+     }
+
+     public void applyInitialSettings(final long gameTime) {
+@@ -400,9 +409,9 @@
+         private final long lerpEnd;
+         private final long lerpBegin;
+         private final double lerpDuration;
+-        private long lerpProgress;
+-        private double size;
+-        private double previousSize;
++        private volatile long lerpProgress;
++        private volatile double size;
++        private volatile double previousSize;
+
+         private MovingBorderExtent(final double from, final double to, final long duration, final long gameTime) {
+             this.from = from;
