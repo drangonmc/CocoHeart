@@ -27,6 +27,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** 两端各有真实的下界门和投掷器。首轮互通后，不再向任一地区安排定时任务或添加加载请求。 */
 public final class PortalTrial extends JavaPlugin implements Listener {
+    private final AtomicInteger notices = new AtomicInteger();
     private final AtomicInteger ready = new AtomicInteger();
     private final AtomicInteger elapsed = new AtomicInteger();
     private final AtomicInteger checked = new AtomicInteger();
@@ -49,6 +50,16 @@ public final class PortalTrial extends JavaPlugin implements Listener {
                 station.later(station::build);
             }
         }, 4);
+    }
+
+    @EventHandler
+    public void onPortal(org.bukkit.event.entity.EntityPortalEvent event) {
+        if (!(event.getEntity() instanceof Item item)) return;
+        var type = item.getItemStack().getType();
+        if (type != Material.DIAMOND && type != Material.EMERALD) return;
+        require(Bukkit.isOwnedByCurrentRegion(item) && item.isValid() && event.getFrom().getWorld() == item.getWorld());
+        getLogger().info("WORLD_TRIAL portal_event=" + type + " count=" + notices.incrementAndGet()
+                + " released=" + released + " elapsed=" + elapsed.get() + " at=" + System.nanoTime());
     }
 
     @EventHandler
@@ -96,7 +107,7 @@ public final class PortalTrial extends JavaPlugin implements Listener {
             require(ticks < 1200);
             if (stations.stream().anyMatch(Station::loaded)) return;
             task.cancel();
-            boolean ok = stations.stream().allMatch(s -> s.sent.size() == 4 && s.sent.equals(s.received)
+            boolean ok = notices.get() == 8 && stations.stream().allMatch(s -> s.sent.size() == 4 && s.sent.equals(s.received)
                     && s.afterExpiry && s.delivered == 64);
             getLogger().info("WORLD_TRIAL unloaded=2 elapsed=" + ticks);
             if (!ok) {
@@ -179,6 +190,10 @@ public final class PortalTrial extends JavaPlugin implements Listener {
             // 官方 Folia 在事件期间暂时把源格数量缩成单次搬运量，计时只读取已落入木桶的物品。
             // 两个格子的真实数量留到停机卸载后核对。
             require(stored == delivered && stored < 64);
+            if (stored % 18 == 0) {
+                getLogger().info("WORLD_TRIAL pulse=" + sender + " stored=" + stored + " at=" + System.nanoTime()
+                        + " released=" + released + " elapsed=" + elapsed.get());
+            }
             if (stored % 18 == 0 || stored % 18 == 1) {
                 level.setBlockAndUpdate(gate.north(2), (stored % 18 == 0 ? Blocks.REDSTONE_BLOCK : Blocks.AIR).defaultBlockState());
             }
