@@ -96,6 +96,9 @@ def trial(folder, during="none"):
         report["during"] = during
         if gate is not None and "BOOK_CLOSED_WITH_PENDING_WRITE" not in lines:
             raise ValueError("未在写入中途停用")
+        blocked = sorted(re.findall(r"BOOK_REGION_BLOCKED (\w+) primary=(\w+)", lines))
+        if blocked != [("EastShelf", "true"), ("WestShelf", "true")]:
+            raise ValueError("两份使用方都必须在所属地区拒绝直接读写回执")
         marks = re.findall(r"BOOK_[^\r\n]+", lines)
         states = sorted(re.findall(r"BOOK_OK \w+ private=\d+ shared=(\w+)", lines))
         if (states != (["ADDED", "REPEATED"] if phase == "write" else ["REPEATED", "REPEATED"])

@@ -36,25 +36,53 @@ public final class ReceiptTrial extends JavaPlugin {
         own = service.open(Space.PRIVATE);
         shared = service.open(Space.SHARED);
         Bukkit.getGlobalRegionScheduler().execute(this, () -> {
-            expectClosed(() -> own.find(ID));
-            Bukkit.getAsyncScheduler().runNow(this, task -> {
-                try {
-                    boolean read = Boolean.getBoolean("trial.read");
-                    Receipt value = new Receipt(ACTOR, getName().equals("EastShelf") ? 11 : 23);
-                    require(own.find(ID).equals(read ? java.util.Optional.of(value) : java.util.Optional.empty()), "restart");
-                    require(own.record(ID, value) == (read ? Result.REPEATED : Result.ADDED), "private");
-                    require(own.record(ID, new Receipt(ACTOR, 32)) == Result.CONFLICT, "changed price");
-                    require(own.record(ID, new Receipt(ID, value.amount())) == Result.CONFLICT, "changed player");
-                    var common = new Receipt(ACTOR, 51);
-                    var result = shared.record(ID, common);
-                    require(shared.find(ID).orElseThrow().equals(common), "shared");
-                    require(own.find(ID).orElseThrow().equals(value), "separate");
-                    getLogger().info("BOOK_OK " + getName() + " private=" + value.amount() + " shared=" + result);
-                } catch (SQLException failure) {
-                    throw new IllegalStateException(failure);
-                }
+            require(Bukkit.isGlobalTickThread(), "expected global tick");
+            expectGameThread(() -> own.find(ID));
+            var world = Bukkit.getWorld("cocoheart_trial_receipts");
+            require(world != null, "test world");
+            world.setChunkForceLoaded(0, 0, true);
+            Bukkit.getRegionScheduler().execute(this, world, 0, 0, () -> {
+                require(!Bukkit.isGlobalTickThread() && Bukkit.isOwnedByCurrentRegion(world, 0, 0),
+                        "expected owning region");
+                expectGameThread(() -> own.find(ID));
+                expectGameThread(() -> shared.record(new UUID(91L, 74L), new Receipt(ACTOR, 121)));
+                getLogger().info("BOOK_REGION_BLOCKED " + getName() + " primary=" + Bukkit.isPrimaryThread());
+                runBusiness();
             });
         });
+    }
+
+    private void runBusiness() {
+        Bukkit.getAsyncScheduler().runNow(this, task -> {
+            try {
+                boolean read = Boolean.getBoolean("trial.read");
+                Receipt value = new Receipt(ACTOR, getName().equals("EastShelf") ? 11 : 23);
+                require(own.find(ID).equals(read ? java.util.Optional.of(value) : java.util.Optional.empty()), "restart");
+                require(own.record(ID, value) == (read ? Result.REPEATED : Result.ADDED), "private");
+                require(own.record(ID, new Receipt(ACTOR, 32)) == Result.CONFLICT, "changed price");
+                require(own.record(ID, new Receipt(ID, value.amount())) == Result.CONFLICT, "changed player");
+                var common = new Receipt(ACTOR, 51);
+                var result = shared.record(ID, common);
+                require(shared.find(ID).orElseThrow().equals(common), "shared");
+                require(own.find(ID).orElseThrow().equals(value), "separate");
+                getLogger().info("BOOK_OK " + getName() + " private=" + value.amount() + " shared=" + result);
+            } catch (SQLException failure) {
+                throw new IllegalStateException(failure);
+            }
+        });
+    }
+
+    private static void expectGameThread(Request job) {
+        try {
+            job.run();
+        } catch (IllegalStateException expected) {
+            require("Receipt session closed or called on a game thread".equals(expected.getMessage()),
+                    "unexpected refusal");
+            return;
+        } catch (SQLException unexpected) {
+            throw new IllegalStateException("entered database", unexpected);
+        }
+        throw new IllegalStateException("game thread access not refused");
     }
 
     @Override
