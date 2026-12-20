@@ -1,0 +1,76 @@
+{
+  "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+  "plugin": "619b59788810f3fd946c46a7e9f27f6b010ad195daa86473de3989d3e55143d8",
+  "runs": {
+    "source": {
+      "seed": {
+        "log": "ae95b314bed3d378e2751722c219bed0ab4ddb0502664ce89b68fdd290e9b964",
+        "slots": 113,
+        "interrupted": false
+      },
+      "source": {
+        "log": "30004d5b34e032d6490c6a953fed680782fa8fd47fd041e47540707626024a54",
+        "slots": 113,
+        "interrupted": true,
+        "saved": 25,
+        "source": 0,
+        "target": 0,
+        "journal": "84d47d09ad7ca78fc5e8e18963701144ae2af08c6fc774a17c5e70c0ffd89d7c"
+      },
+      "read": {
+        "log": "e2eb72b8fc48e1eb7d2dace6abc808b6fbaf03c22e6db1aae3dba8597caae8e5",
+        "slots": 113,
+        "interrupted": false,
+        "source": 0,
+        "hopper": 0,
+        "target": 16
+      },
+      "repeat": {
+        "log": "d6062433bb8379bffbcc81ce70722585b7d8e386afbc80f6bd983252c7934899",
+        "slots": 113,
+        "interrupted": false,
+        "source": 0,
+        "hopper": 0,
+        "target": 16
+      }
+    },
+    "target": {
+      "seed": {
+        "log": "97ea3992d305370bd88a7e4b19b51c7e62b0363428f6db23e36d56adec2650d0",
+        "slots": 113,
+        "interrupted": false
+      },
+      "target": {
+        "log": "8a5d78ae5753f05f18bfb7ce6a8a51b504b33116e7ddd43fe74008af00fae67f",
+        "slots": 113,
+        "interrupted": true,
+        "saved": 24,
+        "source": 16,
+        "target": 16,
+        "journal": "d806d6d2d2234c3fd8da5d0c7f50d235e7fe109f43442b8f1190c8ba5da1c2b9"
+      },
+      "read": {
+        "log": "778fbe6e43cc6dc49de5f00838c4bc3e0b3fcdeaadc0a67e90a87cbb3dfc16e1",
+        "slots": 113,
+        "interrupted": false,
+        "source": 0,
+        "hopper": 0,
+        "target": 16
+      },
+      "repeat": {
+        "log": "ffe1da9139d2f980b5380ac49e3d32615874658353f6ed6cde573d50fad3298b",
+        "slots": 113,
+        "interrupted": false,
+        "source": 0,
+        "hopper": 0,
+        "target": 16
+      }
+    }
+  },
+  "passed": true,
+  "targetAccepted": false,
+  "snapshot": "c5b036d446769c21b853b705204cb39950ad2a5e39e560733101da8ee5b4f537",
+  "observedOn": "c12ae257a4007e0a4199e98b354e905d52b14b3a57680fdfec6b8578e68f1e61",
+  "platform": "Windows",
+  "physicalPowerLoss": false
+}
