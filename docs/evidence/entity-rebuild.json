@@ -1,0 +1,68 @@
+{
+  "platform": "Windows x64, Microsoft JDK 25.0.4+7, Gradle 9.8.1",
+  "gradleFlags": [
+    "--no-build-cache",
+    "--rerun-tasks"
+  ],
+  "before": {
+    "server": {
+      "count": 22074,
+      "classes": 10905,
+      "differences": [
+        "io/papermc/paper/command/subcommands/EntityCommand.class"
+      ],
+      "sha256": [
+        "6976012c802111120e715c8e323e353f1a6b9cac07fe74ab340824e7a566c5c6",
+        "4667edaadab1071e2d014fbf2e2a993c2fcac9b594228439ec3ec4d1c9cf3be1"
+      ],
+      "onlySyntheticNames": true
+    },
+    "api": {
+      "count": 2635,
+      "classes": 2435,
+      "differences": [],
+      "sha256": [
+        "ce9a0d7651ffd7b81f0d76f3e70f259614104df47efc80e54afd8438002ba664",
+        "ce9a0d7651ffd7b81f0d76f3e70f259614104df47efc80e54afd8438002ba664"
+      ]
+    }
+  },
+  "after": {
+    "launcher": {
+      "count": 577,
+      "classes": 267,
+      "differences": [],
+      "sha256": [
+        "781be7a4bf76949162d4d7978636f653095c130c896c8f3c88bb38cdaf9642cb",
+        "781be7a4bf76949162d4d7978636f653095c130c896c8f3c88bb38cdaf9642cb"
+      ]
+    },
+    "server": {
+      "count": 22074,
+      "classes": 10905,
+      "differences": [],
+      "sha256": [
+        "8dfb59561aecf51916f1889f81e3984f528b1fed6eb4896804f606a47bef54c9",
+        "8dfb59561aecf51916f1889f81e3984f528b1fed6eb4896804f606a47bef54c9"
+      ]
+    },
+    "api": {
+      "count": 2635,
+      "classes": 2435,
+      "differences": [],
+      "sha256": [
+        "ce9a0d7651ffd7b81f0d76f3e70f259614104df47efc80e54afd8438002ba664",
+        "ce9a0d7651ffd7b81f0d76f3e70f259614104df47efc80e54afd8438002ba664"
+      ]
+    }
+  },
+  "playerCount": {
+    "program": "781be7a4bf76949162d4d7978636f653095c130c896c8f3c88bb38cdaf9642cb",
+    "observed": [
+      0,
+      1,
+      2
+    ],
+    "serverLog": "d85d7538dd7c6d9e30285c2a5213b9800c61d25a767eca56d8179cf81f359b5b"
+  }
+}
