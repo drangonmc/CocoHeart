@@ -12,6 +12,8 @@
 
 1.0 发布准备已单独核对[禁用编译结果缓存的重建差异](patch-policy.md#从头编译时的实体计数)。实体统计命令原来每次编译生成不同的临时变量名，等价改写后两次开发包内外层逐字节一致，实服人数 0、1、2 的计数正确。复测见 `.work/records/nineY-rel100-fix-*.log`。[1.0.0 版本与构建](release-build.md)在独立目录禁用 Gradle 任务结果缓存实际重编两次，外层、内层和 API 包一致。见[对应指纹](evidence/release-1.0.0.json)，`.work/records/nineY-rel100-release-*.log` 和 `.work/delivery/CocoHeart-1.0.0/`。开发者分发材料与目标机正式验收分开处理。
 
+开发者使用 [1.0.0 说明](developer-1.0.0.md)和 [RegionHello 示例](../examples/region-hello/README.md)。产品与开发包分开构建。交付目录 `.work/delivery/CocoHeart-1.0.0/`，外层指纹开头 `cad40ce0cb2e`。两种插件描述、两地三次命令、排队期间撤权、重启与停用均有单独记录，见[接口实测](evidence/developer-1.0.0.json)与 `.work/records/nineY-rel100-*.log`。图形单人首日与双人同箱使用这次的 JAR 重跑，分别核对 71 份首日资料和双方重登格位。本次工作只准备开发者交付物。对外发布状态以对应版本页面为准，是否切换正式服由服主另行决定。
+
 ## 从这里继续
 
 1. 先核对用户最新要求、当前分支、本地未提交内容和远端主分支。若上次中断，先查对应拉取请求、运行中的任务和测试日志。不要重复推送、覆盖半成品或拿上一次的成功日志顶替本次结果。

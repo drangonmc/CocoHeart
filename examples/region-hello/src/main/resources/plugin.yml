@@ -1,0 +1,13 @@
+name: RegionHello
+version: '1.0.0'
+main: cn.hotcoco.cocoheart.example.RegionHello
+api-version: '26.3'
+folia-supported: true
+commands:
+  regionhello:
+    description: 在自己所在的地区接收一条问候
+    usage: /regionhello
+permissions:
+  regionhello.use:
+    description: 允许接收地区问候
+    default: true

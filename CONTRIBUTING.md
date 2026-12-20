@@ -62,7 +62,7 @@ python tools/upstream.py build
 
 ### 3. 生成并检查 CocoHeart 开发包
 
-准备发行包时改用 [CocoHeart 1.0.0 的重建步骤](docs/release-build.md)。产品版本、游戏版本和 Folia 构建号分开记录。
+准备发行包时改用 [CocoHeart 1.0.0 的重建步骤](docs/release-build.md)。产品版本、游戏版本和 Folia 构建号分开记录。用[公开接口示例](examples/region-hello/README.md)检查继承的插件 API。已核对的发行实物可用 `python -B tools/developer_kit.py --candidate "<程序目录>" --output "<新的 ZIP 路径>"` 生成[开发套件](docs/kit-readme.md)。该入口同时分发本轮验证结果，因此需要本轮相同的程序、示例及接口指纹。其他构建环境可以直接用示例的 `build.py` 验证自己构建的程序。
 
 先完成前两步，保留已展开的干净源码及构建缓存。以下命令以 Python 3.11 或更高版本执行。尖括号内容换成第一条命令打印的本次候选目录。
 
