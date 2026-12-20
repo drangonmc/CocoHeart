@@ -223,7 +223,55 @@ diff --git a/folia-server/src/minecraft/java/ca/spottedleaf/moonrise/patches/chu
 diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java
 --- a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java
 +++ b/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/storage/RegionFile.java
-@@ -783,28 +783,97 @@
+@@ -38,6 +38,7 @@
+     private final RegionStorageInfo info;
+     private final Path path;
+     private final FileChannel file;
++    private final boolean cocoheart$synchronous;
+     private final Path externalFileDir;
+     private final RegionFileVersion version;
+     private final ByteBuffer header = ByteBuffer.allocateDirect(8192);
+@@ -448,8 +449,9 @@
+         this.offsets.limit(1024);
+         this.header.position(4096);
+         this.timestamps = this.header.asIntBuffer();
++        this.cocoheart$synchronous = sync;
+         if (sync) {
+-            this.file = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.DSYNC);
++            this.file = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.SYNC);
+         } else {
+             this.file = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
+         }
+@@ -768,11 +770,26 @@
+         int offsetIndex = getOffsetIndex(pos);
+         int offset = this.offsets.get(offsetIndex);
+         if (offset != 0) {
++            int previousTime = this.timestamps.get(offsetIndex);
+             this.offsets.put(offsetIndex, 0);
+             this.timestamps.put(offsetIndex, getTimestamp());
+-            this.writeHeader();
++            try {
++                this.writeHeader();
++                if (!this.cocoheart$synchronous) this.file.force(true);
++            } catch (IOException failure) {
++                this.offsets.put(offsetIndex, offset);
++                this.timestamps.put(offsetIndex, previousTime);
++                try {
++                    this.writeHeader();
++                    this.file.force(true);
++                } catch (IOException rollback) {
++                    failure.addSuppressed(rollback);
++                }
++                throw failure;
++            }
++            // A cleared pointer must be durable before its old sectors or sidecar can be reused.
++            this.usedSectors.free(getSectorNumber(offset), getNumSectors(offset));
+             Files.deleteIfExists(this.getExternalChunkPath(pos));
+-            this.usedSectors.free(getSectorNumber(offset), getNumSectors(offset));
+         }
+     }
+
+@@ -783,28 +800,102 @@
          int currentSectorCount = getNumSectors(offset);
          int dataSize = data.remaining();
          int sectorsNeeded = sizeToSectors(dataSize);
@@ -289,13 +337,18 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/sto
 +                });
 +            } else {
 +                writeFully(this.file, data, next * 4096L);
++                // SYNC includes the new size. Otherwise confirm the payload before publishing its pointer.
++                if (!this.cocoheart$synchronous) this.file.force(true);
 +            }
 +
 +            this.offsets.put(offsetIndex, this.packSectorOffset(next, sectorsNeeded));
 +            this.timestamps.put(offsetIndex, getTimestamp());
 +            try {
 +                this.writeHeader();
-+                if (external || currentSectorCount == 1 && Files.isRegularFile(sidecar)) this.file.force(true);
++                // The previous sectors must remain reserved until publication is confirmed.
++                if (!this.cocoheart$synchronous || external || currentSectorCount == 1 && Files.isRegularFile(sidecar)) {
++                    this.file.force(true);
++                }
 +            } catch (IOException failure) {
 +                this.offsets.put(offsetIndex, offset);
 +                this.timestamps.put(offsetIndex, previousTime);
@@ -342,7 +395,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/sto
          }
      }
 
-@@ -816,25 +885,9 @@
+@@ -816,25 +907,9 @@
          return stub;
      }
 
@@ -369,7 +422,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/chunk/sto
      }
 
      private int getOffset(final ChunkPos pos) {
-@@ -932,7 +985,4 @@
+@@ -932,7 +1007,4 @@
          }
      }
 

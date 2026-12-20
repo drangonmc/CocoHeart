@@ -12,6 +12,12 @@ Windows 日常运行用 [Run-CocoHeart.cmd](../launcher/Run-CocoHeart.cmd)，让
 
 用 [本地日志诊断](diagnose.md) 查看上一次的保存、拒启、保护和地区卡顿提示。Windows 双击 `Diagnose-CocoHeart.cmd`，Linux 运行 `sh Diagnose-CocoHeart.sh`。直接执行 `java -jar CocoHeart-26.3-dev.jar --diagnose` 也可以。诊断和启动自检分开执行。
 
+## 区块保存与磁盘等待
+
+开发启动器未收到明确值时，为本次游戏进程开启 Paper 的 `Paper.enable-sync-chunk-writes`。保留 `server.properties` 中的 `sync-chunk-writes=true`。不会覆盖已有属性、写入该配置文件或更改离线自检。三类存储按官方开关选择写入通道，启用时每次写入同时确认内容和必要的文件元数据。显式禁用同步通道时，在新内容和索引两步分别确认，磁盘等待可能明显加重。不要把禁用同步通道当成缩短存盘时间的办法。
+
+[区块落盘顺序与复测](deepseek-review.md)保留了磁盘等待、看门狗告警和建场超时。目标机写入延迟、突然掉电和物理设备缓存行为仍未验收。先在隔离副本核对保存和停机耗时。程序回退要恢复同一时点整套停服备份，不要单独复制索引、区域或外置区块。
+
 ## 启动前自检
 
 Windows 双击 [Check-CocoHeart.cmd](../launcher/Check-CocoHeart.cmd)。Linux 使用 `sh Check-CocoHeart.sh` 运行[检查脚本](../launcher/Check-CocoHeart.sh)。两份检查脚本只用系统 Java 和当前目录，忽略可选参数文件。若平时把缓存放在另一个目录，请在命令行明确指定该目录。
