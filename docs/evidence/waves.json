@@ -1,0 +1,380 @@
+{
+  "program": {
+    "format": 1,
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "server": "b1deedbc46ec8cfb7f35b45e8ce3c7142f5f123dba1529fffe863088d64a84d6",
+    "recorder": "c94896aa33e980e8cb52865a232bc872b0421d5c860d189cc9cf00a0bb600dcf",
+    "plugin": "419b4a3e1cddc79e5e7c5297ab8da28da654542370905a7406f1827a6f72e6bf",
+    "cache": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "protocol": 777,
+    "plan": "2fc79a716eff4d6c81d9f45b49d962cf7481108a3715ef6943aa274baf7e1dad"
+  },
+  "platform": "Windows",
+  "linuxVerified": false,
+  "targetAccepted": false,
+  "runs": [
+    {
+      "settings": {
+        "players": 4,
+        "minutes": 1,
+        "pairs": 2,
+        "full": 3,
+        "idle": 2,
+        "heap": 2400
+      },
+      "tools": "21b9861dd33f493c51894c1d925b5812af267164232e7758bede2717538ac676",
+      "worldCopy": {
+        "files": 100,
+        "playerFiles": 4,
+        "sha256": "9f8016ddc5b97d3f1b85e6c46775ec5a91c35b961c3b32eae5e04e37f514667b"
+      },
+      "report": "fd04691818e6eade9136b115796963f637cfad6d685e42a1b89324ce45f9346e",
+      "sessions": {
+        "load": {
+          "run": "f540091a3b9672a8c60c4e227013dab7",
+          "exit": "44dbfcee1aa02b1a60da587563de1aab429cff703b7c9085bad4d36d721cfd43",
+          "files": {
+            "files": 100,
+            "playerFiles": 4,
+            "sha256": "9f8016ddc5b97d3f1b85e6c46775ec5a91c35b961c3b32eae5e04e37f514667b"
+          },
+          "html": "59eae1f30091010b21a54da50e57c912656040b5e45eeffe28e19df7cea89768",
+          "samples": 25,
+          "observedMs": 240149,
+          "maxGapMs": 10149,
+          "peakOnline": 4,
+          "maxIntervalNs": 396665500,
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2347176890368,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1390,
+            "saveMs": 781,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "batches": {
+            "waves": 4,
+            "checks": 2160,
+            "clicks": 16,
+            "beats": 611,
+            "frames": 16054,
+            "minOverlapMs": 11904.872,
+            "maxClickMs": 101.214,
+            "fullSampleSpansMs": 79997,
+            "idleSampleSpansMs": 39999,
+            "maxIntervalMs": 152.267,
+            "maxClientLoopMs": 35.528,
+            "stages": {
+              "build": 1,
+              "refill": 2,
+              "store": 1
+            },
+            "lastIdle": 25,
+            "connections": 16,
+            "log": "2f630d3e6c796abc230ad42bb8667745ea83999c1e1dd89826843069da87faa8",
+            "ledger": "1b9e1bf1fc29b77225ca4d360742fad678f0afac4f16838a3fc80d40cf7e36a9"
+          },
+          "windows": [
+            {
+              "stage": "build",
+              "firstFull": 3,
+              "firstIdle": 6,
+              "paired": 152
+            },
+            {
+              "stage": "refill",
+              "firstFull": 9,
+              "firstIdle": 12,
+              "paired": 154
+            },
+            {
+              "stage": "store",
+              "firstFull": 15,
+              "firstIdle": 18,
+              "paired": 152
+            },
+            {
+              "stage": "refill",
+              "firstFull": 21,
+              "firstIdle": 24,
+              "paired": 153
+            }
+          ]
+        },
+        "read": {
+          "run": "bcb9ba0f05e3e656cbca2a586355f9a1",
+          "exit": "750f11e10101168ca1129839b21613916a7fa77cf6465cda2afd68bb92d13e95",
+          "files": {
+            "files": 100,
+            "playerFiles": 4,
+            "sha256": "89af2a4dd5270630d4459ddda7ee0577553486eb484c56e8944121f831b5fd1a"
+          },
+          "html": "94590c3e2d517c39a39242d890b7b810dc6cab0d88019a01a665794d3aad9a6a",
+          "samples": 6,
+          "observedMs": 50247,
+          "maxGapMs": 10247,
+          "peakOnline": 4,
+          "maxIntervalNs": 354784000,
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2346922299392,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1282,
+            "saveMs": 750,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "batches": {
+            "waves": 1,
+            "checks": 120,
+            "clicks": 0,
+            "beats": 116,
+            "frames": 3546,
+            "minOverlapMs": 1951.516,
+            "maxClickMs": null,
+            "fullSampleSpansMs": 20000,
+            "idleSampleSpansMs": 10000,
+            "maxIntervalMs": 51.694,
+            "maxClientLoopMs": 35.683,
+            "stages": {
+              "verify": 1
+            },
+            "lastIdle": 6,
+            "connections": 4,
+            "log": "9a7dfda16c854e91da7ee5069e7b75d106be93ba585483b784b735ac2c1bf4da",
+            "ledger": "0d9cda40a3777e929f70b1d0f64006de3ae4865b2a5159fb3d9bf8903ba1bcb5"
+          },
+          "windows": [
+            {
+              "stage": "verify",
+              "firstFull": 2,
+              "firstIdle": 5,
+              "paired": 116
+            }
+          ]
+        }
+      }
+    },
+    {
+      "settings": {
+        "players": 8,
+        "minutes": 1,
+        "pairs": 2,
+        "full": 3,
+        "idle": 2,
+        "heap": 2400
+      },
+      "tools": "93a1f2a673528b75d59efb7047827cfe94f806d3d5c19dccf0f24b3908c59e22",
+      "worldCopy": {
+        "files": 117,
+        "playerFiles": 8,
+        "sha256": "1198b16a22a571327a06da8dec01f2efb615905e53935138cc3da626e8ce54ef"
+      },
+      "report": "c57327d56bd8192e9a83d896b33e1f6d2e44a3262b0ee1d0b08b93b1f9936f4b",
+      "sessions": {
+        "load": {
+          "run": "a47a7a3778dd1acbeb47862dabfca071",
+          "exit": "5b2978499d5c8081b872e11040ff4ee4db4b12386610efd8fe02f71050dce5cd",
+          "files": {
+            "files": 117,
+            "playerFiles": 8,
+            "sha256": "1198b16a22a571327a06da8dec01f2efb615905e53935138cc3da626e8ce54ef"
+          },
+          "html": "11b6a4688115b8340af2aca6406262ebaad5367ba2ed9f5544c6320a8fac77b6",
+          "samples": 25,
+          "observedMs": 240097,
+          "maxGapMs": 10099,
+          "peakOnline": 8,
+          "maxIntervalNs": 449332800,
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2346501586944,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1375,
+            "saveMs": 813,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "batches": {
+            "waves": 4,
+            "checks": 2160,
+            "clicks": 32,
+            "beats": 1220,
+            "frames": 35783,
+            "minOverlapMs": 11909.182,
+            "maxClickMs": 101.574,
+            "fullSampleSpansMs": 80003,
+            "idleSampleSpansMs": 40003,
+            "maxIntervalMs": 150.897,
+            "maxClientLoopMs": 46.522,
+            "stages": {
+              "build": 1,
+              "refill": 2,
+              "store": 1
+            },
+            "lastIdle": 25,
+            "connections": 32,
+            "log": "8f4838a024289c942cd0356c599bb9c901aea7d1379c32cf139746a323ac6c32",
+            "ledger": "6e6193b01cd0e9085b3b31849b4932a86f697a237ccc4e8c76d24a9bba80b4b8"
+          },
+          "windows": [
+            {
+              "stage": "build",
+              "firstFull": 3,
+              "firstIdle": 6,
+              "paired": 304
+            },
+            {
+              "stage": "refill",
+              "firstFull": 9,
+              "firstIdle": 12,
+              "paired": 308
+            },
+            {
+              "stage": "store",
+              "firstFull": 15,
+              "firstIdle": 18,
+              "paired": 304
+            },
+            {
+              "stage": "refill",
+              "firstFull": 21,
+              "firstIdle": 24,
+              "paired": 304
+            }
+          ]
+        },
+        "read": {
+          "run": "7fea2bcd1c99aa925a151597b7711c88",
+          "exit": "f1e466156dcca1ecaacb1cf2714525df001aa4d8bb786d8131595c551c1529e0",
+          "files": {
+            "files": 117,
+            "playerFiles": 8,
+            "sha256": "eefebd8b63ca4c9d94cd94e15e6b525b64493d94b5aab1161eecfb73f0f6bb43"
+          },
+          "html": "e31a88534f98054e35fba97b2903a8cb2ab167d849ad3324dbdef07afe13226b",
+          "samples": 6,
+          "observedMs": 50096,
+          "maxGapMs": 10098,
+          "peakOnline": 8,
+          "maxIntervalNs": 366511700,
+          "process": {
+            "saveErrors": 0,
+            "warnings": 12,
+            "errors": 0,
+            "exceptions": 0,
+            "timeouts": 0,
+            "freeBytes": 2346246950912,
+            "ready": 1,
+            "start": 1,
+            "saved": 1,
+            "exitCode": 0,
+            "shutdownMs": 1328,
+            "saveMs": 781,
+            "invalidLists": 0,
+            "incomplete": 0,
+            "recorderErrors": 0
+          },
+          "batches": {
+            "waves": 1,
+            "checks": 120,
+            "clicks": 0,
+            "beats": 231,
+            "frames": 7126,
+            "minOverlapMs": 1948.534,
+            "maxClickMs": null,
+            "fullSampleSpansMs": 19999,
+            "idleSampleSpansMs": 9999,
+            "maxIntervalMs": 51.4,
+            "maxClientLoopMs": 35.45,
+            "stages": {
+              "verify": 1
+            },
+            "lastIdle": 6,
+            "connections": 8,
+            "log": "4cc969e8a5cb966d7de32bc1a751b4d1e4edf3ef74daea2a5459824a6af7c3a2",
+            "ledger": "68574f1db83f4697de1b1578064d688dee4272913e25421dadbc76816110d831"
+          },
+          "windows": [
+            {
+              "stage": "verify",
+              "firstFull": 2,
+              "firstIdle": 5,
+              "paired": 231
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "negativeCasesPerRun": [
+    "missing-wave",
+    "duplicated-wave",
+    "cut-wave",
+    "foreign-run",
+    "missing-keepalive-reply",
+    "wrong-click",
+    "machine-difference",
+    "early-leave",
+    "not-released",
+    "foreign-exit",
+    "missing-sample",
+    "changed-html",
+    "changed-player-load",
+    "changed-player-read",
+    "changed-minutes",
+    "changed-players"
+  ],
+  "originalFilesUnchanged": true,
+  "restoredCopiesPassed": true,
+  "stopAfterDeposit": {
+    "program": "498cb4750a6e9611b2a57de046c9d8cc22a92839df504f325ad0c627476ade8c",
+    "kit": "93a1f2a673528b75d59efb7047827cfe94f806d3d5c19dccf0f24b3908c59e22",
+    "run": "9f83359bdc452897028764069e8d7216",
+    "controlExit": 3,
+    "launch": 0,
+    "gameExit": 0,
+    "healthyRecording": true,
+    "readStarted": false,
+    "passed": false,
+    "checks": {
+      "status": 3,
+      "report": 3
+    },
+    "log": "e268e259a797656ca4ece402feec398ede826b94ba58a51b23ab7452c9de4423",
+    "card": "8182a7787df0de0bd1751e28891cc0d76a47971b61104419902b71297abd5312"
+  },
+  "initialParsingFailure": {
+    "reason": "未确认本机试验地址与两个试验插件",
+    "sameGameAsRuns": true,
+    "tools": "b8a772b264c6dce8ed019581436b32470512b8252f30ec9bfd09209aebf45579",
+    "gameExit": 0,
+    "passed": false,
+    "log": "799125926369556b18ec44812ddebe01789520fdd6defa22ca3387c29bd358e8"
+  }
+}

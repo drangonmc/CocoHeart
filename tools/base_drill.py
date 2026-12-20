@@ -7,29 +7,26 @@ import re
 import select
 import shutil
 import socket
-import struct
 import subprocess
 import sys
 import tempfile
 import time
 from zipfile import BadZipFile
 
+from base_actors import COUNTS, MENU, click, inspect, roster
 import base_samples
 import longrun
 import longrun_report as report
 import longrun_view
 from longrun_report import Invalid, digest, require
 from peak_reader import Monitor, PeakClient
-from trial_protocol import ADDRESS, PROTOCOL, number, profile
+from trial_protocol import ADDRESS, PROTOCOL, profile
 
 PLUGIN = "CocoHeartBases-1.0.0.jar"
-EXTRAS = {PLUGIN, "base_drill.py", "base_samples.py", "Bases.sh", "Bases.cmd", "BASES.md",
+EXTRAS = {PLUGIN, "base_drill.py", "base_actors.py", "base_samples.py", "Bases.sh", "Bases.cmd", "BASES.md",
           "trial_protocol.py", "peak_reader.py", "drill.json", "SHA256SUMS"}
-COUNTS = (4, 8, 50, 100, 200)
 PHASES = ("build", "refill", "verify")
 LABEL = {"build": "建造并存入末影箱", "refill": "重开补料并取回", "verify": "再次重开核对"}
-MENU = re.compile(r"\[CocoHeartBases\] DRILL_MENU (\d+) (\d+) (\d+)")
-OK = re.compile(r"\[CocoHeartBases\] DRILL_OK (\d+) (\d+) (\d+) (\d+)")
 
 
 def verify(kit):
@@ -50,42 +47,6 @@ def verify(kit):
     require(spec["program"] == longrun.check_files(kit)["program"] and spec["plugin"] == digest(kit / PLUGIN),
             "试验用的核心或插件已变更")
     return spec
-
-
-def roster(count):
-    require(type(count) is int and count in COUNTS, "人数需要使用指定档位")
-    return [f"CocoMill{i:03d}" for i in range(count)]
-
-
-def percentiles(times):
-    if not times:
-        return None
-    ordered = sorted(times)
-    return [round(ordered[(p * len(times) - 1) // 100] / 1e6, 3) for p in (50, 95, 99, 100)]
-
-
-def inspect(text, phase, count, *, machines=None):
-    if machines is None:
-        machines = base_samples.inspect(text, phase)
-    require(machines["passed"], "四地机器有不符项，请保留日志中的 BASE_DIFF")
-    start = max(row["startNs"] for row in machines["sites"])
-    end = min(row["endNs"] for row in machines["sites"])
-    for event in ("ARRIVED", "ALL", "LEFT"):
-        require(re.findall(r"DRILL_" + event + r" (\d+)", text) == [str(count)], "进退或在场人数不符")
-    require("DRILL_EARLY_LEAVE" not in text and "keepalive timeout" not in text.lower(), "提前离开或心跳超时")
-    replies = [tuple(map(int, entry)) for entry in OK.findall(text)]
-    target = list(range(count))
-    require(sorted(entry[0] for entry in replies) == target, "重开时角色重复或缺少物品核对")
-    require(sorted(int(i) for i, _, _ in MENU.findall(text)) == ([] if phase == "verify" else target),
-            "窗口数与角色名单不符")
-    waits = []
-    for _, opened, received, checked in replies:
-        if phase == "verify":
-            require(opened == received == 0 and start <= checked <= end, "末次读档混入操作或错过四地窗口")
-        else:
-            require(start <= opened <= received <= checked <= end, "点击或物品检查未处于四地同时运转的窗口")
-            waits.append(received - opened)
-    return dict(machines=machines, playersChecked=len(replies), clicks=len(waits), menuToEventMs=percentiles(waits))
 
 
 def last_sample(folder, begin):
@@ -111,13 +72,6 @@ def confirm_samples(folder, first, size):
     require(len(full) == 3 and all(plateau(row, size) for row in full), "缺少到齐后连续三次四地在线采样")
     require(rows[-1]["online"] == 0 and rows[-1]["quits"] == size, "未记录全部退出")
     return [row["seq"] for row in full]
-
-
-def click(client, menu, state, phase):
-    require(phase in ("build", "refill") and 0 < menu < 128 and 0 <= state <= 32767, "试验窗口不符")
-    # 上方 27 格，下面 27 格主背包，再下面为快捷栏。真实结果交由服务器计算。
-    slot = 56 if phase == "build" else 0
-    client.send(18, number(menu) + number(state) + struct.pack(">hb", slot, 0) + number(1) + bytes([0, 0]))
 
 
 def interact(log, process, home, phase, port, names, monitor, row):

@@ -9,7 +9,7 @@
 | 插件兼容与公平 | [异步传送取消和改写](player-teleport.md)、[回城实际结果](confirmed-spawn.md)、[接口与使用边界](plugin-api.md)、[容器规则](container-access.md)、[维护](maintenance.md) | 26.3 实际业务、领地与箱锁联调、停用途中取消及资源释放。原有 16 件仅保留历史记录 |
 | 数据库 | [两个独立消费者](two-counters.md)、[断库重连和配套备份](evidence/cargo-database.json)、[实物寄存](intake.md)、[回执组件](receipts.md)、[服务规划](shared-database.md) | 26.3 正式业务、跨服写回、停服排空和目标机整套数据库恢复 |
 | 200 人高峰 | [保护版四地个人存取](stage10-guard.md)、[较早的双边对照](base-drill-results.md)、[云端分档与心跳复核](peak-transport.md)。#195 同区重开两人超时，#202 的 7 场 200 人短测已完成，未再超时 | 主城、分散、生电、探索四组 200 人，记录官方同条件对照和最慢地区 |
-| 长时间运行 | [独立记录包](longrun.md)、[离线时间图](recording-view.md)、[单进程记录复核](longrun-checks.md)、[历史短跑](soak.md)、[退出分项](stage9-matched-restore.md) | 同一最终候选连续 10 至 15 天，真实峰谷负载下内存、暂停、资源回收、存档和重开。历史 9.51 秒停顿仍需查明 |
+| 长时间运行 | [同一进程反复存取和副本重开](wave-results.md)、[独立记录包](longrun.md)、[离线时间图](recording-view.md)、[单进程记录复核](longrun-checks.md)、[历史短跑](soak.md)、[退出分项](stage9-matched-restore.md) | 同一最终候选连续 10 至 15 天，真实峰谷负载下内存、暂停、资源回收、存档和重开。历史 9.51 秒停顿仍需查明 |
 | 网络体验 | [四人弯道、业务与压缩对照](protocol-replay.md)、[四人代理与图形实测](stage9-matched-restore.md) | 自然地形、真实公网、弱网急转、多人客户端、冰船和开关压缩，分列地形接收及画面缺口 |
 | 自定义功能 | [中英文状态栏与分世界开关](status.md)、[路线图](../ROADMAP.md)中的分世界规则、客户端配合及迁移 | 默认保持原版，实测全局默认、世界覆盖、恢复默认、权限、重载或重启提示、关闭后清理 |
 | 排障和管理 | [提前关服](early-console.md)、[地区慢刻与延迟](status.md)、[启动自检](startup.md)、[只读日志诊断](diagnose.md)、[插件检查](plugin-api.md)、[退出记录](logout.md) | 服主能判断哪一处最慢、是否存妥、如何恢复。缺记录显示未测，脱敏结果可本机查看 |
