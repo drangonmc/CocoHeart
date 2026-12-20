@@ -50,7 +50,7 @@ def prepare(home, case, *, cooldown=None, receipts=False, paired=False, traded=F
             raise ValueError("回执联调需要交易试验世界")
         dependency = "depend: [CocoHeartReceipts]\n"
         probe = "TradeTrialPair" if paired else "TradeTrialReceipts"
-    if case in ("boundary", "special", "haul", "fair", "outage"):
+    if case in ("boundary", "special", "workbench", "haul", "fair", "outage"):
         dependency = "depend: [CocoHeartBoxRule]\n"
         with ZipFile(plugins / "box-rule.jar", "w") as jar:
             jar.writestr("plugin.yml", "name: CocoHeartBoxRule\nversion: '1'\n"
