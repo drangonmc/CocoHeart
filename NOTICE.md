@@ -1,5 +1,7 @@
 # 来源和分发范围
 
+2026-12-20，在锁定 Folia 31 展开的 Paper 源码 `io/papermc/paper/command/subcommands/EntityCommand.java` 上做[一行等价改写](patches/26.3/build-command.patch)，保留原有实体统计行为与作者权利，处理 Java 25 临时变量名导致的重编差异。[原因与验证](docs/patch-policy.md#从头编译时的实体计数)。
+
 独立编写的工具和说明保留仓库已有的 [MIT 许可](LICENSE)。对 Folia 所作的修改单独放在 [patches](patches) 下，适用 [GNU GPL 第 3 版](patches/PATCHES-LICENSE)。该声明不改变第三方文件的原有授权。
 
 2026-12-16，将下列 45 项历史差异按主题重排为 [19 份当前补丁](patches/26.3/README.md)。下方旧编号链接固定在整理前的提交。作者、修改日期、来源和适用许可保留。原始版本的差异与本轮对照结果见[逐文件记录](docs/evidence/patch-fold.json)。

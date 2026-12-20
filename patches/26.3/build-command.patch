@@ -1,0 +1,10 @@
+diff --git a/paper-server/src/main/java/io/papermc/paper/command/subcommands/EntityCommand.java b/paper-server/src/main/java/io/papermc/paper/command/subcommands/EntityCommand.java
+--- a/paper-server/src/main/java/io/papermc/paper/command/subcommands/EntityCommand.java
++++ b/paper-server/src/main/java/io/papermc/paper/command/subcommands/EntityCommand.java
+@@ -112,5 +112,5 @@
+                 MutablePair<Integer, Map<ChunkPos, Integer>> info = list.computeIfAbsent(key, k -> MutablePair.of(0, Maps.newHashMap()));
+                 ChunkPos chunk = e.chunkPosition();
+-                info.left++;
++                info.left = info.left + 1;
+                 info.right.put(chunk, info.right.getOrDefault(chunk, 0) + 1);
+                 if (!level.isPositionEntityTicking(e.blockPosition()) || (e instanceof net.minecraft.world.entity.Marker && !level.paperConfig().entities.markers.tick)) { // Paper - Configurable marker ticking
