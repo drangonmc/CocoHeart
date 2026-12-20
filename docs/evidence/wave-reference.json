@@ -1,0 +1,104 @@
+{
+  "server": "Mojang",
+  "program": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+  "plan": "2fc79a716eff4d6c81d9f45b49d962cf7481108a3715ef6943aa274baf7e1dad",
+  "idleBuildTicks": 0,
+  "batchFuel": false,
+  "phases": {
+    "1-build": {
+      "passed": true,
+      "checked": [
+        135,
+        135,
+        135,
+        135
+      ],
+      "markers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "mismatchCount": 0,
+      "firstMismatches": [],
+      "log": "3aa89029e39963f0ceca30cdee806a3e55375b665b75202fae9af1323445ba5e"
+    },
+    "2-refill": {
+      "passed": true,
+      "checked": [
+        135,
+        135,
+        135,
+        135
+      ],
+      "markers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "mismatchCount": 0,
+      "firstMismatches": [],
+      "log": "09aee865c7bf35d35b6a51991bddceffb316e9c7d815e609d33dd9fd6050d8dd"
+    },
+    "3-store": {
+      "passed": true,
+      "checked": [
+        135,
+        135,
+        135,
+        135
+      ],
+      "markers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "mismatchCount": 0,
+      "firstMismatches": [],
+      "log": "55d270620fcf396385a3717996c0a679e2986efc9e1d1aa4f977d25b80368c94"
+    },
+    "4-refill": {
+      "passed": true,
+      "checked": [
+        135,
+        135,
+        135,
+        135
+      ],
+      "markers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "mismatchCount": 0,
+      "firstMismatches": [],
+      "log": "d5a0c93c96d9c8f11bf98f0ed007f74393ea67905a9139446cb3dcb981a6f781"
+    },
+    "5-verify": {
+      "passed": true,
+      "checked": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "markers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "mismatchCount": 0,
+      "firstMismatches": [],
+      "log": "2bf8ccd2f0d790e1c516e01f8255805fdbc016f4652019398bde7191197b5448"
+    }
+  },
+  "total": 2280,
+  "targetAccepted": false,
+  "sameProcess": false,
+  "platform": "Windows",
+  "testWorld": true
+}

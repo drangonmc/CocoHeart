@@ -12,17 +12,19 @@ import base_plan
 import machine_reference
 import reference
 import storage_trial
+import wave_plan
 
 NAME = "cocoheart_trial_bases"
 
 
-def pack(home, stage, *, cool=False, batch_fuel=False):
+def pack(home, stage, *, cool=False, batch_fuel=False, waves=False):
     directory = home / NAME / "datapacks"
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / "base-check.zip"
     if stage == "build" and target.exists():
         raise ValueError("试验目录已存在")
-    programs = [base_plan.plan(i, stage, batch_fuel=batch_fuel) for i in range(base_plan.SITES)]
+    programs = [wave_plan.plan(i, stage) if waves else base_plan.plan(i, stage, batch_fuel=batch_fuel)
+                for i in range(base_plan.SITES)]
     checks = [machine_reference.expected(p) for p in programs]
     ticks = sorted(set(t for plan in programs for t in plan))
     with ZipFile(target, "w") as archive:
@@ -73,11 +75,15 @@ def run(args):
     print(root, flush=True)
     home = root / "test"
     storage_trial.new_server(home, NAME)
-    report = dict(server="Mojang", program=reference.BASE["mojang"]["serverSha256"], plan=base_plan.signature(batch_fuel=args.batch_fuel),
+    waves = args.waves
+    signature = wave_plan.signature() if waves else base_plan.signature(batch_fuel=args.batch_fuel)
+    report = dict(server="Mojang", program=reference.BASE["mojang"]["serverSha256"], plan=signature,
                   idleBuildTicks=1600 if args.cool else 0, batchFuel=args.batch_fuel, phases={})
-    for stage in base_plan.STAGES:
-        expected = pack(home, stage, cool=args.cool, batch_fuel=args.batch_fuel)
-        log = root / (stage + ".log")
+    stages = ("build", "refill", "store", "refill", "verify") if waves else base_plan.STAGES
+    for index, stage in enumerate(stages, 1):
+        expected = pack(home, stage, cool=args.cool, batch_fuel=args.batch_fuel, waves=waves)
+        label = f"{index}-{stage}" if waves else stage
+        log = root / (label + ".log")
         command = ["java", "-Xmx2100M", "-XX:ActiveProcessorCount=4", "-Doshi.os.windows.hkeyperfdata=false",
                    "-Doshi.os.windows.perfproc.disabled=true", "-jar", reference.VANILLA, "--nogui"]
         with log.open("xb") as output:
@@ -103,7 +109,7 @@ def run(args):
               text.count("BASE_END " + stage) == 1 and matches == [1]*base_plan.SITES and not diff)
         if args.cool and stage == "build":
             ok = ok and text.count("BASE_HOLD 1600") == 1 and text.count("BASE_COLD 8") == 1
-        report["phases"][stage] = dict(passed=ok, checked=expected, markers=matches, mismatchCount=len(diff),
+        report["phases"][label] = dict(passed=ok, checked=expected, markers=matches, mismatchCount=len(diff),
                                       firstMismatches=diff[:10], log=hashlib.sha256(log.read_bytes()).hexdigest())
         (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", "utf8")
         print("BASE_VANILLA", stage, ok, sum(expected), "mismatches", len(diff), diff[:2], flush=True)
@@ -116,4 +122,8 @@ if __name__ == "__main__":
     parser.add_argument("--accept-eula", action="store_true", required=True)
     parser.add_argument("--cool", action="store_true", help="建造判定后再推进 1,600 刻，确认八炉熄火后重开")
     parser.add_argument("--batch-fuel", action="store_true", help="每批独立供燃料，不依赖登录等待期间的余火")
-    run(parser.parse_args())
+    parser.add_argument("--waves", action="store_true", help="逐批比对双向漏斗和活塞，第四批后重开只读")
+    args = parser.parse_args()
+    if args.waves and (args.cool or args.batch_fuel):
+        parser.error("双向漏斗试验没有熔炉参数")
+    run(args)
