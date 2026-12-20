@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -14,7 +15,7 @@ import region_trial
 import storage_trial
 
 
-def run(folder):
+def run(folder, *, paper_sync=False):
     launcher, brand = region_trial.select_server(folder)
     root = Path(tempfile.mkdtemp(prefix="io-test-", dir=reference.WORK))
     print(root, flush=True)
@@ -30,6 +31,8 @@ def run(folder):
         jar.write(cls, cls.relative_to(reference.CLASSES).as_posix())
     cmd = ["java", "-Xmx2G", "-XX:ActiveProcessorCount=5", "-Dcocoheart.ioTrial=true",
            "-Dterminal.jline=false", "-Dterminal.ansi=false"]
+    if paper_sync:
+        cmd.append("-DPaper.enable-sync-chunk-writes=true")
     if sys.platform == "win32":
         cmd.extend(["-Doshi.os.windows.hkeyperfdata=false", "-Doshi.os.windows.perfproc.disabled=true"])
     log = root / "server.log"
@@ -57,12 +60,17 @@ def run(folder):
         raise RuntimeError(f"测试服异常 {log}")
     if results != ["reported=true recovered=23 latest=51"]:
         raise RuntimeError(f"恢复或错误报告不符合预期 {log}")
+    channels = re.findall(r"CHUNK_CHANNEL (\w+) sync=(\w+) server=(\w+) flag=(\w+)", text)
+    if len(channels) != 3 or {row[0] for row in channels} != {"CHUNK_DATA", "POI_DATA", "ENTITY_DATA"}:
+        raise ValueError("未取得三处区块存储的写入方式")
+    if (brand == "CocoHeart" or paper_sync) and any(row[1:] != ("true",) * 3 for row in channels):
+        raise ValueError("未确认官方同步写入入口或存储实际参数")
     # 两个位置在故障时各写一次，强制落盘时各重试一次。其他错误不能混进来。
     if (len(errors) != 4 or any("Failed to write chunk data for task:" not in line for line in errors)
             or any(sum(f"({x},-32000)" in line for line in errors) != 2 for x in (32000, 32001))):
         raise RuntimeError(f"未按预期限制重试次数，或发现额外错误 {log}")
     summary = {"server": launcher.name, "sha256": hashlib.sha256(launcher.read_bytes()).hexdigest(),
-               "observed": results[0], "expectedWriteErrors": len(errors),
+               "observed": results[0], "channels": channels, "paperSyncRequested": paper_sync, "expectedWriteErrors": len(errors),
                "logSha256": hashlib.sha256(log.read_bytes()).hexdigest()}
     (root / "result.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return results
@@ -73,8 +81,9 @@ if __name__ == "__main__":
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--official", action="store_true")
     target.add_argument("--candidate", type=Path)
+    parser.add_argument("--paper-sync", action="store_true", help="显式启用 Paper 同步区块写入对照")
     parser.add_argument("--accept-eula", action="store_true")
     args = parser.parse_args()
     if not args.accept_eula:
         parser.error("需要先确认 Minecraft 使用协议")
-    run(args.candidate)
+    run(args.candidate, paper_sync=args.paper_sync)

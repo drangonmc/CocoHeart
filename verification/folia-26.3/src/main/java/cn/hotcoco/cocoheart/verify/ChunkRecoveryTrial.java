@@ -52,6 +52,18 @@ public final class ChunkRecoveryTrial extends JavaPlugin {
     }
 
     private void runTrial(ServerLevel world) throws IOException {
+        try {
+            var field = net.minecraft.world.level.chunk.storage.RegionFileStorage.class.getDeclaredField("sync");
+            field.setAccessible(true);
+            for (var type : RegionFileType.values()) {
+                var cache = MoonriseRegionFileIO.getControllerFor(world, type).getCache();
+                getLogger().info("CHUNK_CHANNEL " + type + " sync=" + field.getBoolean(cache)
+                        + " server=" + MinecraftServer.getServer().forceSynchronousWrites()
+                        + " flag=" + Boolean.getBoolean("Paper.enable-sync-chunk-writes"));
+            }
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("cannot verify region storage mode", error);
+        }
         Path dir = MinecraftServer.getServer().storageSource.getDimensionPath(world.dimension()).resolve("region");
         Path blocked = Files.createDirectory(dir.resolve("r." + (X >> 5) + "." + (Z >> 5) + ".mca"));
         Path marker = Files.createFile(blocked.resolve("keep"));

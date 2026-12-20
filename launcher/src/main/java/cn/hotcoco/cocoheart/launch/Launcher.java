@@ -40,6 +40,10 @@ public final class Launcher {
             if (result != 0) System.exit(result);
             return;
         }
+        // 默认走 Paper 的同步区块写入。明确关闭该通道时，区块文件仍逐步确认新内容和索引。
+        if (!Boolean.getBoolean("paperclip.patchonly") && System.getProperty("Paper.enable-sync-chunk-writes") == null) {
+            System.setProperty("Paper.enable-sync-chunk-writes", "true");
+        }
         if (Files.notExists(cache) && launchExpanded(args)) return;
         Preflight.requirePaperclipDirectory();
         if (Boolean.getBoolean("cocoheart.offline") && !valid(cache, hash)) {
