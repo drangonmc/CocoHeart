@@ -146,13 +146,17 @@ def identify_build(target, patches):
 
 
 def build():
-    patch_review.checked_patches(PATCHES)
+    files = patch_review.checked_patches(PATCHES)
     reference.check_inputs()
+    proof = patch_review.verify_application(files)
+    print(f"PATCH_APPLY_OK themes={proof['themes']} paths={proof['paths']} orders=2", flush=True)
     root = Path(tempfile.mkdtemp(prefix="candidate-", dir=reference.WORK))
     target = root / "source"
     print(root, flush=True)
     stage_source(target)
     patches = apply_fixes(target)
+    for path, expected in proof["applied"].items():
+        reference.check_file(target / path, expected)
     identify_build(target, patches)
     upstream.run_gradle(target, [":folia-server:createPaperclipJar"], offline=True)
     jar, = (target / "folia-server/build/libs").glob("folia-paperclip-*.jar")
