@@ -1,0 +1,350 @@
+{
+  "platform": "Windows",
+  "targetAccepted": false,
+  "application": {
+    "program": "b04e6bde33d8f0dc7ac2929ad2d8ab1965f1c3921bb67017575df0b1b900767f",
+    "serverSha256": "e4e9fbbc2151c11ce4ea5cf9ea3cd52d0efd1ee042a4973557f51428d8950ec1",
+    "baseline": "78a3f6279967dbc6dc26f7683e29ab7c35106861",
+    "themes": 20,
+    "paths": 71,
+    "owned": 34,
+    "overlap": 0,
+    "orders": [
+      "forward",
+      "reverse",
+      "compiled-source"
+    ],
+    "byteDifferences": 0,
+    "touched": [
+      "entity-transfers.patch"
+    ]
+  },
+  "groups": {
+    "portal-official": {
+      "program": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+      "brand": "Folia",
+      "cases": {
+        "end": {
+          "order": "none",
+          "sourceThread": null,
+          "stayed": false,
+          "destination": false,
+          "items": true,
+          "passengers": true,
+          "passed": false,
+          "log": "f1db2e8e62a98c93311eeddb107cc25002b12693e75896210f7e2918610ecea1"
+        },
+        "ready": {
+          "order": "none",
+          "sourceThread": null,
+          "stayed": false,
+          "destination": false,
+          "items": true,
+          "passengers": true,
+          "passed": false,
+          "log": "342e6564f42b3571722aca4c49dc1ea3f5e24a58379a05e5c93d41c3623a3a09"
+        },
+        "cargo": {
+          "order": "none",
+          "sourceThread": null,
+          "stayed": false,
+          "destination": false,
+          "items": true,
+          "passengers": false,
+          "passed": false,
+          "log": "335a9f20240fead497d47ed6725e57034b6a88484e8e5538b6b8d1dcd028f420"
+        }
+      },
+      "requested": [
+        "end",
+        "ready",
+        "cargo"
+      ],
+      "passed": false,
+      "targetAccepted": false
+    },
+    "portal-before": {
+      "program": "cc1007621971e052088cc3036c4414e41357c79e3bcb5cc3264fe0a1a544da41",
+      "brand": "CocoHeart",
+      "cases": {
+        "end": {
+          "order": "none",
+          "sourceThread": null,
+          "stayed": false,
+          "destination": false,
+          "items": true,
+          "passengers": true,
+          "passed": false,
+          "log": "350f07b124a805a526dd0e5dc49a32d4cbe8cf3119b3a2ea7614b94378d2bfa0"
+        },
+        "ready": {
+          "order": "none",
+          "sourceThread": null,
+          "stayed": false,
+          "destination": false,
+          "items": true,
+          "passengers": true,
+          "passed": false,
+          "log": "de0e1357e7e7c3bd2c7ed5c228bd1c16c97b6d26a969262a81b5350dfeaa5ac1"
+        },
+        "cargo": {
+          "order": "none",
+          "sourceThread": null,
+          "stayed": false,
+          "destination": false,
+          "items": true,
+          "passengers": false,
+          "passed": false,
+          "log": "2832f43f040de7031e84be3fe3e7076735a41f34b362d67c5661e72358aa5145"
+        }
+      },
+      "requested": [
+        "end",
+        "ready",
+        "cargo"
+      ],
+      "passed": false,
+      "targetAccepted": false
+    },
+    "portal-1": {
+      "program": "b04e6bde33d8f0dc7ac2929ad2d8ab1965f1c3921bb67017575df0b1b900767f",
+      "brand": "CocoHeart",
+      "cases": {
+        "ready": {
+          "order": "ready",
+          "sourceThread": true,
+          "stayed": true,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "27c4d63f646e313fe90f305d87772711c49d672da4123f25eae00b915115123a"
+        },
+        "empty": {
+          "order": "ready",
+          "sourceThread": true,
+          "stayed": true,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "976b53fe19e02000176ae0cb39c2c70190557b4f0c19961b9ec26bb61698737d"
+        },
+        "nether": {
+          "order": "ready,portal",
+          "sourceThread": true,
+          "stayed": true,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "bafd1cb9619cc2ec267bbb4faa3d71bc69165f8d50ef91ec58cdd39d95042b85"
+        },
+        "end": {
+          "order": "portal",
+          "sourceThread": true,
+          "stayed": true,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "9af16fa639b161cacae84fa3f45d53fddf0d920f698889b4f80b4217e38bbb37"
+        },
+        "teleport": {
+          "order": "portal,move",
+          "sourceThread": true,
+          "stayed": true,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "d253ec93fdfcfcc12248c9fc1536d955d50d89304d76fac2ee0789a52dfe947a"
+        },
+        "cargo": {
+          "order": "entity",
+          "sourceThread": true,
+          "stayed": true,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "493ab1d4f84f35bca6623647a2f83a59c71c8104e6b67de0c5ac9a27de8efbb4"
+        },
+        "redirect": {
+          "order": "portal,move",
+          "sourceThread": true,
+          "stayed": false,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "784b4c93dfbe44ae13553d6fd9624016bf42ad0cb69f76ca8135d68bf6603911"
+        },
+        "final": {
+          "order": "portal,move",
+          "sourceThread": true,
+          "stayed": false,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "96290aa4df59aba8fa16edcee9114c22e891ae826efaf79f566ed7057e6b6068"
+        },
+        "normal": {
+          "order": "portal,move",
+          "sourceThread": true,
+          "stayed": false,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "d59d3a52e191bbd2c200e5d26e872343bb8bae9279d8597f4386230f72286b11"
+        },
+        "no-create": {
+          "order": "ready,portal",
+          "sourceThread": true,
+          "stayed": true,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "082c5bcc01fe94c4b2491a84ffc1981859e0efd532e8612da683cebd602c319d"
+        }
+      },
+      "requested": [
+        "ready",
+        "empty",
+        "nether",
+        "end",
+        "teleport",
+        "cargo",
+        "redirect",
+        "final",
+        "normal",
+        "no-create"
+      ],
+      "passed": true,
+      "targetAccepted": false
+    },
+    "portal-extra-1": {
+      "program": "b04e6bde33d8f0dc7ac2929ad2d8ab1965f1c3921bb67017575df0b1b900767f",
+      "brand": "CocoHeart",
+      "cases": {
+        "nether-allow": {
+          "order": "ready,portal,move",
+          "sourceThread": true,
+          "stayed": false,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "b5998bc8edb3e7437366700fc56fcf22a10cda8de2ce56b05ca39892c1d78ffd"
+        },
+        "nether-reuse": {
+          "order": "ready,portal,move",
+          "sourceThread": true,
+          "stayed": false,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "02036b58528cf5b4e1911f871ef5e2682e84dc01ee92189c0d9414a7435dbe0e"
+        },
+        "ready-change": {
+          "order": "ready,portal",
+          "sourceThread": true,
+          "stayed": true,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "2f7d6558680c271c28a0190cb5c5c1bf5d6ce674c242c92579235cab948676b2"
+        },
+        "stale": {
+          "order": "portal,move",
+          "sourceThread": true,
+          "stayed": false,
+          "destination": true,
+          "items": true,
+          "passengers": true,
+          "passed": true,
+          "log": "202ec02c12b44dae60c54344167972841bae82a820cde7f8564fff2513ef41dc"
+        }
+      },
+      "requested": [
+        "nether-allow",
+        "nether-reuse",
+        "ready-change",
+        "stale"
+      ],
+      "passed": true,
+      "targetAccepted": false
+    }
+  },
+  "physical": [
+    {
+      "log": "b724a4e28600c3719a6a1b3c206d07e963b8791d349fd0b7542ae304fe654adb",
+      "observer": false,
+      "events": 0,
+      "arrivedAfterRelease": 6,
+      "facts": [
+        "arrived=DIAMOND count=1 released=false elapsed=0",
+        "arrived=EMERALD count=1 released=false elapsed=0",
+        "both force loads removed",
+        "arrived=EMERALD count=2 released=true elapsed=145",
+        "arrived=DIAMOND count=2 released=true elapsed=145",
+        "arrived=EMERALD count=3 released=true elapsed=290",
+        "arrived=DIAMOND count=3 released=true elapsed=290",
+        "arrived=EMERALD count=4 released=true elapsed=430",
+        "arrived=DIAMOND count=4 released=true elapsed=435",
+        "unloaded=2 elapsed=755",
+        "reloaded=DIAMOND count=4 iron=64",
+        "reloaded=EMERALD count=4 iron=64",
+        "_DONE portal PASS trips=8 unloaded=2 iron=128"
+      ],
+      "passed": true
+    },
+    {
+      "log": "43892ebed883d3dffab5017c997bce77738e413a347d6a829853c5b1221ac7a7",
+      "observer": true,
+      "events": 8,
+      "arrivedAfterRelease": 0,
+      "facts": [
+        "arrived=DIAMOND count=1 released=false elapsed=0",
+        "arrived=EMERALD count=1 released=false elapsed=0",
+        "arrived=EMERALD count=2 released=false elapsed=0",
+        "arrived=EMERALD count=3 released=false elapsed=0",
+        "arrived=EMERALD count=4 released=false elapsed=0",
+        "arrived=DIAMOND count=2 released=false elapsed=0",
+        "arrived=DIAMOND count=3 released=false elapsed=0",
+        "arrived=DIAMOND count=4 released=false elapsed=0",
+        "both force loads removed",
+        "unloaded=2 elapsed=330",
+        "_DONE portal FAIL"
+      ],
+      "passed": false
+    },
+    {
+      "log": "072fe3d4d1bedb63e6b74c64b6414e7e4599d561a0439a7fa7f1a4fbe52f9a34",
+      "observer": true,
+      "events": 8,
+      "arrivedAfterRelease": 6,
+      "facts": [
+        "arrived=DIAMOND count=1 released=false elapsed=0",
+        "arrived=EMERALD count=1 released=false elapsed=0",
+        "both force loads removed",
+        "arrived=EMERALD count=2 released=true elapsed=145",
+        "arrived=DIAMOND count=2 released=true elapsed=145",
+        "arrived=DIAMOND count=3 released=true elapsed=290",
+        "arrived=EMERALD count=3 released=true elapsed=290",
+        "arrived=DIAMOND count=4 released=true elapsed=435",
+        "arrived=EMERALD count=4 released=true elapsed=435",
+        "unloaded=2 elapsed=755",
+        "reloaded=DIAMOND count=4 iron=64",
+        "reloaded=EMERALD count=4 iron=64",
+        "_DONE portal PASS trips=8 unloaded=2 iron=128"
+      ],
+      "passed": true
+    }
+  ]
+}

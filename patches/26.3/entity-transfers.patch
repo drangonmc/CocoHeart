@@ -167,7 +167,140 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
              node.root = node.root.transformForAsyncTeleport(destination, pos, yaw, pitch, velocity);
          }
 
-@@ -4956,6 +5016,7 @@
+@@ -4717,6 +4777,16 @@
+     // we need to first search, then report back, ...
+     protected void findOrCreatePortalAsync(ServerLevel origin, BlockPos originPortal, ServerLevel destination, PortalType type,
+                                            ca.spottedleaf.concurrentutil.completable.CallbackCompletable<TeleportTransition> portalInfoCompletable) {
++        this.cocoheart$findPortal(origin, originPortal, destination, type, portalInfoCompletable, null);
++    }
++
++    private void cocoheart$findPortal(ServerLevel origin, BlockPos originPortal, ServerLevel destination, PortalType type,
++                                       ca.spottedleaf.concurrentutil.completable.CallbackCompletable<TeleportTransition> portalInfoCompletable,
++                                       cn.hotcoco.cocoheart.entities.PortalReview.Plan plan) {
++        if (plan != null && plan.changedEnd() != null) {
++            portalInfoCompletable.complete(plan.redirectedEnd());
++            return;
++        }
+         switch (type) {
+             // end portal logic is quite simple, the spawn in the end is fixed and when returning to the overworld
+             // we just select the spawn position
+@@ -4791,14 +4861,16 @@
+
+                 boolean destinationIsNether = destination.getTypeKey() == net.minecraft.world.level.dimension.LevelStem.NETHER;
+
+-                int portalSearchRadius = origin.paperConfig().environment.portalSearchVanillaDimensionScaling && destinationIsNether ?
++                int portalSearchRadius = plan != null ? plan.searchRadius() : origin.paperConfig().environment.portalSearchVanillaDimensionScaling && destinationIsNether ?
+                     (int)(destination.paperConfig().environment.portalSearchRadius / destination.dimensionType().coordinateScale()) :
+                     destination.paperConfig().environment.portalSearchRadius;
+-                int portalCreateRadius = destination.paperConfig().environment.portalCreateRadius;
++                int portalCreateRadius = plan != null ? plan.createRadius() : destination.paperConfig().environment.portalCreateRadius;
+
+                 WorldBorder destinationBorder = destination.getWorldBorder();
+                 double dimensionScale = net.minecraft.world.level.dimension.DimensionType.getTeleportationScale(origin.dimensionType(), destination.dimensionType());
+-                BlockPos targetPos = destination.getWorldBorder().clampToBounds(this.getX() * dimensionScale, this.getY(), this.getZ() * dimensionScale);
++                BlockPos targetPos = plan != null ? plan.target() : destination.getWorldBorder().clampToBounds(this.getX() * dimensionScale, this.getY(), this.getZ() * dimensionScale);
++                Vec3 entryOffset = originalPortalRectangle == null ? new Vec3(0.5, 0.0, 0.0)
++                    : this.getRelativePortalPosition(originalPortalDirection, originalPortalRectangle);
+
+                 ca.spottedleaf.concurrentutil.completable.CallbackCompletable<BlockUtil.FoundRectangle> portalFound
+                     = new ca.spottedleaf.concurrentutil.completable.CallbackCompletable<>();
+@@ -4808,6 +4880,10 @@
+                     (BlockUtil.FoundRectangle portal, Throwable thr) -> {
+                         // no portal could be created
+                         if (portal == null) {
++                            if (plan != null) {
++                                portalInfoCompletable.complete(null);
++                                return;
++                            }
+                             portalInfoCompletable.complete(
+                                 new TeleportTransition(destination, Vec3.atCenterOf(targetPos), Vec3.ZERO,
+                                     90.0f, 0.0f,
+@@ -4816,16 +4892,12 @@
+                             return;
+                         }
+
+-                        Vec3 relativePos = originalPortalRectangle == null ?
+-                            new Vec3(0.5, 0.0, 0.0) :
+-                            Entity.this.getRelativePortalPosition(originalPortalDirection, originalPortalRectangle);
+-
+-                        portalInfoCompletable.complete(
+-                            net.minecraft.world.level.block.NetherPortalBlock.createDimensionTransition(
+-                                destination, portal, originalPortalDirection, relativePos,
+-                                Entity.this, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)
+-                            )
+-                        );
++                        var post = TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET);
++                        portalInfoCompletable.complete(plan == null
++                            ? net.minecraft.world.level.block.NetherPortalBlock.createDimensionTransition(
++                                destination, portal, originalPortalDirection, entryOffset, Entity.this, post)
++                            : net.minecraft.world.level.block.NetherPortalBlock.cocoheart$exit(
++                                destination, portal, originalPortalDirection, entryOffset, null, plan.dimensions(), post));
+                     }
+                 );
+
+@@ -4840,6 +4912,11 @@
+                             net.minecraft.world.level.block.NetherPortalBlock.findPortalAround(destination, targetPos, destinationBorder, portalSearchRadius);
+                         if (portal != null) {
+                             portalFound.complete(portal);
++                            return;
++                        }
++
++                        if (plan != null && !plan.mayCreate()) {
++                            portalFound.complete(null);
+                             return;
+                         }
+
+@@ -4930,9 +5007,49 @@
+
+     }
+
++    private boolean cocoheart$portalPending;
++
+     protected boolean portalToAsync(ServerLevel destination, BlockPos portalPos, boolean takePassengers,
+                                     PortalType type, java.util.function.Consumer<Entity> teleportComplete) {
+         ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot portal entity async");
++        if (this.cocoheart$portalPending) return false;
++        if (!cn.hotcoco.cocoheart.entities.PortalReview.needed(this, type == PortalType.NETHER)) {
++            return this.cocoheart$departPortal(destination, portalPos, takePassengers, type, teleportComplete, null);
++        }
++        if (!this.canPortalAsync(destination, takePassengers)) return false;
++        var origin = (ServerLevel)this.level;
++        this.cocoheart$portalPending = true;
++        boolean waiting = false;
++        try {
++            var trip = new cn.hotcoco.cocoheart.entities.PortalReview.Trip(this, type == PortalType.NETHER);
++            var plan = trip.request(destination);
++            if (plan == null || !this.canPortalAsync(plan.world(), takePassengers)) return false;
++            var scheduler = this.getBukkitEntity().taskScheduler;
++            var result = new ca.spottedleaf.concurrentutil.completable.CallbackCompletable<TeleportTransition>();
++            result.addWaiter((info, failure) -> scheduler.schedule(current -> {
++                if (current != this) return;
++                try {
++                    if (failure != null || info == null || !trip.present()) return;
++                    TeleportTransition reviewed = trip.approve(info);
++                    if (reviewed != null) {
++                        this.cocoheart$departPortal(reviewed.newLevel(), portalPos, takePassengers, type, teleportComplete, reviewed);
++                    }
++                } finally {
++                    this.cocoheart$portalPending = false;
++                }
++            }, null, 1L));
++            // While the exit is being selected, the original entity and riders remain in their own region.
++            this.cocoheart$findPortal(origin, portalPos, plan.world(), type, result, plan);
++            waiting = true;
++            return true;
++        } finally {
++            if (!waiting) this.cocoheart$portalPending = false;
++        }
++    }
++
++    private boolean cocoheart$departPortal(ServerLevel destination, BlockPos portalPos, boolean takePassengers,
++                                          PortalType type, java.util.function.Consumer<Entity> teleportComplete,
++                                          TeleportTransition reviewed) {
+         if (!((ServerLevel)this.level).isAllowedToEnterPortal(destination)
+             || !this.canPortalAsync(destination, takePassengers)) {
+             return false;
+@@ -4956,6 +5073,7 @@
 
          for (EntityTreeNode node : fullPassengerTree) {
              // we will update pos/rot/speed later
@@ -175,7 +308,17 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/Entity.j
              node.root = node.root.transformForAsyncTeleport(destination, null, null, null, null);
              // set portal cooldown
              node.root.setPortalCooldown();
-@@ -6266,6 +6327,7 @@
+@@ -5009,7 +5127,8 @@
+         });
+
+
+-        passengerTree.root.findOrCreatePortalAsync(originWorld, portalPos, destination, type, portalInfoCompletable);
++        if (reviewed != null) portalInfoCompletable.complete(reviewed);
++        else passengerTree.root.findOrCreatePortalAsync(originWorld, portalPos, destination, type, portalInfoCompletable);
+
+         return true;
+     }
+@@ -6266,6 +6385,7 @@
          // Paper end - rewrite chunk system
          org.bukkit.craftbukkit.event.CraftEventFactory.callEntityRemoveEvent(this, cause); // CraftBukkit
          final boolean alreadyRemoved = this.removalReason != null; // Paper - Folia schedulers
@@ -223,3 +366,27 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
                  Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS, // preserve behavior with old API: dismount the entity so it can teleport
                  (Entity entityTp) -> {
                      ret.complete(Boolean.TRUE);
+diff --git a/folia-server/src/minecraft/java/net/minecraft/world/level/block/NetherPortalBlock.java b/folia-server/src/minecraft/java/net/minecraft/world/level/block/NetherPortalBlock.java
+--- a/folia-server/src/minecraft/java/net/minecraft/world/level/block/NetherPortalBlock.java
++++ b/folia-server/src/minecraft/java/net/minecraft/world/level/block/NetherPortalBlock.java
+@@ -280,12 +280,19 @@
+         final Entity entity,
+         final TeleportTransition.PostTeleportTransition postTeleportTransition
+     ) {
++        return cocoheart$exit(newLevel, foundRectangle, portalAxis, offset, entity, entity.getDimensions(entity.getPose()), postTeleportTransition);
++    }
++
++    public static TeleportTransition cocoheart$exit(
++        final ServerLevel newLevel, final BlockUtil.FoundRectangle foundRectangle, final Direction.Axis portalAxis,
++        final Vec3 offset, final Entity entity, final EntityDimensions dimensions,
++        final TeleportTransition.PostTeleportTransition postTeleportTransition
++    ) {
+         BlockPos bottomLeft = foundRectangle.minCorner;
+         BlockState blockState = newLevel.getBlockState(bottomLeft);
+         Direction.Axis axis = blockState.getOptionalValue(BlockStateProperties.HORIZONTAL_AXIS).orElse(Direction.Axis.X);
+         double width = foundRectangle.axis1Size;
+         double height = foundRectangle.axis2Size;
+-        EntityDimensions dimensions = entity.getDimensions(entity.getPose());
+         int outputRotation = portalAxis == axis ? 0 : 90;
+         double offsetRight = dimensions.width() / 2.0 + (width - dimensions.width()) * offset.x();
+         double offsetUp = (height - dimensions.height()) * offset.y();
