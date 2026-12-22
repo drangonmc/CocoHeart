@@ -194,7 +194,12 @@ public final class TradeBook implements AutoCloseable {
     private void upgrade(Connection db) throws SQLException {
         try (var sql = db.createStatement()) {
             sql.executeUpdate("CREATE TABLE IF NOT EXISTS ledger_id (slot INTEGER PRIMARY KEY CHECK(slot=1), id TEXT NOT NULL) STRICT");
-            sql.executeUpdate("CREATE TABLE IF NOT EXISTS intake (id TEXT PRIMARY KEY, seller TEXT NOT NULL REFERENCES account(id), price INTEGER NOT NULL, item BLOB NOT NULL) STRICT");
+            sql.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS intake (
+                        id TEXT PRIMARY KEY, seller TEXT NOT NULL REFERENCES account(id),
+                        price INTEGER NOT NULL CHECK(price > 0), item BLOB NOT NULL CHECK(length(item) > 0)
+                    ) STRICT
+                    """);
             sql.executeUpdate("CREATE TABLE IF NOT EXISTS held (id TEXT PRIMARY KEY REFERENCES receipt(id)) STRICT");
             sql.executeUpdate("CREATE TABLE IF NOT EXISTS held_reason (id TEXT PRIMARY KEY REFERENCES held(id), reason TEXT NOT NULL) STRICT");
         }
@@ -222,6 +227,7 @@ public final class TradeBook implements AutoCloseable {
 
     void stage(UUID id, UUID seller, long price, byte[] item, UUID previous) throws SQLException {
         checkThread();
+        if (price <= 0) throw new IllegalArgumentException("Invalid deposit price");
         validate(item);
         write(false, db -> {
             // 先判断有没有尚未结清的入库，再比对已发布的历史，避免把正常待续操作报成回档。
