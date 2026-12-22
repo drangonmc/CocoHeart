@@ -31,6 +31,10 @@ def probe(jar, home, args, code, expected):
 
 def run(folder):
     jar, data = candidate.verified_jar(folder)
+    check_logs(jar, data["sha256"])
+
+
+def check_logs(jar, program):
     root = Path(tempfile.mkdtemp(prefix="owner-log-", dir=reference.WORK))
     print(root, flush=True)
     home = root / "empty"
@@ -53,6 +57,11 @@ def run(folder):
         ("live", ready, 2, ["找到开服完成", "未确认世界保存结束"]),
         ("complete", ready + saved, 0, ["未发现已识别的异常"]),
         ("secondBoot", ready + saved + "[08:00:05 INFO]: Starting minecraft server version 26.3\n", 2, ["未确认世界保存结束"]),
+        ("secondNamedBoot", ready + saved + "[08:00:05 INFO]: [net.minecraft.server.dedicated.DedicatedServer] Starting minecraft server version 26.3\n", 2, ["未确认世界保存结束"]),
+        ("namedSaved", ready + "[08:00:04 INFO]: [net.minecraft.server.MinecraftServer] Saved all worlds\n", 0, ["找到世界保存结束"]),
+        ("foreignSaved", ready + "[08:00:04 INFO]: [OtherPlugin] Saved all worlds\n", 2, ["未确认世界保存结束"]),
+        ("worldSummary", ready + "[08:00:03 ERROR]: [RegionShutdownThread] CocoHeart: one or more worlds failed to save\n" + saved, 3, ["世界保存出现异常"]),
+        ("globalData", ready + "[08:00:03 ERROR]: [RegionShutdownThread] CocoHeart: global world data save failed; proceeding with player saves\n" + saved, 3, ["世界保存出现异常"]),
         ("chat", ready + "[08:00:03 INFO]: <PrivatePilot> CocoHeart: shutdown incomplete\n" + saved, 0, ["未发现已识别的异常"]),
         ("player", ready + failed*2 + saved, 3, ["玩家存档尚未确认", "相关日志 2 行", "08:00:03"]),
         ("recovery", "Caused by: java.io.IOException: CocoHeart: item recovery incomplete not-a-real-user\n", 3, ["物品恢复未完成"]),
@@ -89,7 +98,7 @@ def run(folder):
     path = home / "never-echo-path 中文.log"
     path.write_text(failed, "utf8")
     result["explicit"] = probe(jar, home, [path.name], 3, ["玩家存档尚未确认"])
-    (root / "report.json").write_text(json.dumps(dict(program=data["sha256"], tests=result), indent=2) + "\n", "utf8")
+    (root / "report.json").write_text(json.dumps(dict(program=program, tests=result), indent=2) + "\n", "utf8")
     print("OWNER_LOG_OK", len(result), "readOnly=true")
 
 

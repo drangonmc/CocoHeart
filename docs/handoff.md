@@ -16,6 +16,8 @@
 
 ## 1.0.1 独立复测
 
+- **P0-OPS-01 · 追加日志**　核对带明确服务器来源的二次启动、正常结束、两种关服汇总错误和非目标插件。41 组回归通过。见 `.work/records/nineY-101-diagnosis-session-{red,green}.log`。
+
 - **P2-PERF-02 · 首次建凭据**　读锁和写锁都能复现残留。只在首次升级时先取得主库独占锁。两种占用解除后均连开两次读回 1275，已有空凭据仍拒绝，未自动删除。恢复须按[账本与配套凭据](stage9-matched-restore.md)整套回退。见 `.work/records/nineY-101-{LedgerBusyCheck-red,ledger-reader-red,ledger-final}.log`。
 
 - **P2-PERF-02 · 草稿价格**　内部寄存与新建草稿表拒绝非正价，旧表沿用原结构，不删除历史记录。正价重试、旧草稿和回退验证见 `.work/records/nineY-101-{DraftPriceCheck-red,price-green}.log`。
