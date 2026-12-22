@@ -219,7 +219,10 @@ public final class ItemHandoffs {
         var change = new Change(world);
         change.container(source);
         change.container(target);
-        if (local || change.updates.size() > 1) change.commit();
+        // 两辆车共用同一实体区块键。即使先前没有交接，下一次取货也可能只先保存玩家。
+        // 必须连同交出物品的那辆车一起保留，不能让重开时旧车上的货物再次出现。
+        if (local || change.updates.size() > 1
+                || source instanceof ContainerEntity && target instanceof ContainerEntity) change.commit();
     }
 
     /** 已断电的机器不能用出货瞬间的通电状态恢复。只续记尚在等待落盘的这一台。 */
