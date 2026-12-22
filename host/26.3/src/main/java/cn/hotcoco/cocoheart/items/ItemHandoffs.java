@@ -1,5 +1,6 @@
 package cn.hotcoco.cocoheart.items;
 
+import ca.spottedleaf.moonrise.common.util.TickThread;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -112,12 +113,18 @@ public final class ItemHandoffs {
         change.commit();
     }
 
-    /** 这些方块不经过菜单。只观察实际使用的方块，事件取消、空操作都不会产生记录。 */
+    /** 按操作开始时实际使用的容器逐格比较。事件取消、物品未变时不登记。 */
     public static final class DirectUse {
+        private final AbstractContainerMenu owner;
         private final List<? extends Container> parts;
         private final ItemStack[][] previous;
 
         private DirectUse(List<? extends Container> parts) {
+            this(null, parts);
+        }
+
+        private DirectUse(AbstractContainerMenu owner, List<? extends Container> parts) {
+            this.owner = owner;
             this.parts = parts;
             this.previous = new ItemStack[parts.size()][];
             for (int index = 0; index < parts.size(); index++) {
@@ -129,13 +136,31 @@ public final class ItemHandoffs {
         }
 
         public void finish(ServerPlayer player) {
-            if (!storedPlayer(player)) return;
-            var change = new Change(player.level());
-            // 一次热键交换可能横跨两个区块，必须在同一份交接里结算全部变化。
-            for (int i = 0; i < parts.size(); i++) change.changedSide(parts.get(i), previous[i], 0);
+            if (!TickThread.isTickThreadFor(player) || player.isRemoved() || !storedPlayer(player)) return;
+            var level = player.level();
+            var change = new Change(level);
+            // 插件可能在取货回调里换掉首格。始终比较刚才参与操作的各部分，不重读窗口。
+            for (int i = 0; i < parts.size(); i++) {
+                var part = parts.get(i);
+                if (present(part, level)) change.changedSide(part, previous[i]);
+            }
             if (change.updates.isEmpty()) return;
+            if (parts.size() == 2 && parts.get(0) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity first
+                    && parts.get(1) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity second
+                    && present(first, level) && present(second, level)) {
+                change.ensurePair(first, second);
+                change.ensurePair(second, first);
+            }
             change.player(player);
             change.commit();
+        }
+
+        private static boolean present(Container part, ServerLevel level) {
+            if (part instanceof BlockEntity block) {
+                return block.getLevel() == level && !block.isRemoved() && TickThread.isTickThreadFor(level, block.getBlockPos());
+            }
+            return part instanceof ContainerEntity && part instanceof Entity entity
+                    && TickThread.isTickThreadFor(entity) && !entity.isRemoved() && entity.level() == level;
         }
     }
 
@@ -153,36 +178,20 @@ public final class ItemHandoffs {
     }
 
     // 只比较真实容器的格子。菜单上半部分有变化才登记，不把整理背包当成从仓库取物。
-    public static ItemStack[] beforeClick(AbstractContainerMenu menu, Player player) {
+    public static DirectUse beforeClick(AbstractContainerMenu menu, Player player) {
         if (menu.slots.isEmpty() || !(player instanceof ServerPlayer user) || !storedPlayer(user)) return null;
         var storage = menu.slots.getFirst().container;
-        if (!(storage instanceof BlockEntity || storage instanceof CompoundContainer
-                || storage instanceof ContainerEntity)) return null;
-        var previous = new ItemStack[storage.getContainerSize()];
-        for (int i = 0; i < previous.length; ++i) previous[i] = storage.getItem(i).copy();
-        return previous;
+        if (storage instanceof CompoundContainer both) {
+            return new DirectUse(menu, List.of(both.container1, both.container2));
+        }
+        if (storage instanceof BlockEntity || storage instanceof ContainerEntity) {
+            return new DirectUse(menu, List.of(storage));
+        }
+        return null;
     }
 
-    public static void menu(AbstractContainerMenu menu, Player player, ItemStack[] previous) {
-        if (previous == null || !(player instanceof ServerPlayer user) || !storedPlayer(user)) return;
-        var storage = menu.slots.getFirst().container;
-        var change = new Change(user.level());
-        if (storage instanceof CompoundContainer both) {
-            change.changedSide(both.container1, previous, 0);
-            change.changedSide(both.container2, previous, both.container1.getContainerSize());
-            if (!change.updates.isEmpty()
-                    && both.container1 instanceof net.minecraft.world.level.block.entity.ChestBlockEntity first
-                    && both.container2 instanceof net.minecraft.world.level.block.entity.ChestBlockEntity second) {
-                change.ensurePair(first, second);
-                change.ensurePair(second, first);
-            }
-        } else {
-            change.changedSide(storage, previous, 0);
-        }
-        if (!change.updates.isEmpty()) {
-            change.player(user);
-            change.commit();
-        }
+    public static void menu(AbstractContainerMenu menu, Player player, DirectUse previous) {
+        if (previous != null && previous.owner == menu && player instanceof ServerPlayer user) previous.finish(user);
     }
 
     // 不读任何格子，先验证两端的每一半都在同一份区块存档里。车船另存，不能走这里。
@@ -801,9 +810,13 @@ public final class ItemHandoffs {
             updates.put("p/" + player.getStringUUID(), data);
         }
 
-        void changedSide(Container container, ItemStack[] previous, int offset) {
-            for (int i = 0; i < container.getContainerSize(); ++i) {
-                if (!ItemStack.matches(previous[offset + i], container.getItem(i))) {
+        void changedSide(Container container, ItemStack[] previous) {
+            if (previous.length != container.getContainerSize()) {
+                container(container);
+                return;
+            }
+            for (int i = 0; i < previous.length; ++i) {
+                if (!ItemStack.matches(previous[i], container.getItem(i))) {
                     container(container);
                     return;
                 }

@@ -1,0 +1,159 @@
+{
+  "before": {
+    "clear": {
+      "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+      "scenario": "clear",
+      "phases": {
+        "seed": {
+          "stock": "source=13 bag=0 other=5 changes=0",
+          "log": "ee9de9e08cd48a88303e770345f7671d5fad4db60c6fe95057ac06770b18951e"
+        }
+      },
+      "passed": false,
+      "failure": "ItemHandoffs.menu NoSuchElementException",
+      "errorLog": "a5508b0e1559e3b7c97e4870112c4cfc2a15fe0637273f0a1b1ee712c64dab08"
+    },
+    "replace": {
+      "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+      "scenario": "replace",
+      "phases": {
+        "seed": {
+          "stock": "source=13 bag=0 other=5 changes=0",
+          "log": "63bacefa2fcfb21fbaef78deb447d3f52028385c2e4bf35bc78907f1d034fd87"
+        },
+        "write": {
+          "stock": "source=0 bag=13 other=5 changes=1",
+          "log": "0994d323160e79de866b1133cd4a4e2111e5062045cd8fd8305d9376cff82d3f"
+        },
+        "read": {
+          "stock": "source=13 bag=13 other=5 changes=0",
+          "log": "dd0d0cf5b26364aa75aa02ae7e42d05357a491ace659896e1abeb4ae132d2ed6"
+        },
+        "again": {
+          "stock": "source=13 bag=13 other=5 changes=0",
+          "log": "98f5400737b8a92fd585524480d035a4b09c3631541c2a785f3cb359b00f3e59"
+        }
+      },
+      "passed": false,
+      "interruptedFiles": {
+        "player": "new",
+        "chunk": "old"
+      }
+    }
+  },
+  "after": {
+    "sentinel": {
+      "program": "9b8679096ddc4a0b1497643797d126122c3c954f70dc3ac7a3d81a9f104637cb",
+      "scenario": "sentinel",
+      "phases": {
+        "seed": {
+          "stock": "source=13 bag=0 other=5 takeCalls=0",
+          "log": "0e875b71e46e7e12279cbed6aeecc6bd33b9099777cdd24a012b5718645e339b"
+        },
+        "write": {
+          "stock": "source=0 bag=13 other=11 takeCalls=1",
+          "log": "d90c48210baa05532b10fb94cbef8a4b46b67356287b0fe225ad1b6a9f2df2e3"
+        },
+        "read": {
+          "stock": "source=0 bag=13 other=5 takeCalls=0",
+          "log": "a97c0f355d3652a6852e2a668a14fbb15a20dccfaea0df31468be843401b5cce"
+        },
+        "again": {
+          "stock": "source=0 bag=13 other=5 takeCalls=0",
+          "log": "683dce22eec822ac309e35bcbaa63435eac6df5a58c16c81c9370ad55547f13c"
+        }
+      },
+      "passed": true,
+      "interruptedFiles": {
+        "player": "new",
+        "chunk": "old"
+      }
+    },
+    "replace": {
+      "program": "9b8679096ddc4a0b1497643797d126122c3c954f70dc3ac7a3d81a9f104637cb",
+      "scenario": "replace",
+      "phases": {
+        "seed": {
+          "stock": "source=13 bag=0 other=5 takeCalls=0",
+          "log": "49b9524520b087ed507d59dddc89642cda54c56811aae4d62e9a493739c3e339"
+        },
+        "write": {
+          "stock": "source=0 bag=13 other=5 takeCalls=1",
+          "log": "7e905e75d13bd1501bf55ca49e8697720b2a4bcff44d836968b703270bb7fed8"
+        },
+        "read": {
+          "stock": "source=0 bag=13 other=5 takeCalls=0",
+          "log": "1260cd5af3e0116d12b78b8d100aa17355109374996080bdf72e292ca7138239"
+        },
+        "again": {
+          "stock": "source=0 bag=13 other=5 takeCalls=0",
+          "log": "8c7043c9eb742eeff46a65cd9ac665442b4488434e01bc501d2ed5ac06d2e699"
+        }
+      },
+      "passed": true,
+      "interruptedFiles": {
+        "player": "new",
+        "chunk": "old"
+      }
+    },
+    "clear": {
+      "program": "9b8679096ddc4a0b1497643797d126122c3c954f70dc3ac7a3d81a9f104637cb",
+      "scenario": "clear",
+      "phases": {
+        "seed": {
+          "stock": "source=13 bag=0 other=5 takeCalls=0",
+          "log": "cc3a8f2297d4e052f481dbcde3de316f689f6c16eaa1522f143efcd37f02d088"
+        },
+        "write": {
+          "stock": "source=0 bag=13 other=5 takeCalls=1",
+          "log": "d165d9758dd06a2fe40b1c75671c6a3b13d94a13086f12889e72766bff052ad7"
+        },
+        "read": {
+          "stock": "source=0 bag=13 other=5 takeCalls=0",
+          "log": "917e532738188f762e73d259de550cb05a0f2d18151a80f3710d56986df8c2a6"
+        },
+        "again": {
+          "stock": "source=0 bag=13 other=5 takeCalls=0",
+          "log": "7a05e85f261d2485cec11e1c6263bfa09d39b7d54e3fc2677e9a99180d02c529"
+        }
+      },
+      "passed": true,
+      "interruptedFiles": {
+        "player": "new",
+        "chunk": "old"
+      }
+    },
+    "normal": {
+      "program": "9b8679096ddc4a0b1497643797d126122c3c954f70dc3ac7a3d81a9f104637cb",
+      "scenario": "normal",
+      "phases": {
+        "seed": {
+          "stock": "source=13 bag=0 other=5 takeCalls=0",
+          "log": "20c569960b2347b39a338e70fe48f1dd81d2a7ec4b39754b5c09734ebcf3fb86"
+        },
+        "write": {
+          "stock": "source=0 bag=13 other=5 takeCalls=1",
+          "log": "78fa06317d784b0422aa3d665303256d42eafd4814d2d428a1b94c7924090b28"
+        },
+        "read": {
+          "stock": "source=0 bag=13 other=5 takeCalls=0",
+          "log": "b6eb0167b86e20c4e0564f35ea7a738838ef85bc2b36f6d9fe8c14ab4b42a7ee"
+        },
+        "again": {
+          "stock": "source=0 bag=13 other=5 takeCalls=0",
+          "log": "ea04847bbc15c46b4b70c9c9aa06ba6c6af9788fdd4bc5e3c12f4741796b77e0"
+        }
+      },
+      "passed": true,
+      "interruptedFiles": {
+        "player": "new",
+        "chunk": "old"
+      }
+    }
+  },
+  "regressions": {
+    "hopper": "source=63 target=0 bag=1 equivalent=64",
+    "click-stations": "9b36198b464acd60daa58eb0ac1a2f2ce1a1cb5877560d45d1820272904c7faf",
+    "click-double": "af5574b788e12b501a801de04ba27b2f053adca8b0276d5cdb9c8300d27e30e3"
+  }
+}

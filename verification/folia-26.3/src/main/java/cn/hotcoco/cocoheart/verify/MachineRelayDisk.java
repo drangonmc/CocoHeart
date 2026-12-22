@@ -42,6 +42,11 @@ public final class MachineRelayDisk {
                     require(inventory.isEmpty(), "materials not deposited");
                     require(items(chunk, below, "crafter").isEmpty(), "machine already saved");
                 }
+                case "clear", "replace", "sentinel", "normal" -> {
+                    stack(inventory, 8, "emerald", 13);
+                    stack(items(chunk, below, "barrel"), 1, "emerald", 13);
+                    stack(items(chunk, below.above(), "barrel"), 0, "iron_ingot", 5);
+                }
                 default -> throw new IllegalArgumentException("scenario");
             }
         }
