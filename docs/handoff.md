@@ -16,6 +16,8 @@
 
 ## 1.0.1 独立复测
 
+- **P1-BUG-06 · 保存路径**　修前裸相对路径抛空指针。当前目录首次保存、同目录与跨目录轮换、写入异常、统计和压缩文件系统权限复测通过。见 `.work/records/nineY-101-relative-{red,green}.log`。
+
 - **P2-TOOL-01 · 离线盘点**　单独四文件包复查 1.0.0 正式目录和开发包。61 份试验世界资料及 21 份交付文件未变。见 `.work/records/nineY-101-{initial,content-green}.log`。
 
 - **P0-OPS-01**　1.0.0 诊断四条带记录器的业务告警时误返 0。用真实日志格式重放，修后返回 3。36 组只读回归通过。见 `.work/records/nineY-101-{diagnosis-red,diagnosis-green,real-log}.log`。

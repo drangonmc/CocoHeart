@@ -35,8 +35,8 @@ public final class SaveFile {
     }
 
     private static Path temporary(Path target) throws IOException {
-        Path directory = target.getParent();
-        if (Files.getFileAttributeView(directory, PosixFileAttributeView.class) == null || !Files.notExists(target)) {
+        Path directory = target.toAbsolutePath().getParent();
+        if (Files.getFileAttributeView(directory, PosixFileAttributeView.class) == null || !Files.notExists(target, LinkOption.NOFOLLOW_LINKS)) {
             return Files.createTempFile(directory, ".cocoheart-", ".tmp");
         }
         // 新文件遵守所在目录的组继承及进程掩码。已有存档先私有写入，再恢复原有访问范围。
@@ -133,11 +133,14 @@ public final class SaveFile {
             }
             // 部分文件系统在关闭写入通道时才提交属性。此时再恢复原文件的访问范围。
             preserveAccess(target, temporary);
-            if (backup != null && !Files.notExists(target)) {
-                if (!Files.isRegularFile(target)) {
+            if (backup != null && !Files.notExists(target, LinkOption.NOFOLLOW_LINKS)) {
+                if (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
                     throw new IOException("Expected a regular save file: " + target);
                 }
                 rotate(target, backup);
+                // 跨目录轮换时，确认主档目录并不能确认另一处刚发布的备份名称。
+                Path backupDir = backup.toAbsolutePath().getParent();
+                if (!backupDir.equals(target.toAbsolutePath().getParent())) confirmDirectory(backupDir);
             }
             // 文件系统不支持原子替换时，把失败交还调用者，绝不先删掉旧档。
             Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
