@@ -16,9 +16,11 @@
 
 ## 1.0.1 独立复测
 
+- **P2-PERF-02 · 首次建凭据**　读锁和写锁都能复现残留。只在首次升级时先取得主库独占锁。两种占用解除后均连开两次读回 1275，已有空凭据仍拒绝，未自动删除。恢复须按[账本与配套凭据](stage9-matched-restore.md)整套回退。见 `.work/records/nineY-101-{LedgerBusyCheck-red,ledger-reader-red,ledger-final}.log`。
+
 - **P2-PERF-02 · 草稿价格**　内部寄存与新建草稿表拒绝非正价，旧表沿用原结构，不删除历史记录。正价重试、旧草稿和回退验证见 `.work/records/nineY-101-{DraftPriceCheck-red,price-green}.log`。
 
-- **P1-BUG-06 · 保存路径**　修前裸相对路径抛空指针。当前目录首次保存、同目录与跨目录轮换、写入异常、统计和压缩文件系统权限复测通过。见 `.work/records/nineY-101-relative-{red,green}.log`。
+- **P1-BUG-06 · 保存路径**　修前裸相对路径抛空指针。当前目录首次保存、同目录与跨目录轮换、写入异常、统计和压缩文件系统权限复测通过。Windows 未执行 Linux 专用的跨目录确认及其拒写分支。#256 的独立 Linux 检查覆盖普通账号权限和原有拒写场景。见 `.work/records/nineY-101-relative-{red,green}.log`。
 
 - **P2-TOOL-01 · 离线盘点**　单独四文件包复查 1.0.0 正式目录和开发包。61 份试验世界资料及 21 份交付文件未变。见 `.work/records/nineY-101-{initial,content-green}.log`。
 
