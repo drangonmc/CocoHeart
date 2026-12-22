@@ -1,0 +1,370 @@
+{
+  "scope": "isolated process interruption, player saved before block chunk",
+  "scenarios": {
+    "hopper": {
+      "before": {
+        "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+        "scenario": "hopper",
+        "phases": {
+          "seed": {
+            "stock": "source=64 target=0 bag=0 equivalent=64",
+            "log": "f51b119789056e699de977e9e7a37aff67f455aa909d5d2ad1756d74fdf21339"
+          },
+          "write": {
+            "stock": "source=63 target=0 bag=1 equivalent=64",
+            "log": "442d94170b8078a8f9006a90a71a63973ec7bba56e2fc22b864c45a578cd9cec"
+          },
+          "read": {
+            "stock": "source=64 target=0 bag=1 equivalent=65",
+            "log": "9e5ef451581dfe347073b78851bcfb5b2f9d0750cb8c94ab01ef28115d727637"
+          },
+          "again": {
+            "stock": "source=64 target=0 bag=1 equivalent=65",
+            "log": "685c83622e4c46510677333d848ef36e7336c79dd17cee0dd6c5a391d7d78295"
+          }
+        },
+        "passed": false,
+        "interruptedFiles": {
+          "player": "new",
+          "chunk": "old"
+        }
+      },
+      "after": {
+        "program": "8b7b8973e180c41847d072317e3cf4c67fa7b4d2aa66e0f900b09fa42092b3ee",
+        "scenario": "hopper",
+        "phases": {
+          "seed": {
+            "stock": "source=64 target=0 bag=0 equivalent=64",
+            "log": "f55abd13bb384375980d7ba48051f601ef4155702a710e9bef5cfa6d6ead790d"
+          },
+          "write": {
+            "stock": "source=63 target=0 bag=1 equivalent=64",
+            "log": "3b0ccaf0d637956724f1b2c4f81754f64f3b3d7caefe9038f6fd196253b1b843"
+          },
+          "read": {
+            "stock": "source=63 target=0 bag=1 equivalent=64",
+            "log": "f24035801c3d097f1ca8b35c785fa98a270ad0eed8762374ce3ccc49117d8215"
+          },
+          "again": {
+            "stock": "source=63 target=0 bag=1 equivalent=64",
+            "log": "14df4933961f45e7de775dac9dd95c94db5622ca01b2011237f20e8f73d9943d"
+          }
+        },
+        "passed": true,
+        "interruptedFiles": {
+          "player": "new",
+          "chunk": "old"
+        }
+      }
+    },
+    "crafter": {
+      "before": {
+        "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+        "scenario": "crafter",
+        "phases": {
+          "seed": {
+            "stock": "source=2 target=0 bag=0 equivalent=8",
+            "log": "d782c6f789628f1a960eb053c8bfeb81e29d4ecedc0141a519b2893c2def8538"
+          },
+          "write": {
+            "stock": "source=1 target=0 bag=4 equivalent=8",
+            "log": "34a95169ccc137a0360b81711506314faf84afd8c10eefdf39618071dc053f93"
+          },
+          "read": {
+            "stock": "source=2 target=0 bag=4 equivalent=12",
+            "log": "243a630e493935003441431a6c58bd82bad8f221e52b73facac550f005594818"
+          },
+          "again": {
+            "stock": "source=2 target=0 bag=4 equivalent=12",
+            "log": "3f17b4a18aa7a31981e47921fcae736120caa850fa9129c11a3a168130f32134"
+          }
+        },
+        "passed": false,
+        "interruptedFiles": {
+          "player": "new",
+          "chunk": "old"
+        }
+      },
+      "after": {
+        "program": "8b7b8973e180c41847d072317e3cf4c67fa7b4d2aa66e0f900b09fa42092b3ee",
+        "scenario": "crafter",
+        "phases": {
+          "seed": {
+            "stock": "source=2 target=0 bag=0 equivalent=8",
+            "log": "2a8a93b8eff2ab2a769c8e826d999304769cc234f6fe87365198b0e77c81751f"
+          },
+          "write": {
+            "stock": "source=1 target=0 bag=4 equivalent=8",
+            "log": "84b3b63309ea5a42f9862c58877adfdff5bac4ff829242d2206f19af6bd18473"
+          },
+          "read": {
+            "stock": "source=1 target=0 bag=4 equivalent=8",
+            "log": "d84ce57d3eaa0a0667bf7b5ea97eee25dee986a7d29ed2b5f2e6ccd3a78f7cba"
+          },
+          "again": {
+            "stock": "source=1 target=0 bag=4 equivalent=8",
+            "log": "6575d3df398f8626f246b13bb609a2c676a21e40eab9d54c6bb15fc1f4b59f09"
+          }
+        },
+        "passed": true,
+        "interruptedFiles": {
+          "player": "new",
+          "chunk": "old"
+        }
+      }
+    },
+    "cancel": {
+      "before": {
+        "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+        "scenario": "cancel",
+        "phases": {
+          "seed": {
+            "stock": "source=0 cancelled=0 bag=2",
+            "log": "aa7c59c7b5c4a57328acf25167ed37cd74a6e6ad3ab202b13d9dd78593927617"
+          },
+          "write": {
+            "stock": "source=1 cancelled=4 bag=0",
+            "log": "fe8dc64b5803b08cb8ad18e1534aa708513f1cdd6ed900c0b0d80d2a726ea644"
+          },
+          "read": {
+            "stock": "source=1 cancelled=0 bag=0",
+            "log": "704c5a82151349ed0724a96ead3217f74fdbe44e83d7097ba69696f263b42db4"
+          },
+          "again": {
+            "stock": "source=1 cancelled=0 bag=0",
+            "log": "9408962559cc1f135673434792c09d099bb15846ed16625f3522ffbabbc55fd5"
+          }
+        },
+        "passed": true,
+        "interruptedFiles": {
+          "player": "new",
+          "chunk": "old"
+        }
+      },
+      "after": {
+        "program": "8b7b8973e180c41847d072317e3cf4c67fa7b4d2aa66e0f900b09fa42092b3ee",
+        "scenario": "cancel",
+        "phases": {
+          "seed": {
+            "stock": "source=0 cancelled=0 bag=2",
+            "log": "d720c4326349000f600c82d66a8b6aa3c592fb51845cee09d9d00774ca815c58"
+          },
+          "write": {
+            "stock": "source=1 cancelled=4 bag=0",
+            "log": "c7b59b323ca427e6106466fc5ba1ace5c11f6b7e6b57bf5ed201f35faf4c50a0"
+          },
+          "read": {
+            "stock": "source=1 cancelled=0 bag=0",
+            "log": "5be17d2e1e3da8feac8c0f21d8002b3a8170aab29025ca65d9b71311e4a15984"
+          },
+          "again": {
+            "stock": "source=1 cancelled=0 bag=0",
+            "log": "36f55a8198ecc6ceb4e318344475697206e73156d44183fa0bccf46e2de20bdb"
+          }
+        },
+        "passed": true,
+        "interruptedFiles": {
+          "player": "new",
+          "chunk": "old"
+        }
+      },
+      "rejectedRevision": {
+        "program": "13d7048677f7ecb0e0df0f1d66a8027793dc74b137f9f12470a68cd74aa36516",
+        "scenario": "cancel",
+        "phases": {
+          "seed": {
+            "stock": "source=0 cancelled=0 bag=2",
+            "log": "73a9b910f8f35d335ae4a5cd44e4eff31ca92909b6ffef57b9d78e7b68a9d6d6"
+          },
+          "write": {
+            "stock": "source=1 cancelled=4 bag=0",
+            "log": "e3023b5d5e2695fc85417ac25568389d8054d1e47cb8c918671447312cdcd23a"
+          },
+          "read": {
+            "stock": "source=2 cancelled=0 bag=0",
+            "log": "97dcba2d8903d9cb08a92240e4d8f4bd480f2408f0a8df14eda01dbb0c52c0ab"
+          },
+          "again": {
+            "stock": "source=2 cancelled=0 bag=0",
+            "log": "72fb7b236be0c7bd97b72a3be5b5bfcd1d0721b8c4139ffa7318d4d16ee9e7f0"
+          }
+        },
+        "passed": false,
+        "interruptedFiles": {
+          "player": "new",
+          "chunk": "old"
+        }
+      }
+    }
+  },
+  "comparison": {
+    "case": "warehouse",
+    "startWorld": "e32cd0693325c7baeac190012a713438689e22cdbb6c1f6c073d32e2de4a30d8",
+    "programs": {
+      "1.0.0": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+      "candidate": "8b7b8973e180c41847d072317e3cf4c67fa7b4d2aa66e0f900b09fa42092b3ee"
+    },
+    "runs": [
+      {
+        "label": "1.0.0",
+        "result": {
+          "local": {
+            "batchMs": {
+              "n": 48,
+              "median": 0.2242,
+              "p95": 0.3641,
+              "p99": 0.3786,
+              "maximum": 0.3786
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 118464.0,
+              "p95": 129216,
+              "p99": 129216,
+              "maximum": 129216
+            },
+            "sampledCpuTotalMs": 0.0
+          },
+          "cross": {
+            "batchMs": {
+              "n": 48,
+              "median": 1.96915,
+              "p95": 3.5218,
+              "p99": 15.2769,
+              "maximum": 15.2769
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 2874816.0,
+              "p95": 2896504,
+              "p99": 2896960,
+              "maximum": 2896960
+            },
+            "sampledCpuTotalMs": 62.5
+          }
+        },
+        "logSha256": "27ed59e83bd9443af67c9f89cb442393d3c7c8b0250137c8931091b7528d1efa"
+      },
+      {
+        "label": "candidate",
+        "result": {
+          "local": {
+            "batchMs": {
+              "n": 48,
+              "median": 2.22175,
+              "p95": 4.6992,
+              "p99": 21.9885,
+              "maximum": 21.9885
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 3142080.0,
+              "p95": 3179712,
+              "p99": 3192176,
+              "maximum": 3192176
+            },
+            "sampledCpuTotalMs": 78.125
+          },
+          "cross": {
+            "batchMs": {
+              "n": 48,
+              "median": 2.7040499999999996,
+              "p95": 4.0942,
+              "p99": 5.525,
+              "maximum": 5.525
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 3455424.0,
+              "p95": 3503560,
+              "p99": 3515056,
+              "maximum": 3515056
+            },
+            "sampledCpuTotalMs": 125.0
+          }
+        },
+        "logSha256": "707b838649a9d033532fd9d250ae50a0ca5944e1dde1680e8cbd99a5bface48c"
+      },
+      {
+        "label": "candidate",
+        "result": {
+          "local": {
+            "batchMs": {
+              "n": 48,
+              "median": 2.21335,
+              "p95": 3.0684,
+              "p99": 3.5966,
+              "maximum": 3.5966
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 3151296.0,
+              "p95": 3195072,
+              "p99": 3195072,
+              "maximum": 3195072
+            },
+            "sampledCpuTotalMs": 125.0
+          },
+          "cross": {
+            "batchMs": {
+              "n": 48,
+              "median": 2.75845,
+              "p95": 4.9487,
+              "p99": 21.0044,
+              "maximum": 21.0044
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 3464640.0,
+              "p95": 3518880,
+              "p99": 3519176,
+              "maximum": 3519176
+            },
+            "sampledCpuTotalMs": 125.0
+          }
+        },
+        "logSha256": "455bff49f94dee4e6b38f6136523d829a95e3157921396b686de36b5d1b76ef1"
+      },
+      {
+        "label": "1.0.0",
+        "result": {
+          "local": {
+            "batchMs": {
+              "n": 48,
+              "median": 0.22435,
+              "p95": 0.3748,
+              "p99": 0.396,
+              "maximum": 0.396
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 120768.0,
+              "p95": 129216,
+              "p99": 129216,
+              "maximum": 129216
+            },
+            "sampledCpuTotalMs": 15.625
+          },
+          "cross": {
+            "batchMs": {
+              "n": 48,
+              "median": 2.0422000000000002,
+              "p95": 3.596,
+              "p99": 23.0007,
+              "maximum": 23.0007
+            },
+            "bytesPerBatch": {
+              "n": 48,
+              "median": 2888724.0,
+              "p95": 2933800,
+              "p99": 2933960,
+              "maximum": 2933960
+            },
+            "sampledCpuTotalMs": 109.375
+          }
+        },
+        "logSha256": "ac9fa558d666fc702f697146fa45ad7821f84bc2775fc948c93efd23da60c9eb"
+      }
+    ]
+  }
+}

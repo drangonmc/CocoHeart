@@ -31,7 +31,8 @@ def prepare(home, case, *, cooldown=None, receipts=False, paired=False, traded=F
     (config / "paper-world-defaults.yml").write_text(defaults, encoding="utf-8")
     plugins = home / "plugins"
     plugins.mkdir()
-    probe = {"fullcursor": "FullCursorTrial", "cartrelay": "CartRelayTrial", "api": "ApiTrial",
+    probe = {"fullcursor": "FullCursorTrial", "cartrelay": "CartRelayTrial", "machinerelay": "MachineRelayTrial",
+             "api": "ApiTrial",
              "paperapi": "ApiTrial", "piston": "PistonHandoffTrial", "automation": "MachineTrial",
              "order": "MachineTrial"}.get(case, case.title() + "Trial")
     files = sorted(reference.CLASSES.rglob(probe + "*.class"))
