@@ -52,6 +52,28 @@ class ContentCheckTest(unittest.TestCase):
             self.assertNotEqual(temp, self.world)
             self.assertFalse(temp.exists())
 
+    def test_release_and_dev_in_same_folder_use_declared_program(self):
+        release = "CocoHeart-1.0.0-MC26.3.jar"
+        (self.base / release).write_bytes(b"test")
+        self.core.write_bytes(b"old dev")
+        info = dict(self.spec, file=release, release="1.0.0", build=1, sourceDate="2026-12-20T14:48:38Z")
+        manifest = self.base / "candidate.json"
+        manifest.write_text(json.dumps(info), "utf8")
+        self.assertEqual(self.call(b"CONTENT_CHECK CLEAR 10\n")[0], 0)
+        for bad in (dict(info, file=review.CORE), dict(info, file="../" + release),
+                    dict(info, release="1.0.1"), dict(info, build=True), dict(self.spec, file=release)):
+            manifest.write_text(json.dumps(bad), "utf8")
+            code, data, invoked = self.call(b"CONTENT_CHECK CLEAR 10\n")
+            self.assertEqual(code, 1)
+            self.assertTrue(data["blocked"])
+            invoked.assert_not_called()
+        manifest.write_text(json.dumps(info), "utf8")
+        self.core.write_bytes(b"test")
+        (self.base / release).write_bytes(b"wrong release")
+        code, _, invoked = self.call(b"CONTENT_CHECK CLEAR 10\n")
+        self.assertEqual(code, 1)
+        invoked.assert_not_called()
+
     def test_reject_bad_or_ambiguous_output(self):
         for raw in (b"", b"CONTENT_CHECK CLEAR 123\nCONTENT_CHECK ITEM 4\n",
                     b"probe CONTENT_CHECK CLEAR 123\n", b"CONTENT_CHECK UNHANDLED 0\n",
