@@ -1,0 +1,44 @@
+{
+  "before": "b97ef0662370c642c6adeae6039747278f13039402b2a26c36aa732c31eca28e",
+  "after": {
+    "program": "c3c2709b1cd11cb5cefb9fb82b93458f541abe183f8d9c12abcfb06b7e9f0314",
+    "brand": "CocoHeart",
+    "phases": {
+      "write": {
+        "total": 13,
+        "interrupted": true,
+        "log": "aebd3871eb1eec86b333aa42df0299a51cc58ebf4ac7da017cdc4e8709d566ea"
+      },
+      "open": {
+        "total": 13,
+        "interrupted": true,
+        "log": "84268d828dc939575757146c6d82e40d17ba478d63daba75484d5ca36f74756f"
+      },
+      "read": {
+        "total": 13,
+        "interrupted": false,
+        "log": "3f671fb471a0a8d2b2094da1ed1adf68d3089279fad92eb603b103a4b39a5f0a"
+      },
+      "again": {
+        "total": 13,
+        "interrupted": false,
+        "log": "fe9a2ef90e66b6fcbf12f29b00121fdeca6fabace98ce1b223b62de915be53be"
+      }
+    },
+    "passed": true
+  },
+  "viewerChecks": {
+    "intermediate": [
+      2,
+      1
+    ],
+    "final": [
+      1,
+      0
+    ]
+  },
+  "windowRegressions": {
+    "window-nested-region": "ab917b4ce19bc8c6efe8d4f586f41a8d34aef5ffbd7b6a9ed425bbf66c6e15af",
+    "window-held-world": "d7a3998e3e10a4727cdabe4f24a88a8764322e1df33b698c41e76904608865eb"
+  }
+}

@@ -129,7 +129,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventF
 +            boolean allowed = cn.hotcoco.cocoheart.protection.ContainerAccess.menu(container, player, false);
 +            if (attempt.departed()) return com.mojang.datafixers.util.Pair.of(null, null);
 +            if (!allowed) {
-+                container.transferTo(player.containerMenu, craftPlayer);
++                attempt.rollback();
 +                return com.mojang.datafixers.util.Pair.of(null, null);
 +            }
 +            InventoryOpenEvent event = new InventoryOpenEvent(container.getBukkitView());
@@ -139,8 +139,8 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/event/CraftEventF
 +
 +            allowed = !event.isCancelled() && cn.hotcoco.cocoheart.protection.ContainerAccess.menu(container, player, false);
 +            if (attempt.departed()) return com.mojang.datafixers.util.Pair.of(null, null);
-+            if (!allowed) {
-+                container.transferTo(player.containerMenu, craftPlayer);
++            if (!allowed || !attempt.transferCursor()) {
++                attempt.rollback();
 +                return com.mojang.datafixers.util.Pair.of(null, null);
 +            }
 +            return com.mojang.datafixers.util.Pair.of(event.titleOverride(), container);
