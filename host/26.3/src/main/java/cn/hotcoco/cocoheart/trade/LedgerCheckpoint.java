@@ -29,17 +29,21 @@ final class LedgerCheckpoint {
             return;
         }
 
-        // 老账本没有版本表。只允许首次升级建立新文件，绝不拿旧库覆盖后来留下的凭据。
-        try {
-            Files.createFile(proof);
-            SaveFile.confirmDirectory(proof.getParent());
-        } catch (IOException refused) {
-            throw new SQLException("Cannot initialize trade checkpoint. Keep both files and review the backup.", refused);
-        }
-        attach(db, proof);
         try (var sql = db.createStatement()) {
-            sql.execute("BEGIN IMMEDIATE");
+            // 只在首次升级前取得独占锁。否则已有读事务也可能让 COMMIT 才失败，留下空凭据。
+            sql.execute("BEGIN EXCLUSIVE");
             try {
+                try {
+                    Files.createFile(proof);
+                    SaveFile.confirmDirectory(proof.getParent());
+                } catch (IOException refused) {
+                    throw new SQLException("Cannot initialize trade checkpoint. Keep both files and review the backup.", refused);
+                }
+                attachFile(db, proof);
+                // SQLite 禁止在事务中改变同步等级。新附加的库必须已经达到 FULL 或更高。
+                try (var mode = sql.executeQuery("PRAGMA proof.synchronous")) {
+                    if (!mode.next() || mode.getInt(1) < 2) throw new SQLException("Trade checkpoint requires FULL synchronous");
+                }
                 sql.execute("CREATE TABLE main.ledger_checkpoint (slot INTEGER PRIMARY KEY CHECK(slot=1), revision TEXT NOT NULL) STRICT");
                 sql.execute("CREATE TABLE main.last_deposit (seller TEXT PRIMARY KEY REFERENCES account(id), offer TEXT NOT NULL REFERENCES offer(id)) STRICT");
                 sql.execute("CREATE TABLE proof.ledger_checkpoint (slot INTEGER PRIMARY KEY CHECK(slot=1), revision TEXT NOT NULL) STRICT");
@@ -54,7 +58,7 @@ final class LedgerCheckpoint {
         verify(db);
     }
 
-    static void attach(Connection db, Path proof) throws SQLException {
+    private static void attachFile(Connection db, Path proof) throws SQLException {
         if (!Files.isRegularFile(proof, LinkOption.NOFOLLOW_LINKS)) throw new SQLException("Missing trade checkpoint");
         try (var attach = db.prepareStatement("ATTACH DATABASE ? AS proof")) {
             attach.setString(1, proof.toUri().toASCIIString() + "?mode=rw");
@@ -63,6 +67,10 @@ final class LedgerCheckpoint {
         // 跨文件提交依赖 SQLite 自带的回滚日志。遇到其他模式不能擅自改库或拆成两次提交。
         checkMode(db, "main");
         checkMode(db, "proof");
+    }
+
+    static void attach(Connection db, Path proof) throws SQLException {
+        attachFile(db, proof);
         try (var sql = db.createStatement()) {
             sql.execute("PRAGMA proof.synchronous=FULL");
         }
