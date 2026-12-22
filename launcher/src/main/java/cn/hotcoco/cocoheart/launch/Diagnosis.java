@@ -22,6 +22,9 @@ final class Diagnosis {
             "^\\[(?:cn\\.hotcoco\\.cocoheart\\.[\\w.$]{1,160}|(?:io\\.papermc\\.paper\\.threadedregions\\.)?RegionShutdownThread"
             + "|(?:ca\\.spottedleaf\\.moonrise\\.patches\\.chunk_system\\.scheduling\\.)?ChunkHolderManager"
             + "|net\\.minecraft\\.world\\.level\\.block\\.entity\\.BlockEntity)\\] ");
+    private static final Pattern SERVER = Pattern.compile(
+            "^\\[(?:net\\.minecraft\\.server\\.(?:dedicated\\.DedicatedServer|MinecraftServer)"
+            + "|(?:io\\.papermc\\.paper\\.threadedregions\\.)?RegionShutdownThread)\\] ");
     private static final Pattern SHUTDOWN_PLAYERS = Pattern.compile("^CocoHeart: failed to save [0-9]+ players at shutdown\\b");
     private static final Pattern DELAY = Pattern.compile("has not responded in ([0-9]{1,6}(?:\\.[0-9]{1,12})?)s");
     private static final Pattern PROBLEM = Pattern.compile(
@@ -113,6 +116,8 @@ final class Diagnosis {
             String message = header.group(3);
             readingBlockErrors = false;
             if (level.equals("INFO")) {
+                // 只认服务器自身发出的开始和结束记录，避免插件的同名文本充当保存凭据。
+                message = SERVER.matcher(message).replaceFirst("");
                 if (message.startsWith("Starting minecraft server version ")) {
                     // 同一个文件可能追加了多次开服，不能把前一次关服当成本次保存凭据。
                     ready = saved = false;
@@ -168,6 +173,8 @@ final class Diagnosis {
                 || message.startsWith("CocoHeart: cannot schedule player save")) {
             issue = Issue.PLAYER;
         } else if (message.startsWith("CocoHeart: shutdown incomplete") || message.startsWith("CocoHeart: level.dat was not saved")
+                || message.startsWith("CocoHeart: one or more worlds failed to save")
+                || message.startsWith("CocoHeart: global world data save failed")
                 || message.startsWith("CocoHeart: failed to flush unloaded chunks")
                 || message.startsWith("CocoHeart: world data save failed") || message.startsWith("CocoHeart: unsaved ")
                 || message.startsWith("CocoHeart: could not replace ") || message.startsWith("CocoHeart: chunk ")) {
