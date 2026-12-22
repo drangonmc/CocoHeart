@@ -1,6 +1,6 @@
 # CocoHeart 接手卡
 
-更新于 2026-12-20。**单人首日和双人同箱短测完成，继续同世界互动。尚未切换正式服。** 先读[新的产品目标与执行顺序](play-first.md)。#246 是这一轮的起点。旧实体保护、配方并发等未合并草稿另行保留，不混入首轮游玩基线。
+更新于 2026-12-23。先核对 [1.0.1 复核名单](review-1.0.1.md)。1.0.0 基线为 #252，修前复现见本地 `.work/records/nineY-101-{initial,baseline}.log`。**单人首日和双人同箱短测完成，继续同世界互动。尚未切换正式服。** 先读[新的产品目标与执行顺序](play-first.md)。#246 是这一轮的起点。旧实体保护、配方并发等未合并草稿另行保留，不混入首轮游玩基线。
 
 [第一天的操作与等待](first-day.md) · [开服与整套回退](first-day-start.md) · [受控试验结果](evidence/first-day.json) · [服主黑盒对照](field-comparison.md)。试用包为 `.work/delivery/CocoHeart-26.3-First-Day-20261220.zip`，使用 #246 核心，外层指纹开头 `fe39a54204ec`，只建新世界。首日使用图形客户端自动操作，原档和备份两次回家均核对箱子、工具与进度。复核 `.work/records/nineY-play-day-{coco,folia}-fire.log` 和 `nineY-play-package-release-a.log`。早期失败与单名额官方拒绝保留。
 
@@ -8,7 +8,7 @@
 
 历史专题见[保护版交付记录](stage10-guard.md)、[升级前的内容保护](legacy-content.md)、[四地演练](base-drill.md)、[持续验收进度](qualification.md)、[长跑试验包](longrun.md)和[迁移与撤回](startup.md)。当前没有持久的隔离 Linux 机器，服主要求先备好测试包和记录工具。仅在本机做短时隔离验证。
 
-先看[补丁检查清单](patch-policy.md)。当前没有满足新规则的目标机前三名证据，不新增性能优化。[主题索引](../patches/26.3/README.md)列出 20 份当前补丁和旧编号。合批使用 `.work/candidate-h63wljj9` 验证，旧包的清单不能用于新源码核验。
+先看[补丁检查清单](patch-policy.md)。当前没有满足新规则的目标机前三名证据，不新增性能优化。[主题索引](../patches/26.3/README.md)列出 21 份当前补丁和旧编号。合批使用 `.work/candidate-h63wljj9` 验证，旧包的清单不能用于新源码核验。
 
 1.0 发布准备已单独核对[禁用编译结果缓存的重建差异](patch-policy.md#从头编译时的实体计数)。实体统计命令原来每次编译生成不同的临时变量名，等价改写后两次开发包内外层逐字节一致，实服人数 0、1、2 的计数正确。复测见 `.work/records/nineY-rel100-fix-*.log`。[1.0.0 版本与构建](release-build.md)在独立目录禁用 Gradle 任务结果缓存实际重编两次，外层、内层和 API 包一致。见[对应指纹](evidence/release-1.0.0.json)，`.work/records/nineY-rel100-release-*.log` 和 `.work/delivery/CocoHeart-1.0.0/`。开发者分发材料与目标机正式验收分开处理。
 
