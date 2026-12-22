@@ -16,6 +16,8 @@
 
 ## 1.0.1 独立复测
 
+- **P0-DATA-01**　旧程序重开合计多 1。两车的同一次实际搬运现在一起记录。四组各中断一次、重开两次通过。见[复测](review-1.0.1.md#两辆矿车与玩家)和 `.work/records/nineY-101-{cart-old,relay*,variants-a}.log`。
+
 - **P0-OPS-01 · 追加日志**　核对带明确服务器来源的二次启动、正常结束、两种关服汇总错误和非目标插件。41 组回归通过。见 `.work/records/nineY-101-diagnosis-session-{red,green}.log`。
 
 - **P2-PERF-02 · 首次建凭据**　读锁和写锁都能复现残留。只在首次升级时先取得主库独占锁。两种占用解除后均连开两次读回 1275，已有空凭据仍拒绝，未自动删除。恢复须按[账本与配套凭据](stage9-matched-restore.md)整套回退。见 `.work/records/nineY-101-{LedgerBusyCheck-red,ledger-reader-red,ledger-final}.log`。

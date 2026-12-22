@@ -1,0 +1,116 @@
+{
+  "release": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+  "previous": {
+    "seed": "cart=64 hopper=0 bag=0 slot=-1 x=0 total=64",
+    "transfer": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+    "read": "cart=64 hopper=0 bag=1 slot=8 x=1 total=65"
+  },
+  "previousReport": "22b6217126ced6c6c64b0b2fe81fcdc1f0ac13d2f0fa26087035374a465d8b3d",
+  "intermediate": {
+    "stationary": "cart=64 hopper=0 bag=1 slot=8 x=1 total=65",
+    "program": "4eb6737ce46cb5ff087d6a30b0def464ccaafca3f6663684a4e64b7fff9f540c"
+  },
+  "incomplete": {
+    "reason": "watchdog",
+    "seconds": 5.1630624,
+    "log": "1a1eaf38d85abde92f610cfad410a830c1158f7343e262cd3cbe2965c333a74e"
+  },
+  "cases": [
+    {
+      "program": "7512d4e1e6318e54b064dbbe057c8f83769756f86ade6767d2adcf3470cd445b",
+      "brand": "CocoHeart",
+      "scenario": "stationary",
+      "phases": {
+        "seed": {
+          "stock": "cart=64 hopper=0 bag=0 slot=-1 x=1 total=64",
+          "log": "cbbf0cc4c32eb5d003e62098a9f20ce8b0126defb328b406182227f30da6a32f"
+        },
+        "write": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "c5fa4d72b672965511967881dd77fbbdbab92e1b1c0b7e8a925a7e94c0a04491"
+        },
+        "read": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "7441774866fd494020ed3e621cbe8659079f3148fb1cce81e4cb7e13751cd222"
+        },
+        "again": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "7ba9702e467335cddfd611f4acaaf3e1b9e4b13aa3ed760b14ec78792085c1c3"
+        }
+      },
+      "passed": true
+    },
+    {
+      "program": "7512d4e1e6318e54b064dbbe057c8f83769756f86ade6767d2adcf3470cd445b",
+      "brand": "CocoHeart",
+      "scenario": "source",
+      "phases": {
+        "seed": {
+          "stock": "cart=64 hopper=0 bag=0 slot=-1 x=0 total=64",
+          "log": "19ba38f425e824bd395588f8a3beba5fbfbb269e1125740b36eef2a43907402e"
+        },
+        "write": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "40e2cbe33d5e78c3b4627a6487341fa4626defc8981d6cb51d092ce45570093a"
+        },
+        "read": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "8776b2f290fddcff2856f31f2c11ea328e3229f6bf3de1734c5faac211bea6d3"
+        },
+        "again": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "22422c7152610f29a57e37372a98a55d4e495a0af9b7cfa12893b1e5f080cf1b"
+        }
+      },
+      "passed": true
+    },
+    {
+      "program": "7512d4e1e6318e54b064dbbe057c8f83769756f86ade6767d2adcf3470cd445b",
+      "brand": "CocoHeart",
+      "scenario": "target",
+      "phases": {
+        "seed": {
+          "stock": "cart=64 hopper=0 bag=0 slot=-1 x=1 total=64",
+          "log": "da49b015abdec57306de31a38ca7af45d26eb409d4f0c2324c7e37a433388fcf"
+        },
+        "write": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "12e917e984a9e1c28e9836384c50b62ab6b7db01529b324b77a0161b0cba5e26"
+        },
+        "read": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "cc99a4dee5a7a93adeb5118fae1a3979a9ae951301d162e37b01101e54504a15"
+        },
+        "again": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "b86b305910d1de136081bb88b49dbdaf61d22c40c3e97eab330bdee4188a0f18"
+        }
+      },
+      "passed": true
+    },
+    {
+      "program": "7512d4e1e6318e54b064dbbe057c8f83769756f86ade6767d2adcf3470cd445b",
+      "brand": "CocoHeart",
+      "scenario": "confirmed",
+      "phases": {
+        "seed": {
+          "stock": "cart=64 hopper=0 bag=0 slot=-1 x=0 total=64",
+          "log": "37725b5bb3211a73990a30a9f2c0a66d4740662da349a2c2e170682da407082f"
+        },
+        "write": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "beb33aa4c77bfa909f637b2cebbbcac2abc6f87c566bd1dab930f8471f2130e6"
+        },
+        "read": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "28ab76ba0a223c67ffdcd621fa7efd03a618e6b62ef1421573039b8811a9731d"
+        },
+        "again": {
+          "stock": "cart=63 hopper=0 bag=1 slot=8 x=1 total=64",
+          "log": "8e14ca92112d9080408cf8090d2a95276faf12c8819c1537bf53756a3e42adaf"
+        }
+      },
+      "passed": true
+    }
+  ]
+}
