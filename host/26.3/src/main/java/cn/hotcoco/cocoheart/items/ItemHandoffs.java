@@ -194,19 +194,6 @@ public final class ItemHandoffs {
                 && ChunkPos.pack(block.getBlockPos()) == ChunkPos.pack(anchor.getBlockPos());
     }
 
-    // 相同区块中的搬运也可能接续一次尚未确认的背包交接。没有涉及的容器不读取格子。
-    private static boolean pending(ServerLevel world, Container container) {
-        if (container instanceof CompoundContainer both) {
-            return pending(world, both.container1) || pending(world, both.container2);
-        }
-        if (!(container instanceof BlockEntity block) || block.getLevel() != world) return false;
-        var pos = block.getBlockPos();
-        var groups = world.getServer().cocoheart$items.groups;
-        String address = key(world, false, pos.getX() >> 4, pos.getZ() >> 4);
-        return groups.participates(address) && groups.outstanding(address,
-                data -> data.getCompound("Edits").orElseThrow().contains(Long.toString(pos.asLong())));
-    }
-
     public static void hopper(Container source, Container target) {
         boolean local = source instanceof BlockEntity a && inChunk(target, a)
                 || target instanceof BlockEntity b && inChunk(source, b);
@@ -215,7 +202,7 @@ public final class ItemHandoffs {
                 : source instanceof BlockEntity block ? (ServerLevel) block.getLevel()
                 : target instanceof BlockEntity block ? (ServerLevel) block.getLevel() : null;
         if (world == null || world.noSave()) return;
-        if (local && !pending(world, source) && !pending(world, target)) return;
+        // 玩家可能紧接着从收货端取走物品并先保存。即使同块且之前没有交接，也要保留出货端。
         var change = new Change(world);
         change.container(source);
         change.container(target);
@@ -228,15 +215,19 @@ public final class ItemHandoffs {
     /** 已断电的机器不能用出货瞬间的通电状态恢复。只续记尚在等待落盘的这一台。 */
     public static void released(net.minecraft.world.level.Level world, BlockPos pos) {
         if (!(world instanceof ServerLevel level) || level.noSave()) return;
-        var groups = level.getServer().cocoheart$items.groups;
-        String address = key(level, false, pos.getX() >> 4, pos.getZ() >> 4);
-        if (!groups.participates(address) || !groups.outstanding(address,
-                data -> data.getCompound("Edits").orElseThrow().contains(Long.toString(pos.asLong())))) return;
+        if (!pendingMachine(level, pos)) return;
         var chunk = level.getChunkIfLoaded(pos);
         if (chunk == null || !(chunk.getBlockEntity(pos) instanceof Container machine)) return;
         var change = new Change(level);
         change.container(machine);
         change.commit();
+    }
+
+    private static boolean pendingMachine(ServerLevel level, BlockPos pos) {
+        var groups = level.getServer().cocoheart$items.groups;
+        String address = key(level, false, pos.getX() >> 4, pos.getZ() >> 4);
+        return groups.participates(address) && groups.outstanding(address,
+                data -> data.getCompound("Edits").orElseThrow().contains(Long.toString(pos.asLong())));
     }
 
     /** 合成器先送出成品和配方余料，最后才扣原料。只在这次合成结束时一起登记。 */
@@ -254,8 +245,10 @@ public final class ItemHandoffs {
 
         public void complete(net.minecraft.world.level.block.entity.CrafterBlockEntity machine) {
             if (!(machine.getLevel() instanceof ServerLevel level) || level.noSave() || machine.isRemoved()) return;
+            // 插件取消生成掉落物时原版仍然扣料。上一笔存料尚未落盘就要续记扣料结果。
+            if (drops.isEmpty() && destinations.isEmpty() && !pendingMachine(level, machine.getBlockPos())) return;
+            // 成品可能先随玩家落盘。同块的原料也必须一起扣除。
             boolean local = drops.isEmpty() && destinations.stream().allMatch(target -> inChunk(target, machine));
-            if (local && !pending(level, machine) && destinations.stream().noneMatch(target -> pending(level, target))) return;
             var change = new Change(level);
             change.container(machine);
             if (change.updates.isEmpty()) return;
