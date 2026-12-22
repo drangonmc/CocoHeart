@@ -16,6 +16,8 @@
 
 ## 1.0.1 独立复测
 
+- **P1-BUG-04 · 手持物与换窗**　1.0.0 满包重登后打开木桶，13 件只在闲置菜单，磁盘为 0。修后连续两次中断，打开时磁盘仍有 13 件。嵌套开窗只登记一次，关窗清零。见[记录](evidence/full-cursor.json)、`.work/records/nineY-101-{cursor-actual,view-before-after,window-*}.log`。
+
 - **P0-DATA-01**　旧程序重开合计多 1。两车的同一次实际搬运现在一起记录。四组各中断一次、重开两次通过。见[复测](review-1.0.1.md#两辆矿车与玩家)和 `.work/records/nineY-101-{cart-old,relay*,variants-a}.log`。
 
 - **P0-OPS-01 · 追加日志**　核对带明确服务器来源的二次启动、正常结束、两种关服汇总错误和非目标插件。41 组回归通过。见 `.work/records/nineY-101-diagnosis-session-{red,green}.log`。

@@ -29,6 +29,29 @@ public final class WindowOpening implements AutoCloseable {
         prior.transferTo(opening, player.getBukkitEntity());
     }
 
+    /** 满背包读回时手持物只能先放在个人菜单。取消或换窗不能提前拿走这份物品。 */
+    public boolean transferCursor() {
+        if (departed || player.containerMenu != prior) return false;
+        if (prior != player.inventoryMenu || prior == opening) return true;
+        var held = prior.getCarried();
+        if (held.isEmpty()) return true;
+        if (!opening.getCarried().isEmpty()) return false;
+        opening.setCarried(held);
+        prior.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
+        return true;
+    }
+
+    /** 嵌套开窗已经登记了新窗口及共用的玩家背包。不能再次向新窗口转交查看者。 */
+    public void rollback() {
+        var viewer = player.getBukkitEntity();
+        if (player.containerMenu == prior) {
+            opening.transferTo(prior, viewer);
+        } else {
+            var top = (org.bukkit.craftbukkit.inventory.CraftInventory) opening.getBukkitView().getTopInventory();
+            top.getInventory().onClose(viewer);
+        }
+    }
+
     public boolean departed() {
         return departed;
     }
