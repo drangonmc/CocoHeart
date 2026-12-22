@@ -84,6 +84,20 @@ def process(cmd, home):
     return result.stdout
 
 
+def program_name(info):
+    # 离线套件没有源码构建模块。只按版本生成固定文件名，绝不把清单中的路径直接拿来执行。
+    require(isinstance(info, dict), "程序清单格式无效。")
+    name = CORE
+    if any(k in info for k in ("release", "build", "sourceDate")):
+        version = info.get("release")
+        require(isinstance(version, str) and re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){2}", version)
+                and type(info.get("build")) is int and info["build"] > 0, "发行版本或构建号无效。")
+        name = f"CocoHeart-{version}-MC26.3.jar"
+        require("file" in info, "缺少发行程序名称。")
+    require(info.get("file", name) == name, "程序名与版本不一致。")
+    return name
+
+
 def check(world, candidate, cache=None):
     world, candidate = world.absolute(), candidate.absolute()
     for directory in (candidate, world):
@@ -91,7 +105,7 @@ def check(world, candidate, cache=None):
     manifest = candidate / "candidate.json"
     require(inspect_path(manifest).st_size <= 1024 * 1024, "候选清单过大。")
     info = json.loads(manifest.read_text("utf8"))
-    core = candidate / CORE
+    core = candidate / program_name(info)
     verified(core, info["sha256"])
     source = Path(__file__).resolve().with_name("ContentCheck.java")
     inspect_path(source)
