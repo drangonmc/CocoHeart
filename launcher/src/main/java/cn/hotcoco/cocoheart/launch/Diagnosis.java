@@ -17,6 +17,12 @@ final class Diagnosis {
     private static final int LIMIT = 8 * 1024 * 1024;
     private static final Pattern HEADER = Pattern.compile(
             "^\\[(\\d\\d:\\d\\d:\\d\\d)(?:\\] \\[[^\\]\\r\\n]{1,256}/| )(INFO|WARN|ERROR|FATAL)\\]: (.*)$");
+    // 原版有时隐藏记录器，Paper 控制台与文件也可能显示短名或全名。只识别已知来源。
+    private static final Pattern SOURCE = Pattern.compile(
+            "^\\[(?:cn\\.hotcoco\\.cocoheart\\.[\\w.$]{1,160}|(?:io\\.papermc\\.paper\\.threadedregions\\.)?RegionShutdownThread"
+            + "|(?:ca\\.spottedleaf\\.moonrise\\.patches\\.chunk_system\\.scheduling\\.)?ChunkHolderManager"
+            + "|net\\.minecraft\\.world\\.level\\.block\\.entity\\.BlockEntity)\\] ");
+    private static final Pattern SHUTDOWN_PLAYERS = Pattern.compile("^CocoHeart: failed to save [0-9]+ players at shutdown\\b");
     private static final Pattern DELAY = Pattern.compile("has not responded in ([0-9]{1,6}(?:\\.[0-9]{1,12})?)s");
     private static final Pattern PROBLEM = Pattern.compile(
             "^(?:Caused by: )?[A-Za-z0-9_.$]{1,240}(?:Exception|Error|Failure): (.*)$");
@@ -105,8 +111,7 @@ final class Diagnosis {
             time = header.group(1);
             String level = header.group(2);
             String message = header.group(3);
-            readingBlockErrors = !level.equals("INFO")
-                    && message.equals("[net.minecraft.world.level.block.entity.BlockEntity] Serialization errors:");
+            readingBlockErrors = false;
             if (level.equals("INFO")) {
                 if (message.startsWith("Starting minecraft server version ")) {
                     // 同一个文件可能追加了多次开服，不能把前一次关服当成本次保存凭据。
@@ -119,6 +124,10 @@ final class Diagnosis {
                 }
                 return;
             }
+            // 看门狗的来源名本身也是判定条件，不能统一去掉任意方括号内容。
+            var source = SOURCE.matcher(message);
+            if (source.find()) message = message.substring(source.end());
+            readingBlockErrors = message.equals("Serialization errors:");
             if (!classify(message) && !level.equals("WARN")) mark(Issue.OTHER);
         } else {
             // 旧日志的物品解码失败写在下一行，没有独立的时间戳和等级。
@@ -153,11 +162,13 @@ final class Diagnosis {
         } else if (message.startsWith("CocoHeart: invalid user list")) {
             issue = Issue.LISTS;
         } else if (message.startsWith("CocoHeart: failed to save player data")
+                || SHUTDOWN_PLAYERS.matcher(message).find()
                 || message.startsWith("CocoHeart: player save unconfirmed")
                 || message.startsWith("CocoHeart: unresolved logout")
                 || message.startsWith("CocoHeart: cannot schedule player save")) {
             issue = Issue.PLAYER;
         } else if (message.startsWith("CocoHeart: shutdown incomplete") || message.startsWith("CocoHeart: level.dat was not saved")
+                || message.startsWith("CocoHeart: failed to flush unloaded chunks")
                 || message.startsWith("CocoHeart: world data save failed") || message.startsWith("CocoHeart: unsaved ")
                 || message.startsWith("CocoHeart: could not replace ") || message.startsWith("CocoHeart: chunk ")) {
             issue = Issue.WORLD;
