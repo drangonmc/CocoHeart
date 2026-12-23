@@ -22,6 +22,12 @@ public final class LaunchCheck {
         Arrays.fill(body, (byte) 37);
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(body);
         var calls = new AtomicInteger();
+        var parts = new AtomicInteger();
+        var down = new AtomicInteger();
+        var partialRanges = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        byte[] payload = new byte[8 * 1024 * 1024 + 321];
+        Arrays.fill(payload, 0, payload.length - 321, (byte) 44);
+        Arrays.fill(payload, payload.length - 321, payload.length, (byte) 91);
         var resumes = new AtomicInteger();
         var busy = new AtomicInteger();
         var idle = new AtomicInteger();
@@ -31,6 +37,37 @@ public final class LaunchCheck {
             calls.incrementAndGet();
             String path = exchange.getRequestURI().getPath();
             try (exchange) {
+                if (path.equals("/partial")) {
+                    // 只发 16 KiB 就中断。由测试主线程核对实际收到的请求，避免把回调报错当成预期断流。
+                    int offset = partialRanges.size() * 16384;
+                    partialRanges.add(exchange.getRequestHeaders().getFirst("Range"));
+                    exchange.getResponseHeaders().set("Content-Range", "bytes " + offset + "-" + (body.length - 1) + "/" + body.length);
+                    exchange.sendResponseHeaders(206, body.length - offset);
+                    exchange.getResponseBody().write(body, offset, 16384);
+                    exchange.getResponseBody().flush();
+                    return;
+                }
+                if (path.equals("/permanent")) {
+                    down.incrementAndGet();
+                    exchange.sendResponseHeaders(503, -1);
+                    return;
+                }
+                if (path.equals("/parts")) {
+                    // 第一段先遇两次临时中断，完整收到后，第二段首个请求也需要重试一次。
+                    int attempt = parts.incrementAndGet();
+                    if (attempt <= 2 || attempt == 4) {
+                        exchange.sendResponseHeaders(503, -1);
+                        return;
+                    }
+                    int offset = attempt == 3 ? 0 : 8 * 1024 * 1024;
+                    int size = Math.min(8 * 1024 * 1024, payload.length - offset);
+                    require(exchange.getRequestHeaders().getFirst("Range").startsWith("bytes=" + offset + "-"), "offset");
+                    exchange.getResponseHeaders().set("Content-Range",
+                            "bytes " + offset + "-" + (offset + size - 1) + "/" + payload.length);
+                    exchange.sendResponseHeaders(206, size);
+                    exchange.getResponseBody().write(payload, offset, size);
+                    return;
+                }
                 if (path.startsWith("/status/")) {
                     rejected.incrementAndGet();
                     exchange.sendResponseHeaders(Integer.parseInt(path.substring(8)), -1);
@@ -143,6 +180,34 @@ public final class LaunchCheck {
                 }
             }
             require(rejected.get() == 3, "unexpected retries");
+            var permanent = root.resolve("offline.jar");
+            try {
+                Launcher.prepare(url.resolve("/permanent"), permanent, digest, plain);
+                throw new AssertionError("permanent failure accepted");
+            } catch (IOException expected) {
+                require(down.get() == 3 && !Files.exists(permanent), "retry limit");
+            }
+            var interrupted = root.resolve("interrupted.jar");
+            byte[] untouched = {12, 34, 56};
+            Files.write(interrupted, untouched);
+            try {
+                Launcher.prepare(url.resolve("/partial"), interrupted, digest, plain);
+                throw new AssertionError("partial response accepted");
+            } catch (IOException expected) {
+                require(partialRanges.size() == 3 && Arrays.equals(untouched, Files.readAllBytes(interrupted)), "partial limit");
+                for (int i = 0; i < partialRanges.size(); i++) {
+                    int offset = i * 16384;
+                    require(("bytes=" + offset + "-" + (offset + 8 * 1024 * 1024 - 1)).equals(partialRanges.get(i)),
+                            "partial offset " + i);
+                }
+                var cause = expected.getCause();
+                require(cause instanceof java.io.EOFException || "Premature EOF".equals(cause.getMessage())
+                        || "Download interrupted".equals(cause.getMessage()), "partial response cause " + cause);
+            }
+            var split = root.resolve("split.jar");
+            Launcher.prepare(url.resolve("/parts"), split, MessageDigest.getInstance("SHA-256").digest(payload), plain);
+            require(parts.get() == 5 && Arrays.equals(payload, Files.readAllBytes(split)), "per-part retries");
+            System.out.println("RETRY_WINDOWS_OK complete=2 interrupted=3 permanent=3 partial=3");
             System.out.println("PROGRESS_OK resumed=4096 rejected=403,404,429");
             System.out.println("LAUNCH_OK cached=1 bad=3 retry=1 resume=8200 live=true path=" + root);
         } finally {
