@@ -36,7 +36,9 @@ def api_index(jar):
         )).encode("utf8")
 
 
-def link_sources(name, data, files):
+def link_sources(name, data, files, revision):
+    if not re.fullmatch("[a-f0-9]{64}", revision):
+        raise ValueError("请提供发行记录中核对过的完整源码提交号")
     # 包里没有完整仓库。随包文档之间仍用离线链接，其余链接固定到发行构建源码。
     def destination(match):
         url = match[1]
@@ -49,7 +51,7 @@ def link_sources(name, data, files):
         if posixpath.normpath(posixpath.join(posixpath.dirname(name), relative)) in files:
             return match[0]
         mode = "tree" if path == "patches" else "blob"
-        base = "https://github.com/drangonmc/CocoHeart/" + mode + "/beda03053f1849716a4f943e26cd54fcaa423bb5121c34284141b072c182c7fe/"
+        base = "https://github.com/drangonmc/CocoHeart/" + mode + "/" + revision + "/"
         return "](" + base + path + ("#" + anchor if anchor else "") + ")"
     return re.sub(r"\]\(([^)]+)\)", destination, data.decode("utf8")).encode("utf8")
 
@@ -90,7 +92,7 @@ def assemble(folder, target):
             or record["apiClasses"] != len(files["api/classes.tsv"].splitlines()) - 1):
         raise ValueError("套件实物与本轮记录不一致，请重做接口、示例和游戏验证")
     for name in ("NOTICE.md", "server/NOTICE.md", "docs/release-build.md"):
-        files[name] = link_sources(name, files[name], files)
+        files[name] = link_sources(name, files[name], files, record["sourceRevision"])
     files["server/SHA256SUMS"] = first_day_package.hashes(
         {name.removeprefix("server/"): entry for name, entry in files.items() if name.startswith("server/")})
     files["SHA256SUMS"] = first_day_package.hashes(files)

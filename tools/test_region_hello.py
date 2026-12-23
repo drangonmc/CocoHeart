@@ -1,6 +1,7 @@
 """检查离线示例构建的输入。插件是否工作另由两地真实回环服验证。"""
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -58,7 +59,18 @@ class RegionHelloBuildTest(unittest.TestCase):
     def test_local_docs_do_not_depend_on_a_full_checkout(self):
         data = b"[built](evidence/release-1.0.0.json) [other](../CONTRIBUTING.md#api)"
         files = {"docs/evidence/release-1.0.0.json": b"{}"}
-        resolved = developer_kit.link_sources("docs/release-build.md", data, files).decode()
+        revision = "abc12345" * 8
+        resolved = developer_kit.link_sources("docs/release-build.md", data, files, revision).decode()
         self.assertIn("[built](evidence/release-1.0.0.json)", resolved)
-        self.assertIn("https://github.com/drangonmc/CocoHeart/blob/", resolved)
+        self.assertIn("https://github.com/drangonmc/CocoHeart/blob/" + revision + "/", resolved)
         self.assertTrue(resolved.endswith("/CONTRIBUTING.md#api)"))
+
+    def test_kit_revision_comes_from_the_release_record(self):
+        docs = reference.ROOT / "docs/evidence/developer-1.0.0.json"
+        revision = json.loads(docs.read_text(encoding="utf8"))["sourceRevision"]
+        data = b"[source](../CONTRIBUTING.md)"
+        resolved = developer_kit.link_sources("docs/release-build.md", data, {}, revision).decode()
+        self.assertIn("/eda5278487f48aa64efd716bb5f73e006c63ca35198cde1506bc7e1d91466292/", resolved)
+        for invalid in ("main", "eda5278", "0" * 63, "g" * 64):
+            with self.assertRaises(ValueError):
+                developer_kit.link_sources("docs/release-build.md", data, {}, invalid)
