@@ -1,0 +1,91 @@
+{
+  "before": {
+    "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+    "cases": [
+      {
+        "mode": "stale",
+        "locale": "zh_cn",
+        "phrase": "暂时无法确认容器权限",
+        "hits": 1,
+        "log": "d00f8ed6b78608ab50ff98aefc42e8a3a2203876909425218bd986e88ee8a939"
+      },
+      {
+        "mode": "stale",
+        "locale": "en_us",
+        "phrase": "Container permissions unavailable",
+        "hits": 1,
+        "log": "85766d5217f07b0c027069b73a81d7d89ae6104e70e36612211fddbc34907e1f"
+      },
+      {
+        "mode": "deny",
+        "locale": "zh_cn",
+        "phrase": "你没有权限操作这个容器",
+        "hits": 1,
+        "log": "6fd3cf68e1d4c8b07a0732e2f91c33b8173f212b516756da7e41bb600cb19f33"
+      }
+    ]
+  },
+  "after": {
+    "program": "0164f655befd4f58123dc2aac1c6eb2fa42a238cbd2f1abcb2d3823bddbc06f2",
+    "cases": [
+      {
+        "scenario": "replaced",
+        "language": "zh_cn",
+        "phrase": "置物架状态已变化",
+        "log": "9f0226e490843b5b6e742861aa442742562d252aac32b66ab720e600b5cfbefd"
+      },
+      {
+        "scenario": "replaced",
+        "language": "en_us",
+        "phrase": "Shelf changed",
+        "log": "c40ec595dac1412aac626b3f457b8b03b847c9b2277491c40509715cedeca42c"
+      },
+      {
+        "scenario": "stale",
+        "language": "zh_cn",
+        "phrase": "置物架状态已变化",
+        "log": "283efb9c424f91e735d5a85f96d8cd3e99fe06b2b299c0718c2923bdb7bf0416"
+      },
+      {
+        "scenario": "stale",
+        "language": "en_us",
+        "phrase": "Shelf changed",
+        "log": "0bea8abc18adb00476b84bd464ccee1cc39fa5ade32ff2ea41215b20ba9aaa01"
+      },
+      {
+        "scenario": "deny",
+        "language": "zh_cn",
+        "phrase": "你没有权限操作这个容器",
+        "log": "a20677a502e7fa8a1cf31cd1bd7d6ff10afd46eacfc43dc9a87e30c9769d13e0"
+      },
+      {
+        "scenario": "deny",
+        "language": "en_us",
+        "phrase": "You do not have permission to use this container",
+        "log": "83fb323f3acc82bc0d48d748d71d9a1d97a784ecc31ebf903956084e57f031b6"
+      },
+      {
+        "scenario": "unavailable",
+        "language": "zh_cn",
+        "phrase": "暂时无法确认容器权限",
+        "log": "d7ecaa75622b3d741e2eed1b29f918e7698ef10a33ba9c43d3efb4fa6ea67bec"
+      },
+      {
+        "scenario": "unavailable",
+        "language": "en_us",
+        "phrase": "Container permissions unavailable",
+        "log": "56f3e4ae32b7beb915dda0aecfea87dd9b58f7f02cca08bb81996c146d22f776"
+      }
+    ],
+    "passed": true
+  },
+  "rechecks": {
+    "plain": "4b3d9e88240a63f65604aa718f660a020a2fde13419fcae057555b47a57a850d",
+    "protected": "cf6a89c8aa45a491fad4e6643c9b60593b044ebd49ec325e7d2535fcb6a48bca",
+    "mount": "e9040ad298d717fa03a2ca6b7be1fdd549dbf458ac5829f9462b15f8d727b81e"
+  },
+  "intermediate": {
+    "replacedExpectedFail": "a08b33fd58f8c85e48fb6b6cdbc12357f6c51b6ee103a2501d9274a5072b5118",
+    "publicServiceTimeout": "bfd64aa6ab536a573b66b56de4458e49fc5cc6ade2d14715e854d96d8ddb29aa"
+  }
+}

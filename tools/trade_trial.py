@@ -24,7 +24,7 @@ import storage_trial
 import world_trial
 
 
-def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS, rejected=None):
+def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS, rejected=None, client_type=legacy_trial.Client):
     sockets = {}
     deadline = time.monotonic() + 130
     sent = False
@@ -44,7 +44,7 @@ def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS, rejec
                 for name in actors:
                     conn = stack.enter_context(socket.create_connection((player_trial.ADDRESS, port), timeout=10))
                     stream = stack.enter_context(conn.makefile("rb", buffering=0))
-                    sockets[conn] = (name, legacy_trial.Client(conn, port, name), stream)
+                    sockets[conn] = (name, client_type(conn, port, name), stream)
             if rejected:
                 marker = "CocoHeart: trade checkpoint mismatch for " + str(item_trial.profile(rejected))
                 peer = next(name for name in actors if name != rejected)
@@ -82,7 +82,8 @@ def play(log, proc, port, phase, control=None, actors=legacy_trial.ACTORS, rejec
     raise TimeoutError(f"交易试验未完成 {log}")
 
 
-def phase(home, jar, cut, action, busy, *, control=None, environment=None, actors=legacy_trial.ACTORS, rejected=None):
+def phase(home, jar, cut, action, busy, *, control=None, environment=None, actors=legacy_trial.ACTORS, rejected=None,
+          client_type=legacy_trial.Client):
     port = player_trial.configure_port(home)
     log = home.parent / (action + ".log")
     cmd = ["java", "-Xmx2300M", "-XX:ActiveProcessorCount=5", "-Dterminal.ansi=false", "-Dterminal.jline=false",
@@ -93,7 +94,7 @@ def phase(home, jar, cut, action, busy, *, control=None, environment=None, actor
         proc = subprocess.Popen([*cmd, "-jar", jar, "--nogui"], cwd=home, env=environment, stdout=out,
                                 stdin=subprocess.PIPE, stderr=subprocess.STDOUT)
         try:
-            play(log, proc, port, action, control, actors, rejected)
+            play(log, proc, port, action, control, actors, rejected, client_type)
         finally:
             if proc.poll() is None:
                 try:
