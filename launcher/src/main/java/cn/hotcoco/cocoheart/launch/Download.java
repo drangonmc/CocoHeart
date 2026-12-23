@@ -61,7 +61,7 @@ final class Download {
             request.setReadTimeout(idleMillis);
             request.setRequestProperty("Accept-Encoding", "identity");
             request.setRequestProperty("Range", "bytes=" + start + "-" + (start + PART - 1));
-            boolean reuse = false;
+            boolean responseComplete = false;
             try {
                 int response;
                 try {
@@ -119,7 +119,7 @@ final class Download {
                             retry(reason);
                             break;
                         }
-                        if (size < 0) { reuse = true; break; }
+                        if (size < 0) { responseComplete = true; break; }
                         if (end >= 0 && received + size > end) throw new IOException("More data than advertised");
                         output.write(data, 0, size);
                         hash.update(data, 0, size);
@@ -134,8 +134,10 @@ final class Download {
                     }
                 }
                 if (total < 0 || received == total) return received;
+                // 只有完整收到一段才给下一段新的重试机会。半截响应不能无限续期。
+                if (responseComplete) retries = 0;
             } finally {
-                if (!reuse) request.disconnect();
+                if (!responseComplete) request.disconnect();
             }
         }
     }
