@@ -1,0 +1,145 @@
+{
+  "scope": "Dedicated loopback server, pig and single real portal request during an event callback. Re-entry occurs within that callback.",
+  "before": {
+    "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+    "move": {
+      "status": "accepted=false events=1 arrived=0 x=11010110011 z=11010110011",
+      "exit": 0,
+      "sha": "6f8ba887da4e89a4980c71bf7e2f38a2f5ac47efdc72a92afefa4a0dbdd06981"
+    }
+  },
+  "after": {
+    "move": {
+      "results": [
+        "TRADE_DONE live move accepted=true events=1 arrived=1 world=NETHER axes=X,Z"
+      ],
+      "log": "a1134569b42ad2137e20137738a8b3cff688b170dd457580b929df46a1547a23"
+    },
+    "stay": {
+      "results": [
+        "TRADE_DONE live stay accepted=true events=1 arrived=1 world=NETHER axes=X,Z"
+      ],
+      "log": "5273bbc3b0dcaacd64db486df06b6561893d9cf66bc8226a0b45a9c35d8328d8"
+    },
+    "leave": {
+      "results": [
+        "TRADE_DONE live leave accepted=false events=1 arrived=0 world=NORMAL axes=X,Z"
+      ],
+      "log": "8db8e753368d3534c93a32cc9cc15d76a82cd6192d46d5536cc5464dacd92cb5"
+    },
+    "swap": {
+      "results": [
+        "TRADE_DONE live swap accepted=false events=1 arrived=0 world=NORMAL axes=X,Z"
+      ],
+      "log": "9eb8d6190e3eadc5b76c3c21a2cb9584d030d06efebc4ff2ba6170ccc376cf21"
+    },
+    "cancel": {
+      "results": [
+        "TRADE_DONE live cancel accepted=false events=1 arrived=0 world=NORMAL axes=X,Z"
+      ],
+      "log": "e80a4ac6d2673f5b70bfe14f0ffea8f79acd55d715b63b9e679e91acfbdabe21"
+    },
+    "return": {
+      "results": [
+        "TRADE_DONE live return accepted=true events=1 arrived=1 world=NETHER axes=X,Z"
+      ],
+      "log": "71147c484f7882af3552cb0caebcbae3ae86dda630bec8a3d9714acad2356326"
+    },
+    "mountcheck": {
+      "results": [
+        "NORMAL open=1 change=1 current=true cargo=0 bag=13",
+        "OPEN_ONLY open=1 change=0 current=true cargo=13 bag=0",
+        "OPEN_DENY open=1 change=0 current=false cargo=13 bag=0",
+        "CHANGE_DENY open=1 change=1 current=false cargo=13 bag=0",
+        "OPEN_REMOVE open=1 change=0 current=false cargo=13 bag=0",
+        "CHANGE_REMOVE open=1 change=1 current=false cargo=13 bag=0",
+        "OPEN_MOVE open=1 change=0 current=false cargo=13 bag=0",
+        "CHANGE_MOVE open=1 change=1 current=false cargo=13 bag=0",
+        "OPEN_REPLACE open=1 change=0 current=false cargo=13 bag=0",
+        "CHANGE_REPLACE open=1 change=1 current=false cargo=13 bag=0"
+      ],
+      "log": "1afef4d63cac1b03bc02767238bc270d3bfd52d25319a69c54490a081036ae80"
+    }
+  },
+  "candidate": "ef963ea3a541399ab127b6b7f03eef12d2a5958c15d9f1b1d0b08f1041a8d128",
+  "bidirectional": {
+    "logs": {
+      "portal.log": "6a57e70a18b398c9979d27516aab98f9663652d525dfb003ab34cdafb667c028"
+    },
+    "trips": 8,
+    "unloaded": 2,
+    "iron": 128
+  },
+  "options": {
+    "nether-allow": {
+      "order": "ready,portal,move",
+      "sourceThread": true,
+      "stayed": false,
+      "destination": true,
+      "items": true,
+      "passengers": true,
+      "passed": true,
+      "log": "139a3949dd1af950f770705acabbecf3eecf8687f1fed7b070bad78347085f2a"
+    },
+    "ready-change": {
+      "order": "ready,portal",
+      "sourceThread": true,
+      "stayed": true,
+      "destination": true,
+      "items": true,
+      "passengers": true,
+      "passed": true,
+      "log": "01f1c351da4fc86ce72095ea45474cd549aca530936d078c6ada30087b96db6d"
+    },
+    "redirect": {
+      "order": "portal,move",
+      "sourceThread": true,
+      "stayed": false,
+      "destination": true,
+      "items": true,
+      "passengers": true,
+      "passed": true,
+      "log": "2be7cb89fdf8668cf8be3498e689980db578d646526bb9435dd35d3d358bebc9"
+    },
+    "final": {
+      "order": "portal,move",
+      "sourceThread": true,
+      "stayed": false,
+      "destination": true,
+      "items": true,
+      "passengers": true,
+      "passed": true,
+      "log": "fbab5e182634c28efd1024e9ed153d5bf09a2f11b6dd7abde17b711d9c742d07"
+    },
+    "cargo": {
+      "order": "entity",
+      "sourceThread": true,
+      "stayed": true,
+      "destination": true,
+      "items": true,
+      "passengers": true,
+      "passed": true,
+      "log": "ef4e38ffe3111d94791049a488de7fc3d3b02fd29f871c7ca4f00abe80b0831e"
+    },
+    "stale": {
+      "order": "portal,move",
+      "sourceThread": true,
+      "stayed": false,
+      "destination": true,
+      "items": true,
+      "passengers": true,
+      "passed": true,
+      "log": "2c28d4596949655c8dc31fd69aab51bf0fb73e517ca56bc7c6db28c1d1ad37ff"
+    },
+    "normal": {
+      "order": "portal,move",
+      "sourceThread": true,
+      "stayed": false,
+      "destination": true,
+      "items": true,
+      "passengers": true,
+      "passed": true,
+      "log": "3b3aacc2cb31659bad5806d485fc3d882752c375bd31e2ecf0d46103cb7f1833"
+    }
+  }
+}
