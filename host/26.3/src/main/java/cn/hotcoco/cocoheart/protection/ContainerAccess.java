@@ -15,6 +15,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.AbstractMountInventoryMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -172,7 +173,7 @@ public final class ContainerAccess {
             Entity trader = trades.cocoheart$traderEntity();
             // 插件虚拟商店没有实际商人。保留原有事件与插件自己的规则。
             if (trader == null) return true;
-            return notifyPlayer(user, merchant(trader, user, change));
+            return notifyPlayer(user, entityMenu(trader, null, user, change));
         }
         var station = menu.cocoheart$station();
         if (station != null) {
@@ -194,18 +195,8 @@ public final class ContainerAccess {
                 return result;
             }, Result.UNAVAILABLE));
         }
-        if (menu instanceof net.minecraft.world.inventory.AbstractMountInventoryMenu riding) {
-            var horse = riding.mount;
-            if (!TickThread.isTickThreadFor(horse) || horse.isRemoved() || horse.level() != user.level()) {
-                return notifyPlayer(user, Result.UNAVAILABLE);
-            }
-            var pos = horse.blockPosition();
-            var id = user.level().getWorld().getUID();
-            Result result = decide(new Request(Action.OPEN, user.getUUID(), id, pos.getX(), pos.getY(), pos.getZ(), horse.getUUID()));
-            if (change && result == Result.ALLOW) {
-                result = decide(new Request(Action.CHANGE, user.getUUID(), id, pos.getX(), pos.getY(), pos.getZ(), horse.getUUID()));
-            }
-            return notifyPlayer(user, result);
+        if (menu instanceof AbstractMountInventoryMenu riding) {
+            return notifyPlayer(user, entityMenu(riding.mount, riding, user, change));
         }
         return access(menu.slots.getFirst().container, user, change);
     }
@@ -222,25 +213,27 @@ public final class ContainerAccess {
         return chunk != null && chunk.getBlockState(pos) == state;
     }
 
-    private static Result merchant(Entity trader, ServerPlayer user, boolean change) {
-        if (!TickThread.isTickThreadFor(trader) || trader.isRemoved() || trader.level() != user.level()) {
-            return Result.UNAVAILABLE;
-        }
+    private static Result entityMenu(Entity entity, AbstractMountInventoryMenu riding, ServerPlayer user, boolean change) {
+        if (!TickThread.isTickThreadFor(user) || user.isRemoved() || !TickThread.isTickThreadFor(entity)
+                || entity.isRemoved() || entity.level() != user.level()) return Result.UNAVAILABLE;
         ServerLevel level = user.level();
-        BlockPos pos = trader.blockPosition();
-        Result result = decideAt(user, level, pos, trader.getUUID(), Action.OPEN);
+        BlockPos pos = entity.blockPosition();
+        Result result = decideAt(user, level, pos, entity.getUUID(), Action.OPEN);
         if (result != Result.ALLOW) return result;
-        if (!sameMerchant(trader, user, level, pos)) return Result.UNAVAILABLE;
+        if (!sameEntity(entity, riding, user, level, pos)) return Result.UNAVAILABLE;
         if (change) {
-            result = decideAt(user, level, pos, trader.getUUID(), Action.CHANGE);
-            if (result == Result.ALLOW && !sameMerchant(trader, user, level, pos)) return Result.UNAVAILABLE;
+            result = decideAt(user, level, pos, entity.getUUID(), Action.CHANGE);
+            if (result == Result.ALLOW && !sameEntity(entity, riding, user, level, pos)) return Result.UNAVAILABLE;
         }
         return result;
     }
 
-    private static boolean sameMerchant(Entity trader, ServerPlayer user, ServerLevel level, BlockPos pos) {
-        return TickThread.isTickThreadFor(trader) && TickThread.isTickThreadFor(user) && !trader.isRemoved()
-                && trader.level() == level && user.level() == level && trader.blockPosition().equals(pos);
+    // 回调可能挪走坐骑，甚至更换它的背包。原位置的答复不能用于新位置或新背包。
+    private static boolean sameEntity(Entity entity, AbstractMountInventoryMenu riding,
+                                      ServerPlayer user, ServerLevel level, BlockPos pos) {
+        return TickThread.isTickThreadFor(entity) && TickThread.isTickThreadFor(user)
+                && !entity.isRemoved() && !user.isRemoved() && entity.level() == level && user.level() == level
+                && entity.blockPosition().equals(pos) && (riding == null || riding.stillValid(user));
     }
 
     /** 放书通过方块交互直接完成，不会先打开讲台窗口。 */
@@ -320,6 +313,7 @@ public final class ContainerAccess {
 
     private static boolean notifyPlayer(ServerPlayer user, Result result) {
         if (result == Result.ALLOW) return true;
+        if (!TickThread.isTickThreadFor(user) || user.isRemoved()) return false;
         if (user.connection != null && (user.cocoheart$nextAccessNotice == 0
                 || System.nanoTime() - user.cocoheart$nextAccessNotice >= 0L)) {
             user.cocoheart$nextAccessNotice = System.nanoTime() + 1_000_000_000L;
