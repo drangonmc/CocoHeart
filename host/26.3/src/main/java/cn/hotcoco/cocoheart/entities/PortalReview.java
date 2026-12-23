@@ -5,14 +5,20 @@ import io.papermc.paper.event.entity.EntityPortalReadyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.Bukkit;
@@ -45,11 +51,41 @@ public final class PortalReview {
 
     private record Rider(Entity traveler, @Nullable Entity vehicle) {}
 
+    // 只接受出发时那片连续的门面。检查边界时不加载新区块，也不借用邻区。
+    private record Entrance(BlockState state, BlockUtil.FoundRectangle area) {
+        static @Nullable Entrance capture(ServerLevel level, BlockPos pos) {
+            if (!TickThread.isTickThreadFor(level, pos)) return null;
+            var state = level.getBlockStateIfLoaded(pos);
+            if (state == null || !state.is(Blocks.NETHER_PORTAL)) return null;
+            var area = BlockUtil.getLargestRectangleAround(pos, state.getValue(NetherPortalBlock.AXIS),
+                    PortalShape.MAX_WIDTH, Direction.Axis.Y, PortalShape.MAX_HEIGHT,
+                    at -> TickThread.isTickThreadFor(level, at) && level.getBlockStateIfLoaded(at) == state);
+            return new Entrance(state, area);
+        }
+
+        boolean contains(ServerLevel level, BlockPos start, BlockPos at) {
+            if (!TickThread.isTickThreadFor(level, start) || level.getBlockStateIfLoaded(start) != state) return false;
+            if (start.equals(at)) return true;
+            var axis = state.getValue(NetherPortalBlock.AXIS);
+            boolean alongX = axis == Direction.Axis.X;
+            if (alongX ? at.getZ() != start.getZ() : at.getX() != start.getX()) return false;
+            int column = alongX ? at.getX() - area.minCorner.getX() : at.getZ() - area.minCorner.getZ();
+            int row = at.getY() - area.minCorner.getY();
+            if (column < 0 || column >= area.axis1Size || row < 0 || row >= area.axis2Size) return false;
+            // 即使两格仍在原来的范围内，中间也可能已经熄灭。
+            for (var part : BlockPos.betweenClosed(start, at)) {
+                if (!TickThread.isTickThreadFor(level, part) || level.getBlockStateIfLoaded(part) != state) return false;
+            }
+            return true;
+        }
+    }
+
     public static final class Trip {
         private final Entity root;
         private final ServerLevel origin;
         private final List<Rider> riders = new ArrayList<>();
         private final BlockPos departure;
+        private final @Nullable Entrance entrance;
         private final boolean nether;
         private final TeleportCause cause;
 
@@ -57,6 +93,7 @@ public final class PortalReview {
             this.root = root;
             this.origin = (ServerLevel) root.level();
             this.departure = root.blockPosition();
+            this.entrance = nether ? Entrance.capture(origin, departure) : null;
             this.nether = nether;
             this.cause = nether ? TeleportCause.NETHER_PORTAL : TeleportCause.END_PORTAL;
             riders.add(new Rider(root, root.getVehicle()));
@@ -65,7 +102,9 @@ public final class PortalReview {
 
         public boolean present() {
             if (!TickThread.isTickThreadFor(root) || root.level() != origin || root.isRemoved()
-                    || !root.isAlive() || !root.getBukkitEntity().isValid() || !departure.equals(root.blockPosition())) return false;
+                    || !root.isAlive() || !root.getBukkitEntity().isValid()) return false;
+            var at = root.blockPosition();
+            if (entrance == null ? !departure.equals(at) : !entrance.contains(origin, departure, at)) return false;
             int count = 1;
             for (var ignored : root.getIndirectPassengers()) count++;
             if (count != riders.size()) return false;
