@@ -1,0 +1,233 @@
+{
+  "program": "6feba07a09f9c72d6dcfce8a5d744ad2562f0d3619e577f6865eae242a8f71c3",
+  "server": "823e3171b1781d22409a770e7aac6b5c99b4a775885d0c44c4d7cc28d9558b31",
+  "legacy": "ffa8a3bc859e5d1b1c7c70560e6999f44780510c115046c78d17cf8a82930c08",
+  "official": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+  "targetAccepted": false,
+  "checks": {
+    "originalMisses": 13,
+    "draftMisses": 11,
+    "finalMisses": 0,
+    "embeddedCases": 40,
+    "legacyCases": 104,
+    "expandedCases": 64,
+    "priorExpandedMismatches": 18,
+    "finalExpandedMismatches": 0
+  },
+  "cases": {
+    "display": {
+      "sourceIntact": true,
+      "files": 57,
+      "valuesBefore": [
+        "calendar",
+        "log",
+        "log",
+        "log"
+      ],
+      "valuesAfterRollback": [
+        "calendar",
+        "log",
+        "log",
+        "log"
+      ],
+      "valuesOfficial": [
+        "air",
+        "log",
+        "log",
+        "log"
+      ],
+      "candidateCode": 70,
+      "logs": {
+        "seed": "75c74cdd090b21a532dd9de8e52960b8012f6e4ac3767d45306c1f53748fe56a",
+        "legacy": "30b9dcce493581260d696537772537d252e534838b68c5470610d1542bc4501e",
+        "official": "5d1f513b1b3dcaec0fa319a5adfbb1dbb5fa034d95445d2f44e36ca82563c1c4",
+        "candidate": "ce555f3597ba3616c33479cea469bf5a6d78b6f0fe5e0fd67730d526fbfb3827",
+        "rollback": "fa681ffd763fd69d2bea3d30e1a98171a27eeb570662761c2b109279f9341f93"
+      },
+      "valuesRelease": [
+        "air",
+        "log",
+        "log",
+        "log"
+      ],
+      "releaseLog": "f4fcddae6f4b1daf6b99d4be6f86e02d6f83c49d07f85599a44881fc52a1e808",
+      "sameRawSnapshotAfterCandidate": true,
+      "matchesOriginalState": true
+    },
+    "cart": {
+      "sourceIntact": true,
+      "files": 57,
+      "valuesBefore": [
+        "log",
+        "calendar",
+        "log",
+        "log"
+      ],
+      "valuesAfterRollback": [
+        "log",
+        "calendar",
+        "log",
+        "log"
+      ],
+      "valuesOfficial": [
+        "log",
+        "empty",
+        "log",
+        "log"
+      ],
+      "candidateCode": 70,
+      "logs": {
+        "seed": "d73ca6fb56e19f1643513b2e897e8409d75fad41c501eac4fce540a48255d7b0",
+        "legacy": "8a76a44797b2e9403a97508f0f1f7f74cffec1e4ec7f0f1c483fc930b6e5a380",
+        "official": "a763710c01cfe4c3e4a0dbc86c31bd2aafc58ee4c2adb7fc8633ef90b2a40021",
+        "candidate": "29a5f6caee92598df73a0c5dbe4e9c77baef88307e76286505cb145a0ff02ae2",
+        "rollback": "7537c07f4ee6f683e2dfdd94462f3a6617089104db60769009ac678659f0824f"
+      },
+      "valuesRelease": [
+        "log",
+        "empty",
+        "log",
+        "log"
+      ],
+      "releaseLog": "eb58965a0187787c6ed87c18914a50eb0ad4ec8e034e9eeec2b6861b53afb01f",
+      "sameRawSnapshotAfterCandidate": true,
+      "matchesOriginalState": true
+    },
+    "ender": {
+      "sourceIntact": true,
+      "files": 57,
+      "valuesBefore": [
+        "log",
+        "log",
+        "calendar",
+        "log"
+      ],
+      "valuesAfterRollback": [
+        "log",
+        "log",
+        "calendar",
+        "log"
+      ],
+      "valuesOfficial": [
+        "log",
+        "log",
+        "empty",
+        "log"
+      ],
+      "candidateCode": 70,
+      "logs": {
+        "seed": "965d9b0a9a6cfc342255f87de47f6c4b9a4ec73b1acd282ff85a1f60da686301",
+        "legacy": "e5da7990d2320918298d1d2407496da0fffc34b125edae3084926d493f06f6e3",
+        "official": "a41aad714f38770d23a07f82d516ed024aad241b03ef254a48e56cb4b1fc48de",
+        "candidate": "9bb4264772828932cb0fd38ed36d27878fba861bea821bcaec3b676b297ce202",
+        "rollback": "23c25d8d085f7c5e088daa0b78d3dbfcbe8312b340704c08ea3e80787f73b78f"
+      },
+      "valuesRelease": [
+        "log",
+        "log",
+        "empty",
+        "log"
+      ],
+      "releaseLog": "9e62cca5f01a2cb9e75a60cfc2cf9ee6a16b37f66115e68b519baaeaacce3cc8",
+      "sameRawSnapshotAfterCandidate": true,
+      "matchesOriginalState": true
+    },
+    "falling": {
+      "sourceIntact": true,
+      "files": 57,
+      "valuesBefore": [
+        "log",
+        "log",
+        "log",
+        "calendar"
+      ],
+      "valuesAfterRollback": [
+        "log",
+        "log",
+        "log",
+        "calendar"
+      ],
+      "valuesOfficial": [
+        "log",
+        "log",
+        "log",
+        "sand"
+      ],
+      "candidateCode": 70,
+      "logs": {
+        "seed": "f34632be12ee8f026e1e2db60d749e994fbc881804f3d0a7d5b3f65886481d57",
+        "legacy": "34015ab0afe913550518f73cdd022e01a00eb5a2f46c8ac016d785620a6b098b",
+        "official": "037677afb7163caea8fd234114bc59ab79ca8889b25c80ce10a71702320745de",
+        "candidate": "5a87d5622d777681b95ad293eefd788b075aa7259ad7d0e1cdc8c6e05b179967",
+        "rollback": "4d4211f021268af576edf2730b55c08796b641984a7af0ec1a597d293f16cb47"
+      },
+      "valuesRelease": [
+        "log",
+        "log",
+        "log",
+        "sand"
+      ],
+      "releaseLog": "ffa1c111cc7c0bf13ddcbf15a086fa531daaf7f09414d16e86b0a99367602132",
+      "sameRawSnapshotAfterCandidate": true,
+      "matchesOriginalState": true
+    },
+    "plain": {
+      "sourceIntact": true,
+      "files": 57,
+      "valuesBefore": [
+        "log",
+        "log",
+        "log",
+        "log"
+      ],
+      "valuesAfterRollback": [
+        "log",
+        "log",
+        "log",
+        "log"
+      ],
+      "valuesOfficial": [
+        "log",
+        "log",
+        "log",
+        "log"
+      ],
+      "candidateCode": 0,
+      "logs": {
+        "seed": "9d438e512de42167a271809dcca7f6a113b58f90b25ab08c5f65ef039230ae3f",
+        "legacy": "101561847aa23c5be0fb834ebc8f3dd3db4cbcd95bc4e930bc4d688cc96b40e3",
+        "official": "3733d0aefafd9e34ad7a6161484e407a5141113da45b037f5ec32b4f5966ec4d",
+        "candidate": "62999c035daee3ab27f31a6c9ba93aae057e145199cfceaa15f9858bafbf75fa",
+        "rollback": "7b525a91a58beffdd483c3235655acce7fc79208d8088b82a9a4878ef9ea1620"
+      },
+      "valuesRelease": [
+        "log",
+        "log",
+        "log",
+        "log"
+      ],
+      "releaseLog": "8639f77cf315718affbe5b94b1ad1c22e039833a51cd9f0fb7f92f59bf962625",
+      "sameRawSnapshotAfterCandidate": false,
+      "matchesOriginalState": true
+    }
+  },
+  "baseline": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+  "intermediate": {
+    "program": "3f413877d94c16e77d5dfa08ed21e977f42aef66925adda9cfaf00d6cfe8ceb6",
+    "server": "5035b1394f21f6edc978f70cfadcab75b8bfd564df9c0d3808c8010c0f98a1c3"
+  },
+  "incomplete": {
+    "when": "rollback DisplayDisk, first case",
+    "timeoutSeconds": 60,
+    "exitWasPass": false,
+    "log": "833f3ec685191f6aa4313ebc463d82e8ed11e5714a8e855c0ec7c37d445635ab"
+  },
+  "oldEngineFailure": {
+    "case": "ender",
+    "phase": "26.2 read-old before candidate launch",
+    "exitCode": 0,
+    "ready": false,
+    "log": "744e95f7ae0801142ddd59f1bf6b1e713b3ade63a67b2f92bffe45222716ed34",
+    "includedInPassedSample": false
+  }
+}
