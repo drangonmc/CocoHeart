@@ -1,0 +1,38 @@
+{
+  "scope": "Temporary server, live donkey menu and number key, no crash or save claim",
+  "before": {
+    "program": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+    "results": [
+      "NORMAL open=1 change=1 current=true cargo=0 bag=13",
+      "OPEN_ONLY open=1 change=0 current=true cargo=13 bag=0",
+      "OPEN_DENY open=1 change=0 current=false cargo=13 bag=0",
+      "CHANGE_DENY open=1 change=1 current=false cargo=13 bag=0",
+      "OPEN_REMOVE open=1 change=1 current=false cargo=13 bag=0",
+      "CHANGE_REMOVE open=1 change=1 current=false cargo=13 bag=0",
+      "OPEN_MOVE open=1 change=1 current=true cargo=0 bag=13",
+      "CHANGE_MOVE open=1 change=1 current=true cargo=0 bag=13",
+      "OPEN_REPLACE open=1 change=1 current=true cargo=0 bag=13",
+      "CHANGE_REPLACE open=1 change=1 current=true cargo=0 bag=13"
+    ],
+    "log": "aa7d20d4119a5a6b26d2cc1c224dd723dcbed057dbd35134cdbca0d644d950d8",
+    "observation": true
+  },
+  "after": {
+    "program": "783a0e0140e0ed3275467149e74dd9eb15918e1ebf12f0d316e868111e393ba0",
+    "log": "00fe1d9da2c5b6b6a51bdbabe6ebfbc59172d9f7f50c89f34d8a78d8a88d258d",
+    "results": [
+      "NORMAL open=1 change=1 current=true cargo=0 bag=13",
+      "OPEN_ONLY open=1 change=0 current=true cargo=13 bag=0",
+      "OPEN_DENY open=1 change=0 current=false cargo=13 bag=0",
+      "CHANGE_DENY open=1 change=1 current=false cargo=13 bag=0",
+      "OPEN_REMOVE open=1 change=0 current=false cargo=13 bag=0",
+      "CHANGE_REMOVE open=1 change=1 current=false cargo=13 bag=0",
+      "OPEN_MOVE open=1 change=0 current=false cargo=13 bag=0",
+      "CHANGE_MOVE open=1 change=1 current=false cargo=13 bag=0",
+      "OPEN_REPLACE open=1 change=0 current=false cargo=13 bag=0",
+      "CHANGE_REPLACE open=1 change=1 current=false cargo=13 bag=0"
+    ],
+    "passed": true
+  },
+  "workbench": "a78c33f9ee5dce068cfd7732e04d392adb393bda709cf0ca410e83a19f768efa"
+}
