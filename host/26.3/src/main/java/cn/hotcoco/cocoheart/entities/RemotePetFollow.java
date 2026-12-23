@@ -112,12 +112,18 @@ public final class RemotePetFollow {
                 && level.noCollision(null, box);
     }
 
+    // 插件可在回调里原地改写落点。不能把无效坐标传给地区调度器或实体传送。
+    public static boolean hasFiniteTarget(org.bukkit.Location to) {
+        return to != null && to.isWorldLoaded()
+                && Double.isFinite(to.getX()) && Double.isFinite(to.getY()) && Double.isFinite(to.getZ())
+                && Float.isFinite(to.getYaw()) && Float.isFinite(to.getPitch());
+    }
+
     private boolean ask(Entity current, Vec3 position) {
         if (!petReady(current)) return false;
         var event = CraftEventFactory.callEntityTeleportEvent(pet, position.x, position.y, position.z);
         var to = event.getTo();
-        if (event.isCancelled() || to == null || to.getWorld() != level.getWorld() || !petReady(current)) return false;
-        to.checkFinite();
+        if (event.isCancelled() || !hasFiniteTarget(to) || to.getWorld() != level.getWorld() || !petReady(current)) return false;
         Vec3 target = new Vec3(to.getX(), to.getY(), to.getZ());
         float yaw = to.getYaw();
         float pitch = to.getPitch();

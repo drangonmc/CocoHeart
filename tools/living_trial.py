@@ -92,6 +92,11 @@ def run(args):
             raise ValueError("未收到玩家抵达测试点的确认")
 
     phase = args.deny or ("safety" if args.safety else "natural" if args.natural else args.case)
+    # 汇总表与官方对照保持原来六组。仅候选额外检查回调无效坐标及同一只狼的再次跟随。
+    if args.candidate and args.case == "pet":
+        phase = "pet-targets"
+    elif args.candidate and args.case == "remote" and args.safety:
+        phase = "remote-targets"
     lines = region_trial.launch(home, server, brand, phase, False, marker=marker, session=session)
     if args.case == "haul" and marker + "PASS" in lines:
         # 第一次运行停用试验箱锁。正常关服，重新启动同一个世界并核对货物归属。
@@ -107,6 +112,14 @@ def run(args):
     evidence = [line.split("WORLD_TRIAL", 1)[1] for line in lines.splitlines() if "WORLD_TRIAL" in line]
     for line in evidence:
         print("WORLD_TRIAL" + line)
+    if phase == "remote-targets":
+        for label in ("INVALID_X", "INVALID_Y", "INVALID_Z", "INVALID_YAW", "INVALID_PITCH", "CANCEL", "SIT", "BLOCK"):
+            if lines.count(f"WORLD_TRIAL {label} stayed=true events=1") != 1:
+                raise ValueError("缺少唯一的原地跟随检查 " + label)
+        if lines.count("WORLD_TRIAL REDIRECT exact=true events=1") != 1:
+            raise ValueError("远程改写的合法落点未被精确确认")
+    if phase == "pet-targets" and marker + "PASS checks=9 failures=0" not in lines:
+        raise ValueError("同区宠物检查不完整")
     if args.case == "workbench":
         rows = [entry for entry in evidence if entry.startswith(" workbench ")]
         if (len(rows) != 123 or len({tuple(row.split()[1:3]) for row in rows}) != 123

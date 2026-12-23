@@ -21,9 +21,11 @@ public final class RemoteTrial extends JavaPlugin implements Listener {
     private final AtomicInteger attempts = new AtomicInteger();
     private World world;
     private volatile UUID pet;
-    private enum Action { CANCEL, SIT, BLOCK, FOLLOW }
+    private enum Action { INVALID_X, INVALID_Y, INVALID_Z, INVALID_YAW, INVALID_PITCH, CANCEL, SIT, BLOCK, FOLLOW }
     private Action action;
     private volatile Location blocked;
+    private volatile Location redirected;
+    private final boolean checkTargets = "remote-targets".equals(System.getProperty("cocoheart.regionTrial"));
     private Player player;
     private long source;
     private long destination;
@@ -48,6 +50,11 @@ public final class RemoteTrial extends JavaPlugin implements Listener {
         switch (action) {
             case CANCEL -> event.setCancelled(true);
             case SIT -> ((Wolf) event.getEntity()).setSitting(true);
+            case INVALID_X -> event.getTo().setX(Double.NaN);
+            case INVALID_Y -> event.getTo().setY(Double.POSITIVE_INFINITY);
+            case INVALID_Z -> event.getTo().setZ(Double.NEGATIVE_INFINITY);
+            case INVALID_YAW -> event.getTo().setYaw(Float.NaN);
+            case INVALID_PITCH -> event.getTo().setPitch(Float.POSITIVE_INFINITY);
             case BLOCK -> {
                 var location = event.getTo().clone();
                 // 在主人所在地区堵住已经选择的落点，原地不访问远处方块。
@@ -57,13 +64,19 @@ public final class RemoteTrial extends JavaPlugin implements Listener {
                     blocked = location;
                 }, null);
             }
-            case FOLLOW -> { }
+            case FOLLOW -> {
+                if (checkTargets) {
+                    redirected = event.getTo().clone().add(.125, 0, .125);
+                    event.setTo(redirected.clone());
+                }
+            }
         }
     }
 
     @EventHandler
     public void join(PlayerJoinEvent event) {
         var owner = event.getPlayer();
+        require(!owner.isOp() && Bukkit.hasWhitelist() && !Bukkit.getOnlineMode());
         player = owner;
         require(owner.getName().equals("CocoTrial") && pet == null);
         owner.getScheduler().runDelayed(this, task -> {
@@ -90,14 +103,27 @@ public final class RemoteTrial extends JavaPlugin implements Listener {
             animal.setSitting(false);
         });
         pet = wolf.getUniqueId();
-        source = TickRegionScheduler.getCurrentRegion().id;
+        // 已强载不代表实体已经开始推进。等这只狼实际活动后再让主人离开。
+        int[] waits = {0};
+        wolf.getScheduler().runAtFixedRate(this, check -> {
+            require(++waits[0] <= 300);
+            if (!wolf.isValid() || wolf.getTicksLived() < 2) return;
+            check.cancel();
+            source = TickRegionScheduler.getCurrentRegion().id;
+            getLogger().info("REMOTE_SITE_READY checks=" + waits[0] + " ticks=" + wolf.getTicksLived());
+            owner.getScheduler().run(this, next -> leave(owner, wolf), null);
+        }, () -> getLogger().severe("wolf retired before departure"), 1, 2);
+    }
+
+    private void leave(Player owner, Wolf wolf) {
         move(owner, 40, () -> {
             destination = TickRegionScheduler.getCurrentRegion().id;
             require(source != destination);
             wolf.getScheduler().run(this, task -> {
                 require(TickRegionScheduler.getCurrentRegion().id == source && !Bukkit.isOwnedByCurrentRegion(owner));
                 getLogger().info("WORLD_TRIAL source=" + source + " destination=" + destination);
-                action = "safety".equals(System.getProperty("cocoheart.regionTrial")) ? Action.CANCEL : Action.FOLLOW;
+                action = checkTargets ? Action.INVALID_X
+                        : "safety".equals(System.getProperty("cocoheart.regionTrial")) ? Action.CANCEL : Action.FOLLOW;
                 if ("natural".equals(System.getProperty("cocoheart.regionTrial"))) {
                     wolf.setAI(true);
                     wolf.getScheduler().runAtFixedRate(this, watch -> {
@@ -140,6 +166,10 @@ public final class RemoteTrial extends JavaPlugin implements Listener {
             if (retries < 0) {
                 getLogger().info("WORLD_TRIAL region=" + TickRegionScheduler.getCurrentRegion().id + " arrived=" + observedArrival
                         + " distance=" + (Bukkit.isOwnedByCurrentRegion(player) ? wolf.getLocation().distance(player.getLocation()) : -1));
+            }
+            if (checkTargets && action == Action.FOLLOW) {
+                require(redirected != null && wolf.getLocation().distanceSquared(redirected) < .000001);
+                getLogger().info("WORLD_TRIAL REDIRECT exact=true events=" + attempts.get());
             }
             if (action == Action.FOLLOW || !correct) {
                 getLogger().info("WORLD_TRIAL_DONE remote " + (correct && arrived && action == Action.FOLLOW ? "PASS" : "FAIL")
