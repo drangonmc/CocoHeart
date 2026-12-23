@@ -61,8 +61,10 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/TamableA
              return false;
          }
 
-@@ -293,10 +308,29 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
+@@ -293,10 +308,31 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
          org.bukkit.Location to = event.getTo();
++        // 返回 true 只结束本轮选点。无效落点不传送，也不为下一处随机位置重复触发事件。
++        if (!cn.hotcoco.cocoheart.entities.RemotePetFollow.hasFiniteTarget(to)) return true;
          // Folia start - region threading - can't teleport here, we may be removed by teleport logic - delay until next tick
          // also, use teleportAsync so that crossing region boundaries will not blow up
 -        org.bukkit.Location finalTo = to;
@@ -93,7 +95,7 @@ diff --git a/folia-server/src/minecraft/java/net/minecraft/world/entity/TamableA
                  nmsEntity.teleportAsync(
                          (net.minecraft.server.level.ServerLevel)nmsEntity.level(),
                          new net.minecraft.world.phys.Vec3(finalTo.getX(), finalTo.getY(), finalTo.getZ()),
-@@ -328,7 +362,11 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
+@@ -328,7 +364,11 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
      }
 
      public final boolean unableToMoveToOwner() {

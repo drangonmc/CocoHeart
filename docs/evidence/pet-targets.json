@@ -1,0 +1,57 @@
+{
+  "original": "cad40ce0cb2e9b12c2b1e3419a27626d8e8659e30a22f58832ac0c4aef867d82",
+  "candidate": "e93c29a48e94427d1c2a49b29525bba79469149617bbbc091d28d4051bbd127b",
+  "failures": {
+    "pet-real-red": "a79143a1c5c43241f2973eedb83d662039e779dfd3a7f9941070a790a2be4709",
+    "pet-same-red": "44a639d6088bb58b36bfef299382283646d67308911a884d797f98ff1f4751cc"
+  },
+  "controls": {
+    "pet-confirm-same": "28befadb98c78a9758503da8e6ef61f3415e1f9386e8bc1569186cc5cb08e5fc",
+    "pet-confirm-remote": "62979f32663941629c4ec2650131e59ab655c1b8e6b06dfd9089f3b9450d01a6",
+    "pet-real-green": "aa7b035dcc511354577347a9634fd771baa2499b0463c75a41e4065cd308691d",
+    "pet-ticks": "bbd72ea725611b86a477d60916386417110e03f80034b6399ec1a989d95cb836",
+    "pet-pair-active": "b79dc528ee7ae0120bc61b4df9acd4e02d51c4e8f29a2ffcf390adcddcc2bf59"
+  },
+  "tests": {
+    "same": {
+      "phase": "pet-targets",
+      "evidence": [
+        "NATURAL near=true stayed=false ok=true",
+        "FOLLOW near=true stayed=false ok=true",
+        "CANCEL near=false stayed=true ok=true",
+        "SIT near=false stayed=true ok=true",
+        "DETACH near=false stayed=true ok=true",
+        "BLOCK near=false stayed=true ok=true",
+        "INVALID_X near=false stayed=true ok=true",
+        "INVALID_YAW near=false stayed=true ok=true",
+        "REDIRECT near=true stayed=false ok=true",
+        "_DONE pet PASS checks=9 failures=0"
+      ],
+      "log": "c091bccfb00040db9d269ff49ab8b1f0ac99a228f59defe85cfc09748896c387"
+    },
+    "remote": {
+      "phase": "remote-targets",
+      "evidence": [
+        "INVALID_X stayed=true events=1",
+        "INVALID_Y stayed=true events=1",
+        "INVALID_Z stayed=true events=1",
+        "INVALID_YAW stayed=true events=1",
+        "INVALID_PITCH stayed=true events=1",
+        "CANCEL stayed=true events=1",
+        "SIT stayed=true events=1",
+        "BLOCK stayed=true events=1",
+        "REDIRECT exact=true events=1",
+        "_DONE remote PASS arrived=true events=1"
+      ],
+      "log": "8af3a9030e0f579c0881ca7d2192398e1ee932f2d90dde8f5fc3e0a076f8c367"
+    },
+    "natural": {
+      "phase": "natural",
+      "evidence": [
+        "observed arrival distance=2.23606797749979",
+        "_DONE remote PASS arrived=true events=1"
+      ],
+      "log": "1f4e4ce946035b4700865860655f30ae1ac75eab080b01dcd79c6377aaf8ac33"
+    }
+  }
+}
