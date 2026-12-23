@@ -25,7 +25,12 @@ public final class Launcher {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length == 1 && args[0].equals("--version")) {
+        if (java.util.Arrays.asList(args).contains("--version")) {
+            if (args.length != 1) {
+                System.err.println("用法 java -jar <CocoHeart 程序文件> --version");
+                System.exit(2);
+                return;
+            }
             System.out.println(title(resource("/cocoheart-version.txt")));
             return;
         }

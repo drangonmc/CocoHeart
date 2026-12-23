@@ -16,6 +16,8 @@
 
 ## 1.0.1 独立复测
 
+- **P2-TOOL-01 · 版本查询**　1.0.0 将版本与额外参数混用时会进入启动准备。现明确用法并返回 2，保留自检与诊断原有组合。见[说明](startup.md)、`.work/records/nineY-101-version-*.log`。
+
 - **P2-TOOL-01 · 分段续传**　1.0.0 第一段两次临时故障后成功，第二段首个 503 即放弃。现仅在整段完成后重置次数，保留半途断流和持续故障上限。见[操作说明](startup.md#下载提示)、`.work/records/nineY-101-{retry-layer,window-complete-recheck-2}.log`。
 
 - **P1-PERF-02 · 架子变化**　无权限插件时的架子转向，以及答复期间换架，均曾错误提示权限不可用。中英文协议消息和实际双向交换另验。见[判定和回退](review-1.0.1.md#置物架提示)、`.work/records/nineY-101-notice-*.log`。
