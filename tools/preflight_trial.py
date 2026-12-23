@@ -41,6 +41,24 @@ def run(folder):
         cases[name] = call.returncode
 
     offline = "-Dcocoheart.offline=true"
+
+    # 启动脚本常常附加 --nogui。查看版本的操作永远不应走进开服和下载分支。
+    for name, flags in (("version", ["--version"]),
+                        ("versionFirst", ["--version", "--nogui"]),
+                        ("versionLast", ["--nogui", "--version"]),
+                        ("versionCheck", ["--version", "--check"]),
+                        ("versionDiagnostic", ["--diagnose", "--version"])):
+        before = tree(home)
+        call = subprocess.run(["java", offline, "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+                               "-jar", jar, *flags], cwd=home, encoding="utf8", capture_output=True, timeout=30)
+        mixed = len(flags) != 1
+        output = call.stdout + call.stderr
+        if (call.returncode != (2 if mixed else 0) or tree(home) != before
+                or ("用法" if mixed else "Minecraft " + reference.VERSION) not in output
+                or "Downloading " in output or "Offline startup requires" in output):
+            raise AssertionError((name, call.returncode, output[-300:]))
+        cases[name] = call.returncode
+
     check("unsafePath", 1, ["工作目录包含英文感叹号"])
     before = tree(home)
     blocked = subprocess.run(["java", "-Dpaperclip.patchonly=true", "-jar", jar], cwd=home,
