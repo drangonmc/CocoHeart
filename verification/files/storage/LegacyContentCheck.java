@@ -100,6 +100,22 @@ public final class LegacyContentCheck {
         }
     }
 
+    private static void checkVehicle(String suffix, CompoundTag entity, String reason) throws Exception {
+        Path world = Files.createTempDirectory(root, "vehicle-");
+        Path player = Files.createDirectories(world.resolve("players/data")).resolve("trial" + suffix);
+        var data = new CompoundTag();
+        var vehicle = new CompoundTag();
+        vehicle.put("Entity", entity);
+        data.put("RootVehicle", vehicle);
+        NbtIo.writeCompressed(data, player);
+        byte[] original = Files.readAllBytes(player);
+        var time = Files.getLastModifiedTime(player);
+        verify(world, reason);
+        if (!Arrays.equals(original, Files.readAllBytes(player)) || !time.equals(Files.getLastModifiedTime(player))) {
+            throw new AssertionError("changed player vehicle");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         // Bootstrap 会把 System.out 接到异步日志。保留独立输出，让最后的验收标记在退出前真正写完。
         var result = System.out;
@@ -135,6 +151,57 @@ public final class LegacyContentCheck {
         ambiguous.putString("Name", OLD);
         checkChunk(block(ambiguous), "Ambiguous", 2, false);
         checkChunk(block(new CompoundTag()), "Unreadable", 2, false);
+        for (var pair : java.util.Map.of("block_display", "block_state", "tnt", "block_state",
+                "minecart", "DisplayState", "chest_minecart", "DisplayState", "enderman", "carriedBlockState",
+                "falling_block", "BlockState", "piston", "blockState").entrySet()) {
+            String field = pair.getKey().equals("piston") ? "block_entities" : "Entities";
+            var owner = value("id", "minecraft:" + pair.getKey());
+            for (Tag missing : List.of(value("Name", OLD), value("id", OLD), StringTag.valueOf(OLD))) {
+                owner.put(pair.getValue(), missing);
+                checkChunk(list(field, owner), "Missing legacy block definition", 2, false);
+            }
+            owner.put(pair.getValue(), vines);
+            checkChunk(list(field, owner), null, 2, false);
+        }
+        var cart = value("id", "minecraft:minecart");
+        for (String suffix : List.of(".dat", ".dat_old")) {
+            cart.put("DisplayState", vines);
+            checkVehicle(suffix, cart, null);
+            cart.put("DisplayState", value("Name", OLD));
+            result.println("LEGACY_VEHICLE_CHECK " + suffix);
+            checkVehicle(suffix, cart, "Missing legacy block definition");
+        }
+        var shortCart = value("id", "minecart");
+        shortCart.put("DisplayState", value("Name", OLD));
+        result.println("LEGACY_SHORT_ID_CHECK minecart");
+        checkChunk(list("Entities", shortCart), "Missing legacy block definition", 2, false);
+        var shortPiston = value("id", "piston");
+        shortPiston.put("blockState", StringTag.valueOf(OLD));
+        checkChunk(list("block_entities", shortPiston), "Missing legacy block definition", 2, false);
+        for (String field : List.of("minecraft:entity_data", "EntityTag", "minecraft:block_entity_data", "BlockEntityTag")) {
+            boolean blockEntity = field.equals("minecraft:block_entity_data") || field.equals("BlockEntityTag");
+            String stateKey = blockEntity ? "blockState" : "DisplayState";
+            var owner = value("id", blockEntity ? "minecraft:piston" : "minecraft:chest_minecart");
+            var stack = item(blockEntity ? "minecraft:piston" : "minecraft:chest_minecart");
+            var data = new CompoundTag();
+            data.put(field, owner);
+            stack.put(field.startsWith("minecraft:") ? "components" : "tag", data);
+            owner.put(stateKey, value("Name", OLD));
+            checkChunk(barrel(stack), "Missing legacy block definition", 2, false);
+            owner.put(stateKey, vines);
+            checkChunk(barrel(stack), null, 2, false);
+        }
+        var rider = value("id", "minecraft:block_display");
+        rider.put("block_state", value("Name", OLD));
+        var vehicle = value("id", "minecraft:minecart");
+        vehicle.put("Passengers", list("riding", rider).getListOrEmpty("riding"));
+        checkChunk(list("Entities", vehicle), "Missing legacy block definition", 2, false);
+        var ordinary = item("minecraft:diamond");
+        var plugin = new CompoundTag();
+        plugin.put("minecraft:custom_data", rider);
+        plugin.put("minecraft:block_state", value("Name", OLD));
+        ordinary.put("components", plugin);
+        checkChunk(barrel(ordinary), null, 2, false);
         var nested = item("minecraft:shulker_box");
         var carrier = new CompoundTag();
         carrier.put("item", item(OLD));
