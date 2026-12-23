@@ -274,7 +274,11 @@ public final class ContainerAccess {
         }
         if (active()) {
             for (var part : parts) {
-                if (!access(part, user, true)) return List.of();
+                // 前一个回调可能更换了架子。先核对实体，避免将结构变化误报为权限服务故障。
+                if (!present(user, level, part)) return unavailableShelves(user);
+                if (!notifyPlayer(user, check(part, Action.OPEN, user))) return List.of();
+                if (!present(user, level, part)) return unavailableShelves(user);
+                if (!notifyPlayer(user, check(part, Action.CHANGE, user))) return List.of();
             }
             // 回答期间插件可能移动玩家或改变架子。不能拿旧的许可操作替换后的方块。
             for (var part : parts) if (!present(user, level, part)) return unavailableShelves(user);
@@ -296,7 +300,8 @@ public final class ContainerAccess {
     }
 
     private static List<ShelfBlockEntity> unavailableShelves(ServerPlayer user) {
-        if (!user.isRemoved() && TickThread.isTickThreadFor(user)) notifyPlayer(user, Result.UNAVAILABLE);
+        notice(user, "置物架状态已变化或相邻区域尚未就绪，请稍后再试。",
+                "Shelf changed or a nearby area is not ready. Try again later.");
         return List.of();
     }
 
@@ -313,17 +318,21 @@ public final class ContainerAccess {
 
     private static boolean notifyPlayer(ServerPlayer user, Result result) {
         if (result == Result.ALLOW) return true;
-        if (!TickThread.isTickThreadFor(user) || user.isRemoved()) return false;
-        if (user.connection != null && (user.cocoheart$nextAccessNotice == 0
-                || System.nanoTime() - user.cocoheart$nextAccessNotice >= 0L)) {
-            user.cocoheart$nextAccessNotice = System.nanoTime() + 1_000_000_000L;
-            boolean chinese = user.language != null && user.language.startsWith("zh");
-            String message = result == Result.DENY
-                    ? (chinese ? "你没有权限操作这个容器。" : "You do not have permission to use this container.")
-                    : (chinese ? "暂时无法确认容器权限，请稍后再试。" : "Container permissions unavailable. Try again later.");
-            user.sendSystemMessage(Component.literal(message), true);
+        if (result == Result.DENY) {
+            notice(user, "你没有权限操作这个容器。", "You do not have permission to use this container.");
+        } else {
+            notice(user, "暂时无法确认容器权限，请稍后再试。", "Container permissions unavailable. Try again later.");
         }
         return false;
+    }
+
+    private static void notice(ServerPlayer user, String chinese, String english) {
+        if (!TickThread.isTickThreadFor(user) || user.isRemoved() || user.connection == null) return;
+        long now = System.nanoTime();
+        if (user.cocoheart$nextAccessNotice != 0 && now - user.cocoheart$nextAccessNotice < 0L) return;
+        user.cocoheart$nextAccessNotice = now + 1_000_000_000L;
+        String message = user.language != null && user.language.startsWith("zh") ? chinese : english;
+        user.sendSystemMessage(Component.literal(message), true);
     }
 
     /** 只用于已打开的菜单。插件处理事件时可能换了窗口，不能继续写旧窗口或关闭新窗口。 */
