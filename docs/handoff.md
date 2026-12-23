@@ -1,6 +1,8 @@
 # CocoHeart 接手卡
 
-更新于 2026-12-23。先核对 [1.0.1 复核名单](review-1.0.1.md)。1.0.0 基线为 #252，修前复现见本地 `.work/records/nineY-101-{initial,baseline}.log`。**单人首日和双人同箱短测完成，继续同世界互动。尚未切换正式服。** 先读[新的产品目标与执行顺序](play-first.md)。#246 是这一轮的起点。旧实体保护、配方并发等未合并草稿另行保留，不混入首轮游玩基线。
+更新于 2026-12-23。开发候选使用 [#271](https://github.com/drangonmc/CocoHeart/pull/271)，[整合复测与交付边界](integration-1.0.1-dev.md)和[原始编号名单](review-1.0.1.md)分开。可复核副本放在本地 `.work/delivery/CocoHeart-1.0.1-dev-c4349d5/`。先看 `.work/records/nineY-101-{full-verify,candidate-day,candidate-pair-b,delivered-startup,live-candidate-suite,live-suite-replay,archive-rebuild}.log`。
+
+1.0.0 基线为 #252，修前复现见本地 `.work/records/nineY-101-{initial,baseline}.log`。**单人首日和双人同箱短测完成，继续同世界互动。尚未切换正式服。** 先读[新的产品目标与执行顺序](play-first.md)。#246 是这一轮的起点。旧实体保护已选取并扩充为 #267，根工作树保留此前草稿。配方并发草稿未合入，不能用其结果代表本轮主线。
 
 [第一天的操作与等待](first-day.md) · [开服与整套回退](first-day-start.md) · [受控试验结果](evidence/first-day.json) · [服主黑盒对照](field-comparison.md)。试用包为 `.work/delivery/CocoHeart-26.3-First-Day-20261220.zip`，使用 #246 核心，外层指纹开头 `fe39a54204ec`，只建新世界。首日使用图形客户端自动操作，原档和备份两次回家均核对箱子、工具与进度。复核 `.work/records/nineY-play-day-{coco,folia}-fire.log` 和 `nineY-play-package-release-a.log`。早期失败与单名额官方拒绝保留。
 

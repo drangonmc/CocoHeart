@@ -1,0 +1,518 @@
+{
+  "source": "c4349d524ef3682e0e91ed8a0983ff18c4649dd453c4bf1327e030e45ab783a8",
+  "program": "4c737810c4a6bcc17059740dcd0860253289030b46f102c19c62c57ea34fb471",
+  "server": "846c4b754cbbe958c3b5d8501c1172a6a644d4304292257cfdd47952f4b999dd",
+  "product": "development candidate",
+  "minecraft": "26.3",
+  "java": 25,
+  "foliaBuild": 31,
+  "targetAccepted": false,
+  "toolTests": 175,
+  "maintenanceTests": 28,
+  "apiClasses": 2435,
+  "sourceFiles": 824,
+  "pack": "f0f125deaded58d230718a784dc5257c9387990593ba14b1fde374c96eac6542",
+  "sourceArchive": "cf5d818ea87573935cbbe3d0c8c134ab8111ad10c9cb9483ecaa79a410ab90e4",
+  "offlineTools": "3c338b1baa5d620982fd15c6c3fd3e5b706919f1121f152fe8f90b132fcb07f3",
+  "sample": "62c3221a1442665f41e8422f74d4fff47259709edf56f34150f61e76efd7578a",
+  "checks": [
+    {
+      "name": "tools/patch_review.py --list",
+      "code": 0,
+      "log": "93e70c8a11933e1f434197e519ee0680a7ad0f516cb736d564523439c156c47b"
+    },
+    {
+      "name": "-m unittest discover -s verification/maintenance",
+      "code": 0,
+      "log": "25e7dee138e5b52ab4f99aca00f96e1a0e2ff4e1b485f0e79a23fa2537d0326e"
+    },
+    {
+      "name": "-m unittest discover -s tools -p test_*.py",
+      "code": 0,
+      "log": "376edfbb2ae76b966fd0d021e50e38ceca438f623176033f33ac5dd8ef76fde7"
+    },
+    {
+      "name": "candidate.py --test",
+      "code": 0,
+      "log": "294e733be00b1e9d77ef1f2903cea7e8d9570f9865dd59f80f8c088a86a4fe7c"
+    },
+    {
+      "name": "preflight_trial.py --candidate",
+      "code": 0,
+      "log": "50105d06448350d564ce7b48c1867909ee811b882d71a9af8fe1a1e32c4ebc5d"
+    },
+    {
+      "name": "diagnosis_trial.py --candidate",
+      "code": 0,
+      "log": "a880cbc309bd3d6719b796d7a438cd311a0bd97882521fa84142edd0a04f0edf"
+    }
+  ],
+  "live": {
+    "core": "4c737810c4a6bcc17059740dcd0860253289030b46f102c19c62c57ea34fb471",
+    "outcomes": [
+      {
+        "access-test": {
+          "exit": 1,
+          "transcript": "169ceb3a24069acb183dbfb4b001e5de3ee1eb25df3e8a0c0d7d3ac8a3fd3928",
+          "reason": "Minecraft Services public key request timeout",
+          "failureLog": "63577f4d0c2ef4f97cb0145a547234093a93846b1e4891383e2f640723121ec3"
+        },
+        "login": {
+          "exit": 0,
+          "transcript": "b9fd14887e601e4f01b1b820ca474f53e1af65eec4079f556f0e8b0997e030f4",
+          "evidence": "7e50d41be0af87baf2cc50abe290cf793dc2288267795b3303f0d357bfd34b26",
+          "marker": "REGION_HELLO_OK CocoHeart restart"
+        },
+        "shelf": {
+          "exit": 0,
+          "transcript": "31a2825a85c70aad6f25238d775fedfed988b7d7318c33497ffaf25df5bced35",
+          "evidence": "b88eb56ff243ee2dc413da2ce5ada1e9c43bc1d6e04b822d7aefaa58abbd0c5d",
+          "marker": "again bag=9:shelf=9:slots=18"
+        },
+        "gate-hop": {
+          "exit": 1,
+          "transcript": "1630118131c03f98a024522e70b394e0837c62e743e32b42ff2d61299dfac54f",
+          "reason": "Minecraft Services public key request timeout",
+          "failureLog": "a9b2ded92de2e7895e0ba5d52ccffb3def8f277b4c5e1e5283d66ec2b0ea616b"
+        },
+        "sticky": {
+          "exit": 0,
+          "transcript": "72ae2ad49a717fa8150f010972b8319bf644a400005661f4563ecc89ff11cc9d",
+          "evidence": "4df144574bca3755da7d6e6d7199f864aeda83c84109b9c7e0b1b941ca059433",
+          "marker": "MOUNT_CHECK_OK"
+        },
+        "pet-safety": {
+          "exit": 0,
+          "transcript": "05832b3a9b42934a0da27dca6631d10f9abebe4b7ed017be21372b6111158881",
+          "evidence": "9b76e85bced6628e153089bb55f300aa353fc1099574f4dc3c4a7db444a38de3",
+          "marker": "WORLD_TRIAL_DONE remote PASS"
+        },
+        "live-status": {
+          "exit": 0,
+          "transcript": "6911dd3116476d45df17e925a3aae220c9761654c85f7ae6622f14ea4b2ba3ab",
+          "evidence": "92481ed515d5409672c7987f68837a138d25ce8d6d2be65032e25be9b1b0a905",
+          "marker": "STATUS_TRIAL_OK"
+        },
+        "machine-player": {
+          "exit": 0,
+          "transcript": "67d57316e26984e0395f40046e01574e293707283f97ba9c7c5a5ee279b085ad",
+          "evidence": "0dddf09d56ba442149c5f4f17402edbf81a00271c6571892bec771ab7a44d93e",
+          "marker": "MACHINE_RELAY_OK"
+        },
+        "machine-output": {
+          "exit": 0,
+          "transcript": "aeabfd9bdaab0f100c8f3ba1c1dbc1cc9c3df6d58e48f7e011bd4509c406486e",
+          "evidence": "39e4456abaea283fcd26a90a10c67c3a238e217f2fa5fae3d3f5c088942cf104",
+          "marker": "MACHINE_RELAY_OK"
+        },
+        "machine-cancel": {
+          "exit": 0,
+          "transcript": "9ef3cf86bfa9829110cbe9386fd271a92b033e444192a6aa6b13e398fd2c379e",
+          "evidence": "c4cce749abf972bbca30736808865e99408ae39482493c06d8f5b206ad428f8c",
+          "marker": "MACHINE_RELAY_OK"
+        },
+        "click": {
+          "exit": 0,
+          "transcript": "6170fb74df363fd975157fa597dcbcb6f9031171b1bd7ef6ed4feb449d588cc5",
+          "evidence": "264c5034f291c79130a6f6f81cd5b88cc74b5be4f51c9777634c0927587209f2",
+          "marker": "SLOTS_TRIAL_OK"
+        },
+        "cursor": {
+          "exit": 0,
+          "transcript": "d48ca7cadd5a74c66bd7b36ff8d2a8f413d804ffd4ce2150a0e738818d45e0db",
+          "evidence": "61ac6dc0b5efb3706a68e38d1920926ef948ee4b45e916930f2988ef0d989af0",
+          "marker": "TRADE_DONE again again total=13"
+        },
+        "cart": {
+          "exit": 0,
+          "transcript": "e094a82ed5ad0bc263d766d6bf03c065ffb6a715fc635947c9f8b64702c999a5",
+          "evidence": "21867a848946c3e9e7083ac48885c84b0785b1e317d3aec9b81da84d112be6a8",
+          "marker": "CART_RELAY_OK"
+        },
+        "import": {
+          "exit": 0,
+          "transcript": "204af0928fa2bc71b05fd9a46ecb50660c8e4316e1fa83508eda58dff60aedd5",
+          "evidence": "885e1d3ada801fa95caeac199e1ed00d7a40b5d695fcca45f49367afca4b47dd",
+          "marker": "IMPORT_OK dimensions=2 extras=10 noRepeat=true"
+        },
+        "recovery": {
+          "exit": 0,
+          "transcript": "b338aec70547755152499714e214abdeb3fd48fc26e25f41a102392598047bcc",
+          "marker": "reported=true recovered=23 latest=51"
+        },
+        "furnace": {
+          "exit": 0,
+          "transcript": "8a5676514e37d3783700c7198203d2dd3d97ce1a81a2aa89f373129460c7f2c0",
+          "evidence": "054daef4528d386dd0aca46b898c07a5daa6ff504bbe64fccc423f970aa46aba",
+          "marker": "WORLD_TRIAL_DONE furnace PASS"
+        }
+      },
+      {
+        "access-test": {
+          "exit": 0,
+          "transcript": "56d2cd6786a2e5c705222196c60ad4bb7ed4b3e11f5673b7d0be6cc4256dc967",
+          "evidence": "51b0cc49e80f915982b30e283adcb5097f5a96cd4939eeb83d7b589c4003f0b4",
+          "marker": "NOTICE_CHECK_OK"
+        },
+        "gate-hop": {
+          "exit": 0,
+          "transcript": "e02d88d0cbe062eb0767543ba0612bd74b3358c395171b1f094dc927dd5bfaaa",
+          "evidence": "5d2b3562bc2c9b39c1ad963f302e54863714ea3ce30ebec18935650ba514bf8b",
+          "marker": "GATE_CHECK_OK"
+        }
+      }
+    ],
+    "successfulChecks": 16,
+    "tested": 16,
+    "allPassed": true,
+    "production": false
+  },
+  "firstDay": {
+    "backupFiles": 72,
+    "digest": "06ee16b5eac622a7ec2b40fda372fab0050ebe5264d399e72d301335d9021740",
+    "phases": {
+      "play": {
+        "activeMs": 88640,
+        "joinToControlMs": 841,
+        "clientLaunchToControlMs": 23133,
+        "startupMs": 34308,
+        "stock": "stock chest=2 furnace=0 planks=1 sticks=2 pick=1",
+        "smelting": {
+          "fuelToLitMs": 100,
+          "fuelToFirstMs": 10030,
+          "fuelToSecondMs": 20023
+        }
+      },
+      "return": {
+        "activeMs": 2430,
+        "joinToControlMs": 788,
+        "clientLaunchToControlMs": 16005,
+        "startupMs": 10228,
+        "stock": "stock chest=2 furnace=0 planks=1 sticks=2 pick=1",
+        "smelting": null
+      },
+      "restore": {
+        "activeMs": 2447,
+        "joinToControlMs": 761,
+        "clientLaunchToControlMs": 13062,
+        "startupMs": 10184,
+        "stock": "stock chest=2 furnace=0 planks=1 sticks=2 pick=1",
+        "smelting": null
+      }
+    }
+  },
+  "shared": {
+    "waits": {
+      "otherSawTakenMs": 22,
+      "otherSawReturnedMs": 74,
+      "claimGapMs": 11,
+      "otherSawPlacedMs": 77,
+      "mineToOtherSawGoneMs": 3096,
+      "mineToLocalGoneMs": 3083
+    },
+    "coal": [
+      [
+        {
+          "ms": 1,
+          "amount": 1
+        }
+      ],
+      [
+        {
+          "ms": 0,
+          "amount": 2
+        },
+        {
+          "ms": 84,
+          "amount": 1
+        }
+      ]
+    ],
+    "again": [
+      {
+        "coal": 1,
+        "plank": 0,
+        "slots": {
+          "5": "minecraft:charcoal 1 0",
+          "6": "minecraft:stick 2 0",
+          "7": "minecraft:wooden_pickaxe 1 8"
+        }
+      },
+      {
+        "slots": {
+          "0": "minecraft:oak_planks 1 0",
+          "8": "minecraft:charcoal 1 0"
+        },
+        "plank": 1,
+        "coal": 1
+      }
+    ],
+    "digest": "f3f165cbb5423210e4b93539d9d1bfdb157b4a9b8cb6519949d33fb13103a54a",
+    "priorAttempt": {
+      "program": "4c737810c4a6bcc17059740dcd0860253289030b46f102c19c62c57ea34fb471",
+      "passed": false,
+      "phase": "share",
+      "reason": "Visitor saw an empty chest before its scheduled click. Not counted as a simultaneous claim.",
+      "clientLogSha256": "7d8555b54a577451041bfdbe76e6533ac7b185e8e9c2ea6634923b79e73b7f84",
+      "serverLogSha256": "f53f7787955f4af06a2458321e63ae5fec20aa7bc7438bb56a9da70155262113"
+    }
+  },
+  "launch": {
+    "zip": "f0f125deaded58d230718a784dc5257c9387990593ba14b1fde374c96eac6542",
+    "files": 19,
+    "program": "4c737810c4a6bcc17059740dcd0860253289030b46f102c19c62c57ea34fb471",
+    "cached": {
+      "cmd": 0,
+      "sh": 0
+    },
+    "empty": {
+      "cmd": 2,
+      "sh": 2
+    },
+    "launch": [
+      {
+        "stage": "first",
+        "script": "Run-CocoHeart",
+        "extension": "cmd",
+        "processExit": 0,
+        "processToReadyMs": 18125,
+        "readyMs": 14744,
+        "closeMs": 7172,
+        "errors": 1,
+        "warnings": 6,
+        "gameLog": "8a9693d5d9e6d7268c6440d311aed7dd11c8fc1f5dbfdda97fbb3420ff323433",
+        "onlineMode": true,
+        "emptyWhitelist": true,
+        "manualPlayer": false,
+        "world": "16bfda71eb73574cd701613c12115ff55fbfeed16a258212c550a7fcd76b3fad",
+        "diagnosecmd": 0,
+        "diagnosesh": 0
+      },
+      {
+        "stage": "again",
+        "script": "Start-CocoHeart",
+        "extension": "sh",
+        "processExit": 0,
+        "processToReadyMs": 13953,
+        "readyMs": 12849,
+        "closeMs": 1344,
+        "errors": 1,
+        "warnings": 6,
+        "gameLog": "f08c07415bea49f246b3d57dd2caa35d3bde91c3997ce90ada667451d28fa274",
+        "onlineMode": true,
+        "emptyWhitelist": true,
+        "manualPlayer": false,
+        "world": "d34d9f51f2d153dbf789cc2689248d509a242eba6749f6fb2173cffb1aa12ea2",
+        "diagnosecmd": 0,
+        "diagnosesh": 0
+      }
+    ],
+    "targetAccepted": false,
+    "completeCopyFiles": 197,
+    "completeManifest": "cbd7c204ad905acbe4ddcbbedd1d51ea4b7fbae157ac41837bf3a8cc85cad897",
+    "restoredWholeFolder": true,
+    "originalAndBackupUnchanged": true
+  },
+  "originalCacheProbe": {
+    "status": "captures=200 cart=200 furnace=200 afterClear=true afterEdit=true oldUntouched=true",
+    "exit": 0,
+    "sha": "c81f9a360bbace9131f2c56c9f4390c0f50014f665d46db90c672e9930912aaa"
+  },
+  "categories": [
+    {
+      "id": "P0-DATA-01",
+      "title": "矿车和机器接力",
+      "state": "已修复",
+      "reason": "同块转运后玩家先存，旧版两次重开能多出一件。手持物、容器和原料逐格核对，合成器取消掉落的失败修订也保留。",
+      "next": "后续测多个高密度分类仓，检查每批分配与地区尾部等待。",
+      "prs": [
+        260,
+        262
+      ]
+    },
+    {
+      "id": "P1-BUG-04",
+      "title": "菜单换格和恢复光标",
+      "state": "部分修复",
+      "reason": "换格回调时会从首格重新定位，重开后原桶和玩家各有 13 颗。现在按原容器核对。满包光标连续中断后也能取回。",
+      "next": "玩家档存在标记和末影箱编码保留成本排查。未验证任意自定义菜单。",
+      "prs": [
+        261,
+        263
+      ]
+    },
+    {
+      "id": "P1-PERF-02",
+      "title": "带箱坐骑和置物架",
+      "state": "部分修复",
+      "reason": "开窗后的插件回调中发生位移、移除、背包替换时终止旧操作。另区分架子变化、服务不可用和明确拒绝。",
+      "next": "不改漏斗冷却与权限复查。服务查询成本需要真实插件和目标机。",
+      "prs": [
+        264,
+        268
+      ]
+    },
+    {
+      "id": "P2-PERF-03",
+      "title": "宠物跟随和跑图",
+      "state": "部分修复",
+      "reason": "无效坐标曾让地区调度报错。现在本轮停止，同一只狼仍能跟到合法的微调位置。",
+      "next": "保留跑图阈值与跟随冷却。跨维空转是否成为热点仍待测。",
+      "prs": [
+        265
+      ]
+    },
+    {
+      "id": "P1-BUG-05",
+      "title": "门内跨格",
+      "state": "已修复",
+      "reason": "在同一扇下界门内跨过格线，旧版会取消申请。现核对原门面和实体最终所属世界。",
+      "next": "回调内移走又返回原门可通过。未跟踪两次检查之间的完整轨迹。",
+      "prs": [
+        266
+      ]
+    },
+    {
+      "id": "P0-BOOT-01",
+      "title": "旧实体和旧世界启动",
+      "state": "部分修复",
+      "reason": "实测展示实体、矿车、末影人、下落方块丢失旧定义。缺失定义时升级前停止。保留原件和回退实测。",
+      "next": "保留有旧服历史时的复查。数十分钟的估算未在目标大世界验证。",
+      "prs": [
+        267
+      ]
+    },
+    {
+      "id": "P0-OPS-01",
+      "title": "日志误报正常",
+      "state": "已修复",
+      "reason": "来源前缀和多次重开的日志会影响判断。修订版复核最近一轮启动和保存结果，41 组离线样本通过。",
+      "next": "只覆盖已识别格式。日志不完整仍需保留原文。",
+      "prs": [
+        254,
+        259
+      ]
+    },
+    {
+      "id": "P1-BUG-06",
+      "title": "保存路径和导入退出",
+      "state": "部分修复",
+      "reason": "修复仅有文件名时的保存异常，并确认独立备份目录。真实导入拒绝已有非零退出，未复现一律返回 0。",
+      "next": "跨目录刷盘与非管理员拒写需在实际文件系统另验。",
+      "prs": [
+        256
+      ]
+    },
+    {
+      "id": "P2-PERF-02",
+      "title": "交易寄存和凭据初始化",
+      "state": "部分修复",
+      "reason": "拒绝零价与负价草稿。初次建凭据前先获取主库使用权，解除占用后可正常重开。",
+      "next": "保留旧凭据和既有账本。并发连接和 200 人业务负载尚未证明。",
+      "prs": [
+        257,
+        258
+      ]
+    },
+    {
+      "id": "P2-TOOL-01",
+      "title": "启动和开发套件",
+      "state": "部分修复",
+      "reason": "正式 JAR 可被离线盘点识别。修订分段重试、版本参数和开发套件文档定位。",
+      "next": "控制台和日志保留策略、JVM 参数等采用可复核的现有行为，网络专项由服主协调 Neon。",
+      "prs": [
+        255,
+        269,
+        270,
+        271
+      ]
+    },
+    {
+      "id": "P0-BUG-01",
+      "title": "计划刻的地区时钟",
+      "state": "未复现",
+      "reason": "空队列及未展开队列各 5 种补充对照，原有 20 刻和新排 50 刻延迟均保留。",
+      "next": "保留非空队列的原有时间换算，不把没有平移的字段直接判成漏存。",
+      "prs": []
+    },
+    {
+      "id": "P1-BUG-03",
+      "title": "自动保存的等待和新修改",
+      "state": "待测量",
+      "reason": "冻结 280 毫秒期间连续修改 7 次，旧快照确认后最新改动仍待保存。等待会占预算，未证实正常区块永久得不到处理。",
+      "next": "先测真实变化与等待顺序。严禁凭旧快照完成就清除后续修改。",
+      "prs": []
+    },
+    {
+      "id": "P0-PERF-01",
+      "title": "停服等待",
+      "state": "待测量",
+      "reason": "历史自然地图存在 27.250 秒样本。同一环境复测也有 2.219～3.875 秒，不能将次数相加当作硬盘调用的实测值。",
+      "next": "分开记录生成量、队列、内容、索引和文件系统确认。",
+      "prs": []
+    },
+    {
+      "id": "P1-PERF-01",
+      "title": "集中退出",
+      "state": "待测量",
+      "reason": "9.51 秒为历史退出窗口。队列长度不足以算出 200 人同时退出会失败多少人。",
+      "next": "采集真实进退分布、快照时间、账本与写盘等待。",
+      "prs": []
+    },
+    {
+      "id": "P1-BUG-02",
+      "title": "矿车和熔炉缓存",
+      "state": "待测量",
+      "reason": "实服各 200 次固定输入均复用。主动清空弱引用仍能重建，修改后旧快照保持原值。长期命中率未测。",
+      "next": "测命中、分配、回收与可变内容隔离，暂不换引用策略。",
+      "prs": []
+    },
+    {
+      "id": "P2-PERF-01",
+      "title": "首次自动保存",
+      "state": "待测量",
+      "reason": "提前量上限 15 刻属实，不能单靠这个参数推断真实卡顿。",
+      "next": "核对每刻配额和实际读写峰值，再判断是否需要调整。",
+      "prs": []
+    },
+    {
+      "id": "P2-ARCH-01",
+      "title": "旧公告插件适配",
+      "state": "保留设计",
+      "reason": "特定版本适配确实存在，已有使用范围和退出条件。直接删除会影响仍在使用的配置。",
+      "next": "需要独立替代、停用和回退验证后再迁出核心。",
+      "prs": []
+    }
+  ],
+  "rebuild": {
+    "gradleFlags": [
+      "--offline",
+      "--rerun-tasks",
+      "--no-build-cache"
+    ],
+    "platform": "Windows x64, Java 25, Gradle 9.8.1",
+    "shared": "Verified dependencies and upstream checkout",
+    "runs": [
+      {
+        "outer": "4c737810c4a6bcc17059740dcd0860253289030b46f102c19c62c57ea34fb471",
+        "inner": "846c4b754cbbe958c3b5d8501c1172a6a644d4304292257cfdd47952f4b999dd",
+        "entries": 577,
+        "payloadDifferences": 0,
+        "metadataDifferences": 0,
+        "exact": true,
+        "gradleSummary": "10 actionable tasks: 10 executed",
+        "log": "1e692292dd79aa29457fc1a0c6425180cf08a8d3004aa38e57a85f1f3356b035"
+      },
+      {
+        "outer": "4c737810c4a6bcc17059740dcd0860253289030b46f102c19c62c57ea34fb471",
+        "inner": "846c4b754cbbe958c3b5d8501c1172a6a644d4304292257cfdd47952f4b999dd",
+        "entries": 577,
+        "payloadDifferences": 0,
+        "metadataDifferences": 0,
+        "exact": true,
+        "gradleSummary": "10 actionable tasks: 10 executed",
+        "log": "9c8f214aa3429c6d4bc09d5d3dbd5eae2e02ba21173cfb678cac42813487bbef"
+      }
+    ]
+  }
+}
